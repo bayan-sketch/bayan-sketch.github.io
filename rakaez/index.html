@@ -414,6 +414,11 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 
 
 /* registration */
+.reg[hidden],.reg-closed[hidden]{display:none!important}
+.reg-closed{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:44px 40px;text-align:center;box-shadow:var(--shadow-m)}
+.reg-closed .rc-ico{width:58px;height:58px;margin:0 auto 18px;border-radius:16px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal);font-size:26px}
+.reg-closed h3{color:var(--navy);font-size:22px;margin:0 0 12px}
+.reg-closed p{color:var(--soft);font-size:15.5px;line-height:2;margin:0;text-wrap:pretty}
 .reg{display:grid;grid-template-columns:340px 1fr;background:#fff;border-radius:28px;box-shadow:var(--shadow-m);overflow:hidden;scroll-margin-top:calc(110px + var(--bar))}
 .reg-side{background:var(--navy);color:#fff;padding:40px 32px;position:relative;overflow:hidden}
 .reg-side::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(216,148,120,.3);bottom:-130px;left:-90px}
@@ -681,13 +686,13 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       <div>
         <div class="cd" id="cd" role="timer" aria-live="off">
           <div class="cd-h">بقي على</div>
-          <div class="cd-row" data-ev="pre"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>الاختبار القبلي</b><small>الخميس <span class="num">9</span> جمادى الآخرة · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
-          <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">34</span></b><small>الأحد <span class="num">12</span> جمادى الآخرة · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
+          <div class="cd-row" data-ev="pre"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>الاختبار القبلي</b><small>الخميس <span class="num">15</span> رجب · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
+          <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">35</span></b><small>الأحد <span class="num">18</span> رجب · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
         </div>
         <h1 class="brand-h1"><span class="ph-logo"><img src="assets/img/rakaez-white.svg" alt="ركائز"></span><img class="orn" src="assets/img/rakaez-orn.svg" alt=""><span class="sr">ركائز – برنامج إعداد معلمي منهج بيان</span></h1>
         <p class="lead rv" style="--d:2">برنامج لتأهيل العاملين مع الناشئة وتمكينهم من مهارات تعليم القراءة والكتابة لدى الصغار بمنهجية (بيان)، وينتهي بشهادة معتمدة من برنامج بيان.</p>
         <div class="cta rv" style="--d:3">
-          <a href="#register" class="btn btn-p">سجّل الآن <svg class="i"><use href="#i-arrow"/></svg></a>
+          <a href="#register" class="btn btn-p" id="heroReg"><span>سجّل الآن</span> <svg class="i"><use href="#i-arrow"/></svg></a>
           <a href="#program" class="btn btn-o">تعرّف على البرنامج</a>
         </div>
       </div>
@@ -907,10 +912,15 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
 
   <div class="sec" id="reg-sec" style="padding-top:110px">
     <div class="wrap">
-      <div class="head c rv"><div class="eyb"><svg class="i"><use href="#i-pen"/></svg>نموذج التسجيل</div><h2>سجّل في ركائز <span class="num">34</span></h2><p>ثلاث خطوات قصيرة، وتصل بياناتك مباشرة إلى إدارة البرنامج.</p></div>
+      <div class="head c rv"><div class="eyb"><svg class="i"><use href="#i-pen"/></svg>نموذج التسجيل</div><h2 id="regH">سجّل في ركائز <span class="num">35</span></h2><p>ثلاث خطوات قصيرة، وتصل بياناتك مباشرة إلى إدارة البرنامج.</p></div>
+      <div class="reg-closed rv" id="regClosed" hidden>
+        <div class="rc-ico"><svg class="i"><use href="#i-cal"/></svg></div>
+        <h3>سيُفتح باب التسجيل في برنامج ركائز <span class="num">35</span> قريبًا بإذن الله</h3>
+        <p>يُعقد البرنامج عن بُعد خلال الفترة من الأحد <span class="num">18</span> إلى الأربعاء <span class="num">21</span> رجب <span class="num">1448</span>هـ، الموافق <span class="num">27</span> – <span class="num">30</span> ديسمبر <span style="white-space:nowrap"><span class="num">2026</span>م</span>، ويسبقه الاختبار القبلي يوم الخميس <span class="num">15</span> رجب. وسيُعلن عن فتح التسجيل عبر هذه الصفحة.</p>
+      </div>
       <div class="reg rv" id="reg">
         <aside class="reg-side">
-          <h3>التسجيل في ركائز <span class="num">34</span></h3>
+          <h3>التسجيل في ركائز <span class="num">35</span></h3>
           <p>عن بُعد · <span class="num">16</span> ساعة تدريبية</p>
           <ol class="rsteps" id="rsteps">
             <li class="on"><span class="n num">1</span><span>الإقرار والسداد<small>اطّلع وأكّد التزامك</small></span></li>
@@ -918,9 +928,9 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
             <li><span class="n num">3</span><span>مؤهلاتك<small>الإجازة والشهادات</small></span></li>
           </ol>
           <div class="meta">
-            <div><svg class="i"><use href="#i-cal"/></svg>الأحد – الأربعاء · 12 – 15 جمادى الآخرة</div>
+            <div><svg class="i"><use href="#i-cal"/></svg>الأحد – الأربعاء · 18 – 21 رجب</div>
             <div><svg class="i"><use href="#i-clock"/></svg>من 3:30 م حتى 8:30 م</div>
-            <div><svg class="i"><use href="#i-file"/></svg>الاختبار القبلي: الخميس 9 جمادى الآخرة</div>
+            <div><svg class="i"><use href="#i-file"/></svg>الاختبار القبلي: الخميس 15 رجب</div>
           </div>
         </aside>
         <form class="reg-main" id="regForm" novalidate>
@@ -929,9 +939,9 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
           <div class="rstep on" data-s="0">
             <h4>قبل أن تبدأ</h4><p class="sub">اطّلع على تفاصيل الدفعة ثم أكّد التزامك.</p>
             <div class="info-box">
-              <div class="r"><svg class="i"><use href="#i-cal"/></svg><div>الأحد 12 – الأربعاء 15 جمادى الآخرة 1448هـ<small>الموافق 22 – 25 نوفمبر 2026م</small></div></div>
+              <div class="r"><svg class="i"><use href="#i-cal"/></svg><div>الأحد 18 – الأربعاء 21 رجب 1448هـ<small>الموافق 27 – 30 ديسمبر 2026م</small></div></div>
               <div class="r"><svg class="i"><use href="#i-clock"/></svg><div>الفترة المسائية من 3:30 م حتى 8:30 م<small>عن بُعد</small></div></div>
-              <div class="r"><svg class="i"><use href="#i-file"/></svg><div>الاختبار القبلي يوم الخميس 9 جمادى الآخرة 1448هـ<small>الموافق 19 نوفمبر 2026م</small></div></div>
+              <div class="r"><svg class="i"><use href="#i-file"/></svg><div>الاختبار القبلي يوم الخميس 15 رجب 1448هـ<small>الموافق 24 ديسمبر 2026م</small></div></div>
               <div class="r"><svg class="i"><use href="#i-shield"/></svg><div><button type="button" class="tlink" data-open-terms>شروط القبول والاجتياز للبرنامج</button></div></div>
             </div>
             <div class="pay">
@@ -1022,7 +1032,7 @@ courses:[[1,"",62,44],[2,"1443/04/22",30,23],[3,"1443/07/04",17,14],[4,"1444/01/
 sat:[["أداء المدرب",4.73],["أسلوب المدرب",4.67],["التوصية بالبرنامج",4.66],["الفائدة العامة",4.62],["عناصر الجذب",4.29]],
 k8:[["مخارج الحروف",22.2,25],["قواعد منهج بيان",26.3,30],["الأحكام الأساسية",22.5,25],["طلاقة القراءة",17.1,20]],
 kpis:[["K1","عدد المجتازين سنويًا",283,288,"",""],["K2","نسبة الاجتياز السنوية",70.6,80,"%",""],["K4","متوسط الرضا العام",9.02,9,"/10",""],["K5","الاستجابة لاستبيان الرضا",21,60,"%",""],["K8","إتقان طلاب المعتمدين",86.7,85,"%",""],["K6","المعتمدون الممارسون بعد 6 أشهر",null,null,"","يُقاس أول مرة في أبريل 2027"],["K7","تجديد الاعتماد قبل انتهائه",null,null,"","يُقاس أول مرة في 1448هـ"]],
-cohorts:[{n:34,live:1,st:"التسجيل مفتوح",train:"22 – 25 نوفمبر",exam:"29 نوفمبر",mode:"عن بُعد · مكثّف",cap:20},{n:35,live:0,st:"قريبًا",train:"29 نوفمبر – 2 ديسمبر",exam:"6 ديسمبر",mode:"عن بُعد · مكثّف",cap:20}],
+cohorts:[{n:35,live:1,st:"يُفتح التسجيل قريبًا",train:"27 – 30 ديسمبر",exam:"القبلي 24 ديسمبر",mode:"عن بُعد · مكثّف",cap:20}],
 faq:[["هل البرنامج حضوري أم عن بُعد؟","الأصل أن يُنفَّذ البرنامج عن بُعد، وتُقام بعض الدفعات حضوريًا ويُعلن عن ذلك مع موعدها."],["ماذا لو لم أجتز الاختبار؟","لك فرصتان. وبعدهما يمكنك إعادة البرنامج مع دفعة لاحقة، أو طلب اختبار برسوم 100 ريال عبر متجر غراس."],["هل تُدرَّس تحفة الأطفال في البرنامج؟","لا، يحفظها المتدرب ذاتيًا، وهي شرط للاجتياز (10 درجات ضمن الاختبار الشفوي)."],["كم مدة صلاحية الشهادة؟","سنة واحدة للاعتماد الأول، ثم 3 سنوات عند التجديد بشهادة ممارسة من الجهة المشغّلة."]],
 };
 
@@ -1118,7 +1128,10 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   const ACTION="https://docs.google.com/forms/d/e/1FAIpQLScKeuQMpNYkPOx9wMMCEbIhghMea1Z1AU2jdPJnyFkFuMOOMg/formResponse";
   const CONSENT="entry.1115058360";
   const WA_NUMBER="966559550064";   // رقم واتساب برنامج بيان
-  const COHORT="34";
+  const COHORT="35";
+  const REG_OPEN=false; // ← غيّرها إلى true عند فتح نموذج قوقل
+  if(!REG_OPEN){$("#reg").hidden=true;$("#regClosed").hidden=false;$("#regH").innerHTML='التسجيل في ركائز <span class="num">35</span>';
+    const hp=$("#regH").nextElementSibling;if(hp)hp.hidden=true;$("#heroReg span").textContent="التسجيل قريبًا"}
   const years=[];for(let y=1430;y>=1385;y--)years.push(String(y));
   const Q={1:[
     {id:"1195533031",l:"الاسم الرباعي",t:"text",req:1,help:"كما سيظهر في الشهادة عند الاجتياز",full:1},
@@ -1175,7 +1188,7 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   // يقبل الأرقام فقط في الجوال وعدد الطلاب (ويحوّل الأرقام العربية)
   $$('#regForm input[type=tel],#regForm .fld[data-id="1776718571"] .inp').forEach(i=>i.addEventListener("input",()=>{const c=toEn(i.value).replace(/\D/g,"");if(c!==i.value)i.value=c}));
   // draft (يحفظ في متصفح الزائر فقط إلى أن يُرسل)
-  const KEY="rakaez34-draft-v2";
+  const KEY="rakaez35-draft-v1";
   function save(){try{const d={c:cs.classList.contains("on")};all.forEach(q=>{d[q.id]=val(q)});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
   (function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;if(d.c){cs.classList.add("on");cs.setAttribute("aria-checked","true")}
     all.forEach(q=>{const v=d[q.id],f=$(`.fld[data-id="${q.id}"]`);if(!v)return;
@@ -1244,7 +1257,7 @@ function observe(scope){scope.querySelectorAll(".rv,.statbar .in-box,.kpis,.char
 /* ===== router ===== */
 const views=["home","program","curriculum","results","join"];
 function route(){
-  let v=location.hash.slice(1);const SUB={register:"reg",terms:"terms-sec"},sub=SUB[v];if(sub)v="join";if(!views.includes(v))v="home";
+  let v=location.hash.slice(1);const SUB={register:"reg-sec",terms:"terms-sec"},sub=SUB[v];if(sub)v="join";if(!views.includes(v))v="home";
   $$(".view").forEach(x=>x.classList.toggle("on",x.dataset.view===v));
   $$("#menu a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
   setMenu(false);
@@ -1314,7 +1327,7 @@ document.addEventListener("touchmove",e=>{if(ROOT.classList.contains("menu-lock"
 
 /* العدادان فوق الشعار: الاختبار القبلي + انطلاق البرنامج (ظاهران معًا) */
 (function(){
-  const EV={pre:new Date("2026-11-19T16:00:00+03:00"),start:new Date("2026-11-22T15:30:00+03:00")};
+  const EV={pre:new Date("2026-12-24T16:00:00+03:00"),start:new Date("2026-12-27T15:30:00+03:00")};
   const box=$("#cd"),rows=[...box.querySelectorAll(".cd-row")];
   const pad=n=>String(n).padStart(2,"0");
   const set=(r,k,v,anim)=>{const el=r.querySelector(`[data-k="${k}"]`);if(el.textContent!==v){el.textContent=v;if(anim){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}}};
