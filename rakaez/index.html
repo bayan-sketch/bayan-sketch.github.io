@@ -688,6 +688,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
           <div class="cd-h">بقي على</div>
           <div class="cd-row" data-ev="pre"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>الاختبار القبلي</b><small>الخميس <span class="num">15</span> رجب · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
           <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">35</span></b><small>الأحد <span class="num">18</span> رجب · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
+          <div class="cd-row" data-ev="s36"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">36</span></b><small>الأحد <span class="num">2</span> شعبان · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
         </div>
         <h1 class="brand-h1"><span class="ph-logo"><img src="assets/img/rakaez-white.svg" alt="ركائز"></span><img class="orn" src="assets/img/rakaez-orn.svg" alt=""><span class="sr">ركائز – برنامج إعداد معلمي منهج بيان</span></h1>
         <p class="lead rv" style="--d:2">برنامج لتأهيل العاملين مع الناشئة وتمكينهم من مهارات تعليم القراءة والكتابة لدى الصغار بمنهجية (بيان)، وينتهي بشهادة معتمدة من برنامج بيان.</p>
@@ -1326,7 +1327,7 @@ document.addEventListener("touchmove",e=>{if(ROOT.classList.contains("menu-lock"
 
 /* العدادان فوق الشعار: الاختبار القبلي + انطلاق البرنامج (ظاهران معًا) */
 (function(){
-  const EV={pre:new Date("2026-12-24T16:00:00+03:00"),start:new Date("2026-12-27T15:30:00+03:00")};
+  const EV={pre:new Date("2026-12-24T16:00:00+03:00"),start:new Date("2026-12-27T15:30:00+03:00"),s36:new Date("2027-01-10T15:30:00+03:00")};
   const box=$("#cd"),rows=[...box.querySelectorAll(".cd-row")];
   const pad=n=>String(n).padStart(2,"0");
   const set=(r,k,v,anim)=>{const el=r.querySelector(`[data-k="${k}"]`);if(el.textContent!==v){el.textContent=v;if(anim){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}}};
