@@ -362,17 +362,23 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 .price li{display:flex;gap:12px;align-items:center;color:rgba(255,255,255,.85);font-size:15px}
 .price li svg{color:var(--peach);font-size:19px}
 .price .btn{width:100%}
-.coh{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.cc{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:28px;transition:all .45s var(--ease)}
-.cc:hover{box-shadow:var(--shadow-m);transform:translateY(-4px);border-color:transparent}
-.cc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.cc-h h3{font-size:24px}
-.badge{font-size:12.5px;padding:5px 14px;border-radius:999px}
+.coh{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cc{background:#fff;border-radius:18px;border:1px solid var(--line);padding:18px 18px 16px;transition:all .45s var(--ease)}
+.cc.on{border-color:rgba(216,148,120,.55);box-shadow:0 8px 24px -14px rgba(192,86,72,.35)}
+.cc-h{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
+.cc-h h3{font-size:20px}
+.badge{font-size:12px;padding:4px 12px;border-radius:999px}
 .badge.live{background:var(--peach-l);color:var(--peach-ink)}.badge.plan{background:var(--sand);color:var(--muted)}
-.cc-r{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.cc-r span:first-child{color:var(--soft);display:flex;align-items:center;gap:8px}
-.cc-r span:first-child svg{color:var(--teal)}
-.cc-r span:last-child{color:var(--navy)}
+.cc:hover{box-shadow:var(--shadow-m);transform:translateY(-3px)}
+.cc-d{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.cc-d svg{color:var(--teal);margin-top:3px;flex-shrink:0}
+.cc-d b{display:block;color:var(--navy);font-weight:500;font-size:15.5px}
+.cc-d small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+.cc-x{font-size:12.5px;color:var(--soft);padding-top:10px;border-top:1px solid var(--line)}
+.cc-x span{color:var(--navy)}
+.coh-note{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 0;font-size:13px;color:var(--soft)}
+.coh-note svg{color:var(--teal)}
+@media(max-width:700px){.coh{grid-template-columns:1fr}.cc-h{flex-direction:row;justify-content:space-between;align-items:center}.coh-note{flex-wrap:wrap;text-align:center}}
 .faq{max-width:780px;margin:0 auto}
 .qa{border-bottom:1px solid var(--line)}
 .qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;background:none;border:0;padding:24px 0;font-size:18px;color:var(--navy);cursor:pointer;text-align:right}
@@ -688,6 +694,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
           <div class="cd-h">بقي على</div>
           <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">35</span></b><small>الأحد <span class="num">18</span> رجب · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
           <div class="cd-row" data-ev="s36"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">36</span></b><small>الأحد <span class="num">2</span> شعبان · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
+          <div class="cd-row" data-ev="s37"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">37</span></b><small>الأحد <span class="num">9</span> شعبان · <span class="num">3:30</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
         </div>
         <h1 class="brand-h1"><span class="ph-logo"><img src="assets/img/rakaez-white.svg" alt="ركائز"></span><img class="orn" src="assets/img/rakaez-orn.svg" alt=""><span class="sr">ركائز – برنامج إعداد معلمي منهج بيان</span></h1>
         <p class="lead rv" style="--d:2">برنامج لتأهيل العاملين مع الناشئة وتمكينهم من مهارات تعليم القراءة والكتابة لدى الصغار بمنهجية (بيان)، وينتهي بشهادة معتمدة من برنامج بيان.</p>
@@ -1031,7 +1038,7 @@ courses:[[1,"",62,44],[2,"1443/04/22",30,23],[3,"1443/07/04",17,14],[4,"1444/01/
 sat:[["أداء المدرب",4.73],["أسلوب المدرب",4.67],["التوصية بالبرنامج",4.66],["الفائدة العامة",4.62],["عناصر الجذب",4.29]],
 k8:[["مخارج الحروف",22.2,25],["قواعد منهج بيان",26.3,30],["الأحكام الأساسية",22.5,25],["طلاقة القراءة",17.1,20]],
 kpis:[["K1","عدد المجتازين سنويًا",283,288,"",""],["K2","نسبة الاجتياز السنوية",70.6,80,"%",""],["K4","متوسط الرضا العام",9.02,9,"/10",""],["K5","الاستجابة لاستبيان الرضا",21,60,"%",""],["K8","إتقان طلاب المعتمدين",86.7,85,"%",""],["K6","المعتمدون الممارسون بعد 6 أشهر",null,null,"","يُقاس أول مرة في أبريل 2027"],["K7","تجديد الاعتماد قبل انتهائه",null,null,"","يُقاس أول مرة في 1448هـ"]],
-cohorts:[{n:35,live:1,st:"يُفتح التسجيل قريبًا",train:"18 – 21 رجب (27 – 30 ديسمبر)",exam:"القبلي 24 ديسمبر",mode:"عن بُعد · مكثّف",cap:20},{n:36,live:0,st:"قريبًا",train:"2 – 5 شعبان (10 – 13 يناير)",exam:"يُعلن لاحقًا",mode:"عن بُعد · مكثّف",cap:20}],
+cohorts:[{n:35,live:1,st:"يُفتح التسجيل قريبًا",train:"18 – 21 رجب",g:"27 – 30 ديسمبر",exam:"24 ديسمبر"},{n:36,live:0,st:"قريبًا",train:"2 – 5 شعبان",g:"10 – 13 يناير",exam:"يُعلن لاحقًا"},{n:37,live:0,st:"قريبًا",train:"9 – 12 شعبان",g:"17 – 20 يناير",exam:"يُعلن لاحقًا"}],
 faq:[["هل البرنامج حضوري أم عن بُعد؟","الأصل أن يُنفَّذ البرنامج عن بُعد، وتُقام بعض الدفعات حضوريًا ويُعلن عن ذلك مع موعدها."],["ماذا لو لم أجتز الاختبار النهائي؟","لك فرصتان. وبعدهما يمكنك إعادة البرنامج مع دفعة لاحقة، أو طلب اختبار برسوم 100 ريال عبر متجر غراس."],["هل تُدرَّس تحفة الأطفال في البرنامج؟","لا، يحفظها المتدرب ذاتيًا، وهي شرط للاجتياز (10 درجات ضمن الاختبار الشفوي)."],["كم مدة صلاحية الشهادة؟","سنة واحدة للاعتماد الأول، ثم 3 سنوات عند التجديد بشهادة ممارسة من الجهة المشغّلة."]],
 };
 
@@ -1113,11 +1120,9 @@ $("#kpis").innerHTML=`<div class="kr h"><span>الرمز</span><span>المؤش�
   return `<div class="kr"><span class="code">${c}</span><span class="t">${t}</span><span class="b"><span class="num">${b}${u}</span></span><span class="g"><span class="num">${g}${u}</span></span><span class="pc"><div class="pb"><i style="--w:${p}%;background:${ok?"var(--teal)":"var(--peach)"}"></i></div></span></div>`}).join("");
 
 /* ===== join ===== */
-$("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
-<div class="cc-r"><span>${ic("i-cal")}التدريب</span><span>${c.train}</span></div>
-<div class="cc-r"><span>${ic("i-file")}الاختبار</span><span>${c.exam}</span></div>
-<div class="cc-r"><span>${ic("i-monitor")}النمط</span><span>${c.mode}</span></div>
-<div class="cc-r"><span>${ic("i-users")}المقاعد</span><span>${c.cap} متدربًا</span></div></div>`).join("");
+$("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv${c.live?" on":""}" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
+<div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small></div></div>
+<div class="cc-x">الاختبار القبلي: <span>${c.exam}</span></div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">3:30</span> م، و<span class="num">20</span> متدربًا لكل دفعة</span></p>`;
 $("#faq").innerHTML=D.faq.map(([q,a])=>`<div class="qa"><button>${q}<span class="pm">${ic("i-plus")}</span></button><div class="a"><div><p>${a}</p></div></div></div>`).join("");
 $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList.contains("open");$$(".qa").forEach(x=>x.classList.remove("open"));if(!o)q.classList.add("open")});
 
@@ -1326,7 +1331,7 @@ document.addEventListener("touchmove",e=>{if(ROOT.classList.contains("menu-lock"
 
 /* العدادان فوق الشعار: الاختبار القبلي + انطلاق البرنامج (ظاهران معًا) */
 (function(){
-  const EV={start:new Date("2026-12-27T15:30:00+03:00"),s36:new Date("2027-01-10T15:30:00+03:00")};
+  const EV={start:new Date("2026-12-27T15:30:00+03:00"),s36:new Date("2027-01-10T15:30:00+03:00"),s37:new Date("2027-01-17T15:30:00+03:00")};
   const box=$("#cd"),rows=[...box.querySelectorAll(".cd-row")];
   const pad=n=>String(n).padStart(2,"0");
   const set=(r,k,v,anim)=>{const el=r.querySelector(`[data-k="${k}"]`);if(el.textContent!==v){el.textContent=v;if(anim){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}}};
