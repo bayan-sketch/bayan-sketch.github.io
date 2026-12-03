@@ -107,7 +107,7 @@
   }
 
   /* hero svg lengths */
-  $$('.draw path').forEach(p => { try { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); } catch (e) {} });
+  $$('.draw path:not(.ro-line):not(.ro-fill)').forEach(p => { try { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); } catch (e) {} });
 
   /* tabs */
   const tabs = $$('.tab');
@@ -208,8 +208,8 @@
       book('مرحلة الحركات', 'https://drive.google.com/file/d/1BPRPx4j5rkNNMjjgot-CjiHlW4N1dZTh/view') + book('مرحلة المدود', 'https://drive.google.com/file/d/1BPirzUGxnQHeRnAcL0cG5pnLGpX718Ms/view') + plan('الخطة الثانية', 'https://drive.google.com/file/d/1VhpsIS7nqIc3YZ_oY1J6JBprlGRvqSPm/view?usp=sharing')],
     lvl3: ['المستوى الثالث — التنوينات والسكون والشدّات', 'dia terra', 'المراحل 4 و5 و6 من القواعد الصوتية.', ['التنوينات', 'السكون', 'الشدّات'],
       book('مرحلة التنوينات', 'https://drive.google.com/file/d/1BROw8yscVJvOJrCCCPIc8mDVLtf7tSDQ/view') + book('مرحلة السكون', 'https://drive.google.com/file/d/1BU7vN7zjG1-0MgxE7wZ2LDotaCM-UUOe/view') + book('مرحلة الشّدّات', 'https://drive.google.com/file/d/1BFZ7hB_KlBYK5NzDMGvbx5r9-QhDSaQ9/view') + plan('الخطة الثالثة', 'https://drive.google.com/file/d/1tdtb5HckoDVPgedBbx6kfq-4W-Y-F0zQ/view?usp=sharing')],
-    lvl4: ['المستوى الرابع — أحكام التلاوة', 'dia brick', 'المرحلة 7: أحكام التلاوة والتجويد.', ['أحكام التلاوة'],
-      book('كتاب مرحلة أحكام التلاوة', 'https://drive.google.com/file/d/1BK2P7QW5lwPY6Tp1Nh9L3cR5WRB1LKdI/view') + plan('الخطة الرابعة — خاتمة التلاوة', 'https://drive.google.com/file/d/1GDzeaYloX-gUoD2U8-LXMREakPCPb5O-/view?usp=sharing')],
+    lvl4: ['المستوى الرابع — أحكام التلاوة', 'dia brick', 'المرحلة 7: أحكام التلاوة والتجويد، وتضم كتابين: تمهيدي تلاوة، وتلاوة متقدمة.', ['أحكام التلاوة'],
+      book('تمهيدي تلاوة', 'https://drive.google.com/file/d/1BK2P7QW5lwPY6Tp1Nh9L3cR5WRB1LKdI/view') + book('تلاوة متقدمة', 'https://drive.google.com/file/d/1BH-0mybayq7N6BDzZZZXNXol_AmtCDso/view') + plan('الخطة الرابعة — خاتمة التلاوة', 'https://drive.google.com/file/d/1GDzeaYloX-gUoD2U8-LXMREakPCPb5O-/view?usp=sharing')],
     pre: ['اختبارات تقييمية واختبار قبلي', 'dia terra', 'الخطوة الأولى في البرنامج التدريبي «ركـائز»: لتحديد مستوى إتقان المهارات الأساسية في التجويد.', null, ''],
     days: ['4 أيام تدريبية', 'dia teal', 'أيام تدريبية على منهج بيان وطرق تدريسه، تُبنى على ركيزتين:', ['ركيزة التهجي: قياس مهارات تحليل الكلمات إلى مقاطع صوتية، وإعادة تجميعها', 'ركيزة المهاري: طرق التدريس اللازمة لمنهج بيان'], ''],
     oral: ['اختبار شفوي', 'dia', 'اختبار شفوي في ركيزتي التهجي والمهاري.', null, ''],
