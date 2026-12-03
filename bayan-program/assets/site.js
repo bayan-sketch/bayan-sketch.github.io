@@ -413,7 +413,7 @@
     restore(); showIf();
 
     /* tracks: old (full form) / new (quick form) */
-    const qf = $('#quickForm'), qerr = $('#qerr'), qsend = $('#qsend'), tbtn = $$('.track'), TKEY = 'bayan-join-track', QKEY = 'bayan-join-quick-v1';
+    const qf = $('#quickForm'), qerr = $('#qerr'), qsend = $('#qsend'), tbtn = $$('.trk'), TKEY = 'bayan-join-track', QKEY = 'bayan-join-quick-v1';
     const setTrack = (t, scroll) => {
       tbtn.forEach(b => { const on = b.dataset.track === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
       jf.hidden = t !== 'old'; qf.hidden = t !== 'new'; $('#jdone').hidden = true;
