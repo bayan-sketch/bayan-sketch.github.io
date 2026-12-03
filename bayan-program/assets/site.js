@@ -345,8 +345,8 @@
       const assoc = o.assoc === '__other' ? o.assocOther : o.assoc;
       $('#review').innerHTML = `<b>مراجعة سريعة</b><dl>
         <dt>الجهة</dt><dd>${esc(o.entity)} — ${esc(o.kind)}</dd><dt>الجمعية</dt><dd>${esc(assoc)}</dd>
-        <dt>الحي</dt><dd>${esc(o.hood)} (${esc(o.zone)})</dd><dt>الفترة</dt><dd>${esc(o.period)} · ${esc(o.days)}</dd>
-        <dt>المعلمون</dt><dd>${o.teachers.map(t => esc(t.name) + ' — ' + esc((t.level || '').replace(/\s*:\s*/, ': ')) + ' — ' + esc(t.students) + ' طالباً').join('<br>')}</dd></dl>`;
+        <dt>الحي</dt><dd>${esc(o.hood)}</dd><dt>الفترة</dt><dd>${esc(o.period)} · ${esc(o.days)}</dd>
+        <dt>المعلمون</dt><dd>${o.teachers.map(t => esc(t.name) + ' — ' + esc(t.students) + ' طالباً').join('<br>')}</dd></dl>`;
     };
 
     const go = i => {

@@ -529,6 +529,7 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 .drop.ok{border-style:solid;border-color:var(--teal);color:var(--teal);font-weight:700}
 .checks{display:grid;gap:.5rem;border-radius:14px}
 .checks label{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .8rem;border-radius:12px;background:var(--bg);cursor:pointer}
+.checks a{color:var(--teal);text-decoration:underline;font-weight:700}
 .checks input{margin-top:.35rem;accent-color:var(--navy);width:18px;height:18px;flex:none}
 .privacy{display:flex;gap:.4rem;align-items:center;margin-top:.8rem}.privacy svg{width:16px;height:16px;flex:none}
 .review{margin-top:1rem;padding:1rem;border-radius:14px;border:1px solid var(--line)}
