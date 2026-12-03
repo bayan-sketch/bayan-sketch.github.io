@@ -263,4 +263,154 @@
     apply();
   }
 
+  /* join form */
+  const jf = $('#joinForm');
+  if (jf) {
+    const steps = $$('.jstep', jf), prog = $$('.jprog li', jf), prev = $('#prevBtn'), next = $('#nextBtn'), send = $('#sendBtn'), err = $('#ferr');
+    const tWrap = $('#teachers'), tTpl = $('#tTpl'), addT = $('#addTeacher');
+    const KEY = 'bayan-join-draft-v1', MAXT = 3;
+    let cur = 0, file = null;
+    const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+
+    const normPhone = v => { let d = (v || '').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (d.startsWith('5') && d.length === 9) d = '966' + d; return d; };
+    const phoneOk = v => /^9665\d{8}$/.test(normPhone(v));
+
+    const addTeacher = (data) => {
+      if ($$('.tcard', tWrap).length >= MAXT) return;
+      const n = tTpl.content.firstElementChild.cloneNode(true);
+      tWrap.appendChild(n);
+      if (data) $$('[data-k]', n).forEach(i => { if (data[i.dataset.k] != null) i.value = data[i.dataset.k]; });
+      $('.tdel', n).addEventListener('click', () => { n.remove(); renum(); save(); });
+      renum();
+    };
+    const renum = () => { const cs = $$('.tcard', tWrap); cs.forEach((c, i) => { $('.tn', c).textContent = i + 1; $('.tdel', c).hidden = cs.length === 1; }); addT.hidden = cs.length >= MAXT; };
+    addT.addEventListener('click', () => { addTeacher(); save(); });
+
+    const showIf = () => {
+      $$('[data-show]', jf).forEach(el => {
+        const [k, op, v] = el.dataset.show.match(/^(\w+)(!=|=)(.*)$/).slice(1);
+        const f = jf.elements[k]; const val = f ? (f.value || '') : '';
+        const on = op === '=' ? val === v : (val !== '' && val !== v);
+        el.hidden = !on; $$('input,select,textarea', el).forEach(i => i.disabled = !on);
+      });
+    };
+
+    const collect = () => {
+      const fd = new FormData(jf), o = {};
+      for (const [k, v] of fd.entries()) { if (k === 'agreement' || k === '_hp') continue; if (k === 'cond') (o.cond = o.cond || []).push(v); else o[k] = v; }
+      o.teachers = $$('.tcard', tWrap).map(c => { const t = {}; $$('[data-k]', c).forEach(i => t[i.dataset.k] = i.value.trim()); return t; });
+      return o;
+    };
+    const save = () => store.set(collect());
+    const restore = () => {
+      const d = store.get();
+      if (d) {
+        Object.entries(d).forEach(([k, v]) => {
+          if (k === 'teachers' || k === 'cond') return;
+          const el = jf.elements[k]; if (!el) return;
+          if (el instanceof RadioNodeList || (el.length && el[0] && el[0].type === 'radio')) { $$(`[name="${k}"]`, jf).forEach(r => r.checked = r.value === v); } else el.value = v;
+        });
+        (d.cond || []).forEach(v => { const c = $$('[name="cond"]', jf).find(x => x.value === v); if (c) c.checked = true; });
+        (d.teachers || []).forEach(t => addTeacher(t));
+      }
+      if (!$$('.tcard', tWrap).length) addTeacher();
+    };
+
+    const validStep = i => {
+      const st = steps[i]; let bad = null;
+      $$('input,select,textarea', st).forEach(el => {
+        el.classList.remove('bad');
+        if (el.disabled || el.closest('[hidden]') || el.type === 'file' && i !== 4) return;
+        let ok = true;
+        if (el.type === 'radio') { ok = !el.required || !!$(`[name="${el.name}"]:checked`, jf); }
+        else if (el.type === 'checkbox') { ok = !el.required || el.checked; }
+        else if (el.type === 'file') { ok = !!file; }
+        else if (el.required && !el.value.trim()) ok = false;
+        else if (el.value && el.type === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+        else if (el.value && el.type === 'url') ok = /^https?:\/\/\S+/.test(el.value.trim());
+        else if (el.value && el.hasAttribute('data-phone')) ok = phoneOk(el.value);
+        else if (el.value && el.type === 'number') { const n = +el.value; ok = n >= +el.min && n <= +el.max; }
+        if (!ok) { (el.type === 'radio' || el.type === 'checkbox' ? el.closest('.seg,.checks') : el.type === 'file' ? $('#drop') : el).classList.add('bad'); bad = bad || el; }
+      });
+      if (bad) {
+        err.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — اكتبه بصيغة 05xxxxxxxx' : bad.type === 'number' ? 'عدد الطلاب يجب أن يكون بين 12 و15' : bad.type === 'email' ? 'البريد الإلكتروني غير صحيح' : bad.type === 'url' ? 'رابط الموقع غير صحيح — انسخه من خرائط Google' : bad.type === 'file' ? 'يرجى إرفاق اتفاقية الالتزام الموقّعة' : 'يرجى تعبئة الحقول المطلوبة المعلّمة';
+        err.hidden = false; (bad.type === 'file' ? $('#drop') : bad).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); try { bad.focus({ preventScroll: true }); } catch (e) {}
+        return false;
+      }
+      err.hidden = true; return true;
+    };
+
+    const review = () => {
+      const o = collect(); const esc = t => String(t || '—').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const assoc = o.assoc === '__other' ? o.assocOther : o.assoc;
+      $('#review').innerHTML = `<b>مراجعة سريعة</b><dl>
+        <dt>الجهة</dt><dd>${esc(o.entity)} — ${esc(o.kind)}</dd><dt>الجمعية</dt><dd>${esc(assoc)}</dd>
+        <dt>الحي</dt><dd>${esc(o.hood)} (${esc(o.zone)})</dd><dt>الفترة</dt><dd>${esc(o.period)} · ${esc(o.days)}</dd>
+        <dt>المعلمون</dt><dd>${o.teachers.map(t => esc(t.name) + ' — ' + esc((t.level || '').replace(/\s*:\s*/, ': ')) + ' — ' + esc(t.students) + ' طالباً').join('<br>')}</dd></dl>`;
+    };
+
+    const go = i => {
+      cur = i; steps.forEach((s, k) => s.hidden = k !== i);
+      prog.forEach((p, k) => { p.classList.toggle('on', k === i); p.classList.toggle('done', k < i); });
+      prev.hidden = i === 0; next.hidden = i === steps.length - 1; send.hidden = i !== steps.length - 1;
+      if (i === steps.length - 1) review();
+      jf.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    };
+    next.addEventListener('click', () => { if (validStep(cur)) { save(); go(cur + 1); } });
+    prev.addEventListener('click', () => go(cur - 1));
+    prog.forEach((p, k) => p.addEventListener('click', () => { if (k < cur) go(k); }));
+    jf.addEventListener('input', e => { if (e.target.type !== 'file') { e.target.classList.remove('bad'); save(); } showIf(); });
+    jf.addEventListener('change', () => { showIf(); save(); });
+    $$('[data-phone]', jf).forEach(i => i.addEventListener('blur', () => { if (phoneOk(i.value)) i.value = '0' + normPhone(i.value).slice(3); }));
+    jf.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('[data-phone]') && phoneOk(e.target.value)) e.target.value = '0' + normPhone(e.target.value).slice(3); });
+
+    // file
+    const fin = $('[name="agreement"]', jf), drop = $('#drop'), dtxt = $('#dropTxt');
+    const setFile = f => {
+      if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { err.textContent = 'حجم الملف أكبر من 8 ميجابايت'; err.hidden = false; return; }
+      if (!/^(application\/pdf|image\/)/.test(f.type)) { err.textContent = 'يُقبل ملف PDF أو صورة فقط'; err.hidden = false; return; }
+      file = f; dtxt.textContent = '✓ ' + f.name + ' (' + Math.ceil(f.size / 1024) + ' ك.ب)'; drop.classList.add('ok'); drop.classList.remove('bad'); err.hidden = true;
+    };
+    fin.addEventListener('change', () => setFile(fin.files[0]));
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+
+    // geolocation
+    $('#geoBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      const b = $('#geoBtn'); b.disabled = true;
+      navigator.geolocation.getCurrentPosition(p => { jf.elements.map.value = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; b.disabled = false; save(); },
+        () => { b.disabled = false; err.textContent = 'تعذّر تحديد الموقع — الصق رابط خرائط Google بدلاً من ذلك'; err.hidden = false; }, { enableHighAccuracy: true, timeout: 10000 });
+    });
+
+    const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+
+    jf.addEventListener('submit', async e => {
+      e.preventDefault();
+      for (let i = 0; i < steps.length; i++) if (!validStep(i)) { go(i); validStep(i); return; }
+      if (jf.elements._hp.value) return;
+      const ep = jf.dataset.endpoint;
+      if (!ep) { err.innerHTML = 'استقبال الطلبات من الموقع قيد التفعيل. يمكنكم التقديم الآن عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false; return; }
+      const o = collect();
+      o.teachers = o.teachers.map(t => ({ ...t, phone: normPhone(t.phone) }));
+      o.gsPhone = normPhone(o.gsPhone); o.csPhone = normPhone(o.csPhone);
+      if (o.assoc === '__other') o.assoc = o.assocOther;
+      send.disabled = true; const label = send.innerHTML; send.textContent = 'جارٍ الإرسال…';
+      try {
+        o.file = { name: file.name, type: file.type, data: await toB64(file) };
+        const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'failed');
+        store.del(); jf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#jdone').hidden = false;
+        $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      } catch (x) {
+        err.innerHTML = 'تعذّر إرسال الطلب، حاولوا مرة أخرى بعد قليل أو قدّموا عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false;
+      } finally { send.disabled = false; send.innerHTML = label; }
+    });
+
+    restore(); showIf();
+  }
+
 })();
