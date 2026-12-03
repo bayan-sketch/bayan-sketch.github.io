@@ -425,5 +425,8 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 .explore .more{margin-top:auto;padding-top:1rem;display:inline-flex;align-items:center;gap:.4rem;font-family:var(--f-head);font-weight:600;color:var(--teal)}
 .explore .more svg{width:18px;height:18px;transition:transform .4s var(--ease)}
 .explore .card:hover .more svg{transform:translateX(-6px)}
+.hero-grid.solo{grid-template-columns:minmax(0,640px)}
+.hero-grid.solo .lead{max-width:44ch}
+@media (min-width:901px){.hero .m1{inset-inline-end:-4vw;width:min(56vw,700px)}}
 .contact-page{padding:clamp(48px,6vw,90px) 0;min-height:calc(100svh - 330px)}
 .portal .tabs{top:84px}
