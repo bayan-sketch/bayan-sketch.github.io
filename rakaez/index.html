@@ -376,6 +376,17 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 .cc-d small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
 .cc-x{font-size:12.5px;color:var(--soft);padding-top:10px;border-top:1px solid var(--line)}
 .cc-x span{color:var(--navy)}
+.cc{cursor:pointer}
+.cc.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(69,124,138,.25)}
+.cc-go{margin-top:12px;font-size:13px;color:var(--teal);display:flex;align-items:center;gap:6px;font-weight:500}
+.cc-go svg{transition:transform .3s}.cc:hover .cc-go svg{transform:translateX(-4px)}
+.cpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cpick button{font:inherit;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;transition:all .25s}
+.cpick button b{display:block;color:var(--navy);font-weight:500;font-size:16px}
+.cpick button small{display:block;color:var(--soft);font-size:12.5px;margin-top:3px}
+.cpick button:hover{border-color:var(--teal)}
+.cpick button.on{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px rgba(69,124,138,.15)}
+.fld.err .cpick button{border-color:var(--coral)}
 .coh-note{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 0;font-size:13px;color:var(--soft)}
 .coh-note svg{color:var(--teal)}
 @media(max-width:700px){.coh{grid-template-columns:1fr}.cc-h{flex-direction:row;justify-content:space-between;align-items:center}.coh-note{flex-wrap:wrap;text-align:center}}
@@ -926,7 +937,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       </div>
       <div class="reg rv" id="reg">
         <aside class="reg-side">
-          <h3>التسجيل في ركائز <span class="num">35</span></h3>
+          <h3>التسجيل في ركائز <span class="num" id="sideN">35</span></h3>
           <p>عن بُعد · <span class="num">16</span> ساعة تدريبية</p>
           <ol class="rsteps" id="rsteps">
             <li class="on"><span class="n num">1</span><span>الإقرار والسداد<small>اطّلع وأكّد التزامك</small></span></li>
@@ -934,20 +945,22 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
             <li><span class="n num">3</span><span>مؤهلاتك<small>الإجازة والشهادات</small></span></li>
           </ol>
           <div class="meta">
-            <div><svg class="i"><use href="#i-cal"/></svg>الأحد – الأربعاء · 18 – 21 رجب</div>
+            <div><svg class="i"><use href="#i-cal"/></svg><span id="sideD">الأحد – الأربعاء · 18 – 21 رجب</span></div>
             <div><svg class="i"><use href="#i-clock"/></svg>من 3:30 م حتى 8:30 م</div>
-            <div><svg class="i"><use href="#i-file"/></svg>الاختبار القبلي: الخميس 15 رجب</div>
+            <div><svg class="i"><use href="#i-file"/></svg><span id="sideP">الاختبار القبلي: الخميس 15 رجب</span></div>
           </div>
         </aside>
         <form class="reg-main" id="regForm" novalidate>
           <div class="rbar"><i id="rbar" style="width:33%"></i></div>
 
           <div class="rstep on" data-s="0">
-            <h4>قبل أن تبدأ</h4><p class="sub">اطّلع على تفاصيل الدفعة ثم أكّد التزامك.</p>
+            <h4>قبل أن تبدأ</h4><p class="sub">اختر الدفعة، ثم اطّلع على تفاصيلها وأكّد التزامك.</p>
+            <div class="fld" data-q="cohort"><label>الدفعة التي تريد التسجيل فيها<span class="req">*</span></label>
+              <div class="cpick" id="cpick"></div><span class="emsg">يرجى اختيار الدفعة.</span></div>
             <div class="info-box">
-              <div class="r"><svg class="i"><use href="#i-cal"/></svg><div>الأحد 18 – الأربعاء 21 رجب 1448هـ<small>الموافق 27 – 30 ديسمبر 2026م</small></div></div>
+              <div class="r"><svg class="i"><use href="#i-cal"/></svg><div id="infD">الأحد 18 – الأربعاء 21 رجب 1448هـ<small>الموافق 27 – 30 ديسمبر 2026م</small></div></div>
               <div class="r"><svg class="i"><use href="#i-clock"/></svg><div>الفترة المسائية من 3:30 م حتى 8:30 م<small>عن بُعد</small></div></div>
-              <div class="r"><svg class="i"><use href="#i-file"/></svg><div>الاختبار القبلي يوم الخميس 15 رجب 1448هـ<small>الموافق 24 ديسمبر 2026م</small></div></div>
+              <div class="r"><svg class="i"><use href="#i-file"/></svg><div id="infP">الاختبار القبلي يوم الخميس 15 رجب 1448هـ<small>الموافق 24 ديسمبر 2026م</small></div></div>
               <div class="r"><svg class="i"><use href="#i-shield"/></svg><div><button type="button" class="tlink" data-open-terms>شروط القبول والاجتياز للبرنامج</button></div></div>
             </div>
             <div class="pay">
@@ -1038,7 +1051,7 @@ courses:[[1,"",62,44],[2,"1443/04/22",30,23],[3,"1443/07/04",17,14],[4,"1444/01/
 sat:[["أداء المدرب",4.73],["أسلوب المدرب",4.67],["التوصية بالبرنامج",4.66],["الفائدة العامة",4.62],["عناصر الجذب",4.29]],
 k8:[["مخارج الحروف",22.2,25],["قواعد منهج بيان",26.3,30],["الأحكام الأساسية",22.5,25],["طلاقة القراءة",17.1,20]],
 kpis:[["K1","عدد المجتازين سنويًا",283,288,"",""],["K2","نسبة الاجتياز السنوية",70.6,80,"%",""],["K4","متوسط الرضا العام",9.02,9,"/10",""],["K5","الاستجابة لاستبيان الرضا",21,60,"%",""],["K8","إتقان طلاب المعتمدين",86.7,85,"%",""],["K6","المعتمدون الممارسون بعد 6 أشهر",null,null,"","يُقاس أول مرة في أبريل 2027"],["K7","تجديد الاعتماد قبل انتهائه",null,null,"","يُقاس أول مرة في 1448هـ"]],
-cohorts:[{n:35,live:1,st:"يُفتح التسجيل قريبًا",train:"18 – 21 رجب",g:"27 – 30 ديسمبر",exam:"24 ديسمبر"},{n:36,live:0,st:"قريبًا",train:"2 – 5 شعبان",g:"10 – 13 يناير",exam:"يُعلن لاحقًا"},{n:37,live:0,st:"قريبًا",train:"9 – 12 شعبان",g:"17 – 20 يناير",exam:"يُعلن لاحقًا"}],
+cohorts:[{n:35,live:1,st:"التسجيل مفتوح",train:"18 – 21 رجب",g:"27 – 30 ديسمبر",exam:"24 ديسمبر"},{n:36,live:1,st:"التسجيل مفتوح",train:"2 – 5 شعبان",g:"10 – 13 يناير",exam:"يُعلن لاحقًا"},{n:37,live:1,st:"التسجيل مفتوح",train:"9 – 12 شعبان",g:"17 – 20 يناير",exam:"يُعلن لاحقًا"}],
 faq:[["هل البرنامج حضوري أم عن بُعد؟","الأصل أن يُنفَّذ البرنامج عن بُعد، وتُقام بعض الدفعات حضوريًا ويُعلن عن ذلك مع موعدها."],["ماذا لو لم أجتز الاختبار النهائي؟","لك فرصتان. وبعدهما يمكنك إعادة البرنامج مع دفعة لاحقة، أو طلب اختبار برسوم 100 ريال عبر متجر غراس."],["هل تُدرَّس تحفة الأطفال في البرنامج؟","لا، يحفظها المتدرب ذاتيًا، وهي شرط للاجتياز (10 درجات ضمن الاختبار الشفوي)."],["كم مدة صلاحية الشهادة؟","سنة واحدة للاعتماد الأول، ثم 3 سنوات عند التجديد بشهادة ممارسة من الجهة المشغّلة."]],
 };
 
@@ -1120,9 +1133,9 @@ $("#kpis").innerHTML=`<div class="kr h"><span>الرمز</span><span>المؤش�
   return `<div class="kr"><span class="code">${c}</span><span class="t">${t}</span><span class="b"><span class="num">${b}${u}</span></span><span class="g"><span class="num">${g}${u}</span></span><span class="pc"><div class="pb"><i style="--w:${p}%;background:${ok?"var(--teal)":"var(--peach)"}"></i></div></span></div>`}).join("");
 
 /* ===== join ===== */
-$("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv${c.live?" on":""}" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
+$("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv${c.live?" on":""}" data-n="${c.n}" role="button" tabindex="0" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
 <div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small></div></div>
-<div class="cc-x">الاختبار القبلي: <span>${c.exam}</span></div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">3:30</span> م، و<span class="num">20</span> متدربًا لكل دفعة</span></p>`;
+<div class="cc-x">الاختبار القبلي: <span>${c.exam}</span></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">3:30</span> م، و<span class="num">20</span> متدربًا لكل دفعة</span></p>`;
 $("#faq").innerHTML=D.faq.map(([q,a])=>`<div class="qa"><button>${q}<span class="pm">${ic("i-plus")}</span></button><div class="a"><div><p>${a}</p></div></div></div>`).join("");
 $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList.contains("open");$$(".qa").forEach(x=>x.classList.remove("open"));if(!o)q.classList.add("open")});
 
@@ -1132,10 +1145,28 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   const ACTION="https://docs.google.com/forms/d/e/1FAIpQLScKeuQMpNYkPOx9wMMCEbIhghMea1Z1AU2jdPJnyFkFuMOOMg/formResponse";
   const CONSENT="entry.1115058360";
   const WA_NUMBER="966559550064";   // رقم واتساب برنامج بيان
-  const COHORT="35";
-  const REG_OPEN=false; // ← غيّرها إلى true عند فتح نموذج قوقل
+  // الدفعات المتاحة للتسجيل (يختار الزائر واحدة منها)
+  const CO={
+    "35":{d:"الأحد – الأربعاء · 18 – 21 رجب",h:"الأحد 18 – الأربعاء 21 رجب 1448هـ",g:"الموافق 27 – 30 ديسمبر 2026م",p:"الاختبار القبلي: الخميس 15 رجب",ph:"الاختبار القبلي يوم الخميس 15 رجب 1448هـ",pg:"الموافق 24 ديسمبر 2026م"},
+    "36":{d:"الأحد – الأربعاء · 2 – 5 شعبان",h:"الأحد 2 – الأربعاء 5 شعبان 1448هـ",g:"الموافق 10 – 13 يناير 2027م",p:"الاختبار القبلي: يُعلن لاحقًا",ph:"الاختبار القبلي: يُعلن موعده لاحقًا",pg:""},
+    "37":{d:"الأحد – الأربعاء · 9 – 12 شعبان",h:"الأحد 9 – الأربعاء 12 شعبان 1448هـ",g:"الموافق 17 – 20 يناير 2027م",p:"الاختبار القبلي: يُعلن لاحقًا",ph:"الاختبار القبلي: يُعلن موعده لاحقًا",pg:""}};
+  // سؤال «رقم البرنامج» في نموذج قوقل: ضع رقمه هنا بعد إضافته (مثل "123456789").
+  // إلى أن يُضاف، يُرسل رقم البرنامج في أول خانة الملاحظات حتى لا يضيع.
+  const PROG_ENTRY="";
+  let COHORT="";
+  const REG_OPEN=true; // ← false لإغلاق التسجيل وإظهار إعلان «سيُفتح قريبًا»
   if(!REG_OPEN){$("#reg").hidden=true;$("#regClosed").hidden=false;$("#regH").innerHTML='التسجيل في ركائز <span class="num">35</span>';
     const hp=$("#regH").nextElementSibling;if(hp)hp.hidden=true;$("#heroReg span").textContent="التسجيل قريبًا"}
+  $("#cpick").innerHTML=Object.keys(CO).map(n=>`<button type="button" data-n="${n}"><b>ركائز <span class="num">${n}</span></b><small>${CO[n].d.split("· ")[1]}</small></button>`).join("");
+  function pick(n,quiet){if(!CO[n])return;COHORT=n;const c=CO[n];
+    $$("#cpick button").forEach(b=>b.classList.toggle("on",b.dataset.n===n));
+    $("#sideN").textContent=n;$("#sideD").textContent=c.d;$("#sideP").textContent=c.p;
+    $("#infD").innerHTML=`${c.h}<small>${c.g}</small>`;$("#infP").innerHTML=c.ph+(c.pg?`<small>${c.pg}</small>`:"");
+    $$("#cohorts .cc").forEach(x=>x.classList.toggle("sel",x.dataset.n===n));
+    const f=$('.fld[data-q="cohort"]');f&&f.classList.remove("err");if(!quiet)save()}
+  $$("#cpick button").forEach(b=>b.onclick=()=>pick(b.dataset.n));
+  // النقر على بطاقة دفعة يختارها وينتقل إلى النموذج
+  $$("#cohorts .cc").forEach(x=>{x.onclick=()=>{pick(x.dataset.n);go(0);const r=$("#reg");r.scrollIntoView({behavior:"smooth",block:"start"})}});
   const years=[];for(let y=1430;y>=1385;y--)years.push(String(y));
   const Q={1:[
     {id:"1195533031",l:"الاسم الرباعي",t:"text",req:1,help:"كما سيظهر في الشهادة عند الاجتياز",full:1},
@@ -1193,8 +1224,8 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   $$('#regForm input[type=tel],#regForm .fld[data-id="1776718571"] .inp').forEach(i=>i.addEventListener("input",()=>{const c=toEn(i.value).replace(/\D/g,"");if(c!==i.value)i.value=c}));
   // draft (يحفظ في متصفح الزائر فقط إلى أن يُرسل)
   const KEY="rakaez35-draft-v1";
-  function save(){try{const d={c:cs.classList.contains("on")};all.forEach(q=>{d[q.id]=val(q)});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-  (function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;if(d.c){cs.classList.add("on");cs.setAttribute("aria-checked","true")}
+  function save(){try{const d={c:cs.classList.contains("on"),co:COHORT};all.forEach(q=>{d[q.id]=val(q)});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+  (function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;if(d.co)pick(d.co,1);if(d.c){cs.classList.add("on");cs.setAttribute("aria-checked","true")}
     all.forEach(q=>{const v=d[q.id],f=$(`.fld[data-id="${q.id}"]`);if(!v)return;
       if(q.t==="chips"){const k=typeof v==="object"?OTHER:v;const b=[...f.querySelectorAll(".chips button")].find(x=>x.dataset.v===k);if(b){b.classList.add("on");if(k===OTHER){const o=f.querySelector(".oth");o.hidden=false;o.value=v.other||""}}}
       else if(q.t==="select"){const s=f.querySelector("select");s.value=typeof v==="object"?OTHER:v;if(typeof v==="object"){const o=f.querySelector(".oth");o.hidden=false;o.value=v.other||""}}
@@ -1205,16 +1236,19 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   function go(n){s=n;steps.forEach((x,i)=>x.classList.toggle("on",i===s));lis.forEach((l,i)=>{l.classList.toggle("on",i===s);l.classList.toggle("done",i<s)});
     $("#rbar").style.width=((s+1)/3*100)+"%";$("#rPrev").hidden=s===0;$("#rNext").hidden=s===2;$("#rSend").hidden=s!==2;
     const top=$("#reg").getBoundingClientRect().top;if(top<0)$("#reg").scrollIntoView({behavior:"smooth"})}
-  function valid(n){if(n===0){const ok=cs.classList.contains("on");cs.classList.toggle("err",!ok);cs.parentElement.classList.toggle("err",!ok);return ok}
+  function valid(n){if(n===0){const cf=$('.fld[data-q="cohort"]');cf.classList.toggle("err",!COHORT);if(!COHORT){cf.scrollIntoView({behavior:"smooth",block:"center"});return false}
+      const ok=cs.classList.contains("on");cs.classList.toggle("err",!ok);cs.parentElement.classList.toggle("err",!ok);return ok}
     const ok=Q[n].map(check).every(Boolean);if(!ok){const e=$(".rstep.on .fld.err");e&&e.scrollIntoView({behavior:"smooth",block:"center"})}return ok}
   $("#rNext").onclick=()=>{if(valid(s))go(s+1)};
   $("#rPrev").onclick=()=>go(s-1);
   $("#rSend").onclick=async()=>{
     if(!valid(2))return;
-    for(const n of [1]){if(!valid(n)){go(n);return}}
+    for(const n of [0,1]){if(!valid(n)){go(n);return}}
     const btn=$("#rSend");btn.classList.add("busy");btn.disabled=true;$("#rerr").style.display="none";
     const fd=new URLSearchParams();fd.append(CONSENT,"نعم");
     all.forEach(q=>{const v=val(q)||q.blank||"";if(!v)return;if(typeof v==="object"){fd.append("entry."+q.id,"__other_option__");fd.append("entry."+q.id+".other_option_response",v.other)}else fd.append("entry."+q.id,v)});
+    if(PROG_ENTRY)fd.append("entry."+PROG_ENTRY,COHORT);
+    else{const k="entry.729993446",old=fd.get(k);fd.set(k,`رقم البرنامج: ${COHORT}`+(old?` — ${old}`:""))}
     fd.append("fvv","1");fd.append("pageHistory","0,1,2");
     try{
       await fetch(ACTION,{method:"POST",mode:"no-cors",body:fd});
