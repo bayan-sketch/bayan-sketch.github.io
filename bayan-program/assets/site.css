@@ -593,6 +593,9 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 @media (max-width:1060px){.nav .links{background:linear-gradient(160deg,#fff,#f4f7fb);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 18px 40px -16px rgba(15,30,60,.4)}}
 @media (prefers-reduced-transparency:reduce){.lg{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .pc[hidden],#pempty[hidden],#pmore[hidden]{display:none!important}
+.pc small{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;line-height:1.9;overflow:visible;margin-top:.15rem}
+.pc small i{margin:0;line-height:1.7}
+.pc .pt,.pc b{overflow:visible}
 /* strip 8 */
 .strip .inner{grid-template-columns:repeat(8,1fr)}
 .strip .c.hl{background:var(--navy)}.strip .c.hl b{color:var(--terra)}.strip .c.hl span{color:rgba(255,255,255,.8)}.strip .c.hl b span{display:inline;margin:0;font:inherit;color:#fff;letter-spacing:inherit}
