@@ -121,7 +121,7 @@
 
     <h3 class="sub-h rv">شروط الانضمام <small style="font-size:.6em;color:var(--muted);font-weight:600">للجهات المشاركة سابقاً</small></h3>
     <div class="grid g4">
-      <article class="card rv"><span class="dia"><svg class="ico"><use href="#i-cert"/></svg></span><h3>شهادة ركائز</h3><p>حصول المعلم/ـة على شهادة اجتياز البرنامج التدريبي «ركائز».</p></article>
+      <article class="card rv"><span class="dia"><svg class="ico"><use href="#i-cert"/></svg></span><h3>شهادة ركائز</h3><p>حصول المعلم على شهادة اجتياز البرنامج التدريبي «ركائز».</p></article>
       <article class="card rv" style="--i:1"><span class="dia teal"><svg class="ico"><use href="#i-users"/></svg></span><h3>من 12 إلى 15 طالباً</h3><p>الحد الأدنى للفصل الواحد 12 طالباً، والحد الأعلى 15 طالباً.</p></article>
       <article class="card rv" style="--i:2"><span class="dia terra"><svg class="ico"><use href="#i-file"/></svg></span><h3>اتفاقية الالتزام</h3><p>ستجدونها في نموذج الطلب أدناه: حمّلوها، ووقّعوها لكل معلم، ثم ارفعوها مع الطلب.</p></article>
       <article class="card rv" style="--i:3"><span class="dia brick"><svg class="ico"><use href="#i-clock"/></svg></span><h3>انتظام الحلقة</h3><p>4 إلى 5 أيام أسبوعياً، بمعدل ساعة ونصف في اليوم، طوال الفصل الدراسي وفق تقويم الخطة الدراسية المعتمدة من إدارة البرنامج.</p></article>
@@ -173,10 +173,10 @@
           </div></div>
         <label class="f"><span>اسم الجهة <em>*</em></span><input name="entity" required></label>
         <label class="f"><span>الحي <em>*</em></span><input name="hood" required></label>
-        <label class="f"><span>اسم المسؤول/ـة <em>*</em></span><input name="name" required autocomplete="name"></label>
+        <label class="f"><span>اسم المسؤول <em>*</em></span><input name="name" required autocomplete="name"></label>
         <label class="f"><span>رقم الجوال <em>*</em></span><input name="phone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone autocomplete="tel"></label>
-        <div class="f full"><span>المعلمون/ـات المرشحون لبرنامج «ركائز» <em>*</em></span>
-          <p class="hint" style="margin:0">أسماء المعلمين/ـات المرشحين للتدريب في «ركائز». <b style="color:var(--terra)">يُفضّل ترشيح أكثر من معلمين احتياطاً.</b></p>
+        <div class="f full"><span>المعلمون المرشحون لبرنامج «ركائز» <em>*</em></span>
+          <p class="hint" style="margin:0">أسماء المعلمين المرشحين للتدريب في «ركائز». <b style="color:var(--terra)">يُفضّل ترشيح أكثر من معلمين احتياطاً.</b></p>
           <div id="qTeachers" class="qcands"></div>
           <button type="button" class="btn sm ghost" id="qAddT" style="align-self:flex-start"><svg class="ico"><use href="#i-users"/></svg>أضف مرشحاً آخر</button>
           <template id="qtTpl"><div class="qcand"><span class="qn">1</span><input data-q="n" placeholder="الاسم الرباعي" aria-label="اسم المرشح"><input data-q="p" type="tel" inputmode="tel" dir="ltr" placeholder="الجوال (اختياري)" data-phone aria-label="جوال المرشح"><button type="button" class="qdel" aria-label="حذف">×</button></div></template>
@@ -219,10 +219,10 @@
       <fieldset class="jstep" data-step="2" hidden>
         <legend>المسؤولون عن البرنامج في الجهة</legend>
         <div class="fgrid">
-          <label class="f"><span>اسم المشرف/ـة العام للجهة (رباعي) <em>*</em></span><input name="gsName" required></label>
-          <label class="f"><span>جوال المشرف/ـة العام <em>*</em></span><input name="gsPhone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone></label>
-          <label class="f"><span>اسم المشرف/ـة المتابع/ـة لفصل بيـان (رباعي) <em>*</em></span><input name="csName" required></label>
-          <label class="f"><span>جوال المشرف/ـة المتابع/ـة <em>*</em></span><input name="csPhone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone></label>
+          <label class="f"><span>اسم المشرف العام للجهة (رباعي) <em>*</em></span><input name="gsName" required></label>
+          <label class="f"><span>جوال المشرف العام <em>*</em></span><input name="gsPhone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone></label>
+          <label class="f"><span>اسم المشرف المتابع لفصل بيـان (رباعي) <em>*</em></span><input name="csName" required></label>
+          <label class="f"><span>جوال المشرف المتابع <em>*</em></span><input name="csPhone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone></label>
         </div>
       </fieldset>
 
@@ -238,12 +238,12 @@
 
       <fieldset class="jstep" data-step="4" hidden>
         <legend>المعلمون المرشحون</legend>
-        <p class="hint" style="margin-top:-.4rem">يُشترط أن يكون المعلم/ـة حاصلاً على شهادة اجتياز «ركائز». تُعبّأ اتفاقية التزام مستقلة لكل معلم.</p>
+        <p class="hint" style="margin-top:-.4rem">يُشترط أن يكون المعلم حاصلاً على شهادة اجتياز «ركائز». تُعبّأ اتفاقية التزام مستقلة لكل معلم.</p>
         <div id="teachers"></div>
         <button type="button" class="btn sm ghost" id="addTeacher"><svg class="ico"><use href="#i-users"/></svg>أضف معلماً آخر</button>
         <template id="tTpl">
           <div class="tcard">
-            <div class="thead"><b>المعلم/ـة <span class="tn"></span></b><button type="button" class="tdel" aria-label="حذف هذا المعلم">حذف</button></div>
+            <div class="thead"><b>المعلم <span class="tn"></span></b><button type="button" class="tdel" aria-label="حذف هذا المعلم">حذف</button></div>
             <div class="fgrid">
               <label class="f"><span>الاسم الرباعي <em>*</em></span><input data-k="name" required></label>
               <label class="f"><span>رقم الجوال <em>*</em></span><input data-k="phone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone></label>
@@ -262,8 +262,8 @@
         <label class="drop" id="drop"><input type="file" name="agreement" accept=".pdf,image/*" required><svg class="ico"><use href="#i-folder"/></svg><span id="dropTxt">اسحب الملف هنا أو اضغط للاختيار</span></label>
         <div class="f full" style="margin-top:1rem"><span>اشتراطات الانضمام <em>*</em></span>
           <div class="checks">
-            <label><input type="checkbox" name="cond" value="المعلم حاصل على شهادة اجتياز من دورة برنامج بيـان ( دورة ركائز )" required>المعلم/ـة حاصل على شهادة اجتياز «ركائز»</label>
-            <label><input type="checkbox" name="cond" value="تم قراءة *التنويه* كاملاً والذي تم ذكره في مقدمة الصفحة" required><span>اطّلعت على <a href="#join-why">شروط الانضمام</a> وألتزم بها: شهادة «ركائز» للمعلم/ـة، ومن 12 إلى 15 طالباً في الفصل، وتوقيع اتفاقية الالتزام، وانتظام الحلقة 4–5 أيام أسبوعياً بمعدل ساعة ونصف يومياً طوال الفصل الدراسي وفق تقويم الخطة الدراسية المعتمدة من إدارة البرنامج.</span></label>
+            <label><input type="checkbox" name="cond" value="المعلم حاصل على شهادة اجتياز من دورة برنامج بيـان ( دورة ركائز )" required>المعلم حاصل على شهادة اجتياز «ركائز»</label>
+            <label><input type="checkbox" name="cond" value="تم قراءة *التنويه* كاملاً والذي تم ذكره في مقدمة الصفحة" required><span>اطّلعت على <a href="#join-why">شروط الانضمام</a> وألتزم بها: شهادة «ركائز» للمعلم، ومن 12 إلى 15 طالباً في الفصل، وتوقيع اتفاقية الالتزام، وانتظام الحلقة 4–5 أيام أسبوعياً بمعدل ساعة ونصف يومياً طوال الفصل الدراسي وفق تقويم الخطة الدراسية المعتمدة من إدارة البرنامج.</span></label>
             <label><input type="checkbox" name="cond" value="تم توقيع اتفاقية الإلتزام وإرفاقها" required>تم توقيع اتفاقية الالتزام وإرفاقها</label>
           </div></div>
         <label class="f full" style="margin-top:1rem"><span>ملاحظات</span><textarea name="notes" rows="3"></textarea></label>
