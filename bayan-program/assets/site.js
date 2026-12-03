@@ -286,10 +286,10 @@
     const renum = () => { const cs = $$('.tcard', tWrap); cs.forEach((c, i) => { $('.tn', c).textContent = i + 1; $('.tdel', c).hidden = cs.length === 1; }); addT.hidden = cs.length >= MAXT; };
     addT.addEventListener('click', () => { addTeacher(); save(); });
 
-    const showIf = () => {
-      $$('[data-show]', jf).forEach(el => {
+    const showIf = (form = jf) => {
+      $$('[data-show]', form).forEach(el => {
         const [k, op, v] = el.dataset.show.match(/^(\w+)(!=|=)(.*)$/).slice(1);
-        const f = jf.elements[k]; const val = f ? (f.value || '') : '';
+        const f = form.elements[k]; const val = f ? (f.value || '') : '';
         const on = op === '=' ? val === v : (val !== '' && val !== v);
         el.hidden = !on; $$('input,select,textarea', el).forEach(i => i.disabled = !on);
       });
@@ -411,6 +411,58 @@
     });
 
     restore(); showIf();
+
+    /* tracks: old (full form) / new (quick form) */
+    const qf = $('#quickForm'), qerr = $('#qerr'), qsend = $('#qsend'), tbtn = $$('.track'), TKEY = 'bayan-join-track', QKEY = 'bayan-join-quick-v1';
+    const setTrack = (t, scroll) => {
+      tbtn.forEach(b => { const on = b.dataset.track === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      jf.hidden = t !== 'old'; qf.hidden = t !== 'new'; $('#jdone').hidden = true;
+      try { localStorage.setItem(TKEY, t); } catch (e) {}
+      if (scroll) (t === 'old' ? jf : qf).scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    };
+    tbtn.forEach(b => b.addEventListener('click', () => setTrack(b.dataset.track, true)));
+    $$('[data-track-link]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setTrack(a.dataset.trackLink, true); }));
+    let t0 = null; try { t0 = localStorage.getItem(TKEY); } catch (e) {}
+    if (/[?&]track=(old|new)/.test(location.search)) t0 = RegExp.$1;
+    if (t0 === 'old' || t0 === 'new') setTrack(t0, false);
+
+    const qsave = () => { try { const o = {}; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = v; }); localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) {} };
+    try { const d = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (d) Object.entries(d).forEach(([k, v]) => { const el = qf.elements[k]; if (!el) return; if (el.length && el[0] && el[0].type === 'radio') $$(`[name="${k}"]`, qf).forEach(r => r.checked = r.value === v); else el.value = v; }); } catch (e) {}
+    showIf(qf);
+    qf.addEventListener('input', e => { e.target.classList.remove('bad'); showIf(qf); qsave(); });
+    qf.addEventListener('change', e => { const g = e.target.closest && e.target.closest('.seg'); if (g) g.classList.remove('bad'); showIf(qf); qsave(); });
+    $$('[data-phone]', qf).forEach(i => i.addEventListener('blur', () => { if (phoneOk(i.value)) i.value = '0' + normPhone(i.value).slice(3); }));
+
+    qf.addEventListener('submit', async e => {
+      e.preventDefault();
+      let bad = null;
+      $$('input,select,textarea', qf).forEach(el => {
+        el.classList.remove('bad'); if (el.disabled || el.closest('[hidden]') || el.name === '_hp') return;
+        let ok = true;
+        if (el.type === 'radio') ok = !el.required || !!$(`[name="${el.name}"]:checked`, qf);
+        else if (el.required && !el.value.trim()) ok = false;
+        else if (el.value && el.hasAttribute('data-phone')) ok = phoneOk(el.value);
+        if (!ok) { (el.type === 'radio' ? el.closest('.seg') : el).classList.add('bad'); bad = bad || el; }
+      });
+      if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — اكتبه بصيغة 05xxxxxxxx' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+      qerr.hidden = true;
+      if (qf.elements._hp.value) return;
+      const ep = jf.dataset.endpoint;
+      if (!ep) { qerr.innerHTML = 'استقبال التسجيلات من الموقع قيد التفعيل. تواصلوا معنا الآن عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false; return; }
+      const o = { track: 'new' }; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = String(v).trim(); });
+      if (o.assoc === '__other') o.assoc = o.assocOther; delete o.assocOther;
+      o.phone = normPhone(o.phone);
+      qsend.disabled = true; const label = qsend.innerHTML; qsend.textContent = 'جارٍ الإرسال…';
+      try {
+        const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) }); const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'failed');
+        try { localStorage.removeItem(QKEY); } catch (x) {}
+        qf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#doneMsg').firstChild.textContent = 'سيتواصل معكم فريق بيـان قريباً لتعريفكم بالبرنامج وخطوات البدء. للاستفسار: ';
+        $('#jdone').hidden = false; $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      } catch (x) {
+        qerr.innerHTML = 'تعذّر الإرسال، حاولوا مرة أخرى بعد قليل أو تواصلوا عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false;
+      } finally { qsend.disabled = false; qsend.innerHTML = label; }
+    });
   }
 
 })();
