@@ -426,8 +426,15 @@
     if (/[?&]track=(old|new)/.test(location.search)) t0 = RegExp.$1;
     if (t0 === 'old' || t0 === 'new') setTrack(t0, false);
 
-    const qsave = () => { try { const o = {}; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = v; }); localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) {} };
-    try { const d = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (d) Object.entries(d).forEach(([k, v]) => { const el = qf.elements[k]; if (!el) return; if (el.length && el[0] && el[0].type === 'radio') $$(`[name="${k}"]`, qf).forEach(r => r.checked = r.value === v); else el.value = v; }); } catch (e) {}
+    const qWrap = $('#qTeachers'), qTpl = $('#qtTpl'), qAdd = $('#qAddT'), QMAX = 6;
+    const cands = () => $$('.qcand', qWrap).map(r => ({ name: $('[data-q=n]', r).value.trim(), phone: $('[data-q=p]', r).value.trim() }));
+    const qRenum = () => { const rs = $$('.qcand', qWrap); rs.forEach((r, i) => { $('.qn', r).textContent = i + 1; $('[data-q=n]', r).required = i === 0; $('.qdel', r).hidden = rs.length <= 1; }); qAdd.hidden = rs.length >= QMAX; };
+    const qAddRow = d => { if ($$('.qcand', qWrap).length >= QMAX) return; const n = qTpl.content.firstElementChild.cloneNode(true); qWrap.appendChild(n); if (d) { $('[data-q=n]', n).value = d.name || ''; $('[data-q=p]', n).value = d.phone || ''; } $('.qdel', n).addEventListener('click', () => { n.remove(); qRenum(); qsave(); }); $('[data-q=p]', n).addEventListener('blur', e => { if (phoneOk(e.target.value)) e.target.value = '0' + normPhone(e.target.value).slice(3); }); qRenum(); };
+    qAdd.addEventListener('click', () => { qAddRow(); qsave(); $$('.qcand [data-q=n]', qWrap).pop().focus(); });
+    const qsave = () => { try { const o = {}; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = v; }); o.cands = cands(); localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) {} };
+    let qd = null; try { qd = JSON.parse(localStorage.getItem(QKEY) || 'null'); } catch (e) {}
+    ((qd && qd.cands && qd.cands.length) ? qd.cands : [null, null]).forEach(c => qAddRow(c));
+    try { const d = qd; if (d) Object.entries(d).forEach(([k, v]) => { if (k === 'cands') return; const el = qf.elements[k]; if (!el) return; if (el.length && el[0] && el[0].type === 'radio') $$(`[name="${k}"]`, qf).forEach(r => r.checked = r.value === v); else el.value = v; }); } catch (e) {}
     showIf(qf);
     qf.addEventListener('input', e => { e.target.classList.remove('bad'); showIf(qf); qsave(); });
     qf.addEventListener('change', e => { const g = e.target.closest && e.target.closest('.seg'); if (g) g.classList.remove('bad'); showIf(qf); qsave(); });
@@ -437,7 +444,7 @@
       e.preventDefault();
       let bad = null;
       $$('input,select,textarea', qf).forEach(el => {
-        el.classList.remove('bad'); if (el.disabled || el.closest('[hidden]') || el.name === '_hp') return;
+        el.classList.remove('bad'); if (el.disabled || el.closest('[hidden]') || el.name === '_hp' || el.closest('template')) return;
         let ok = true;
         if (el.type === 'radio') ok = !el.required || !!$(`[name="${el.name}"]:checked`, qf);
         else if (el.required && !el.value.trim()) ok = false;
@@ -451,6 +458,7 @@
       if (!ep) { qerr.innerHTML = 'استقبال التسجيلات من الموقع قيد التفعيل. تواصلوا معنا الآن عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false; return; }
       const o = { track: 'new' }; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = String(v).trim(); });
       if (o.assoc === '__other') o.assoc = o.assocOther; delete o.assocOther;
+      o.teachers = cands().filter(c => c.name).map(c => ({ name: c.name, phone: c.phone ? normPhone(c.phone) : '' }));
       o.phone = normPhone(o.phone);
       qsend.disabled = true; const label = qsend.innerHTML; qsend.textContent = 'جارٍ الإرسال…';
       try {
