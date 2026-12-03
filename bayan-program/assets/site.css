@@ -439,7 +439,7 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 .hero-grid.solo .lead{max-width:44ch}
 @media (min-width:901px){.hero .m1{inset-inline-end:-4vw;width:min(56vw,700px)}}
 .contact-page{padding:clamp(48px,6vw,90px) 0;min-height:calc(100svh - 330px)}
-.portal .tabs{top:84px}
+.portal .tabs,.tabs{position:relative;top:auto}
 
 /* map */
 .mapbox{position:relative;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-2);background:#e9eef2}
