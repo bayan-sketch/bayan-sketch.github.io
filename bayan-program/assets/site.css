@@ -570,7 +570,7 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 @media (max-width:560px){.qcand{grid-template-columns:28px 1fr 32px}.qcand [data-q=p]{grid-column:2}}
 /* strip 8 */
 .strip .inner{grid-template-columns:repeat(8,1fr)}
-.strip .c.hl{background:var(--navy)}.strip .c.hl b{color:var(--terra)}.strip .c.hl span{color:rgba(255,255,255,.8)}
+.strip .c.hl{background:var(--navy)}.strip .c.hl b{color:var(--terra)}.strip .c.hl span{color:rgba(255,255,255,.8)}.strip .c.hl b span{display:inline;margin:0;font:inherit;color:#fff;letter-spacing:inherit}
 @media (max-width:980px){.strip .inner{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:520px){.strip .inner{grid-template-columns:repeat(2,1fr)}.strip .c:last-child{grid-column:auto}}
 /* partners directory */
