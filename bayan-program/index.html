@@ -13,10 +13,9 @@
 <meta property="og:image" content="assets/book-1.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4C60 22 78 40 96 50C78 60 60 78 50 96C40 78 22 60 4 50C22 40 40 22 50 4Z' fill='%231E355E'/%3E%3Cpath d='M50 30C55 39 61 45 70 50C61 55 55 61 50 70C45 61 39 55 30 50C39 45 45 39 50 30Z' fill='%23D2896E'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/DINNextArabic-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"DIN Next Arabic";src:url("assets/fonts/DINNextArabic-Medium.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --navy:#1E355E; --navy-2:#162845; --teal:#427584; --teal-soft:#E6EFF1;
   --terra:#D2896E; --terra-soft:#F8EAE4; --brick:#BA4B3E; --brick-soft:#F6E3E0;
@@ -26,8 +25,8 @@
   --shadow-2:0 2px 4px rgba(22,40,69,.05),0 12px 28px rgba(22,40,69,.10),0 32px 64px -24px rgba(22,40,69,.18);
   --ease:cubic-bezier(.16,1,.3,1);
   --r-lg:22px; --r-md:16px; --r-sm:12px;
-  --f-head:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
-  --f-body:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-head:"DIN Next Arabic",system-ui,sans-serif;
+  --f-body:"DIN Next Arabic",system-ui,sans-serif;
   --wrap:min(1200px, 100% - 2.5rem);
 }
 *,*::before,*::after{box-sizing:border-box}
