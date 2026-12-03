@@ -488,4 +488,10 @@
     });
   })();
 
+  /* enable refraction only where backdrop-filter:url() renders (Chromium) */
+  try {
+    const ua = navigator.userAgent;
+    if (/Chrome\//.test(ua) && !/Firefox|FxiOS|CriOS/.test(ua) && !/iPhone|iPad/.test(ua) && !matchMedia('(prefers-reduced-transparency: reduce)').matches) document.documentElement.classList.add('lg-refract');
+  } catch (e) {}
+
 })();
