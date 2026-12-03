@@ -155,7 +155,7 @@
     openModal(`<span class="dia terra" style="--s:64px"><svg class="ico"><use href="#i-head"/></svg></span>
       <h3 id="mTitle">تسجيل تهجي سورة ${SURAS[i]}</h3>
       <p>${i === 0 ? 'سورة الفاتحة' : 'من سور جزء عمّ'} — رقم السورة في المصحف: ${SURA_NO[i]}. لكل سورة من السور الـ 38 تسجيل تهجٍّ مستقل محفوظ في مجلد التهجي على Google Drive.</p>
-      <div class="acts"><a class="btn terra" href="https://drive.google.com/drive/folders/1_q4KVPBtTyzGSUFzHEEoYG_1rLvush53?usp=sharing" ${EXT}><svg class="ico"><use href="#i-folder"/></svg>افتح مجلد التهجي</a><button class="btn ghost" type="button" data-close>إغلاق</button></div>`);
+      <div class="acts"><a class="btn terra" href="https://drive.google.com/drive/folders/1_q4KVPBtTyzGSUFzHEEoYG_1rLvush53?usp=sharing" ${EXT}><svg class="ico"><use href="#i-folder"/></svg>مجلد التهجي</a><button class="btn ghost" type="button" data-close>إغلاق</button></div>`);
   });
   }
 
@@ -333,7 +333,7 @@
         if (!ok) { (el.type === 'radio' || el.type === 'checkbox' ? el.closest('.seg,.checks') : el.type === 'file' ? $('#drop') : el).classList.add('bad'); bad = bad || el; }
       });
       if (bad) {
-        err.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — اكتبه بصيغة 05xxxxxxxx' : bad.type === 'number' ? 'عدد الطلاب يجب أن يكون بين 12 و15' : bad.type === 'email' ? 'البريد الإلكتروني غير صحيح' : bad.type === 'url' ? 'رابط الموقع غير صحيح — انسخه من خرائط Google' : bad.type === 'file' ? 'يرجى إرفاق اتفاقية الالتزام الموقّعة' : 'يرجى تعبئة الحقول المطلوبة المعلّمة';
+        err.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : bad.type === 'number' ? 'عدد الطلاب يجب أن يكون بين 12 و15' : bad.type === 'email' ? 'البريد الإلكتروني غير صحيح' : bad.type === 'url' ? 'رابط الموقع غير صحيح — يُنسخ من خرائط Google' : bad.type === 'file' ? 'يرجى إرفاق اتفاقية الالتزام الموقّعة' : 'يرجى تعبئة الحقول المطلوبة المعلّمة';
         err.hidden = false; (bad.type === 'file' ? $('#drop') : bad).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); try { bad.focus({ preventScroll: true }); } catch (e) {}
         return false;
       }
@@ -382,7 +382,7 @@
       if (!navigator.geolocation) return;
       const b = $('#geoBtn'); b.disabled = true;
       navigator.geolocation.getCurrentPosition(p => { jf.elements.map.value = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; b.disabled = false; save(); },
-        () => { b.disabled = false; err.textContent = 'تعذّر تحديد الموقع — الصق رابط خرائط Google بدلاً من ذلك'; err.hidden = false; }, { enableHighAccuracy: true, timeout: 10000 });
+        () => { b.disabled = false; err.textContent = 'تعذّر تحديد الموقع — يمكن لصق رابط خرائط Google بدلاً من ذلك'; err.hidden = false; }, { enableHighAccuracy: true, timeout: 10000 });
     });
 
     const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
@@ -406,7 +406,7 @@
         store.del(); jf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#jdone').hidden = false;
         $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       } catch (x) {
-        err.innerHTML = 'تعذّر إرسال الطلب، حاولوا مرة أخرى بعد قليل أو قدّموا عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false;
+        err.innerHTML = 'تعذّر إرسال الطلب، يمكن المحاولة بعد قليل أو التقديم عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false;
       } finally { send.disabled = false; send.innerHTML = label; }
     });
 
@@ -451,11 +451,11 @@
         else if (el.value && el.hasAttribute('data-phone')) ok = phoneOk(el.value);
         if (!ok) { (el.type === 'radio' ? el.closest('.seg') : el).classList.add('bad'); bad = bad || el; }
       });
-      if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — اكتبه بصيغة 05xxxxxxxx' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
       qerr.hidden = true;
       if (qf.elements._hp.value) return;
       const ep = jf.dataset.endpoint;
-      if (!ep) { qerr.innerHTML = 'استقبال التسجيلات من الموقع قيد التفعيل. تواصلوا معنا الآن عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false; return; }
+      if (!ep) { qerr.innerHTML = 'استقبال التسجيلات من الموقع قيد التفعيل. التواصل متاح الآن عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false; return; }
       const o = { track: 'new' }; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = String(v).trim(); });
       if (o.assoc === '__other') o.assoc = o.assocOther; delete o.assocOther;
       o.teachers = cands().filter(c => c.name).map(c => ({ name: c.name, phone: c.phone ? normPhone(c.phone) : '' }));
@@ -468,7 +468,7 @@
         qf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#doneMsg').firstChild.textContent = 'سيتواصل معكم فريق بيـان قريباً لتعريفكم بالبرنامج وخطوات البدء. للاستفسار: ';
         $('#jdone').hidden = false; $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       } catch (x) {
-        qerr.innerHTML = 'تعذّر الإرسال، حاولوا مرة أخرى بعد قليل أو تواصلوا عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false;
+        qerr.innerHTML = 'تعذّر الإرسال، يمكن المحاولة بعد قليل أو التواصل عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false;
       } finally { qsend.disabled = false; qsend.innerHTML = label; }
     });
   }
