@@ -162,8 +162,8 @@ html.menu-lock #flyLogo{z-index:59}
 .pts b{font-weight:500;font-size:28px;color:var(--navy);line-height:1}
 
 /* steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
-.steps .track{position:absolute;top:31px;right:12.5%;left:12.5%;height:2px;background:var(--line);overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:relative}
+.steps .track{position:absolute;top:31px;right:10%;left:10%;height:2px;background:var(--line);overflow:hidden}
 .steps .track i{position:absolute;inset:0;background:var(--teal);opacity:.45;transform:scaleX(0);transform-origin:right;transition:transform 1.6s var(--ease) .3s}
 .steps.in .track i{transform:scaleX(1)}
 .step{text-align:center;position:relative}
@@ -575,7 +575,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 #v-home .pillars .ico{width:48px;height:48px;font-size:22px;border-radius:14px;margin:0;grid-row:span 2}
 #v-home .pillars h3{font-size:19px;margin:2px 0 4px}
 #v-home .pillars p{font-size:14.5px;line-height:1.8}
-#v-home .steps{max-width:960px;margin:0 auto}
+#v-home .steps{max-width:1120px;margin:0 auto}
 #v-home .step .bub{width:54px;height:54px;font-size:22px;margin-bottom:14px}
 #v-home .steps .track{top:26px}
 #v-home .step h3{font-size:17px;margin:0 0 4px}
@@ -608,7 +608,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
   .statbar .in-box,.kp{grid-template-columns:repeat(2,1fr)}
   .sb:nth-child(3)::before{display:none}
   .c3,.c4,.days,.units,.board{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-template-columns:repeat(2,1fr);row-gap:44px}.steps .track{display:none}
+  .steps{grid-template-columns:repeat(2,1fr);row-gap:44px}.steps .track{display:none}.steps .step:last-child{grid-column:1/-1;max-width:340px;margin:0 auto}
   .spot,.join-grid,.score,.reg,.terms{grid-template-columns:1fr}
   .reg-side{padding:32px 28px}.rsteps{grid-template-columns:repeat(3,1fr);margin-top:20px}.rsteps li{flex-direction:column;text-align:center;gap:6px;padding:10px 4px;font-size:13px}.rsteps li small,.reg-side .meta{display:none}
   .exams{grid-template-columns:1fr 1fr}.chances{grid-template-columns:1fr}.chances>div+div{border-right:0;border-top:1px solid var(--line)}
@@ -744,10 +744,11 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       <div class="head c rv"><div class="eyb"><svg class="i"><use href="#i-flag"/></svg>رحلة المتدرب</div><h2>من التسجيل إلى الشهادة</h2></div>
       <div class="steps rv" id="homeSteps">
         <div class="track"><i></i></div>
-        <div class="step"><div class="bub"><svg class="i"><use href="#i-pen"/></svg></div><div class="k">الخطوة 1</div><h3>سجّل</h3><p>عبّئ نموذج التسجيل وسدّد رسوم البرنامج عبر متجر غراس.</p></div>
-        <div class="step"><div class="bub"><svg class="i"><use href="#i-monitor"/></svg></div><div class="k">الخطوة 2</div><h3>تدرّب</h3><p>أربعة أيام بمعدل أربع ساعات يوميًا، مع مهمة أدائية قصيرة.</p></div>
-        <div class="step"><div class="bub"><svg class="i"><use href="#i-file"/></svg></div><div class="k">الخطوة 3</div><h3>اختبر</h3><p>اختبار قبلي بعد التسجيل وقبل التدريب، ثم اختبار تحريري وشفوي بعد التدريب.</p></div>
-        <div class="step"><div class="bub"><svg class="i"><use href="#i-award"/></svg></div><div class="k">الخطوة 4</div><h3>استلم شهادتك</h3><p>ستصلك شهادة ركائز المعتمدة برقم اعتماد خلال أسبوع بعد اجتياز وسداد رسوم البرنامج.</p></div>
+        <div class="step"><div class="bub"><svg class="i"><use href="#i-pen"/></svg></div><div class="k">الخطوة 1</div><h3>التسجيل</h3><p>عبّئ نموذج التسجيل وسدّد رسوم البرنامج عبر متجر غراس.</p></div>
+        <div class="step"><div class="bub"><svg class="i"><use href="#i-target"/></svg></div><div class="k">الخطوة 2</div><h3>الاختبار القبلي</h3><p>اختبار في التجويد بعد التسجيل وقبل بدء التدريب.</p></div>
+        <div class="step"><div class="bub"><svg class="i"><use href="#i-monitor"/></svg></div><div class="k">الخطوة 3</div><h3>التدريب</h3><p>أربعة أيام بمعدل أربع ساعات يوميًا، مع مهمة أدائية قصيرة.</p></div>
+        <div class="step"><div class="bub"><svg class="i"><use href="#i-file"/></svg></div><div class="k">الخطوة 4</div><h3>الاختبار النهائي</h3><p>اختبار تحريري وشفوي بعد انتهاء التدريب.</p></div>
+        <div class="step"><div class="bub"><svg class="i"><use href="#i-award"/></svg></div><div class="k">الخطوة 5</div><h3>استلام الشهادة حين الاجتياز</h3><p>ستصلك شهادة ركائز المعتمدة برقم اعتماد خلال أسبوع بعد الاجتياز وسداد رسوم البرنامج.</p></div>
       </div>
     </div>
   </div>
