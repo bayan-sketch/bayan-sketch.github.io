@@ -423,7 +423,9 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 .exam.pre .exam-h{background:var(--sand)}
 .exam.wr .exam-h{background:var(--teal-l)}
 .exam.or .exam-h{background:var(--navy-l)}
-.chances{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.sep-t{display:flex;align-items:center;gap:16px;margin:48px 0 22px;color:var(--teal);font-size:14.5px;font-weight:500}
+.sep-t::before,.sep-t::after{content:"";flex:1;height:1.5px;background:linear-gradient(to left,transparent,rgba(69,124,138,.35) 25%,rgba(69,124,138,.35) 75%,transparent)}
+.chances{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .chances>div{display:flex;gap:14px;align-items:center;padding:22px 26px}
 .chances>div+div{border-right:1px solid var(--line)}
 .chances .ico{width:44px;height:44px;font-size:20px;border-radius:12px;margin:0}
@@ -777,6 +779,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
         <div class="exam or rv" style="--d:2"><div class="exam-h"><div class="ico n"><svg class="i"><use href="#i-mic"/></svg></div><h3>الاختبار الشفوي</h3><div class="when"><svg class="i"><use href="#i-users"/></svg>مقابلة فردية مع المقيّم</div></div>
           <div class="exam-b"><div class="pr"><span>التهجي</span></div><div class="pr"><span>شرح سير قاعدة</span></div><div class="pr"><span>تحديد مستوى طالب</span></div><div class="pr"><span>تحفة الأطفال</span></div></div></div>
       </div>
+      <div class="sep-t rv"><span>مواعيد الاختبار النهائي وشروطه</span></div>
       <div class="chances rv">
         <div><span class="ico t"><svg class="i"><use href="#i-flag"/></svg></span><div><small>الفرصة الأولى</small><b>بداية الأسبوع التالي للبرنامج</b></div></div>
         <div><span class="ico p"><svg class="i"><use href="#i-refresh"/></svg></span><div><small>الفرصة الثانية</small><b>بعد أسبوع من الفرصة الأولى</b></div></div>
