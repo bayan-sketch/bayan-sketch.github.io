@@ -635,7 +635,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
   .count div{min-width:0;flex:1;padding:12px 8px}
   .people{grid-template-columns:repeat(2,1fr)}
   .fgrid{grid-template-columns:1fr}.reg-main{padding:28px 20px}
-  .cd{padding:6px 14px 4px;width:100%}.cd-row{flex-direction:column;gap:9px;padding:11px 0}.cd-l{min-width:0;justify-content:center}.cd-t{text-align:center;align-items:center;flex-direction:row;gap:8px;flex-wrap:wrap;justify-content:center}.cd-u>div{min-width:50px}.cd-u b{font-size:19px}.tcard{padding:24px 20px}.modal .box{padding:20px 16px}
+  .cd{padding:6px 14px 4px;width:100%}.cd-row{gap:12px;padding:11px 0}.cd-l{min-width:0}.cd-t b{font-size:14px}.cd-t small{font-size:11.5px}.cd-u>div{min-width:50px}.cd-u b{font-size:19px}.tcard{padding:24px 20px}.modal .box{padding:20px 16px}
   .kr{grid-template-columns:44px 1fr 70px;padding:16px 18px;gap:12px}.kr .g{display:none}
   .ft p{font-size:14px}
   .sq{aspect-ratio:auto;min-height:150px}
@@ -703,9 +703,9 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       <div>
         <div class="cd" id="cd" role="timer" aria-live="off">
           <div class="cd-h">بقي على</div>
-          <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">35</span></b><small>الأحد <span class="num">18</span> رجب · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
-          <div class="cd-row" data-ev="s36"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">36</span></b><small>الأحد <span class="num">2</span> شعبان · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
-          <div class="cd-row" data-ev="s37"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">37</span></b><small>الأحد <span class="num">9</span> شعبان · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div><div><b data-k="m">00</b><small>دقيقة</small></div><div><b data-k="s">00</b><small>ثانية</small></div></div></div>
+          <div class="cd-row" data-ev="start"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">35</span></b><small>الأحد <span class="num">18</span> رجب · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div></div></div>
+          <div class="cd-row" data-ev="s36"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">36</span></b><small>الأحد <span class="num">2</span> شعبان · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div></div></div>
+          <div class="cd-row" data-ev="s37"><div class="cd-l"><span class="dot"></span><span class="cd-t"><b>انطلاق ركائز <span class="num">37</span></b><small>الأحد <span class="num">9</span> شعبان · <span class="num">4:00</span> م</small></span></div><div class="cd-u"><div><b data-k="d">0</b><small>يوم</small></div><div><b data-k="h">00</b><small>ساعة</small></div></div></div>
         </div>
         <h1 class="brand-h1"><span class="ph-logo"><img src="assets/img/rakaez-white.svg" alt="ركائز"></span><img class="orn" src="assets/img/rakaez-orn.svg" alt=""><span class="sr">ركائز – برنامج إعداد معلمي منهج بيان</span></h1>
         <p class="lead rv" style="--d:2">برنامج لتأهيل العاملين مع الناشئة وتمكينهم من مهارات تعليم القراءة والكتابة لدى الصغار بمنهجية (بيان)، وينتهي بشهادة معتمدة من برنامج بيان.</p>
@@ -1368,7 +1368,7 @@ document.addEventListener("touchmove",e=>{if(ROOT.classList.contains("menu-lock"
   const EV={start:new Date("2026-12-27T16:00:00+03:00"),s36:new Date("2027-01-10T16:00:00+03:00"),s37:new Date("2027-01-17T16:00:00+03:00")};
   const box=$("#cd"),rows=[...box.querySelectorAll(".cd-row")];
   const pad=n=>String(n).padStart(2,"0");
-  const set=(r,k,v,anim)=>{const el=r.querySelector(`[data-k="${k}"]`);if(el.textContent!==v){el.textContent=v;if(anim){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}}};
+  const set=(r,k,v,anim)=>{const el=r.querySelector(`[data-k="${k}"]`);if(!el)return;if(el.textContent!==v){el.textContent=v;if(anim){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}}};
   function render(anim){const now=new Date();let first=true,any=false,changed=false;
     rows.forEach(r=>{const t=EV[r.dataset.ev],live=t>now;
       if(r.hidden!==!live){r.hidden=!live;changed=true}
