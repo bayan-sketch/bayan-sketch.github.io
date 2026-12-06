@@ -435,6 +435,7 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 
 /* registration */
 .reg[hidden],.reg-closed[hidden]{display:none!important}
+.wa-sec{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--teal);text-decoration:none}.wa-sec:hover{text-decoration:underline}
 .reg-closed{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:44px 40px;text-align:center;box-shadow:var(--shadow-m)}
 .reg-closed .rc-ico{width:58px;height:58px;margin:0 auto 18px;border-radius:16px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal);font-size:26px}
 .reg-closed h3{color:var(--navy);font-size:22px;margin:0 0 12px}
@@ -921,10 +922,11 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
 
           <div class="rdone" id="rdone">
             <div class="ok"><svg class="i"><use href="#i-check"/></svg></div>
-            <h4>تم استلام تسجيلك</h4>
-            <p>خطوة أخيرة: أكّد تسجيلك عبر واتساب، لتصلك رسالة الترحيب وتفاصيل الدفعة، ويُحفظ رقم البرنامج عندك.</p>
-            <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-msg"/></svg>أكّد تسجيلك عبر واتساب</a>
-            <small class="wa-note">بعد التحقق من السداد تُضاف إلى مجموعة الدفعة.</small>
+            <h4 id="dnT">تم استلام تسجيلك</h4>
+            <p id="dnP"></p>
+            <a class="btn wa" id="grpBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-users"/></svg><span id="grpTxt">انضم إلى مجموعة الدفعة</span></a>
+            <small class="wa-note">الرابط خاص بالمسجّلين، نرجو عدم مشاركته مع غيرهم.</small>
+            <a class="wa-sec" id="waBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-msg"/></svg>للاستفسار: تواصل مع إدارة البرنامج</a>
           </div>
 
           <div class="rnav" id="rnav">
@@ -1041,6 +1043,8 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   // سؤال «رقم البرنامج» في نموذج قوقل: ضع رقمه هنا بعد إضافته (مثل "123456789").
   // إلى أن يُضاف، يُرسل رقم البرنامج في أول خانة الملاحظات حتى لا يضيع.
   const PROG_ENTRY="";
+  // مجموعات واتساب لكل دفعة ولكل قسم (m رجال، f نساء) — مرمّزة
+  const GRP={"35": {"m": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9DQ1VBdDV1TXdGZzZWRERQcmFOMDho", "f": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9FNnFIREhDRGhubkpPdktlcnZwQWhU"}, "36": {"m": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9EdTJOcUh2ZlVNdDNUblVDbUhadGZ1", "f": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9Gelp2NWtQWllrZEl1blFzNzZzbUs4"}, "37": {"m": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9KS29pYUFUckRneUwxczhNSERLVWpy", "f": "aHR0cHM6Ly9jaGF0LndoYXRzYXBwLmNvbS9EZ3NzbEY2c0hOQzNRMmhrWWZaZWJU"}};
   let COHORT="";
   const REG_OPEN=true; // ← false لإغلاق التسجيل وإظهار إعلان «سيُفتح قريبًا»
   if(!REG_OPEN){$("#reg").hidden=true;$("#regClosed").hidden=false;$("#regH").innerHTML='التسجيل في ركائز <span class="num">35</span>';
@@ -1144,6 +1148,11 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
       const nm=val(byId["1195533031"]),ph=val(byId["1269426607"]);
       const txt=`السلام عليكم، سجّلت في برنامج ركائز ${COHORT}.\nالاسم: ${nm}\nالجوال: ${ph}`;
       $("#waBtn").href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(txt)}`;
+      const fem=val(byId["1223525125"])==="أنثى",g=GRP[COHORT]&&GRP[COHORT][fem?"f":"m"],sec=fem?"النساء":"الرجال";
+      $("#dnT").innerHTML=`تم تسجيلك في ركائز <span class="num">${COHORT}</span>`;
+      $("#dnP").textContent=fem?`حيّاكِ الله ${nm.split(" ")[0]}، تبقّت خطوة أخيرة: انضمّي إلى مجموعة الدفعة (قسم ${sec})، ففيها تُنشر مواعيد الاختبار القبلي وروابط التدريب وكل ما يخص البرنامج.`:`حيّاك الله ${nm.split(" ")[0]}، تبقّت خطوة أخيرة: انضمّ إلى مجموعة الدفعة (قسم ${sec})، ففيها تُنشر مواعيد الاختبار القبلي وروابط التدريب وكل ما يخص البرنامج.`;
+      $("#grpTxt").textContent=`${fem?"انضمّي":"انضمّ"} إلى مجموعة ركائز ${COHORT} · ${sec}`;
+      if(g){$("#grpBtn").href=atob(g);$("#grpBtn").hidden=false}else $("#grpBtn").hidden=true;
       steps.forEach(x=>x.classList.remove("on"));$("#rnav").style.display="none";$("#rdone").classList.add("on");
       $("#rbar").style.width="100%";lis.forEach(l=>{l.classList.remove("on");l.classList.add("done")});
     }catch(e){$("#rerr").style.display="block"}
