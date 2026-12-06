@@ -1028,7 +1028,7 @@ $("#board").innerHTML=D.board.map(([t,p],k)=>`<div class="sq rv" style="--d:${k}
 /* ===== join ===== */
 $("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv${c.live?" on":""}" data-n="${c.n}" role="button" tabindex="0" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
 <div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small></div></div>
-<div class="cc-x">الاختبار القبلي: <span>${c.exam}</span></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م، و<span class="num">20</span> متدربًا لكل دفعة</span></p>`;
+<div class="cc-x">الاختبار القبلي: <span>${c.exam}</span></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م</span></p>`;
 $("#faq").innerHTML=D.faq.map(([q,a])=>`<div class="qa"><button>${q}<span class="pm">${ic("i-plus")}</span></button><div class="a"><div><p>${a}</p></div></div></div>`).join("");
 $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList.contains("open");$$(".qa").forEach(x=>x.classList.remove("open"));if(!o)q.classList.add("open")});
 
