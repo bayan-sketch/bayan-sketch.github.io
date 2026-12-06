@@ -456,7 +456,7 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 .reg-closed .rc-ico{width:58px;height:58px;margin:0 auto 18px;border-radius:16px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal);font-size:26px}
 .reg-closed h3{color:var(--navy);font-size:22px;margin:0 0 12px}
 .reg-closed p{color:var(--soft);font-size:15.5px;line-height:2;margin:0;text-wrap:pretty}
-.reg{display:grid;grid-template-columns:340px 1fr;background:#fff;border-radius:28px;box-shadow:var(--shadow-m);overflow:hidden;scroll-margin-top:calc(110px + var(--bar))}
+.reg{display:grid;grid-template-columns:1fr;max-width:860px;margin:0 auto;background:#fff;border-radius:28px;box-shadow:var(--shadow-m);overflow:hidden;scroll-margin-top:calc(110px + var(--bar))}
 .reg-side{background:var(--navy);color:#fff;padding:40px 32px;position:relative;overflow:hidden}
 .reg-side::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(216,148,120,.3);bottom:-130px;left:-90px}
 .reg-side h3{color:#fff;font-size:24px}
@@ -886,27 +886,13 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
 
   <div class="sec" id="reg-sec" style="padding-top:110px">
     <div class="wrap">
-      <div class="head c rv"><div class="eyb"><svg class="i"><use href="#i-pen"/></svg>نموذج التسجيل</div><h2 id="regH">سجّل في ركائز <span class="num">35</span></h2><p>ثلاث خطوات قصيرة، وتصل بياناتك مباشرة إلى إدارة البرنامج.</p></div>
+      <div class="head c rv"><div class="eyb"><svg class="i"><use href="#i-pen"/></svg>نموذج التسجيل</div><h2 id="regH">سجّل في برنامج ركائز</h2><p>ثلاث خطوات قصيرة، وتصل بياناتك مباشرة إلى إدارة البرنامج.</p></div>
       <div class="reg-closed rv" id="regClosed" hidden>
         <div class="rc-ico"><svg class="i"><use href="#i-cal"/></svg></div>
         <h3>سيُفتح باب التسجيل في برنامج ركائز <span class="num">35</span> قريبًا بإذن الله</h3>
         <p>يُعقد البرنامج عن بُعد خلال الفترة من الأحد <span class="num">18</span> إلى الأربعاء <span class="num">21</span> رجب <span class="num">1448</span>هـ، الموافق <span class="num">27</span> – <span class="num">30</span> ديسمبر <span style="white-space:nowrap"><span class="num">2026</span>م</span>، ويسبقه الاختبار القبلي يوم الخميس <span class="num">15</span> رجب. وسيُعلن عن فتح التسجيل عبر هذه الصفحة.</p>
       </div>
       <div class="reg rv" id="reg">
-        <aside class="reg-side">
-          <h3>التسجيل في ركائز <span class="num" id="sideN">35</span></h3>
-          <p>عن بُعد · <span class="num">16</span> ساعة تدريبية</p>
-          <ol class="rsteps" id="rsteps">
-            <li class="on"><span class="n num">1</span><span>الإقرار والسداد<small>اطّلع وأكّد التزامك</small></span></li>
-            <li><span class="n num">2</span><span>بياناتك<small>للتواصل وإصدار الشهادة</small></span></li>
-            <li><span class="n num">3</span><span>مؤهلاتك<small>الإجازة والشهادات</small></span></li>
-          </ol>
-          <div class="meta">
-            <div><svg class="i"><use href="#i-cal"/></svg><span id="sideD">الأحد – الأربعاء · 18 – 21 رجب</span></div>
-            <div><svg class="i"><use href="#i-clock"/></svg>من 4:00 م حتى 8:00 م</div>
-            <div><svg class="i"><use href="#i-file"/></svg><span id="sideP">الاختبار القبلي: الخميس 15 رجب</span></div>
-          </div>
-        </aside>
         <form class="reg-main" id="regForm" novalidate>
           <div class="rbar"><i id="rbar" style="width:33%"></i></div>
 
@@ -1096,7 +1082,7 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
   $("#cpick").innerHTML=Object.keys(CO).map(n=>`<button type="button" data-n="${n}"><b>ركائز <span class="num">${n}</span></b><small>${CO[n].d.split("· ")[1]}</small></button>`).join("");
   function pick(n,quiet){if(!CO[n])return;COHORT=n;const c=CO[n];
     $$("#cpick button").forEach(b=>b.classList.toggle("on",b.dataset.n===n));
-    $("#sideN").textContent=n;$("#sideD").textContent=c.d;$("#sideP").textContent=c.p;
+    if(REG_OPEN)$("#regH").innerHTML=`سجّل في ركائز <span class="num">${n}</span>`;
     $("#infD").innerHTML=`${c.h}<small>${c.g}</small>`;$("#infP").innerHTML=c.ph+(c.pg?`<small>${c.pg}</small>`:"");
     $$("#cohorts .cc").forEach(x=>x.classList.toggle("sel",x.dataset.n===n));
     const f=$('.fld[data-q="cohort"]');f&&f.classList.remove("err");if(!quiet)save()}
