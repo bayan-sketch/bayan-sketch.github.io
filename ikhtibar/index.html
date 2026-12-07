@@ -310,7 +310,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaH0LbwNuHJB0v5G4vbP-2I-llRfgIHMmUlxIW0r8WY3IkZF9KoGRulKr5VLXasRANOw/exec";
 
-const MAX_STU = 10, DEF_STU = 5;
+const MAX_STU = 10, DEF_STU = 1;
 const LV5 = (arr) => arr.map((l,i)=>[l,5-i]);
 const CRIT = {
   L1:{t:"السرعة في التعرف على الحرف", opts:LV5(["يعرف 5 حروف من أصل 5 حروف","يعرف 4 حروف من أصل 5 حروف","يعرف 3 حروف من أصل 5 حروف","يعرف حرفين من أصل 5 حروف","يعرف حرفاً واحداً من أصل 5 حروف","لا يعرف أي حرف"])},
@@ -361,7 +361,7 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{}});
 function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length) S=Object.assign(blank(),s);}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); s.students=keep.length?keep:[newStu()]; S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
 const lab = k => (LABELS[S.info.kind]||LABELS["طلاب"])[k] || INFO.find(f=>f[0]===k)[1];
