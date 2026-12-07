@@ -119,6 +119,11 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 .stp input{width:34px;height:36px;border:0;text-align:center;font-weight:700;font-size:16px;outline:none;background:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield;padding:0}
 .stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stp input::placeholder{color:#B5BDCB;font-weight:400}
+.hint{grid-column:1 / -1;display:flex;align-items:center;gap:8px;background:#FFF7E6;border:1px solid #F3DDAE;color:#7A5A1E;border-radius:var(--r-sm);padding:8px 12px;font-size:13px}
+.hint b{color:#5E4313}
+.hint .hk{font-size:15px}
+.qd{font-size:11.5px;color:#A3ABBA;font-variant-numeric:tabular-nums}
+.qd.on{color:var(--acc);font-weight:600}
 .q.has .stp{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .q.err .stp input{color:var(--red)}
 .stu-f{display:flex;align-items:center;gap:12px;padding:8px 18px 14px;flex-wrap:wrap}
@@ -273,7 +278,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   <div class="pane" data-pane="students">
     <div class="guide"><svg class="ic"><use href="#i-alert"/></svg><div>
       <b>طريقة الاحتساب:</b> يبدأ الطالب/ـة بالدرجة كاملة، ويُخصم درجة عن كل خطأ (مثال: بيان 70، وخطأ واحد = 69).
-      اكتب <b>عدد الأخطاء</b> في خانة كل سؤال، أو استخدم <b>+</b> و<b>−</b>، واكتب <b>0</b> إذا لم يخطئ. تُحسب الدرجات والتقدير تلقائياً.
+      الخانات لتسجيل <b>عدد الأخطاء</b> لا الدرجة: اكتب عدد أخطاء كل سؤال أو استخدم <b>+</b> و<b>−</b>، واكتب <b>0</b> إذا لم يخطئ. وزر <b>«تعبئة الأسئلة المتبقية بـ 0 أخطاء»</b> يملأ الأسئلة الفارغة بصفر للطالب المتقن. تُحسب الدرجات والتقدير تلقائياً.
     </div></div>
     <div id="stuList"></div>
     <button type="button" class="add" id="addStu"><span class="pl">+</span>إضافة طالب/ـة</button>
@@ -365,8 +370,8 @@ function renderInfo(){
 }
 function stuHTML(st,i){
   const secs = SECS.map(s=>`<div class="sec c-${s.k}"><div class="sec-h"><b>${s.t}</b><small>${s.hint}</small><span class="ss" data-ss="${s.k}"></span></div>
-    <div class="qs">${st.e[s.k].map((v,j)=>`<div class="q ${v!=null?"has":""} ${v>0?"err":""}"><span class="ql">س${j+1}</span>
-      <div class="stp"><button type="button" data-step="-1" data-k="${s.k}" data-j="${j}" aria-label="إنقاص أخطاء س${j+1}">−</button><input type="number" min="0" max="99" inputmode="numeric" placeholder="—" data-k="${s.k}" data-j="${j}" value="${v??""}" aria-label="${s.t}: عدد أخطاء السؤال ${j+1}"><button type="button" data-step="1" data-k="${s.k}" data-j="${j}" aria-label="زيادة أخطاء س${j+1}">+</button></div></div>`).join("")}</div></div>`).join("");
+    <div class="qs">${st.e[s.k].map((v,j)=>`<div class="q ${v!=null?"has":""} ${v>0?"err":""}"><span class="ql">أخطاء س${j+1}</span>
+      <div class="stp"><button type="button" data-step="-1" data-k="${s.k}" data-j="${j}" aria-label="إنقاص أخطاء س${j+1}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" lang="en" dir="ltr" placeholder="—" data-k="${s.k}" data-j="${j}" value="${v??""}" aria-label="${s.t}: عدد أخطاء السؤال ${j+1}"><button type="button" data-step="1" data-k="${s.k}" data-j="${j}" aria-label="زيادة أخطاء س${j+1}">+</button></div><span class="qd" data-qd="${s.k}${j}"></span></div>`).join("")}</div></div>`).join("");
   return `<div class="stu ${st.absent?"absent":""}" data-i="${i}">
     <div class="stu-h"><div class="num">${i+1}</div>
       <input class="sname" data-name value="${esc(st.name)}" placeholder="اسم الطالب/ـة الثلاثي" aria-label="اسم الطالب ${i+1}">
@@ -374,8 +379,8 @@ function stuHTML(st,i){
       <div class="tot"><b data-tot></b><small>من 100</small></div><span class="gr" data-gr></span>
       ${S.students.length>1?`<button type="button" class="rm" data-rm aria-label="حذف الطالب ${i+1}" title="حذف">×</button>`:""}
     </div>
-    <div class="secs">${secs}</div>
-    <div class="stu-f"><button type="button" class="zero" data-zero>لا أخطاء في الباقي (0)</button><span class="left" data-left></span></div>
+    <div class="secs"><div class="hint"><span class="hk">✎</span><span>اكتب في الخانات <b>عدد الأخطاء</b> وليس الدرجة؛ الدرجة تُحسب تلقائياً وتظهر تحت كل سؤال.</span></div>${secs}</div>
+    <div class="stu-f"><button type="button" class="zero" data-zero>تعبئة الأسئلة المتبقية بـ 0 أخطاء</button><span class="left" data-left></span></div>
   </div>`;
 }
 function renderStudents(){
@@ -388,7 +393,8 @@ function refreshStu(i){
   const st=S.students[i], el=document.querySelector(`.stu[data-i="${i}"]`); if(!el) return;
   const r=calc(st);
   el.classList.toggle("absent",st.absent);
-  SECS.forEach(s=>{ el.querySelector(`[data-ss="${s.k}"]`).innerHTML=`${r.sec[s.k]}<i> من ${s.max}</i>`; });
+  SECS.forEach(s=>{ el.querySelector(`[data-ss="${s.k}"]`).innerHTML=`${r.sec[s.k]}<i> من ${s.max}</i>`;
+    st.e[s.k].forEach((v,j)=>{ const q=el.querySelector(`[data-qd="${s.k}${j}"]`); if(q) q.textContent = v==null? `من ${s.per}` : `الدرجة ${Math.max(0,s.per-v)} من ${s.per}`; q&&q.classList.toggle("on",v!=null); }); });
   el.querySelector("[data-tot]").textContent = st.absent?"—":r.total;
   const g=el.querySelector("[data-gr]");
   if(st.absent){g.textContent="غائب/ـة"; g.className="gr";}
