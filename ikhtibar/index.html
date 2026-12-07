@@ -264,7 +264,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
       أكمل بيانات الاختبار، ثم انتقل إلى <b>«الطلاب»</b> وسجّل عدد الأخطاء في كل سؤال. تُحفظ المسودة تلقائياً على هذا الجهاز حتى تنقر <b>«حفظ وإرسال النتائج»</b>.
     </div></div>
     <section class="block c-b">
-      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-info"/></svg></div><h2>بيانات الاختبار<small>المشرف/ـة والحلقة والمرحلة</small></h2></div>
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-info"/></svg></div><h2>بيانات الاختبار<small>مؤدي الاختبار والحلقة والمرحلة</small></h2></div>
       <div class="block-b"><div class="grid" id="infoGrid"></div></div>
     </section>
   </div>
@@ -319,7 +319,7 @@ const SECS = [
 const QN = SECS.reduce((a,s)=>a+s.n,0);
 const STAGES = ["الحروف","الحركات","المدود","التنوينات","السكون","الشدّات","أحكام التلاوة"];
 const INFO = [
-  ["sup","اسم المشرف/ـة التعليمي/ـة","text"],
+  ["sup","اسم مؤدي الاختبار","text"],
   ["date","التاريخ (هـ)","text"],
   ["term","الفصل الدراسي","select",["الأول","الثاني"]],
   ["period","الفترة","select",["الصباح","العصر","المغرب"]],
