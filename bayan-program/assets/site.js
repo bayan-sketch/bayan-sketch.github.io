@@ -455,7 +455,27 @@
       qerr.hidden = true;
       if (qf.elements._hp.value) return;
       const ep = jf.dataset.endpoint;
-      if (!ep) { qerr.innerHTML = 'استقبال التسجيلات من الموقع قيد التفعيل. التواصل متاح الآن عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false; return; }
+      if (!ep) {
+        // لا يوجد خادم استقبال بعد: يُرسل الطلب كاملاً برسالة واتساب جاهزة إلى رقم البرنامج
+        const g = n => (qf.elements[n] && qf.elements[n].value || '').trim();
+        const kind = ($('[name=kind]:checked', qf) || {}).value || '';
+        const assoc = g('assoc') === '__other' ? g('assocOther') : g('assoc');
+        const ts = cands().filter(c => c.name).map((c, i) => `${i + 1}) ${c.name}${c.phone ? ' — ' + normPhone(c.phone) : ''}`).join('\n');
+        const msg = ['السلام عليكم، طلب تسجيل جهة جديدة في برنامج بيـان:', '',
+          'الجمعية: ' + assoc, 'نوع الجهة: ' + kind, 'اسم الجهة: ' + g('entity'), 'المدينة: ' + g('city') + ' — الحي: ' + g('hood'),
+          'المسؤول: ' + g('name'), 'الجوال: ' + normPhone(g('phone')), '', 'المرشحون لركائز:', ts || '—']
+          .concat(g('notes') ? ['', 'ملاحظات: ' + g('notes')] : []).join('\n');
+        const wa = 'https://wa.me/966559550064?text=' + encodeURIComponent(msg);
+        try { window.open(wa, '_blank', 'noopener'); } catch (x) {}
+        try { localStorage.removeItem(QKEY); } catch (x) {}
+        qf.hidden = true;
+        const d = $('#jdone');
+        $('h3', d).textContent = 'خطوة أخيرة: إرسال الطلب عبر واتساب';
+        $('#refNo').parentElement.hidden = true;
+        $('#doneMsg').innerHTML = 'فُتحت محادثة واتساب البرنامج وفيها بيانات الطلب كاملة، يكفي الضغط على «إرسال». إن لم تُفتح تلقائياً:<br><a class="btn terra" style="margin-top:14px" href="' + wa + '" target="_blank" rel="noopener noreferrer">إرسال الطلب عبر واتساب</a>';
+        d.hidden = false; d.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
       const o = { track: 'new' }; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = String(v).trim(); });
       if (o.assoc === '__other') o.assoc = o.assocOther; delete o.assocOther;
       o.teachers = cands().filter(c => c.name).map(c => ({ name: c.name, phone: c.phone ? normPhone(c.phone) : '' }));
