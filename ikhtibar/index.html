@@ -101,7 +101,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 .rm{border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;padding:0 4px;line-height:1;flex:none}
 .rm:hover{color:var(--red)}
 
-.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 18px 6px}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 18px 18px}
 .sec{border:1px solid color-mix(in srgb,var(--acc) 16%,var(--line));background:color-mix(in srgb,var(--acc-t) 45%,#fff);border-radius:var(--r-md);padding:12px 14px 14px}
 .sec.c-b{grid-column:1 / -1}
 .sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
@@ -126,13 +126,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 .qd.on{color:var(--acc);font-weight:600}
 .q.has .stp{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .q.err .stp input{color:var(--red)}
-.stu-f{display:flex;align-items:center;gap:12px;padding:8px 18px 14px;flex-wrap:wrap}
-.zero{border:1.5px dashed color-mix(in srgb,var(--teal) 50%,var(--line));background:none;color:var(--teal);border-radius:var(--r-sm);padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s}
-.zero:hover{background:var(--teal-t)}
-.left{font-size:12.5px;color:var(--muted)}
-.left.ok{color:var(--teal)}
-.stu.absent .secs,.stu.absent .stu-f{display:none}
-.stu.absent{background:#F8F9FB}
+.stu.absent .secs,.stu.absent .stu.absent{background:#F8F9FB}
 .stu.absent .tot,.stu.absent .gr{opacity:.55}
 
 .add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1.5px dashed color-mix(in srgb,var(--navy) 40%,var(--line));background:#fff;color:var(--navy);border-radius:var(--r-md);padding:14px;font-weight:600;cursor:pointer;transition:background .2s}
@@ -211,14 +205,13 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   .stu-h .gr{order:5}
   .stu-h .rm{order:2}
   .qs{gap:8px}
-  .stu-f{padding:6px 12px 12px}
-  .hero .sep{display:none}
+    .hero .sep{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;font-size:11.5px}
-  .dock,.guide,.toast,.tabs,.pager,.add,.cap,.zero,.rm{display:none!important}
+  .dock,.guide,.toast,.tabs,.pager,.add,.cap,.rm{display:none!important}
   .shell{display:block;padding:0}
   .pane{display:block!important;animation:none!important}
   .pane[data-pane="students"]{display:none!important}
@@ -278,7 +271,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   <div class="pane" data-pane="students">
     <div class="guide"><svg class="ic"><use href="#i-alert"/></svg><div>
       <b>طريقة الاحتساب:</b> يبدأ الطالب/ـة بالدرجة كاملة، ويُخصم درجة عن كل خطأ (مثال: بيان 70، وخطأ واحد = 69).
-      الخانات لتسجيل <b>عدد الأخطاء</b> لا الدرجة: اكتب عدد أخطاء كل سؤال أو استخدم <b>+</b> و<b>−</b>، واكتب <b>0</b> إذا لم يخطئ. وزر <b>«تعبئة الأسئلة المتبقية بـ 0 أخطاء»</b> يملأ الأسئلة الفارغة بصفر للطالب المتقن. تُحسب الدرجات والتقدير تلقائياً.
+      الخانات لتسجيل <b>عدد الأخطاء</b> لا الدرجة، وتبدأ كلها بـ <b>0</b>؛ سجّل الأخطاء فقط في السؤال الذي أخطأ فيه الطالب، بالكتابة أو بزرَّي <b>+</b> و<b>−</b>. تُحسب الدرجات والتقدير تلقائياً.
     </div></div>
     <div id="stuList"></div>
     <button type="button" class="add" id="addStu"><span class="pl">+</span>إضافة طالب/ـة</button>
@@ -343,10 +336,10 @@ function hijriToday(){
   try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}
 }
-const newStu = () => ({name:"",absent:false,e:{b:Array(7).fill(null),q:[null,null],t:[null,null]}});
+const newStu = () => ({name:"",absent:false,e:{b:Array(7).fill(0),q:[0,0],t:[0,0]}});
 function blank(){return {info:{date:hijriToday()},students:[newStu()],notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length) S=Object.assign(blank(),s);}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ s.students.forEach(st=>SECS.forEach(x=>{st.e[x.k]=st.e[x.k].map(v=>v??0);})); S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- scoring ---------- */
@@ -356,7 +349,7 @@ function calc(st){
   SECS.forEach(s=>{ let v=0; st.e[s.k].forEach(x=>{ const e=x==null?0:x; if(x==null) r.left++; r.errs+=e; v+=Math.max(0,s.per-e); }); r.sec[s.k]=v; r.total+=v; });
   r.grade=gradeOf(r.total); return r;
 }
-const active = () => S.students.map((s,i)=>({s,i})).filter(o=>!o.s.absent && (o.s.name.trim() || SECS.some(x=>o.s.e[x.k].some(v=>v!=null))));
+const active = () => S.students.map((s,i)=>({s,i})).filter(o=>!o.s.absent && (o.s.name.trim() || SECS.some(x=>o.s.e[x.k].some(v=>v>0))));
 
 /* ---------- render ---------- */
 function renderInfo(){
@@ -371,7 +364,7 @@ function renderInfo(){
 function stuHTML(st,i){
   const secs = SECS.map(s=>`<div class="sec c-${s.k}"><div class="sec-h"><b>${s.t}</b><small>${s.hint}</small><span class="ss" data-ss="${s.k}"></span></div>
     <div class="qs">${st.e[s.k].map((v,j)=>`<div class="q ${v!=null?"has":""} ${v>0?"err":""}"><span class="ql">أخطاء س${j+1}</span>
-      <div class="stp"><button type="button" data-step="-1" data-k="${s.k}" data-j="${j}" aria-label="إنقاص أخطاء س${j+1}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" lang="en" dir="ltr" placeholder="—" data-k="${s.k}" data-j="${j}" value="${v??""}" aria-label="${s.t}: عدد أخطاء السؤال ${j+1}"><button type="button" data-step="1" data-k="${s.k}" data-j="${j}" aria-label="زيادة أخطاء س${j+1}">+</button></div><span class="qd" data-qd="${s.k}${j}"></span></div>`).join("")}</div></div>`).join("");
+      <div class="stp"><button type="button" data-step="-1" data-k="${s.k}" data-j="${j}" aria-label="إنقاص أخطاء س${j+1}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" lang="en" dir="ltr" placeholder="0" data-k="${s.k}" data-j="${j}" value="${v??""}" aria-label="${s.t}: عدد أخطاء السؤال ${j+1}"><button type="button" data-step="1" data-k="${s.k}" data-j="${j}" aria-label="زيادة أخطاء س${j+1}">+</button></div><span class="qd" data-qd="${s.k}${j}"></span></div>`).join("")}</div></div>`).join("");
   return `<div class="stu ${st.absent?"absent":""}" data-i="${i}">
     <div class="stu-h"><div class="num">${i+1}</div>
       <input class="sname" data-name value="${esc(st.name)}" placeholder="اسم الطالب/ـة الثلاثي" aria-label="اسم الطالب ${i+1}">
@@ -380,7 +373,6 @@ function stuHTML(st,i){
       ${S.students.length>1?`<button type="button" class="rm" data-rm aria-label="حذف الطالب ${i+1}" title="حذف">×</button>`:""}
     </div>
     <div class="secs"><div class="hint"><span class="hk">✎</span><span>اكتب في الخانات <b>عدد الأخطاء</b> وليس الدرجة؛ الدرجة تُحسب تلقائياً وتظهر تحت كل سؤال.</span></div>${secs}</div>
-    <div class="stu-f"><button type="button" class="zero" data-zero>تعبئة الأسئلة المتبقية بـ 0 أخطاء</button><span class="left" data-left></span></div>
   </div>`;
 }
 function renderStudents(){
@@ -394,14 +386,11 @@ function refreshStu(i){
   const r=calc(st);
   el.classList.toggle("absent",st.absent);
   SECS.forEach(s=>{ el.querySelector(`[data-ss="${s.k}"]`).innerHTML=`${r.sec[s.k]}<i> من ${s.max}</i>`;
-    st.e[s.k].forEach((v,j)=>{ const q=el.querySelector(`[data-qd="${s.k}${j}"]`); if(q) q.textContent = v==null? `من ${s.per}` : `الدرجة ${Math.max(0,s.per-v)} من ${s.per}`; q&&q.classList.toggle("on",v!=null); }); });
+    st.e[s.k].forEach((v,j)=>{ const q=el.querySelector(`[data-qd="${s.k}${j}"]`); if(q) q.textContent = `الدرجة ${Math.max(0,s.per-(v||0))} من ${s.per}`; q&&q.classList.toggle("on",v>0); }); });
   el.querySelector("[data-tot]").textContent = st.absent?"—":r.total;
   const g=el.querySelector("[data-gr]");
   if(st.absent){g.textContent="غائب/ـة"; g.className="gr";}
   else{g.textContent=r.grade[0]; g.className="gr "+r.grade[1];}
-  const lf=el.querySelector("[data-left]");
-  lf.textContent = r.left? `لم يُسجَّل ${r.left} من ${QN} أسئلة` : "سُجّلت كل الأسئلة ✓";
-  lf.classList.toggle("ok",!r.left);
 }
 function renderSummary(){
   const A=active(), R=A.map(o=>({...o,r:calc(o.s)}));
@@ -424,13 +413,13 @@ function renderSummary(){
 }
 function status(){
   const needInfo=REQ_INFO.filter(k=>!String(S.info[k]??"").trim()).length;
-  const A=active(); let left=0; A.forEach(o=>left+=calc(o.s).left);
+  const A=active(); const left=0;
   const noName=A.filter(o=>!o.s.name.trim()).length;
-  const tot=A.length*QN, done=tot-left;
-  $("#dProg").style.width=(tot?done/tot*100:0)+"%";
-  $("#dLeft").textContent = !A.length? "لم يُسجَّل أي طالب بعد" : left? `أسئلة لم تُسجَّل: ${left}` : "اكتمل تسجيل الأسئلة ✓";
+  const named=S.students.filter(s=>s.name.trim()).length, T=REQ_INFO.length+S.students.length;
+  $("#dProg").style.width=((REQ_INFO.length-needInfo+named)/T*100)+"%";
+  $("#dLeft").textContent = !A.length? "لم يُسجَّل أي طالب بعد" : `الطلاب المسجّلون: ${A.length}`;
   setTab("info", needInfo?`بقي ${needInfo} حقول`:"مكتملة ✓", !needInfo);
-  setTab("students", A.length? (left||noName? `${A.length} طلاب · بقي ${left} أسئلة`: `${A.length} طلاب · مكتمل ✓`) : "لم يُسجَّل أحد", A.length && !left && !noName);
+  setTab("students", A.length? (noName? `${A.length} طلاب · ${noName} بلا اسم`: `${A.length} طلاب ✓`) : "لم يُسجَّل أحد", A.length && !noName);
   const avg=A.length? Math.round(A.reduce((a,o)=>a+calc(o.s).total,0)/A.length*10)/10 : null;
   setTab("summary", avg==null?"—":`متوسط الحلقة ${avg}`, false);
   return {needInfo,left,noName,A};
@@ -476,13 +465,11 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tab],[data-go]"); if(t){showPane(t.dataset.tab||t.dataset.go,true); return;}
   const sb=e.target.closest("[data-step]");
   if(sb){const i=stuIdx(sb),k=sb.dataset.k,j=+sb.dataset.j,cur=S.students[i].e[k][j];
-    const d=+sb.dataset.step; let v = cur==null? (d>0?1:0) : Math.max(0,Math.min(99,cur+d));
+    const d=+sb.dataset.step; let v = Math.max(0,Math.min(99,(cur||0)+d));
     setErr(i,k,j,v); return;}
-  const z=e.target.closest("[data-zero]");
-  if(z){const i=stuIdx(z); SECS.forEach(s=>S.students[i].e[s.k].forEach((v,j)=>{ if(v==null) setErr(i,s.k,j,0); })); return;}
   const rm=e.target.closest("[data-rm]");
   if(rm){const i=stuIdx(rm), st=S.students[i];
-    const has=st.name.trim()||SECS.some(s=>st.e[s.k].some(v=>v!=null));
+    const has=st.name.trim()||SECS.some(s=>st.e[s.k].some(v=>v>0));
     if(has && !confirm(`حذف «${st.name.trim()||"الطالب "+(i+1)}» ودرجاته؟`)) return;
     S.students.splice(i,1); renderStudents(); update(); return;}
 });
@@ -495,7 +482,7 @@ document.addEventListener("input",e=>{
   if(t.id==="notes"){S.notes=t.value; persist(); return;}
   if(t.dataset.k&&t.dataset.j!=null&&t.tagName==="INPUT"){
     const raw=t.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
-    const v= raw===""? null : Math.min(99,parseInt(raw,10));
+    const v= raw===""? 0 : Math.min(99,parseInt(raw,10));
     setErr(stuIdx(t),t.dataset.k,+t.dataset.j,v); return;}
 });
 document.addEventListener("change",e=>{
@@ -526,7 +513,6 @@ $("#bSave").onclick=async()=>{
     toast(`أكمل بيانات الاختبار أولاً: «${lab}»`); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k); if(el){el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
   if(!st.A.length){toast("سجّل طالباً واحداً على الأقل"); showPane("students",true); return;}
   if(st.noName){toast("اكتب اسم كل طالب/ـة له درجات"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
-  if(st.left && !confirm(`بقي ${st.left} أسئلة لم يُسجَّل فيها عدد الأخطاء، وستُحتسب بالدرجة كاملة (بلا أخطاء). هل تريد الإرسال؟`)) return;
   const data=payload();
   if(!SCRIPT_URL){
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
