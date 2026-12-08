@@ -393,7 +393,7 @@
       if (jf.elements._hp.value) return;
       const ep = jf.dataset.endpoint;
       if (!ep) { err.innerHTML = 'استقبال الطلبات من الموقع قيد التفعيل. يمكنكم التقديم الآن عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false; return; }
-      const o = collect();
+      const o = collect(); o.track = 'old';
       o.teachers = o.teachers.map(t => ({ ...t, phone: normPhone(t.phone) }));
       o.gsPhone = normPhone(o.gsPhone); o.csPhone = normPhone(o.csPhone);
       if (o.assoc === '__other') o.assoc = o.assocOther;
