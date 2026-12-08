@@ -1032,7 +1032,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
         <form id="rsForm" novalidate autocomplete="off">
           <div class="fld" id="rsFld">
             <label for="rsPhone">رقم الجوال المسجّل في ركائز<span class="req">*</span></label>
-            <input class="inp ltr rs-inp" id="rsPhone" type="tel" inputmode="numeric" maxlength="20" placeholder="05XXXXXXXX" aria-describedby="rsNote rsErr">
+            <input class="inp ltr rs-inp" id="rsPhone" type="tel" inputmode="numeric" maxlength="30" placeholder="05XXXXXXXX" aria-describedby="rsNote rsErr">
             <span class="emsg" id="rsErr">اكتب رقم الجوال كاملًا، مثل <span class="num">0512345678</span>.</span>
           </div>
           <div class="fld" id="rsNameFld" hidden>
@@ -1043,7 +1043,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
           <div class="rs-note" id="rsNote">
             <svg class="i"><use href="#i-alert"/></svg>
             <div><b>تأكّد من الرقم قبل المتابعة</b>
-              <p>استخدم <u>نفس الرقم</u> الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل)، وإلا فلن تظهر نتيجتك. يمكنك كتابته بمفتاح الدولة أو بدونه، فكلها مقبولة: <span class="num">0512345678</span> أو <span class="num">512345678</span> أو <span class="num">966512345678</span>.</p></div>
+              <p>استخدم <u>نفس الرقم</u> الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل)، وإلا فلن تظهر نتيجتك. يمكنك كتابته بمفتاح الدولة أو بدونه، فكلها مقبولة: <span class="num">0512345678</span> أو <span class="num">512345678</span> أو <span class="num">966512345678</span>. وتُحذف المسافات وعلامة + تلقائيًا.</p></div>
           </div>
           <button class="btn btn-n rs-go" id="rsGo" type="submit"><span>عرض النتائج</span><svg class="i"><use href="#i-arrow"/></svg></button>
           <p class="rs-priv"><svg class="i"><use href="#i-lock"/></svg>لا يُحفظ رقمك في هذا الجهاز، ويُمسح عند إغلاق الصفحة.</p>
@@ -1344,7 +1344,8 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
   const RS_WA="966559550064";   // واتساب إدارة البرنامج
   const wa=t=>`https://wa.me/${RS_WA}?text=${encodeURIComponent(t)}`;
   function say(html,kind){msg.className="rs-msg"+(kind?" "+kind:"");msg.innerHTML=html;msg.hidden=false;isolateNums(msg)}
-  inp.addEventListener("input",()=>{fld.classList.remove("err");msg.hidden=true;if(!nameFld.hidden)hideName()});
+  // تنظيف تلقائي: «+966 56 616 1907» أو «٠٥٦٦…» → أرقام إنجليزية فقط بلا مسافات أو رموز
+  inp.addEventListener("input",()=>{const c=digitsOf(inp.value);if(c!==inp.value)inp.value=c;fld.classList.remove("err");msg.hidden=true;if(!nameFld.hidden)hideName()});
   first.addEventListener("input",()=>nameFld.classList.remove("err"));
   form.addEventListener("submit",async e=>{
     e.preventDefault();msg.hidden=true;
