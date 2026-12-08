@@ -674,6 +674,8 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
 .rs-note>svg{font-size:20px;margin-top:3px;flex-shrink:0}
 .rs-note b{display:block;color:var(--peach-ink);margin-bottom:2px}
 .rs-note p{color:var(--ink);opacity:.85}
+.rs-inp-n{font-size:18px;padding:14px 18px}
+#rsNameFld[hidden]{display:none}
 .rs-go{width:100%;padding:15px}
 .rs-go[disabled]{opacity:.6;cursor:progress;transform:none}
 .rs-priv{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--soft)}
@@ -1026,13 +1028,18 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
         <form id="rsForm" novalidate autocomplete="off">
           <div class="fld" id="rsFld">
             <label for="rsPhone">رقم الجوال المسجّل في ركائز<span class="req">*</span></label>
-            <input class="inp ltr rs-inp" id="rsPhone" type="tel" inputmode="numeric" maxlength="20" placeholder="9665XXXXXXXX" aria-describedby="rsNote rsErr">
-            <span class="emsg" id="rsErr">اكتب رقم الجوال كاملًا مع مفتاح الدولة، مثل <span class="num">966512345678</span>.</span>
+            <input class="inp ltr rs-inp" id="rsPhone" type="tel" inputmode="numeric" maxlength="20" placeholder="05XXXXXXXX" aria-describedby="rsNote rsErr">
+            <span class="emsg" id="rsErr">اكتب رقم الجوال كاملًا، مثل <span class="num">0512345678</span>.</span>
+          </div>
+          <div class="fld" id="rsNameFld" hidden>
+            <label for="rsFirst">اسمك الأول<span class="req">*</span></label>
+            <input class="inp rs-inp-n" id="rsFirst" type="text" maxlength="40" placeholder="مثل: محمد" autocomplete="off">
+            <span class="emsg">اكتب اسمك الأول كما سجّلته في ركائز.</span>
           </div>
           <div class="rs-note" id="rsNote">
             <svg class="i"><use href="#i-alert"/></svg>
             <div><b>تأكّد من الرقم قبل المتابعة</b>
-              <p>يجب أن يكون الرقم <u>مطابقًا تمامًا</u> للرقم الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل)، وإلا فلن تظهر نتيجتك. اكتبه مع مفتاح الدولة، مثل <span class="num">966512345678</span>.</p></div>
+              <p>استخدم <u>نفس الرقم</u> الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل)، وإلا فلن تظهر نتيجتك. يمكنك كتابته بمفتاح الدولة أو بدونه، فكلها مقبولة: <span class="num">0512345678</span> أو <span class="num">512345678</span> أو <span class="num">966512345678</span>.</p></div>
           </div>
           <button class="btn btn-n rs-go" id="rsGo" type="submit"><span>عرض النتائج</span><svg class="i"><use href="#i-arrow"/></svg></button>
           <p class="rs-priv"><svg class="i"><use href="#i-lock"/></svg>لا يُحفظ رقمك في هذا الجهاز، ويُمسح عند إغلاق الصفحة.</p>
@@ -1323,7 +1330,8 @@ function observe(scope){scope.querySelectorAll(".rv,.statbar .in-box,.kpis,.char
 const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJdfxLFbODu47vOM8QWhiakLrzecrcBUzX1UAf1ukrAD6F8w/exec";   // رابط تطبيق الويب (…/exec) لواجهة النتائج
 (function(){
   const form=$("#rsForm"),inp=$("#rsPhone"),fld=$("#rsFld"),go=$("#rsGo"),msg=$("#rsMsg");
-  const login=$("#rsLogin"),dash=$("#rsDash");
+  const login=$("#rsLogin"),dash=$("#rsDash"),nameFld=$("#rsNameFld"),first=$("#rsFirst");
+  const hideName=()=>{nameFld.hidden=true;nameFld.classList.remove("err");first.value=""};
   let fails=0,lockUntil=0;
   const latin=t=>String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
   const digitsOf=t=>latin(t).replace(/\D/g,"");
@@ -1332,28 +1340,38 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
   const RS_WA="966559550064";   // واتساب إدارة البرنامج
   const wa=t=>`https://wa.me/${RS_WA}?text=${encodeURIComponent(t)}`;
   function say(html,kind){msg.className="rs-msg"+(kind?" "+kind:"");msg.innerHTML=html;msg.hidden=false;isolateNums(msg)}
-  inp.addEventListener("input",()=>{fld.classList.remove("err");msg.hidden=true});
+  inp.addEventListener("input",()=>{fld.classList.remove("err");msg.hidden=true;if(!nameFld.hidden)hideName()});
+  first.addEventListener("input",()=>nameFld.classList.remove("err"));
   form.addEventListener("submit",async e=>{
     e.preventDefault();msg.hidden=true;
     const d=digitsOf(inp.value);
     if(d.length<9||d.length>15){fld.classList.add("err");inp.focus();return}
+    const fn=first.value.trim();
+    if(!nameFld.hidden&&!fn){nameFld.classList.add("err");first.focus();return}
     if(Date.now()<lockUntil){say(`محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.`);return}
     if(!RESULTS_API){say("خدمة عرض النتائج قيد التجهيز، وستُتاح قريبًا بإذن الله.","info");return}
     go.disabled=true;go.querySelector("span").textContent="جارٍ البحث…";
     try{
-      const r=await fetch(RESULTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({phone:d})});
+      const r=await fetch(RESULTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(nameFld.hidden?{phone:d}:{phone:d,first:fn})});
       const j=await r.json();
       if(j.ok&&j.results&&j.results.length){fails=0;render(j);return}
       if(j.code==="not_found"){
         if(++fails>=5){lockUntil=Date.now()+60000;fails=0}
         say(`لم نجد نتائج منشورة لهذا الرقم.<br>تأكّد أن الرقم <b>مطابق تمامًا</b> لرقمك المسجّل في ركائز، أو <a href="${wa("السلام عليكم، لم تظهر نتيجتي في موقع ركائز برقم الجوال: "+d)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`);
+      }else if(j.code==="shared"){
+        nameFld.hidden=false;first.focus();
+        say("هذا الرقم مسجّل لأكثر من متدرب في ركائز. اكتب <b>اسمك الأول</b> كما سجّلته في البرنامج، ثم اضغط «عرض النتائج».","info");
+      }else if(j.code==="name_mismatch"){
+        if(++fails>=5){lockUntil=Date.now()+60000;fails=0}
+        nameFld.classList.add("err");
+        say(`الاسم الأول لا يطابق أي متدرب مسجّل بهذا الرقم. تأكّد من كتابته كما سجّلته في ركائز، أو <a href="${wa("السلام عليكم، لم تظهر نتيجتي في موقع ركائز. رقم الجوال: "+d+" — الاسم الأول: "+fn)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`);
       }else if(j.code==="busy"){say("الخدمة مزدحمة الآن. أعد المحاولة بعد دقائق.")}
       else if(j.code==="invalid"){fld.classList.add("err")}
       else say("تعذّر عرض النتائج الآن. أعد المحاولة بعد قليل.");
     }catch(err){say("تعذّر الاتصال بالخدمة. تأكّد من الإنترنت ثم أعد المحاولة.")}
     finally{go.disabled=false;go.querySelector("span").textContent="عرض النتائج"}
   });
-  $("#rsOut").addEventListener("click",()=>{dash.hidden=true;login.hidden=false;inp.value="";$("#rsList").innerHTML="";$("#rsKpis").innerHTML="";window.scrollTo({top:0,behavior:"smooth"});inp.focus()});
+  $("#rsOut").addEventListener("click",()=>{dash.hidden=true;login.hidden=false;inp.value="";hideName();msg.hidden=true;$("#rsList").innerHTML="";$("#rsKpis").innerHTML="";window.scrollTo({top:0,behavior:"smooth"});inp.focus()});
 
   function gradeChip(g,rt){
     if(rt)return `<span class="chip rt"><svg class="i"><use href="#i-alert"/></svg>مطلوب الإعادة</span>`;
@@ -1370,8 +1388,11 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
     return `<div class="rs-g"><h4>${title}</h4>${its.map(x=>row(x,false)).join("")}${sum?row(sum,true):""}</div>`;
   }
   function render(j){
-    const R=j.results,names=[...new Set(R.map(x=>x.name))];
-    const first=names.length===1?names[0].split(/\s+/)[0]:"";
+    const R=j.results;
+    // نفس الشخص قد يُكتب اسمه بأشكال مختلفة بين الدورات → نعدّ الأشخاص بالاسم الأول بعد التوحيد
+    const fk=t=>{const w=String(t||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim().split(/\s+/);return (w[0]==="عبد"||w[0]==="ابو")&&w[1]?w[0]+w[1]:w[0]};
+    const names=[...new Set(R.map(x=>fk(x.name)))];
+    const tw=String(R[0].name).trim().split(/\s+/),first=names.length===1?(/^(عبد|أبو|ابو)$/.test(tw[0])&&tw[1]?tw[0]+" "+tw[1]:tw[0]):"";
     $("#rsHello").textContent=first?`أهلًا ${first}`:"نتائج هذا الرقم";
     $("#rsSub").textContent=names.length>1?`يرتبط هذا الرقم بأكثر من متدرب، وتظهر نتيجة كل متدرب باسمه.`:`هذه نتائجك في دورات برنامج ركائز.`;
     const totals=R.map(x=>n(x.total)).filter(x=>x!=null);
