@@ -1320,7 +1320,7 @@ function ringIn(){$$("#scoreRing circle[data-len]").forEach((c,i)=>setTimeout(()
 function observe(scope){scope.querySelectorAll(".rv,.statbar .in-box,.kpis,.chart-box,.score,.card").forEach(x=>io.observe(x))}
 
 /* ===== لوحة المتدرب (نتائجي) ===== */
-const RESULTS_API="";   // رابط تطبيق الويب (…/exec) لواجهة النتائج
+const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJdfxLFbODu47vOM8QWhiakLrzecrcBUzX1UAf1ukrAD6F8w/exec";   // رابط تطبيق الويب (…/exec) لواجهة النتائج
 (function(){
   const form=$("#rsForm"),inp=$("#rsPhone"),fld=$("#rsFld"),go=$("#rsGo"),msg=$("#rsMsg");
   const login=$("#rsLogin"),dash=$("#rsDash");
