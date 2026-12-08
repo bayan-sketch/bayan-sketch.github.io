@@ -454,7 +454,7 @@
       if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
       qerr.hidden = true;
       if (qf.elements._hp.value) return;
-      const ep = jf.dataset.endpoint;
+      const ep = qf.dataset.endpoint;
       if (!ep) {
         // لا يوجد خادم استقبال بعد: يُرسل الطلب كاملاً برسالة واتساب جاهزة إلى رقم البرنامج
         const g = n => (qf.elements[n] && qf.elements[n].value || '').trim();
