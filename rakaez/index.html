@@ -1044,7 +1044,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
           <div class="rs-note" id="rsNote">
             <svg class="i"><use href="#i-alert"/></svg>
             <div><b>تأكّد من الرقم قبل المتابعة</b>
-              <p>استخدم <u>نفس الرقم</u> الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل)، وإلا فلن تظهر نتيجتك. يمكنك كتابته بمفتاح الدولة أو بدونه، فكلها مقبولة: <span class="num">0512345678</span> أو <span class="num">512345678</span> أو <span class="num">966512345678</span>. وتُحذف المسافات وعلامة + تلقائيًا.</p></div>
+              <p>استخدم <u>نفس الرقم</u> الذي سجّلت به في برنامج ركائز (رقم الواتساب في نموذج التسجيل).</p></div>
           </div>
           <button class="btn btn-n rs-go" id="rsGo" type="submit"><span>عرض النتائج</span><svg class="i"><use href="#i-arrow"/></svg></button>
           <p class="rs-priv"><svg class="i"><use href="#i-lock"/></svg>لا يُحفظ رقمك في هذا الجهاز، ويُمسح عند إغلاق الصفحة.</p>
@@ -1364,6 +1364,10 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
       if(j.code==="not_found"){
         if(++fails>=5){lockUntil=Date.now()+60000;fails=0}
         say(`لم نجد نتائج منشورة لهذا الرقم.<br>تأكّد أن الرقم <b>مطابق تمامًا</b> لرقمك المسجّل في ركائز، أو <a href="${wa("السلام عليكم، لم تظهر نتيجتي في موقع ركائز برقم الجوال: "+d)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`);
+      }else if(j.code==="pending"){
+        fails=0;
+        const P=j.pending||[],b=[...new Set(P.map(p=>p.batch))].join(" و");
+        say(`لم تُرصد نتيجتك بعد${b?` في <b>${esc(b)}</b>`:""}، وستظهر هنا بإذن الله فور اعتمادها.`,"info");
       }else if(j.code==="shared"){
         nameFld.hidden=false;first.focus();
         say("هذا الرقم مسجّل لأكثر من متدرب في ركائز. اكتب <b>اسمك الأول</b> كما سجّلته في البرنامج، ثم اضغط «عرض النتائج».","info");
