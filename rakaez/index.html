@@ -1105,7 +1105,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       <div class="flogos"><img src="assets/img/logo-white.png" alt="بيان"><span></span><img class="rk" src="assets/img/rakaez-white.svg" alt="ركائز"></div>
       <p>برنامج ركائز لإعداد وتأهيل معلمي ومعلمات منهج بيان لتعليم القراءة.</p>
     </div>
-    <div class="fb" style="justify-content:center"><span>جمعية غراس لتنمية الطفل</span></div>
+    <div class="fb" style="justify-content:center"><span>جمعية غراس لتنمية الطفل</span><span id="vcount" hidden style="border-inline-start:1px solid rgba(255,255,255,.2);padding-inline-start:20px">عدد زيارات الموقع: <span class="num" id="vcn"></span></span></div>
   </div>
 </footer>
 
@@ -1544,13 +1544,17 @@ route();
 </script>
 <script>
 /* عدّاد الزيارات — داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية.
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. والطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */
 (function(){try{
-  var S="rakaez",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1");
-  var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"}),n=0;
-  try{if(localStorage.getItem(K)!==d){n=1;localStorage.setItem(K,d)}}catch(e){}
-  fetch(U,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:S,n:n})}).catch(function(){});
+  var S="rakaez",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S,q="?s="+S;
+  if(!sessionStorage.getItem(K)){
+    sessionStorage.setItem(K,"1");q+="&c=1";
+    var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+    try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  }
+  fetch(U+q).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.visits>0){document.getElementById("vcn").textContent=Number(j.visits).toLocaleString("en-US");document.getElementById("vcount").hidden=false}
+  }).catch(function(){});
 }catch(e){}})();
 </script>
 </body>
