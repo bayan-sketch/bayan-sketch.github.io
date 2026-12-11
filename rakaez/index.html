@@ -1371,8 +1371,7 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
         say(`لم تُرصد نتيجتك بعد${b?` في <b>${esc(b)}</b>`:""}، وستظهر هنا بإذن الله فور اعتمادها.`,"info");
       }else if(j.code==="none"){
         fails=0;
-        const b=[...new Set((j.none||[]).map(p=>p.batch))].join(" و");
-        say(`لا توجد نتيجة لك${b?` في <b>${esc(b)}</b>`:""}، لعدم إكمال البرنامج. للاستفسار <a href="${wa("السلام عليكم، أستفسر عن نتيجتي في ركائز. رقم الجوال: "+d)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`,"info");
+        say(`لا توجد لك نتيجة، لعدم إكمال البرنامج. للاستفسار <a href="${wa("السلام عليكم، أستفسر عن نتيجتي في ركائز. رقم الجوال: "+d)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`,"info");
       }else if(j.code==="shared"){
         nameFld.hidden=false;first.focus();
         say("هذا الرقم مسجّل لأكثر من متدرب في ركائز. اكتب <b>اسمك الأول</b> كما سجّلته في البرنامج، ثم اضغط «عرض النتائج».","info");
