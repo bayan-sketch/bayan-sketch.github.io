@@ -1022,7 +1022,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
   <div class="ph"><img class="emb-bg" src="assets/img/emblem-white.png" alt=""><div class="wrap">
     <div class="crumb rv">الرئيسية <svg class="i"><use href="#i-arrow"/></svg> نتائجي</div>
     <h1 class="rv" style="--d:1">لوحة المتدرب</h1>
-    <p class="rv" style="--d:2">اطّلع على نتائجك في جميع دورات ركائز برقم جوالك المسجّل في البرنامج.</p>
+    <p class="rv" style="--d:2">اطّلع على نتائجك في جميع برامج ركائز برقم جوالك المسجّل في البرنامج.</p>
   </div></div>
 
   <div class="sec res-sec">
@@ -1402,18 +1402,18 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
   }
   function render(j){
     const R=j.results;
-    // نفس الشخص قد يُكتب اسمه بأشكال مختلفة بين الدورات → نعدّ الأشخاص بالاسم الأول بعد التوحيد
+    // نفس الشخص قد يُكتب اسمه بأشكال مختلفة بين البرامج → نعدّ الأشخاص بالاسم الأول بعد التوحيد
     const fk=t=>{const w=String(t||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim().split(/\s+/);return (w[0]==="عبد"||w[0]==="ابو")&&w[1]?w[0]+w[1]:w[0]};
     const names=[...new Set(R.map(x=>fk(x.name)))];
     const tw=String(R[0].name).trim().split(/\s+/),first=names.length===1?(/^(عبد|أبو|ابو)$/.test(tw[0])&&tw[1]?tw[0]+" "+tw[1]:tw[0]):"";
     $("#rsHello").textContent=first?`أهلًا ${first}`:"نتائج هذا الرقم";
-    $("#rsSub").textContent=names.length>1?`يرتبط هذا الرقم بأكثر من متدرب، وتظهر نتيجة كل متدرب باسمه.`:`هذه نتائجك في دورات برنامج ركائز.`;
+    $("#rsSub").textContent=names.length>1?`يرتبط هذا الرقم بأكثر من متدرب، وتظهر نتيجة كل متدرب باسمه.`:`هذه نتائجك في برامج ركائز.`;
     const totals=R.map(x=>n(x.total)).filter(x=>x!=null);
     const last=R[0];
     $("#rsKpis").innerHTML=
-      `<div class="rs-k"><small>عدد الدورات</small><b class="num">${R.length}</b></div>`+
+      `<div class="rs-k"><small>عدد البرامج</small><b class="num">${R.length}</b></div>`+
       `<div class="rs-k"><small>أعلى إجمالي</small><b><span class="num">${totals.length?Math.max(...totals):"—"}</span></b></div>`+
-      `<div class="rs-k"><small>آخر دورة</small><b>${esc(last.batch)}</b></div>`;
+      `<div class="rs-k"><small>آخر برنامج</small><b>${esc(last.batch)}</b></div>`;
     // «( إعادة )» في الاسم = محاولة إعادة، و«( إعادة ) 3» = المحاولة الثالثة (الإعادة الثانية)
     const att=nm=>{const m=String(nm).match(/إعادة\s*\)?\s*(\d)?/);return m?(Number(m[1])||2):1};
     const clean=nm=>String(nm).replace(/\(?\s*إعادة\s*\)?\s*\d?/g,"").replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
@@ -1430,8 +1430,8 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
         <div class="rs-ch"><div><h3>${esc(title)}</h3>${names.length>1?`<div class="nm">${esc(clean(x.name))}</div>`:""}</div>
           <div class="rs-tot">${done?`<span class="chip"><svg class="i"><use href="#i-check"/></svg>تمت الإعادة</span>`:gradeChip(x.grade,x.retake)}${x.total!==""&&x.total!=null?`<div class="t"><span class="num">${esc(x.total)}</span> ${x.totalMax?`<small>/ <span class="num">${esc(x.totalMax)}</span></small>`:""}</div>`:""}</div></div>
         ${passed?`<div class="rs-ok"><svg class="i"><use href="#i-check"/></svg><span>${a===2?"اجتزت البرنامج بعد الإعادة.":a===3?"اجتزت البرنامج بعد إعادتين.":"اجتزت البرنامج بعد "+(a-1)+" إعادات."}</span></div>`:""}
-        ${x.retake&&!done?`<div class="rs-rt"><span>نتيجتك في هذه الدورة تتطلب الإعادة. تواصل مع إدارة البرنامج لمعرفة موعدها.</span><a href="${wa("السلام عليكم، أرغب في معرفة موعد الإعادة في "+x.batch+". الاسم: "+x.name)}" target="_blank" rel="noopener">تواصل عبر واتساب</a></div>`:""}
-        ${!x.items.length?`<div class="rs-only"><svg class="i"><use href="#i-alert"/></svg><span>تُعرض لهذه الدورة نتيجة التقدير فقط. لمزيد من التفاصيل كرمًا مراجعة إدارة البرنامج عبر <a href="${wa("السلام عليكم، أرغب في معرفة تفاصيل نتيجتي في "+x.batch+". الاسم: "+x.name)}" target="_blank" rel="noopener">واتساب</a>.</span></div>`:""}
+        ${x.retake&&!done?`<div class="rs-rt"><span>نتيجتك في هذا البرنامج تتطلب الإعادة. تواصل مع إدارة البرنامج لمعرفة موعدها.</span><a href="${wa("السلام عليكم، أرغب في معرفة موعد الإعادة في "+x.batch+". الاسم: "+x.name)}" target="_blank" rel="noopener">تواصل عبر واتساب</a></div>`:""}
+        ${!x.items.length?`<div class="rs-only"><svg class="i"><use href="#i-alert"/></svg><span>تُعرض لهذا البرنامج نتيجة التقدير فقط. لمزيد من التفاصيل كرمًا مراجعة إدارة البرنامج عبر <a href="${wa("السلام عليكم، أرغب في معرفة تفاصيل نتيجتي في "+x.batch+". الاسم: "+x.name)}" target="_blank" rel="noopener">واتساب</a>.</span></div>`:""}
         <div class="rs-b">${group("ركيزة التهجي",tah,"tahSum")}${group("ركيزة المهاري",mah,"mahSum")}${oth.length?`<div class="rs-g"><h4>أعمال أخرى</h4>${oth.map(i=>row(i,false)).join("")}</div>`:""}</div>
       </article>`}).join("");
     login.hidden=true;dash.hidden=false;isolateNums(dash);
