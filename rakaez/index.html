@@ -1059,7 +1059,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
         </div>
         <div class="rs-kpis" id="rsKpis"></div>
         <div class="rs-list" id="rsList"></div>
-        <p class="rs-upd" id="rsUpd"></p>
+        
       </div>
     </div>
   </div>
@@ -1432,7 +1432,6 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
         ${!x.items.length?`<div class="rs-only"><svg class="i"><use href="#i-alert"/></svg><span>تُعرض لهذه الدورة نتيجة التقدير فقط. لمزيد من التفاصيل كرمًا مراجعة إدارة البرنامج عبر <a href="${wa("السلام عليكم، أرغب في معرفة تفاصيل نتيجتي في "+x.batch+". الاسم: "+x.name)}" target="_blank" rel="noopener">واتساب</a>.</span></div>`:""}
         <div class="rs-b">${group("ركيزة التهجي",tah,"tahSum")}${group("ركيزة المهاري",mah,"mahSum")}${oth.length?`<div class="rs-g"><h4>أعمال أخرى</h4>${oth.map(i=>row(i,false)).join("")}</div>`:""}</div>
       </article>`}).join("");
-    $("#rsUpd").textContent=j.published?`آخر تحديث للنتائج: ${j.published}`:"";
     login.hidden=true;dash.hidden=false;isolateNums(dash);
     window.scrollTo({top:$("#rsDash").getBoundingClientRect().top+scrollY-120,behavior:"smooth"});
     requestAnimationFrame(()=>setTimeout(()=>$$("#rsList .bar i").forEach(b=>b.style.width=b.dataset.w+"%"),80));
