@@ -1358,8 +1358,19 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
     if(!RESULTS_API){say("خدمة عرض النتائج قيد التجهيز، وستُتاح قريبًا بإذن الله.","info");return}
     go.disabled=true;go.querySelector("span").textContent="جارٍ البحث…";
     try{
-      const r=await fetch(RESULTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(nameFld.hidden?{phone:d}:{phone:d,first:fn})});
-      const j=await r.json();
+      // عند الزحام أو انقطاع مؤقت: نعيد المحاولة تلقائيًا بعد 2 ثم 4 ثوانٍ قبل إظهار أي خطأ
+      const body=JSON.stringify(nameFld.hidden?{phone:d}:{phone:d,first:fn});
+      let j=null;
+      for(let i=0;i<3;i++){
+        if(i)await new Promise(res=>setTimeout(res,2000*i));
+        try{
+          const r=await fetch(RESULTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});
+          if(!r.ok)throw new Error("http "+r.status);
+          j=await r.json();
+          if(j&&j.code!=="error")break;
+        }catch(e){j=null}
+      }
+      if(!j)throw new Error("network");
       if(j.ok&&j.results&&j.results.length){fails=0;render(j);return}
       if(j.code==="not_found"){
         if(++fails>=5){lockUntil=Date.now()+60000;fails=0}
