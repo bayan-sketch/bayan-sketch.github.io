@@ -1393,7 +1393,7 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
   }
   function row(it,sum){
     const s=n(it.score),m=n(it.max),p=s!=null&&m?Math.max(0,Math.min(100,s/m*100)):0;
-    return `<div class="rs-r${sum?" sum":""}"><span>${esc(it.label.replace(/^.*· /,""))}</span><span class="v"><span class="num">${esc(it.score||"—")}</span> <small>من <span class="num">${esc(it.max)}</span></small></span><div class="bar"><i style="width:0" data-w="${p.toFixed(1)}"></i></div></div>`;
+    return `<div class="rs-r${sum?" sum":""}"><span>${esc(it.label.replace(/^.*· /,""))}</span><span class="v"><span class="num">${esc(it.score||"—")}</span> ${it.hm?"":`<small>من <span class="num">${esc(it.max)}</span></small>`}</span><div class="bar"><i style="width:0" data-w="${p.toFixed(1)}"></i></div></div>`;
   }
   function group(title,items,sumGroup){
     const its=items.filter(x=>x.group!==sumGroup),sum=items.find(x=>x.group===sumGroup);
@@ -1423,6 +1423,8 @@ const RESULTS_API="https://script.google.com/macros/s/AKfycbxG5Ec_idihyaJtumi5zJ
       const passed=a>1&&!x.retake&&!!x.grade;
       // محاولة لم تُجتز ثم اجتازها صاحبها في إعادة لاحقة → لا داعي لتنبيه «مطلوب الإعادة»
       const done=x.retake&&R.some(y=>fk(y.name)===fk(x.name)&&att(y.name)>a&&!y.retake&&!!y.grade);
+      // البرامج القديمة (قبل 13): لا تُذكر «من كم» — نظام درجاتها مختلف عن الحالي
+      if((x.batchNo||0)<13)x.items=x.items.map(i=>Object.assign({},i,{hm:1}));
       const tah=x.items.filter(i=>i.group==="tah"||i.group==="tahSum"),mah=x.items.filter(i=>i.group==="mah"||i.group==="mahSum"),oth=x.items.filter(i=>i.group==="other");
       return `<article class="rs-c">
         <div class="rs-ch"><div><h3>${esc(title)}</h3>${names.length>1?`<div class="nm">${esc(clean(x.name))}</div>`:""}</div>
