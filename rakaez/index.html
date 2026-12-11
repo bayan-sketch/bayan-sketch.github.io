@@ -1542,5 +1542,16 @@ document.addEventListener("touchmove",e=>{if(ROOT.classList.contains("menu-lock"
 
 route();
 </script>
+<script>
+/* عدّاد الزيارات — داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية.
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
+(function(){try{
+  var S="rakaez",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
+  if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1");
+  var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"}),n=0;
+  try{if(localStorage.getItem(K)!==d){n=1;localStorage.setItem(K,d)}}catch(e){}
+  fetch(U,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:S,n:n})}).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>
