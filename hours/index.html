@@ -333,6 +333,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .filters select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;cursor:pointer}
 .sum-bar{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.acts .mini{margin-inline-end:10px}
 .mini{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--soft);width:110px}
 .mini b{background:var(--color-secondary)}.mini s{background:var(--color-accent-warm)}
 @media(max-width:900px){.emp-grid{grid-template-columns:1fr}}
@@ -766,7 +767,8 @@ function viewStaff(){
           '<td data-l="معتمدة" class="num" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
           '<td data-l="معلقة" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
           '<td data-l="الإنجازات" class="num">' + r.n + '</td>' +
-          '<td><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span></td></tr>'; }).join("") +
+          '<td class="c-tools"><div class="acts"><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span>' +
+          '<button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
       '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
     (susp.length ? '<section class="card susp-card"><div class="sec-t"><h2><i data-lucide="user-x"></i>الحسابات الموقوفة</h2><span class="badge susp">' + susp.length + '</span></div>' +
       susp.map(u => '<div class="susp-row"><button class="link" data-emp="' + esc(u.UserID) + '"><span class="ava" style="width:30px;height:30px;font-size:13px;background:#E3E8EF;color:var(--muted)">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</button>' +
