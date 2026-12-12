@@ -334,6 +334,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .filters select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;cursor:pointer}
 .sum-bar{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .acts .mini{margin-inline-end:10px}
+.who-n{display:inline-flex;gap:6px;align-items:center;font-weight:500;color:var(--color-primary)}
 .mini{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--soft);width:110px}
 .mini b{background:var(--color-secondary)}.mini s{background:var(--color-accent-warm)}
 @media(max-width:900px){.emp-grid{grid-template-columns:1fr}}
@@ -762,7 +763,7 @@ function viewStaff(){
   return adminHead("الموظفون", "ساعات كل موظف في الدورة") +
     '<section class="card">' + (rows.length ? '<table class="tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>معتمدة</th><th>معلقة</th><th>الإنجازات</th><th></th></tr></thead><tbody>' +
       rows.map(r => { const tot = r.ap + r.pe || 1;
-        return '<tr><td class="c-main"><button class="link" data-emp="' + esc(r.u.UserID) + '"><span class="ava" style="width:30px;height:30px;font-size:13px">' + esc(initial(r.u.Name)) + '</span>' + esc(r.u.Name) + '</button></td>' +
+        return '<tr><td class="c-main"><span class="who-n"><span class="ava" style="width:30px;height:30px;font-size:13px">' + esc(initial(r.u.Name)) + '</span>' + esc(r.u.Name) + '</span></td>' +
           '<td data-l="الجوال" class="num" dir="ltr" style="text-align:end">' + esc(r.u.Phone) + '</td>' +
           '<td data-l="معتمدة" class="num" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
           '<td data-l="معلقة" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
@@ -771,9 +772,9 @@ function viewStaff(){
           '<button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
       '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
     (susp.length ? '<section class="card susp-card"><div class="sec-t"><h2><i data-lucide="user-x"></i>الحسابات الموقوفة</h2><span class="badge susp">' + susp.length + '</span></div>' +
-      susp.map(u => '<div class="susp-row"><button class="link" data-emp="' + esc(u.UserID) + '"><span class="ava" style="width:30px;height:30px;font-size:13px;background:#E3E8EF;color:var(--muted)">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</button>' +
+      susp.map(u => '<div class="susp-row"><span class="who-n"><span class="ava" style="width:30px;height:30px;font-size:13px;background:#E3E8EF;color:var(--muted)">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</span>' +
         '<span class="muted" style="font-size:13px;flex:1">' + (u.Reason ? 'السبب: ' + esc(u.Reason) : 'بدون سبب مسجّل') + '</span>' +
-        '<button class="btn ghost sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button></div>').join("") + '</section>' : '');
+        '<button class="btn ghost sm" data-emp="' + esc(u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div>').join("") + '</section>' : '');
 }
 const canDelete = uid => !S.tasks.some(t => t.UserID === uid && !isReq(t));
 function empModal(inner){ $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' + inner + '</div></div>'; icons(); }
