@@ -312,7 +312,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 /* ======================= الإعدادات ======================= */
 const ADMIN_EMAIL = "bayan@gheras.sa";
 // رابط Web App (اختياري) — يُستخدم فقط إذا استُضيفت الواجهة خارج Apps Script
-const API_URL = "";
+const API_URL = "https://script.google.com/macros/s/AKfycbyJnJQ5zUSA2tRdn-BRfSuWPglUmJSXTJ61GaZ1BToozT_0NERAYEPCk4jJNHxyoogS/exec";
 const PENDING = "بانتظار التعميد", APPROVED = "معتمدة", REQUESTED = "مطلوبة";
 const isReq = t => t.Status === REQUESTED;
 const MODE = (typeof google !== "undefined" && google.script && google.script.run) ? "gas" : (API_URL ? "api" : "demo");
