@@ -104,6 +104,18 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .match.bad{color:var(--color-accent-alert)}.match.ok{color:var(--color-secondary)}
 .match svg.lucide{width:15px;height:15px}
 .field input.mismatch{border-color:var(--color-accent-alert)!important;box-shadow:0 0 0 4px rgba(192,86,72,.12)!important}
+.err.info{background:#E8ECF3;color:var(--color-primary);animation:none}
+.emp-acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.btn.warn{color:#A85F42}.btn.warn:hover{background:var(--warm-bg)}
+.btn.danger{color:var(--color-accent-alert)}.btn.danger:hover{background:var(--alert-bg)}
+.btn.warnfill{background:#B5684A}.btn.warnfill:hover{background:#9c573c}
+.btn.dangerfill{background:var(--color-accent-alert)}.btn.dangerfill:hover{background:#a64538}
+.susp-note{display:flex;gap:8px;align-items:center;padding:10px 20px;background:var(--warm-bg);color:#8A4A31;font-size:14px}
+.badge.susp{background:#E3E8EF;color:var(--muted)}
+.susp-card{margin-top:18px}
+.susp-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}.susp-row:last-child{border-bottom:0}
+.facts{list-style:none;margin:0;padding:12px 14px;background:var(--soft);border-radius:12px;display:grid;gap:8px;font-size:14px}
+.facts li{display:flex;gap:8px;align-items:flex-start}.facts svg.lucide{color:var(--color-secondary);margin-top:3px}
 .forgot{justify-self:center;font-size:14px;padding:6px;color:var(--color-secondary)}
 .otp{text-align:center;font-size:24px!important;letter-spacing:10px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.8}
@@ -240,7 +252,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .ni.new{background:#F6FAFB}
 .ni .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
 .ni .ic.done{background:var(--warm-bg);color:#B5684A}.ni .ic.approved{background:var(--teal-bg);color:var(--color-secondary)}
-.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
+.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.updated{background:#E8ECF3;color:var(--color-primary)}.ni .ic.activated{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
 .ni time{display:block;font-size:12px;color:var(--muted)}
 .badge.req{background:#E8ECF3;color:var(--color-primary)}.badge.req::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-primary)}
 .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px 20px}
@@ -390,6 +402,7 @@ function call(action, data){
     if (!r || !r.ok) {
       const msg = (r && r.error) || "حدث خطأ";
       if (/الجلسة/.test(msg) && action !== "login") { logout(true); }
+      if (/غير مفعّل/.test(msg) && S.user) { logout(true); setTimeout(() => showErr("#loginErr", msg), 50); }
       throw new Error(msg);
     }
     return r;
@@ -398,13 +411,14 @@ function call(action, data){
 
 /* ======================= وضع المعاينة (بدون خادم) ======================= */
 const Demo = (() => {
-  const KEY = "bayan_demo_v4";
+  const KEY = "bayan_demo_v5";
   function seed(){
     const d = new Date(), f = off => { const x = new Date(d); x.setDate(x.getDate() - off); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
     const users = [
       { UserID:"U-ADMIN", Name:"إدارة بيان", Email:ADMIN_EMAIL, Phone:"0500000000", Password:"123456", CreatedAt:f(60) },
       { UserID:"U1", Name:"سارة الحربي", Email:"sara@example.com", Phone:"0551234567", Password:"123456", CreatedAt:f(50) },
       { UserID:"U2", Name:"خالد العتيبي", Email:"khaled@example.com", Phone:"0559876543", Password:"123456", CreatedAt:f(48) },
+      { UserID:"U4", Name:"حساب تجريبي", Email:"test@example.com", Phone:"0500000001", Password:"123456", CreatedAt:f(2) },
       { UserID:"U3", Name:"نورة القحطاني", Email:"noura@example.com", Phone:"0541112233", Password:"123456", CreatedAt:f(40) }
     ];
     const rows = [
@@ -434,7 +448,7 @@ const Demo = (() => {
   const save = () => store.set(KEY, db);
   const pub = u => ({ UserID:u.UserID, Name:u.Name, Email:u.Email, Phone:u.Phone, CreatedAt:u.CreatedAt, role:u.Email===ADMIN_EMAIL?"admin":"employee" });
   const normP = p => { let d = String(p||"").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""); if (d.indexOf("966")===0) d=d.slice(3); if (d.length===9&&d[0]==="5") d="0"+d; return d; };
-  const me = t => { const u = db.users.find(x => "demo."+x.UserID === t); if (!u) throw new Error("انتهت الجلسة، سجّل الدخول"); return u; };
+  const me = t => { const u = db.users.find(x => "demo."+x.UserID === t); if (!u) throw new Error("انتهت الجلسة، سجّل الدخول"); if (u.Status===SUSP) throw new Error("حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان."); return u; };
   const input = b => {
     if (String(b.title||"").trim().length<2) throw new Error("أدخل العنوان");
     if (!b.date) throw new Error("التاريخ غير صحيح");
@@ -461,7 +475,7 @@ const Demo = (() => {
   const arD = s => { const p = s.split("-").map(Number); return p[2] + " " + MONTHS[p[1]-1]; };
   const now = () => { const d = new Date(); return todayStr()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); };
   const A = {
-    login(b){ const id = String(b.id||"").trim().toLowerCase(); const u = db.users.find(x => id.includes("@") ? x.Email===id : x.Phone===normP(id)); if (!u || u.Password !== b.password) throw new Error("بيانات الدخول غير صحيحة"); return { token:"demo."+u.UserID, user:pub(u) }; },
+    login(b){ const id = String(b.id||"").trim().toLowerCase(); const u = db.users.find(x => id.includes("@") ? x.Email===id : x.Phone===normP(id)); if (!u || u.Password !== b.password) throw new Error("بيانات الدخول غير صحيحة"); if (u.Status===SUSP) throw new Error("حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان."); return { token:"demo."+u.UserID, user:pub(u) }; },
     register(b){ const email=String(b.email||"").trim().toLowerCase(), phone=normP(b.phone);
       if (String(b.name||"").trim().length<2) throw new Error("أدخل الاسم الكامل");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("البريد غير صحيح");
@@ -478,6 +492,18 @@ const Demo = (() => {
       if (String(b.code||"").trim()!==db.reset.code) throw new Error("الرمز غير صحيح");
       if (String(b.newPassword||"").length<6) throw new Error("كلمة المرور 6 أحرف على الأقل");
       const u = db.users.find(x=>x.Email===email); u.Password=b.newPassword; db.reset=null; save(); return { token:"demo."+u.UserID, user:pub(u) }; },
+    adminEditUser(b){ admin(b.token); const u = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL); if (!u) throw new Error("الموظف غير موجود");
+      const email=String(b.email||"").trim().toLowerCase(), phone=normP(b.phone), name=String(b.name||"").trim();
+      if (name.length<2) throw new Error("أدخل الاسم الكامل"); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("البريد غير صحيح"); if (!/^05\d{8}$/.test(phone)) throw new Error("رقم الجوال غير صحيح");
+      if (db.users.some(x=>x.Email===email && x!==u)) throw new Error("البريد مسجّل لحساب آخر"); if (db.users.some(x=>x.Phone===phone && x!==u)) throw new Error("الجوال مسجّل لحساب آخر");
+      const ch=[]; if (name!==u.Name) ch.push("الاسم"); if (email!==u.Email) ch.push("البريد (للدخول)"); if (phone!==u.Phone) ch.push("الجوال");
+      Object.assign(u,{Name:name,Email:email,Phone:phone}); db.tasks.forEach(t=>{ if(t.UserID===u.UserID) t.UserName=name; });
+      if (ch.length) note(u.UserID,"updated","حدّثت إدارة بيان بيانات حسابك: "+ch.join("، ")); save(); return { user:Object.assign(pub(u),{Status:u.Status||"",Reason:u.Reason||""}) }; },
+    suspendUser(b){ admin(b.token); const u = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL); if (!u) throw new Error("الموظف غير موجود"); u.Status=SUSP; u.Reason=String(b.reason||"").trim(); save(); return { user:Object.assign(pub(u),{Status:u.Status,Reason:u.Reason}) }; },
+    activateUser(b){ admin(b.token); const u = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL); if (!u) throw new Error("الموظف غير موجود"); u.Status=""; u.Reason=""; note(u.UserID,"activated","أُعيد تفعيل حسابك، أهلاً بعودتك"); save(); return { user:Object.assign(pub(u),{Status:"",Reason:""}) }; },
+    deleteUser(b){ admin(b.token); const u = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL); if (!u) throw new Error("الموظف غير موجود");
+      if (db.tasks.some(t=>t.UserID===u.UserID && t.Status!==REQUESTED)) throw new Error("للحساب إنجازات مسجّلة، استخدم «إيقاف الحساب» بدلاً من الحذف");
+      db.tasks=db.tasks.filter(t=>t.UserID!==u.UserID); db.notes=db.notes.filter(n=>n.To!==u.UserID); db.users=db.users.filter(x=>x!==u); save(); return { deleted:b.userId }; },
     session(b){ return { user:pub(me(b.token)) }; },
     updateProfile(b){ const u = me(b.token), phone = normP(b.phone);
       if (String(b.name||"").trim().length<2) throw new Error("أدخل الاسم الكامل");
@@ -505,7 +531,7 @@ const Demo = (() => {
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID), notes:notesFor(u.UserID) }; },
     deleteTask(b){ const u = me(b.token), t = editable(u, b.taskId);
       db.tasks = db.tasks.filter(x=>x!==t); save(); return { deleted:b.taskId }; },
-    adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); return { users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(pub), tasks:db.tasks, notes:notesFor("ADMIN") }; },
+    adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); return { users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(x=>Object.assign(pub(x),{Status:x.Status||"",Reason:x.Reason||""})), tasks:db.tasks, notes:notesFor("ADMIN") }; },
     approveTask(b){ return A.approveMany({ token:b.token, ids:[b.taskId] }); },
     approveMany(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); const s=now(), done=[];
       db.tasks.forEach(t=>{ if ((b.ids||[]).includes(t.TaskID) && t.Status===PENDING){ t.Status=APPROVED; t.ApprovedAt=s; done.push(t); } });
@@ -534,7 +560,7 @@ function busy(btn, on){
   if (on) { btn._h = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; }
   else if (btn._h) { btn.innerHTML = btn._h; btn._h = null; btn.disabled = false; icons(); }
 }
-function showErr(id, msg){ const e = $(id); if (!msg) { e.hidden = true; return; } e.innerHTML = '<i data-lucide="circle-alert"></i><span></span>'; e.querySelector("span").textContent = msg; e.hidden = false; icons(); }
+function showErr(id, msg){ const e = $(id); if (!e) return; if (!msg) { e.hidden = true; return; } e.classList.toggle("info", /غير مفعّل/.test(msg)); e.innerHTML = '<i data-lucide="circle-alert"></i><span></span>'; e.querySelector("span").textContent = msg; e.hidden = false; icons(); }
 const badge = s => s === APPROVED ? '<span class="badge approved">معتمدة</span>' : s === REQUESTED ? '<span class="badge req">مطلوبة</span>' : '<span class="badge pending">بانتظار التعميد</span>';
 function cyclePicker(list, withAll){
   const k = S.cycle;
@@ -575,6 +601,9 @@ function updDur(p){
   sp.innerHTML = "المدة: <b>" + dur((b - a) / 60) + "</b>";
 }
 document.addEventListener("input", e => { const m = String(e.target.id).match(/^([tde])(Start|End)$/); if (m) updDur(m[1]); });
+const SUSP = "موقوف";
+const isActive = u => u.Status !== SUSP;
+const sortAr = l => l.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
 const sumH = arr => arr.reduce((a, t) => a + Number(t.Hours || 0), 0);
 
 /* ======================= التوجيه ======================= */
@@ -627,15 +656,18 @@ function render(fresh){
 
 /* ======================= لوحة الموظف ======================= */
 function viewTasks(){
-  const list = S.tasks.filter(t => inCycle(t, S.cycle)).sort((a,b) => (b.Date + b.TaskID).localeCompare(a.Date + a.TaskID));
-  const ap = list.filter(t => t.Status === APPROVED), pe = list.filter(t => t.Status === PENDING);
+  // الموظف يرى كل إنجازاته، والإحصائيات للشهر الحالي (دورة 21–20 تُحسب في الخلفية دون عرضها)
+  const list = S.tasks.filter(t => !isReq(t)).sort((a,b) => (b.Date + (b.Start || "") + b.TaskID).localeCompare(a.Date + (a.Start || "") + a.TaskID));
+  const month = list.filter(t => inCycle(t, CUR()));
+  const ap = month.filter(t => t.Status === APPROVED), pe = list.filter(t => t.Status === PENDING);
+  const D = new Date(), DAYS = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   const first = (S.user.Name || "").split(" ")[0];
   const reqs = S.tasks.filter(isReq).sort((a,b) => (a.Date || "9").localeCompare(b.Date || "9"));
-  return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + cycleName(S.cycle) + '</p></div>' + cyclePicker(cycleList(S.tasks)) + '</div>' +
+  return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + DAYS[D.getDay()] + ' ' + D.getDate() + ' ' + MONTHS[D.getMonth()] + '</p></div></div>' +
     '<div class="stats">' +
-      stat("hero", "clock-check", sumH(ap), "ساعة", "ساعات معتمدة") +
+      stat("hero", "clock-check", sumH(ap), "ساعة", "ساعات معتمدة هذا الشهر") +
       stat("w", "hourglass", sumH(pe), "ساعة", "بانتظار التعميد") +
-      stat("p", "list-checks", list.length, "", "إنجازات الدورة") +
+      stat("p", "list-checks", month.length, "", "إنجازات هذا الشهر") +
     '</div>' +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مطلوبة منك</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => '<div class="req-c"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
@@ -657,7 +689,7 @@ function viewTasks(){
           list.map(t => '<tr data-id="' + esc(t.TaskID) + '"><td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
             '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
             '<td class="c-tools">' + taskActions(t) + '</td></tr>').join("") +
-          '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات في هذه الدورة</div></div>') +
+          '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات بعد، ابدأ بتسجيل أول إنجاز</div></div>') +
       '</section>' +
     '</div>';
 }
@@ -687,7 +719,7 @@ function adminHead(title, sub){
       stat("hero", "clock-check", sumH(ap), "ساعة", "الساعات المعتمدة") +
       stat("w", "hourglass", sumH(pe), "ساعة", "الساعات المعلقة") +
       stat("t", "check-check", ap.length, "", "الإنجازات المعتمدة") +
-      stat("p", "users", S.users.length, "", "الموظفون المسجلون") +
+      stat("p", "users", S.users.filter(isActive).length, "", "الموظفون النشطون") +
     '</div>';
 }
 function taskRows(list, showEmp){
@@ -714,7 +746,7 @@ function viewApprove(){
         '<button class="btn ghost sm" data-cancel="' + esc(t.TaskID) + '"><i data-lucide="circle-x"></i>إلغاء الطلب</button></div>').join("") +
     '</div></section>' : '') +
     '<section class="card"><div class="sec-t"><div class="filters"><i data-lucide="funnel" class="muted"></i>' +
-      '<select id="fEmp" aria-label="الموظف"><option value="all">كل الموظفين</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (S.f.emp === u.UserID ? " selected" : "") + '>' + esc(u.Name) + '</option>').join("") + '</select>' +
+      '<select id="fEmp" aria-label="الموظف"><option value="all">كل الموظفين</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (S.f.emp === u.UserID ? " selected" : "") + '>' + esc(u.Name) + (isActive(u) ? '' : ' (موقوف)') + '</option>').join("") + '</select>' +
       '<select id="fStatus" aria-label="الحالة">' + [["all","كل الحالات"],["pending","بانتظار التعميد"],["approved","معتمدة"]].map(o => '<option value="' + o[0] + '"' + (S.f.status === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div>' +
       (pend.length > 1 ? '<button class="btn teal sm" id="okAll" data-ids="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الكل (' + pend.length + ')</button>' : '') +
     '</div>' + (list.length ? taskRows(list, true) : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات مطابقة</div></div>') + '</section>';
@@ -724,7 +756,8 @@ function staffStats(uid){
   return { ap: sumH(l.filter(t => t.Status === APPROVED)), pe: sumH(l.filter(t => t.Status === PENDING)), n: l.length };
 }
 function viewStaff(){
-  const rows = S.users.map(u => Object.assign({ u }, staffStats(u.UserID))).sort((a,b) => (b.ap + b.pe) - (a.ap + a.pe));
+  const rows = S.users.filter(isActive).map(u => Object.assign({ u }, staffStats(u.UserID))).sort((a,b) => (b.ap + b.pe) - (a.ap + a.pe));
+  const susp = sortAr(S.users.filter(u => !isActive(u)));
   return adminHead("الموظفون", "ساعات كل موظف في الدورة") +
     '<section class="card">' + (rows.length ? '<table class="tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>معتمدة</th><th>معلقة</th><th>الإنجازات</th><th></th></tr></thead><tbody>' +
       rows.map(r => { const tot = r.ap + r.pe || 1;
@@ -734,7 +767,49 @@ function viewStaff(){
           '<td data-l="معلقة" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
           '<td data-l="الإنجازات" class="num">' + r.n + '</td>' +
           '<td><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span></td></tr>'; }).join("") +
-      '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين مسجلين بعد</div></div>') + '</section>';
+      '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
+    (susp.length ? '<section class="card susp-card"><div class="sec-t"><h2><i data-lucide="user-x"></i>الحسابات الموقوفة</h2><span class="badge susp">' + susp.length + '</span></div>' +
+      susp.map(u => '<div class="susp-row"><button class="link" data-emp="' + esc(u.UserID) + '"><span class="ava" style="width:30px;height:30px;font-size:13px;background:#E3E8EF;color:var(--muted)">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</button>' +
+        '<span class="muted" style="font-size:13px;flex:1">' + (u.Reason ? 'السبب: ' + esc(u.Reason) : 'بدون سبب مسجّل') + '</span>' +
+        '<button class="btn ghost sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button></div>').join("") + '</section>' : '');
+}
+const canDelete = uid => !S.tasks.some(t => t.UserID === uid && !isReq(t));
+function empModal(inner){ $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' + inner + '</div></div>'; icons(); }
+const mHead = (icon, title, sub) => '<div class="sec-t"><div><h2><i data-lucide="' + icon + '"></i>' + title + '</h2>' + (sub ? '<div class="muted" style="font-size:14px">' + sub + '</div>' : '') + '</div><button class="icon-btn" data-back aria-label="رجوع" style="color:var(--muted)"><i data-lucide="x"></i></button></div>';
+function openEditUser(uid){
+  const u = S.users.find(x => x.UserID === uid); if (!u) return;
+  empModal(mHead("user-pen", "تعديل بيانات الموظف", esc(u.Name)) +
+    '<form id="editUserForm" data-id="' + esc(uid) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      '<div class="field"><label for="uName">الاسم</label><input id="uName" value="' + esc(u.Name) + '" required></div>' +
+      '<div class="field"><label for="uEmail">البريد (يُستخدم للدخول)</label><input id="uEmail" type="email" dir="ltr" value="' + esc(u.Email) + '" required></div>' +
+      '<div class="field"><label for="uPhone">الجوال</label><input id="uPhone" type="tel" dir="ltr" value="' + esc(u.Phone) + '" required></div>' +
+      '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>سيصل الموظف إشعار بالتحديث</div>' +
+      '<div class="err" id="editUserErr" hidden></div>' +
+      '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ</button><button class="btn ghost" type="button" data-back>رجوع</button></div>' +
+    '</form>');
+}
+function openSuspend(uid){
+  const u = S.users.find(x => x.UserID === uid); if (!u) return;
+  empModal(mHead("user-x", "إيقاف حساب " + esc(u.Name), "") +
+    '<form id="suspendForm" data-id="' + esc(uid) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      '<ul class="facts"><li><i data-lucide="log-out"></i>يُسجَّل خروجه فوراً ولا يستطيع الدخول</li><li><i data-lucide="shield-check"></i>إنجازاته وساعاته تبقى محفوظة في التقارير</li><li><i data-lucide="message-circle"></i>تظهر له رسالة محايدة: «حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان.»</li><li><i data-lucide="undo-2"></i>يمكنك إعادة تفعيله في أي وقت</li></ul>' +
+      '<div class="field"><label for="sReason">سبب الإيقاف <span class="muted">(اختياري · للإدارة فقط ولا يراه الموظف)</span></label><textarea id="sReason" maxlength="300"></textarea></div>' +
+      '<div class="err" id="suspendErr" hidden></div>' +
+      '<div style="display:flex;gap:10px"><button class="btn warnfill" type="submit" style="flex:1"><i data-lucide="user-x"></i>إيقاف الحساب</button><button class="btn ghost" type="button" data-back>رجوع</button></div>' +
+    '</form>');
+}
+function openDeleteUser(uid){
+  const u = S.users.find(x => x.UserID === uid); if (!u) return;
+  empModal(mHead("trash-2", "حذف نهائي", esc(u.Name)) +
+    '<div style="display:grid;gap:14px;padding:20px"><p style="margin:0">سيُحذف الحساب نهائياً مع أي مهام مطلوبة لم تُنجز. <b>لا يمكن التراجع.</b></p>' +
+    '<p class="muted" style="margin:0;font-size:14px">الحذف متاح لأن الحساب بلا إنجازات مسجّلة.</p>' +
+    '<div class="err" id="delUserErr" hidden></div>' +
+    '<div style="display:flex;gap:10px"><button class="btn dangerfill" data-delok="' + esc(uid) + '" style="flex:1"><i data-lucide="trash-2"></i>حذف نهائياً</button><button class="btn ghost" type="button" data-back>رجوع</button></div></div>');
+}
+function afterUser(u, msg){
+  S.users = S.users.map(x => x.UserID === u.UserID ? Object.assign(x, u) : x);
+  S.tasks.forEach(t => { if (t.UserID === u.UserID) t.UserName = u.Name; });
+  render(); openEmp(u.UserID); toast(msg);
 }
 function openEmp(uid){
   const u = S.users.find(x => x.UserID === uid); if (!u) return;
@@ -742,13 +817,20 @@ function openEmp(uid){
   const list = S.tasks.filter(t => t.UserID === uid && inCycle(t, S.cycle)).sort((a,b) => (b.Date + b.TaskID).localeCompare(a.Date + a.TaskID));
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card" role="dialog" aria-modal="true">' +
     '<div class="sec-t"><div><h2><i data-lucide="user-round"></i>' + esc(u.Name) + '</h2><div class="muted" style="font-size:13px">' + (S.cycle === "all" ? "كل الدورات" : cycleName(S.cycle) + " · " + cycleRange(S.cycle)) + '</div></div>' +
-    '<div style="display:flex;gap:6px"><button class="btn sm" data-assign="' + esc(u.UserID) + '"><i data-lucide="clipboard-list"></i>طلب مهمة</button><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div></div>' +
+    '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    (isActive(u) ? '' : '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف' + (u.Reason ? ' · السبب: ' + esc(u.Reason) : '') + '</span></div>') +
+    '<div class="emp-acts">' +
+      (isActive(u) ? '<button class="btn sm" data-assign="' + esc(u.UserID) + '"><i data-lucide="clipboard-list"></i>طلب مهمة</button>' : '<button class="btn teal sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button>') +
+      '<button class="btn ghost sm" data-edituser="' + esc(u.UserID) + '"><i data-lucide="user-pen"></i>تعديل البيانات</button>' +
+      (isActive(u) ? '<button class="btn ghost sm warn" data-suspend="' + esc(u.UserID) + '"><i data-lucide="user-x"></i>إيقاف الحساب</button>' : '') +
+      (canDelete(uid) ? '<button class="btn ghost sm danger" data-deluser="' + esc(u.UserID) + '"><i data-lucide="trash-2"></i>حذف نهائي</button>' : '') +
+    '</div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)"><span class="badge approved">معتمدة ' + fmtH(st.ap) + ' س</span><span class="badge pending">معلقة ' + fmtH(st.pe) + ' س</span><span class="muted" style="font-size:13px;align-self:center" dir="ltr">' + esc(u.Email) + ' · ' + esc(u.Phone) + '</span></div>' +
     '<div class="body">' + (list.length ? taskRows(list, false) : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات في هذه الفترة</div></div>') + '</div></div></div>';
   S.modalEmp = uid; icons();
 }
 const arDate = d => { const p = String(d).split("-").map(Number); return p.length === 3 ? p[2] + " " + MONTHS[p[1]-1] : d; };
-const NICON = { newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
+const NICON = { updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
 function ago(s){
   const d = new Date(String(s).replace(" ", "T")); if (isNaN(d)) return esc(s);
   const m = Math.floor((Date.now() - d) / 6e4);
@@ -781,7 +863,7 @@ function toggleNotes(force){
   }
 }
 function openAssign(uid){
-  const emps = S.users.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
+  const emps = sortAr(S.users.filter(isActive));
   if (!emps.length) { toast("لا موظفين مسجلين بعد", true); return; }
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
     '<div class="sec-t"><h2><i data-lucide="clipboard-list"></i>طلب مهمة</h2><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
@@ -892,6 +974,15 @@ document.addEventListener("click", e => {
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
   if (t.dataset.emp) return openEmp(t.dataset.emp);
   if (t.dataset.edit) return openEdit(t.dataset.edit);
+  if (t.dataset.edituser) return openEditUser(t.dataset.edituser);
+  if (t.dataset.suspend) return openSuspend(t.dataset.suspend);
+  if (t.dataset.deluser) return openDeleteUser(t.dataset.deluser);
+  if (t.hasAttribute("data-back")) { if (S.modalEmp) openEmp(S.modalEmp); else closeModal(); return; }
+  if (t.dataset.activate) { const id = t.dataset.activate; busy(t, true);
+    call("activateUser", { userId: id }).then(r => afterUser(r.user, "أُعيد تفعيل الحساب")).catch(er => { busy(t, false); toast(er.message, true); }); return; }
+  if (t.dataset.delok) { const id = t.dataset.delok; busy(t, true);
+    call("deleteUser", { userId: id }).then(() => { S.users = S.users.filter(x => x.UserID !== id); S.tasks = S.tasks.filter(x => x.UserID !== id); S.modalEmp = null; closeModal(); render(); toast("حُذف الحساب نهائياً"); })
+      .catch(er => { busy(t, false); showErr("#delUserErr", er.message); }); return; }
   if (t.dataset.done) return openDone(t.dataset.done);
   if (t.hasAttribute("data-assign")) return openAssign(t.dataset.assign);
   if (t.id === "bellBtn") return toggleNotes();
@@ -949,6 +1040,16 @@ document.addEventListener("submit", e => {
         $("#backLogin").click(); startApp(); toast("تم تغيير كلمة المرور"); })
       .catch(er => showErr("#reset2Err", er.message)).finally(() => busy(btn, false));
   }
+  if (f.id === "editUserForm") {
+    showErr("#editUserErr"); busy(btn, true);
+    call("adminEditUser", { userId: f.dataset.id, name: $("#uName").value, email: $("#uEmail").value, phone: $("#uPhone").value })
+      .then(r => afterUser(r.user, "حُفظت بيانات الموظف")).catch(er => { busy(btn, false); showErr("#editUserErr", er.message); });
+  }
+  if (f.id === "suspendForm") {
+    showErr("#suspendErr"); busy(btn, true);
+    call("suspendUser", { userId: f.dataset.id, reason: $("#sReason").value })
+      .then(r => afterUser(r.user, "أُوقف الحساب")).catch(er => { busy(btn, false); showErr("#suspendErr", er.message); });
+  }
   if (f.id === "assignForm") {
     showErr("#assignErr"); busy(btn, true);
     call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value })
@@ -1003,7 +1104,8 @@ if (MODE === "demo") { $("#demoBar").hidden = false; $("#demoHint").hidden = fal
 icons();
 const done = () => { const l = $("#loader"); l.style.transition = "opacity .3s"; l.style.opacity = 0; setTimeout(() => l.remove(), 300); };
 if (S.token) {
-  call("session").then(r => { S.user = r.user; startApp(); }).catch(() => show("auth")).finally(done);
+  call("session").then(r => { S.user = r.user; startApp(); })
+    .catch(e => { show("auth"); if (/غير مفعّل/.test(e.message)) { S.token = null; store.del("bayan_token"); showErr("#loginErr", e.message); } }).finally(done);
 } else { show("auth"); done(); }
 }
 </script>
