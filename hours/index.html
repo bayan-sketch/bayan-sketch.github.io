@@ -727,7 +727,7 @@ function adminHead(title, sub){
 function taskRows(list, showEmp){
   return '<table class="tbl"><thead><tr>' + (showEmp ? '<th>الموظف</th>' : '') + '<th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
     list.map(t => '<tr data-id="' + esc(t.TaskID) + '">' +
-      (showEmp ? '<td data-l="الموظف"><button class="link" data-emp="' + esc(t.UserID) + '">' + esc(t.UserName) + '</button></td>' : '') +
+      (showEmp ? '<td data-l="الموظف"><span class="who-n">' + esc(t.UserName) + '</span></td>' : '') +
       '<td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
       '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
       '<td class="c-act">' + (t.Status === PENDING ? '<button class="btn teal sm" data-ok="' + esc(t.TaskID) + '"><i data-lucide="check"></i>تعميد الإنجاز</button>' : '<span class="muted" style="font-size:12px">' + esc(t.ApprovedAt) + '</span>') + '</td></tr>').join("") +
