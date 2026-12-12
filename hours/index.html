@@ -948,7 +948,7 @@ function openEmp(uid){
     '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     (isActive(u) ? '' : '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف' + (u.Reason ? ' · السبب: ' + esc(u.Reason) : '') + '</span></div>') +
     '<div class="emp-acts">' +
-      (isActive(u) ? '<button class="btn sm" data-assign="' + esc(u.UserID) + '"><i data-lucide="clipboard-list"></i>طلب مهمة</button>' : '<button class="btn teal sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button>') +
+      (isActive(u) ? '' : '<button class="btn teal sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button>') +
       '<button class="btn ghost sm" data-edituser="' + esc(u.UserID) + '"><i data-lucide="user-pen"></i>تعديل البيانات</button>' +
       (isActive(u) ? '<button class="btn ghost sm warn" data-suspend="' + esc(u.UserID) + '"><i data-lucide="user-x"></i>إيقاف الحساب</button>' : '') +
       (canDelete(uid) ? '<button class="btn ghost sm danger" data-deluser="' + esc(u.UserID) + '"><i data-lucide="trash-2"></i>حذف نهائي</button>' : '') +
