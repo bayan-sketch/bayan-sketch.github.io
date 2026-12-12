@@ -306,9 +306,14 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .emp-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
 .new-task form{display:grid;gap:14px;padding:20px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hours-q{display:flex;gap:6px;flex-wrap:wrap}
-.hours-q button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:32px;padding:0 10px;cursor:pointer;font-size:14px;transition:all .2s}
-.hours-q button:hover{border-color:var(--color-secondary);color:var(--color-secondary)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.times .field label{display:flex;justify-content:space-between;align-items:center}
+.now-btn{border:0;background:var(--teal-bg);color:var(--color-secondary);border-radius:7px;font-size:12px;padding:2px 9px;cursor:pointer;font-weight:500}
+.now-btn:hover{background:var(--color-secondary);color:#fff}
+.dur{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:9px 12px;min-height:40px;transition:background-color .2s,color .2s}
+.dur b{color:var(--color-primary);font-weight:600}
+.dur.bad{background:var(--alert-bg);color:var(--color-accent-alert)}
+.dur svg.lucide{width:16px;height:16px}
 .profile{max-width:620px}
 .profile form{display:grid;gap:14px;padding:20px}
 .profile .ro{display:flex;gap:10px;align-items:center;background:var(--soft);padding:12px 14px;border-radius:11px;color:var(--muted);font-size:15px}
@@ -336,7 +341,7 @@ const MODE = (typeof google !== "undefined" && google.script && google.script.ru
 /* ======================= أدوات ======================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtH = h => { const n = Math.round(Number(h || 0) * 100) / 100; return n.toLocaleString("en-US", { maximumFractionDigits: 2 }); };
+const fmtH = h => { const n = Math.round(Number(h || 0) * 10) / 10; return n.toLocaleString("en-US", { maximumFractionDigits: 1 }); };
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
@@ -393,7 +398,7 @@ function call(action, data){
 
 /* ======================= وضع المعاينة (بدون خادم) ======================= */
 const Demo = (() => {
-  const KEY = "bayan_demo_v3";
+  const KEY = "bayan_demo_v4";
   function seed(){
     const d = new Date(), f = off => { const x = new Date(d); x.setDate(x.getDate() - off); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
     const users = [
@@ -410,7 +415,8 @@ const Demo = (() => {
     const tasks = rows.map((r,i) => {
       const u = users.find(x => x.UserID === r[0]);
       const created = Date.now() - (r[3] * 24 + 3) * 36e5 + 6e5;
-      return { TaskID:"T"+(100+i), UserID:r[0], UserName:u.Name, Title:r[1], Notes:r[2], Date:f(r[3]), Hours:r[4], Status:r[5]?APPROVED:PENDING, ApprovedAt:r[5]?f(r[3]-1)+" 10:30":"", CreatedAt:created, EditUntil:created + 24*36e5 };
+      return { TaskID:"T"+(100+i), UserID:r[0], UserName:u.Name, Title:r[1], Notes:r[2], Date:f(r[3]), Hours:r[4], Status:r[5]?APPROVED:PENDING, ApprovedAt:r[5]?f(r[3]-1)+" 10:30":"", CreatedAt:created, EditUntil:created + 24*36e5,
+        Start:"09:00", End:pad(9 + Math.floor(r[4])) + ":" + pad(Math.round((r[4] % 1) * 60)) };
     });
     const ts = h => { const x = new Date(Date.now() - h * 36e5); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())+" "+pad(x.getHours())+":"+pad(x.getMinutes())+":00"; };
     const dd = s => { const p = s.split("-").map(Number); return p[2] + " " + MONTHS[p[1]-1]; };
@@ -429,12 +435,19 @@ const Demo = (() => {
   const pub = u => ({ UserID:u.UserID, Name:u.Name, Email:u.Email, Phone:u.Phone, CreatedAt:u.CreatedAt, role:u.Email===ADMIN_EMAIL?"admin":"employee" });
   const normP = p => { let d = String(p||"").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""); if (d.indexOf("966")===0) d=d.slice(3); if (d.length===9&&d[0]==="5") d="0"+d; return d; };
   const me = t => { const u = db.users.find(x => "demo."+x.UserID === t); if (!u) throw new Error("انتهت الجلسة، سجّل الدخول"); return u; };
-  const input = b => { const h = Math.round(Number(b.hours)*100)/100;
+  const input = b => {
     if (String(b.title||"").trim().length<2) throw new Error("أدخل العنوان");
     if (!b.date) throw new Error("التاريخ غير صحيح");
     if (b.date > todayStr()) throw new Error("لا يمكن تسجيل تاريخ مستقبلي");
-    if (!(h>0&&h<=24)) throw new Error("الساعات بين 0.25 و 24");
-    return { Title:b.title.trim(), Notes:(b.notes||"").trim(), Date:b.date, Hours:h }; };
+    const s = toMin(b.start), e = toMin(b.end);
+    if (s == null || e == null) throw new Error("أدخل وقت البداية والنهاية");
+    if (e <= s) throw new Error("وقت النهاية يجب أن يكون بعد البداية");
+    if (e - s < 5) throw new Error("المدة أقل من 5 دقائق");
+    if (b.date === todayStr() && b.end > nowHM()) throw new Error("وقت النهاية لم يأتِ بعد");
+    return { Title:b.title.trim(), Notes:(b.notes||"").trim(), Date:b.date, Start:b.start, End:b.end, Hours:Math.round((e-s)/60*100)/100 }; };
+  const overlap = (uid, t, except) => { const s = toMin(t.Start), e = toMin(t.End);
+    const hit = db.tasks.find(x => x.UserID===uid && x.TaskID!==except && x.Status!==REQUESTED && x.Date===t.Date && x.Start && x.End && s < toMin(x.End) && e > toMin(x.Start));
+    if (hit) throw new Error("هذا الوقت يتداخل مع إنجاز «"+hit.Title+"» (من "+fmt12(hit.Start)+" إلى "+fmt12(hit.End)+")"); };
   const editable = (u, id) => { const t = db.tasks.find(x=>x.TaskID===id);
     if (!t || t.UserID!==u.UserID) throw new Error("الإنجاز غير موجود");
     if (t.Status===APPROVED) throw new Error("الإنجاز معتمد ولا يمكن تعديله");
@@ -473,14 +486,14 @@ const Demo = (() => {
       if (b.newPassword){ if (b.newPassword.length<6) throw new Error("كلمة المرور 6 أحرف على الأقل"); if (b.currentPassword!==u.Password) throw new Error("كلمة المرور الحالية غير صحيحة"); u.Password=b.newPassword; }
       if (b.name.trim()!==u.Name && u.Email!==ADMIN_EMAIL) note("ADMIN","rename","تغيّر اسم «"+u.Name+"» إلى «"+b.name.trim()+"»");
       u.Name=b.name.trim(); u.Phone=phone; db.tasks.forEach(t=>{ if(t.UserID===u.UserID) t.UserName=u.Name; }); save(); return { user:pub(u) }; },
-    addTask(b){ const u = me(b.token), inp = input(b), c = Date.now();
+    addTask(b){ const u = me(b.token), inp = input(b), c = Date.now(); overlap(u.UserID, inp, "");
       const t = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c + 24*36e5 }, inp);
-      db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+t.Hours+" س) · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
+      db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     completeTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
       if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة");
-      const inp = input({ title:t.Title, notes:b.notes, date:b.date, hours:b.hours }), c = Date.now();
+      const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, t.TaskID);
       Object.assign(t, inp, { Status:PENDING, CreatedAt:c, EditUntil:c+24*36e5 });
-      note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+t.Hours+" س) · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
+      note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     assignTask(b){ admin(b.token); const title = String(b.title||"").trim(), emp = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL);
       if (title.length<2) throw new Error("أدخل العنوان"); if (!emp) throw new Error("اختر الموظف");
       const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.due||"", Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0 };
@@ -488,7 +501,7 @@ const Demo = (() => {
     cancelRequest(b){ admin(b.token); const t = db.tasks.find(x=>x.TaskID===b.taskId && x.Status===REQUESTED); if (!t) throw new Error("الطلب غير موجود");
       db.tasks = db.tasks.filter(x=>x!==t); note(t.UserID,"cancelled","أُلغي طلب المهمة «"+t.Title+"»"); save(); return { deleted:b.taskId }; },
     markRead(b){ const u = me(b.token), to = u.Email===ADMIN_EMAIL ? "ADMIN" : u.UserID; let n=0; db.notes.forEach(x=>{ if(x.To===to && !x.Read){ x.Read=true; n++; } }); save(); return { read:n }; },
-    updateTask(b){ const u = me(b.token), inp = input(b), t = editable(u, b.taskId); Object.assign(t, inp); save(); return { task:t }; },
+    updateTask(b){ const u = me(b.token), inp = input(b), t = editable(u, b.taskId); overlap(u.UserID, inp, t.TaskID); Object.assign(t, inp); save(); return { task:t }; },
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID), notes:notesFor(u.UserID) }; },
     deleteTask(b){ const u = me(b.token), t = editable(u, b.taskId);
       db.tasks = db.tasks.filter(x=>x!==t); save(); return { deleted:b.taskId }; },
@@ -543,6 +556,25 @@ function taskActions(t){
   return "";
 }
 const countAch = n => n === 1 ? "إنجاز واحد" : n === 2 ? "إنجازان" : n >= 3 && n <= 10 ? n + " إنجازات" : n + " إنجاز";
+const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const toMin = v => { const m = String(v || "").match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+function fmt12(v){ const m = toMin(v); if (m == null) return ""; let h = Math.floor(m / 60); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return h + ":" + pad(m % 60) + " " + ap; }
+const timeRange = t => "من " + esc(fmt12(t.Start)) + " إلى " + esc(fmt12(t.End));
+function dur(h){ const m = Math.round(Number(h || 0) * 60), hh = Math.floor(m / 60), mm = m % 60; return (hh ? hh + " س" : "") + (hh && mm ? " " : "") + (mm ? mm + " د" : "") || "—"; }
+function timeFields(p, s, e){
+  return '<div class="times"><div class="field"><label for="' + p + 'Start">وقت البداية</label><input id="' + p + 'Start" type="time" value="' + esc(s) + '" required></div>' +
+    '<div class="field"><label for="' + p + 'End">وقت النهاية <button type="button" class="now-btn" data-now="' + p + '">الآن</button></label><input id="' + p + 'End" type="time" value="' + esc(e) + '" required></div></div>' +
+    '<div class="dur" id="' + p + 'Dur" aria-live="polite"><i data-lucide="timer"></i><span>المدة تُحسب تلقائياً</span></div>';
+}
+function updDur(p){
+  const box = $("#" + p + "Dur"); if (!box) return;
+  const a = toMin(($("#" + p + "Start") || {}).value), b = toMin(($("#" + p + "End") || {}).value), sp = box.querySelector("span");
+  box.classList.remove("bad");
+  if (a == null || b == null) { sp.textContent = "المدة تُحسب تلقائياً"; return; }
+  if (b <= a) { box.classList.add("bad"); sp.textContent = "وقت النهاية يجب أن يكون بعد البداية"; return; }
+  sp.innerHTML = "المدة: <b>" + dur((b - a) / 60) + "</b>";
+}
+document.addEventListener("input", e => { const m = String(e.target.id).match(/^([tde])(Start|End)$/); if (m) updDur(m[1]); });
 const sumH = arr => arr.reduce((a, t) => a + Number(t.Hours || 0), 0);
 
 /* ======================= التوجيه ======================= */
@@ -589,6 +621,7 @@ function render(fresh){
   $("#main").innerHTML = '<div class="view">' + v + '</div>';
   icons();
   Object.keys(kept).forEach(id => { const i = document.getElementById(id); if (i) i.value = kept[id]; });
+  updDur("t");
   if (!S.admin && S.tab === "tasks") { const d = $("#tDate"); if (d) { d.max = todayStr(); if (!d.value) d.value = todayStr(); } }
 }
 
@@ -614,16 +647,15 @@ function viewTasks(){
         '<form id="taskForm" novalidate>' +
           '<div class="field"><label for="tTitle">عنوان الإنجاز</label><input id="tTitle" maxlength="150" required></div>' +
           '<div class="field"><label for="tNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="tNotes" maxlength="500"></textarea></div>' +
-          '<div class="row2"><div class="field"><label for="tDate">التاريخ</label><input id="tDate" type="date" required></div>' +
-          '<div class="field"><label for="tHours">الساعات</label><input id="tHours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required></div></div>' +
-          '<div class="hours-q">' + [1,2,3,4,8].map(h => '<button type="button" data-h="' + h + '">' + h + ' س</button>').join("") + '</div>' +
+          '<div class="field"><label for="tDate">التاريخ</label><input id="tDate" type="date" required></div>' +
+          timeFields("t", "", "") +
           '<button class="btn" type="submit"><i data-lucide="send"></i>نشر الإنجاز</button>' +
           '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="timer"></i>يمكنك تعديل الإنجاز أو حذفه خلال 24 ساعة من نشره</div>' +
         '</form></section>' +
       '<section class="card"><div class="sec-t"><h2><i data-lucide="calendar-range"></i>سجل الإنجازات</h2><span class="muted" style="font-size:14px">' + countAch(list.length) + '</span></div>' +
-        (list.length ? '<table class="tbl"><thead><tr><th>الإنجاز</th><th>التاريخ</th><th>الساعات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        (list.length ? '<table class="tbl"><thead><tr><th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           list.map(t => '<tr data-id="' + esc(t.TaskID) + '"><td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
-            '<td data-l="التاريخ" class="num">' + esc(t.Date) + '</td><td data-l="الساعات" class="num">' + fmtH(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
+            '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
             '<td class="c-tools">' + taskActions(t) + '</td></tr>').join("") +
           '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات في هذه الدورة</div></div>') +
       '</section>' +
@@ -659,11 +691,11 @@ function adminHead(title, sub){
     '</div>';
 }
 function taskRows(list, showEmp){
-  return '<table class="tbl"><thead><tr>' + (showEmp ? '<th>الموظف</th>' : '') + '<th>الإنجاز</th><th>التاريخ</th><th>الساعات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+  return '<table class="tbl"><thead><tr>' + (showEmp ? '<th>الموظف</th>' : '') + '<th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
     list.map(t => '<tr data-id="' + esc(t.TaskID) + '">' +
       (showEmp ? '<td data-l="الموظف"><button class="link" data-emp="' + esc(t.UserID) + '">' + esc(t.UserName) + '</button></td>' : '') +
       '<td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
-      '<td data-l="التاريخ" class="num">' + esc(t.Date) + '</td><td data-l="الساعات" class="num">' + fmtH(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
+      '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
       '<td class="c-act">' + (t.Status === PENDING ? '<button class="btn teal sm" data-ok="' + esc(t.TaskID) + '"><i data-lucide="check"></i>تعميد الإنجاز</button>' : '<span class="muted" style="font-size:12px">' + esc(t.ApprovedAt) + '</span>') + '</td></tr>').join("") +
     '</tbody></table>';
 }
@@ -768,13 +800,13 @@ function openDone(id){
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
     '<div class="sec-t"><div><h2><i data-lucide="circle-check"></i>إنجاز المهمة</h2><div class="muted" style="font-size:14px">' + esc(t.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<form id="doneForm" data-id="' + esc(t.TaskID) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
-      '<div class="row2"><div class="field"><label for="dDate">تاريخ الإنجاز</label><input id="dDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' +
-      '<div class="field"><label for="dHours">الساعات</label><input id="dHours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required></div></div>' +
+      '<div class="field"><label for="dDate">تاريخ الإنجاز</label><input id="dDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' +
+      timeFields("d", "", "") +
       '<div class="field"><label for="dNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="dNotes" maxlength="500">' + esc(t.Notes) + '</textarea></div>' +
       '<div class="err" id="doneErr" hidden></div>' +
       '<button class="btn teal" type="submit"><i data-lucide="send"></i>تسليم للإدارة</button>' +
     '</form></div></div>';
-  icons(); setTimeout(() => { const i = $("#dHours"); if (i) i.focus(); }, 60);
+  icons(); setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 60);
 }
 const PAIRS = { reg: ["rPw", "rPw2", "pwMatch", "#regErr"], prof: ["pNew", "pNew2", "pwMatch2", "#profErr"] };
 function checkMatch(k){
@@ -805,12 +837,12 @@ function openEdit(id){
     '<form id="editForm" data-id="' + esc(t.TaskID) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
       '<div class="field"><label for="eTitle">عنوان الإنجاز</label><input id="eTitle" maxlength="150" value="' + esc(t.Title) + '" required></div>' +
       '<div class="field"><label for="eNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="eNotes" maxlength="500">' + esc(t.Notes) + '</textarea></div>' +
-      '<div class="row2"><div class="field"><label for="eDate">التاريخ</label><input id="eDate" type="date" max="' + todayStr() + '" value="' + esc(t.Date) + '" required></div>' +
-      '<div class="field"><label for="eHours">الساعات</label><input id="eHours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" value="' + esc(t.Hours) + '" required></div></div>' +
+      '<div class="field"><label for="eDate">التاريخ</label><input id="eDate" type="date" max="' + todayStr() + '" value="' + esc(t.Date) + '" required></div>' +
+      timeFields("e", t.Start || "", t.End || "") +
       '<div class="err" id="editErr" hidden></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ التعديل</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
     '</form></div></div>';
-  icons(); setTimeout(() => { const i = $("#eTitle"); if (i) i.focus(); }, 60);
+  icons(); updDur("e"); setTimeout(() => { const i = $("#eTitle"); if (i) i.focus(); }, 60);
 }
 function closeModal(){
   const m = $("#modal"); if (!m) return; S.modalEmp = null;
@@ -855,7 +887,7 @@ document.addEventListener("click", e => {
   }
   if (t.id === "resendBtn") { sendCode(t); return; }
   if (t.id === "refreshBtn") { const ic = t.querySelector("svg"); if (ic) ic.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}], { duration: 600 }); load().then(() => toast("تم التحديث")); return; }
-  if (t.dataset.h) { $("#tHours").value = t.dataset.h; return; }
+  if (t.dataset.now) { const p = t.dataset.now; $("#" + p + "End").value = nowHM(); const d = $("#" + p + "Date"); if (d && !d.value) d.value = todayStr(); updDur(p); return; }
   if (t.dataset.ok) return approve([t.dataset.ok], t);
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
   if (t.dataset.emp) return openEmp(t.dataset.emp);
@@ -905,8 +937,8 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "taskForm") {
     busy(btn, true);
-    call("addTask", { title: $("#tTitle").value, notes: $("#tNotes").value, date: $("#tDate").value, hours: $("#tHours").value })
-      .then(r => { S.tasks.push(r.task); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tHours").value = ""; render(); toast("نُشر إنجازك · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
+    call("addTask", { title: $("#tTitle").value, notes: $("#tNotes").value, date: $("#tDate").value, start: $("#tStart").value, end: $("#tEnd").value })
+      .then(r => { S.tasks.push(r.task); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tStart").value = ""; $("#tEnd").value = ""; render(); updDur("t"); toast("نُشر إنجازك · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); toast(er.message, true); });
   }
   if (f.id === "resetForm1") { sendCode(btn); }
@@ -925,14 +957,14 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "doneForm") {
     showErr("#doneErr"); busy(btn, true);
-    call("completeTask", { taskId: f.dataset.id, date: $("#dDate").value, hours: $("#dHours").value, notes: $("#dNotes").value })
+    call("completeTask", { taskId: f.dataset.id, date: $("#dDate").value, start: $("#dStart").value, end: $("#dEnd").value, notes: $("#dNotes").value })
       .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); S.cycle = cycleKey(r.task.Date); closeModal(); render(); toast("سُلّم إنجازك · بانتظار التعميد");
         const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); showErr("#doneErr", er.message); });
   }
   if (f.id === "editForm") {
     showErr("#editErr"); busy(btn, true);
-    call("updateTask", { taskId: f.dataset.id, title: $("#eTitle").value, notes: $("#eNotes").value, date: $("#eDate").value, hours: $("#eHours").value })
+    call("updateTask", { taskId: f.dataset.id, title: $("#eTitle").value, notes: $("#eNotes").value, date: $("#eDate").value, start: $("#eStart").value, end: $("#eEnd").value })
       .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); closeModal(); render(); toast("تم حفظ التعديل");
         const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); showErr("#editErr", er.message); if (/مهلة|معتمدة/.test(er.message)) load(); });
