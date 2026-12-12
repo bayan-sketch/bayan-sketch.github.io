@@ -881,13 +881,13 @@ function viewStaff(){
   const rows = S.users.filter(isActive).map(u => Object.assign({ u }, staffStats(u.UserID))).sort((a,b) => (b.ap + b.pe) - (a.ap + a.pe));
   const susp = sortAr(S.users.filter(u => !isActive(u)));
   return adminHead("الموظفون", "ساعات كل موظف في الدورة") +
-    '<section class="card">' + (rows.length ? '<table class="tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>معتمدة</th><th>معلقة</th><th>الإنجازات</th><th></th></tr></thead><tbody>' +
+    '<section class="card">' + (rows.length ? '<table class="tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>ساعات معتمدة</th><th>ساعات بانتظار التعميد</th><th>عدد الإنجازات</th><th></th></tr></thead><tbody>' +
       rows.map(r => { const tot = r.ap + r.pe || 1;
         return '<tr><td class="c-main"><span class="who-n"><span class="ava" style="width:30px;height:30px;font-size:13px">' + esc(initial(r.u.Name)) + '</span>' + esc(r.u.Name) + '</span></td>' +
           '<td data-l="الجوال" class="num" dir="ltr" style="text-align:end">' + esc(r.u.Phone) + '</td>' +
-          '<td data-l="معتمدة" class="num" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
-          '<td data-l="معلقة" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
-          '<td data-l="الإنجازات" class="num">' + r.n + '</td>' +
+          '<td data-l="ساعات معتمدة" class="num" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
+          '<td data-l="ساعات بانتظار التعميد" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
+          '<td data-l="عدد الإنجازات" class="num">' + r.n + '</td>' +
           '<td class="c-tools"><div class="acts"><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span>' +
           '<button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
       '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
