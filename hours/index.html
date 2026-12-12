@@ -91,6 +91,10 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .auth-box form{display:grid;gap:14px;margin-top:18px}
 .err{display:flex;gap:8px;align-items:center;background:var(--alert-bg);color:var(--color-accent-alert);padding:10px 12px;border-radius:10px;font-size:14px;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.match{font-size:13px;min-height:20px;display:flex;align-items:center;gap:6px;transition:color .2s}
+.match.bad{color:var(--color-accent-alert)}.match.ok{color:var(--color-secondary)}
+.match svg.lucide{width:15px;height:15px}
+.field input.mismatch{border-color:var(--color-accent-alert)!important;box-shadow:0 0 0 4px rgba(192,86,72,.12)!important}
 .forgot{justify-self:center;font-size:14px;padding:6px;color:var(--color-secondary)}
 .otp{text-align:center;font-size:24px!important;letter-spacing:10px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.8}
@@ -144,6 +148,7 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
           <div class="field"><label for="rEmail">البريد الإلكتروني</label><input id="rEmail" type="email" dir="ltr" autocomplete="email" required></div>
           <div class="field"><label for="rPhone">رقم الجوال</label><input id="rPhone" type="tel" dir="ltr" placeholder="05XXXXXXXX" autocomplete="tel" required></div>
           <div class="field"><label for="rPw">كلمة المرور</label><div class="pw"><input id="rPw" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div>
+          <div class="field"><label for="rPw2">تأكيد كلمة المرور</label><div class="pw"><input id="rPw2" type="password" autocomplete="new-password" required><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div><div class="match" id="pwMatch" aria-live="polite"></div></div>
           <div class="err" id="regErr" hidden></div>
           <button class="btn teal" type="submit"><i data-lucide="user-plus"></i>إنشاء الحساب</button>
         </form>
@@ -757,6 +762,16 @@ function openDone(id){
     '</form></div></div>';
   icons(); setTimeout(() => { const i = $("#dHours"); if (i) i.focus(); }, 60);
 }
+function checkMatch(){
+  const a = $("#rPw").value, b = $("#rPw2").value, m = $("#pwMatch"), i = $("#rPw2");
+  if (!b) { m.className = "match"; m.innerHTML = ""; i.classList.remove("mismatch"); return true; }
+  const ok = a === b;
+  m.className = "match " + (ok ? "ok" : "bad");
+  m.innerHTML = '<i data-lucide="' + (ok ? "circle-check" : "circle-alert") + '"></i>' + (ok ? "كلمتا المرور متطابقتان" : "كلمة المرور غير متطابقة");
+  i.classList.toggle("mismatch", !ok); if (ok && /متطابقة/.test($("#regErr").textContent)) showErr("#regErr"); icons();
+  return ok;
+}
+document.addEventListener("input", e => { if (e.target.id === "rPw" || e.target.id === "rPw2") checkMatch(); });
 function sendCode(btn){
   const err = $("#resetForm2").hidden ? "#reset1Err" : "#reset2Err";
   showErr(err); busy(btn, true);
@@ -865,9 +880,11 @@ document.addEventListener("submit", e => {
       .catch(er => showErr("#loginErr", er.message)).finally(() => busy(btn, false));
   }
   if (f.id === "regForm") {
-    showErr("#regErr"); busy(btn, true);
+    showErr("#regErr");
+    if ($("#rPw").value !== $("#rPw2").value) { checkMatch(); showErr("#regErr", "كلمة المرور غير متطابقة، أعد كتابتها"); $("#rPw2").focus(); return; }
+    busy(btn, true);
     call("register", { name: $("#rName").value, email: $("#rEmail").value, phone: $("#rPhone").value, password: $("#rPw").value })
-      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); f.reset(); startApp(); toast("تم إنشاء حسابك"); })
+      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); f.reset(); checkMatch(); startApp(); toast("تم إنشاء حسابك"); })
       .catch(er => showErr("#regErr", er.message)).finally(() => busy(btn, false));
   }
   if (f.id === "taskForm") {
