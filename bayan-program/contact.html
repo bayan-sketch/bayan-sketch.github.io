@@ -123,7 +123,7 @@
         </div>
       </div>
     </div>
-    <div class="copy"><span>© <span id="yr">2026</span> جمعية غراس لتنمية الطفل — ترخيص رقم 1198</span><span>برنامج بيـان لتعليم القراءة بأحكام القرآن</span></div>
+    <div class="copy"><span>© <span id="yr">2026</span> جمعية غراس لتنمية الطفل — ترخيص رقم 1198 <span id="vcount" hidden>· عدد زيارات الموقع: <b id="vcn" style="font-variant-numeric:tabular-nums"></b></span></span><span>برنامج بيـان لتعليم القراءة بأحكام القرآن</span></div>
   </div>
 </footer>
 <!-- modal -->
@@ -135,5 +135,21 @@
   </div>
 </div>
 <script src="assets/site.js?v=bdcb2235"></script>
+<script>
+/* عدّاد الزيارات — نفس عدّاد موقع ركائز (Apps Script في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية).
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. الطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */
+(function(){try{
+  var S="bayan",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S,q="?s="+S;
+  if(!sessionStorage.getItem(K)){
+    sessionStorage.setItem(K,"1");q+="&c=1";
+    var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+    try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  }
+  fetch(U+q).then(function(r){return r.json()}).then(function(j){
+    var c=document.getElementById("vcount");
+    if(c&&j&&j.visits>0){document.getElementById("vcn").textContent=Number(j.visits).toLocaleString("en-US");c.hidden=false}
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>

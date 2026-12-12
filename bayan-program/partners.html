@@ -162,7 +162,7 @@
 </main>
 <footer class="slim">
   <div class="wrap copy">
-    <span>© <span class="yr">2026</span> جمعية غراس لتنمية الطفل — ترخيص رقم 1198</span>
+    <span>© <span class="yr">2026</span> جمعية غراس لتنمية الطفل — ترخيص رقم 1198 <span id="vcount" hidden>· عدد زيارات الموقع: <b id="vcn" style="font-variant-numeric:tabular-nums"></b></span></span>
     <span class="fl"><a href="tel:+966559550064">966559550064</a> · <a href="mailto:bayan@gheras.sa">bayan@gheras.sa</a> · <a href="contact.html">كل وسائل التواصل</a></span>
   </div>
 </footer>
@@ -175,5 +175,21 @@
   </div>
 </div>
 <script src="assets/site.js?v=bdcb2235"></script>
+<script>
+/* عدّاد الزيارات — نفس عدّاد موقع ركائز (Apps Script في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية).
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. الطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */
+(function(){try{
+  var S="bayan",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S,q="?s="+S;
+  if(!sessionStorage.getItem(K)){
+    sessionStorage.setItem(K,"1");q+="&c=1";
+    var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+    try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  }
+  fetch(U+q).then(function(r){return r.json()}).then(function(j){
+    var c=document.getElementById("vcount");
+    if(c&&j&&j.visits>0){document.getElementById("vcn").textContent=Number(j.visits).toLocaleString("en-US");c.hidden=false}
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>
