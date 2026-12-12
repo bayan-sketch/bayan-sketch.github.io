@@ -126,6 +126,12 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .acct-mail{color:var(--muted);font-size:15px;letter-spacing:.3px;text-align:start}
 .rc-acts{display:grid;gap:10px}
 .acct-hint{display:flex;gap:8px;align-items:center;background:var(--teal-bg);color:var(--color-primary);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.mail-tip{display:flex;gap:14px;align-items:flex-start;background:#FBF3EE;border:1px solid #F0D9CC;border-inline-start:4px solid var(--color-accent-warm);border-radius:14px;padding:16px 18px;margin-bottom:18px;animation:enter .35s var(--ease) both}
+.mail-tip.bye{animation:fade .25s reverse both}
+.mail-tip .mt-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--warm-bg);color:#B5684A}
+.mail-tip b{color:var(--color-primary)}.mail-tip p{margin:4px 0 0;font-size:14px;color:#5b4a42;line-height:1.8}
+.mail-tip .btn{flex:none;align-self:center}
+@media(max-width:600px){.mail-tip{flex-wrap:wrap}.mail-tip .btn{width:100%}}
 .forgot{justify-self:center;font-size:14px;padding:6px;color:var(--color-secondary)}
 .otp{text-align:center;font-size:24px!important;letter-spacing:10px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.8}
@@ -695,6 +701,12 @@ function viewTasks(){
       stat("w", "hourglass", sumH(pe), "ساعة", "بانتظار التعميد") +
       stat("p", "list-checks", month.length, "", "إنجازات هذا الشهر") +
     '</div>' +
+    (store.get("bayan_mailtip_" + S.user.UserID) ? '' :
+      '<div class="mail-tip" id="mailTip"><span class="mt-ic"><i data-lucide="mail-warning"></i></span><div>' +
+        '<b>تنبيه مهم بخصوص بريدك</b>' +
+        '<p>تصلك المهام الجديدة وإشعارات التعميد على بريدك من <span dir="ltr">' + esc(ADMIN_EMAIL) + '</span>، وقد تذهب أحياناً إلى <b>الرسائل غير المرغوب فيها (Spam)</b>. ' +
+        'إن وجدتها هناك اضغط «ليست غير مرغوب فيها»، وأضف العنوان إلى جهات اتصالك حتى تصلك دائماً في البريد الوارد.</p></div>' +
+        '<button class="btn sm" data-tipok><i data-lucide="check"></i>فهمت</button></div>') +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مطلوبة منك</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => '<div class="req-c"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>' +
@@ -1064,6 +1076,7 @@ document.addEventListener("click", e => {
   if (t.dataset.ok) return approve([t.dataset.ok], t);
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
   if (t.dataset.emp) return openEmp(t.dataset.emp);
+  if (t.hasAttribute("data-tipok")) { store.set("bayan_mailtip_" + S.user.UserID, 1); const m = $("#mailTip"); if (m) { m.classList.add("bye"); setTimeout(() => m.remove(), 260); } return; }
   if (t.dataset.edit) return openEdit(t.dataset.edit);
   if (t.dataset.edituser) return openEditUser(t.dataset.edituser);
   if (t.dataset.suspend) return openSuspend(t.dataset.suspend);
