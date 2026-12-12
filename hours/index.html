@@ -240,7 +240,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .ni.new{background:#F6FAFB}
 .ni .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
 .ni .ic.done{background:var(--warm-bg);color:#B5684A}.ni .ic.approved{background:var(--teal-bg);color:var(--color-secondary)}
-.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
+.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
 .ni time{display:block;font-size:12px;color:var(--muted)}
 .badge.req{background:#E8ECF3;color:var(--color-primary)}.badge.req::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-primary)}
 .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px 20px}
@@ -470,7 +470,7 @@ const Demo = (() => {
       if (db.users.some(u=>u.Email===email)) throw new Error("البريد مسجّل مسبقاً");
       if (db.users.some(u=>u.Phone===phone)) throw new Error("الجوال مسجّل مسبقاً");
       const u = { UserID:"U"+Date.now().toString(36), Name:b.name.trim(), Email:email, Phone:phone, Password:b.password, CreatedAt:now() };
-      db.users.push(u); save(); return { token:"demo."+u.UserID, user:pub(u) }; },
+      db.users.push(u); note("ADMIN","newuser","انضم موظف جديد: "+u.Name); save(); return { token:"demo."+u.UserID, user:pub(u) }; },
     resetRequest(b){ const email = String(b.email||"").trim().toLowerCase(); if (!db.users.some(u=>u.Email===email)) throw new Error("البريد غير مسجّل");
       db.reset = { email, code:String(Math.floor(100000+Math.random()*900000)) }; save(); return { sent:true, demoCode:db.reset.code }; },
     resetConfirm(b){ const email = String(b.email||"").trim().toLowerCase();
@@ -748,7 +748,7 @@ function openEmp(uid){
   S.modalEmp = uid; icons();
 }
 const arDate = d => { const p = String(d).split("-").map(Number); return p.length === 3 ? p[2] + " " + MONTHS[p[1]-1] : d; };
-const NICON = { done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
+const NICON = { newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
 function ago(s){
   const d = new Date(String(s).replace(" ", "T")); if (isNaN(d)) return esc(s);
   const m = Math.floor((Date.now() - d) / 6e4);
