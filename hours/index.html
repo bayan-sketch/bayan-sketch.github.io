@@ -361,9 +361,8 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 <div id="printReport" class="rep" aria-hidden="true"></div>
 <style>
 .rep{display:none}
-.print-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 10px}
-.print-wrap label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.print-wrap input{accent-color:var(--color-secondary);width:16px;height:16px}
+.print-wrap{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+.print-wrap select{border:0;min-height:36px;background:var(--soft);border-radius:9px;padding:0 10px;cursor:pointer;font-weight:500;color:var(--color-primary);font-size:14px}
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff!important}
@@ -820,7 +819,7 @@ function adminHead(title, sub){
   const cyc = S.tasks.filter(t => inCycle(t, S.cycle));
   const ap = cyc.filter(t => t.Status === APPROVED), pe = cyc.filter(t => t.Status === PENDING);
   return '<div class="head"><div><h1>' + title + '</h1><p>' + sub + '</p></div><div class="head-acts"><button class="btn" data-assign=""><i data-lucide="clipboard-list"></i>طلب مهمة</button>' +
-    '<div class="print-wrap"><label><input type="checkbox" id="repDetails"' + (S.repDetails ? ' checked' : '') + '>مع التفاصيل</label><button class="btn ghost sm" id="printBtn"><i data-lucide="printer"></i>طباعة التقرير</button></div>' +
+    '<div class="print-wrap"><select id="repMode" aria-label="نوع التقرير"><option value="sum">ملخص</option><option value="det"' + (S.repDetails ? ' selected' : '') + '>ملخص مع التفاصيل</option></select><button class="btn ghost sm" id="printBtn"><i data-lucide="printer"></i>طباعة التقرير</button></div>' +
     cyclePicker(cycleList(S.tasks), true) + '</div></div>' +
     '<div class="stats">' +
       stat("hero", "clock-check", sumH(ap), "ساعة", "الساعات المعتمدة") +
@@ -1031,7 +1030,7 @@ function checkMatch(k){
   return ok;
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
-document.addEventListener("change", e => { if (e.target.id === "repDetails") S.repDetails = e.target.checked; });
+document.addEventListener("change", e => { if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
 /* ---------- تقرير الدورة للطباعة (زر «طباعة التقرير» أو Ctrl+P) ---------- */
@@ -1053,7 +1052,7 @@ function buildReport(){
     '</tbody></table>' +
     (T.pe ? '<div class="warn">يوجد ' + dur(T.pe) + ' بانتظار التعميد لم تُحتسب في الإجمالي.</div>' : '') +
     '<div class="sign"><div>اعتماد المدير</div><div>التوقيع</div><div>التاريخ</div></div>';
-  if ($("#repDetails") ? $("#repDetails").checked : S.repDetails) {
+  if ($("#repMode") ? $("#repMode").value === "det" : S.repDetails) {
     h += '<div class="det"><h1 style="font-size:16pt;color:#24385F;margin:0 0 6px">تفاصيل الإنجازات</h1><p class="muted-s" style="margin:0 0 8px">' + esc(period) + '</p>' +
       rows.filter(r => r.l.length).map(r => '<div class="det-emp"><h2>' + esc(r.u.Name) + ' — ' + dur(r.ap) + ' معتمدة</h2><table><thead><tr><th>التاريخ</th><th>الإنجاز</th><th>الوقت</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
         r.l.slice().sort((a, b) => (a.Date + (a.Start || "")).localeCompare(b.Date + (b.Start || ""))).map(t => '<tr><td class="n">' + esc(t.Date) + '</td><td>' + esc(t.Title) + '</td><td class="n">' + (t.Start ? timeRange(t) : '—') + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'بانتظار التعميد') + '</td></tr>').join("") +
