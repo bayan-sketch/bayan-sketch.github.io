@@ -137,6 +137,13 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .mail-tip b{color:var(--color-primary)}.mail-tip p{margin:4px 0 0;font-size:14px;color:#5b4a42;line-height:1.8}
 .mail-tip .btn{flex:none;align-self:center}
 @media(max-width:600px){.mail-tip{flex-wrap:wrap}.mail-tip .btn{width:100%}}
+.otp-box{display:grid;gap:12px;text-align:center}.otp-box h2{font-size:24px}.otp-box p{margin:0}
+.otp-box form{display:grid;gap:12px;margin-top:6px;text-align:start}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.remember{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.remember input{width:18px;height:18px;accent-color:var(--color-secondary)}
+.otp-tip{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:#8A4A31;background:var(--warm-bg);border-radius:10px;padding:9px 12px}
+.otp-tip svg.lucide{width:16px;height:16px;flex:none}
 .forgot{justify-self:center;font-size:14px;padding:6px;color:var(--color-secondary)}
 .otp{text-align:center;font-size:24px!important;letter-spacing:10px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.8}
@@ -186,6 +193,20 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
         <button type="button" class="link forgot" id="backLogin" style="margin-top:14px"><i data-lucide="arrow-right"></i>رجوع لتسجيل الدخول</button>
       </div>
       <div id="regCheck" class="reg-check" hidden></div>
+      <div id="authOtp" class="otp-box" hidden>
+        <div class="rc-ic"><i data-lucide="shield-check"></i></div>
+        <h2>التحقق بخطوتين</h2>
+        <p class="muted">أرسلنا رمزاً من 6 أرقام إلى بريدك<br><b dir="ltr" id="otpTo"></b></p>
+        <form id="otpForm" novalidate>
+          <div class="field"><label for="oCode" class="sr">رمز التحقق</label><input id="oCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="otp" placeholder="••••••" required></div>
+          <label class="remember"><input type="checkbox" id="oRemember" checked><span>تذكّر هذا الجهاز لمدة 30 يوماً</span></label>
+          <div class="err" id="otpErr" hidden></div>
+          <button class="btn" type="submit"><i data-lucide="log-in"></i>تحقق ودخول</button>
+        </form>
+        <div class="otp-tip"><i data-lucide="mail-warning"></i><span>لم يصلك خلال دقيقة؟ افحص <b>الرسائل غير المرغوب فيها (Spam)</b></span></div>
+        <button type="button" class="link forgot" id="otpResend">إعادة إرسال الرمز</button>
+        <button type="button" class="link forgot" id="otpBack"><i data-lucide="arrow-right"></i>رجوع لتسجيل الدخول</button>
+      </div>
       <div id="authReg" hidden>
         <h2>حساب جديد</h2>
         <form id="regForm" novalidate>
@@ -499,6 +520,9 @@ const Demo = (() => {
     return t; };
   const maskE = e => { const at = e.indexOf("@"); if (at < 1) return e; if (at <= 2) return e[0] + "•" + e.slice(at); const l = e.slice(0, at), n = l.length <= 4 ? Math.max(1, l.length - 2) : 4, ke = l.length <= 4 ? 1 : 2, st = Math.max(1, l.length - n - ke); return l.slice(0, st) + "•".repeat(l.length - st - ke) + l.slice(l.length - ke) + e.slice(at); };
   const nk = n => { const t = String(n||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/(^|\s)(عبد|ابو)\s+/g,"$1$2").trim().split(/\s+/).filter(w=>!/^(بن|بنت|ابن)$/.test(w)).map(w=>w.replace(/^ال(?=..)/,"")); return t.length<2 ? "" : t[0]+"|"+t[t.length-1]; };
+  const otpOrToken = (u, tr) => { if ((tr||[]).includes("trust."+u.UserID)) return { token:"demo."+u.UserID, user:pub(u) };
+    db.otp = { uid:u.UserID, ch:"ch."+Date.now(), code:String(Math.floor(100000+Math.random()*900000)) }; save();
+    return { otp:{ challenge:db.otp.ch, hint:maskE(u.Email), demoCode:db.otp.code } }; };
   const nowS = () => { const d = new Date(); return todayStr()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); };
   const note = (to, type, msg, id) => db.notes.push({ NoteID:"N"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), To:to, Type:type, Message:msg, TaskID:id||"", Read:false, CreatedAt:nowS() });
   const notesFor = to => db.notes.filter(n => n.To === to).slice(-40).reverse();
@@ -506,7 +530,11 @@ const Demo = (() => {
   const arD = s => { const p = s.split("-").map(Number); return p[2] + " " + MONTHS[p[1]-1]; };
   const now = () => { const d = new Date(); return todayStr()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); };
   const A = {
-    login(b){ const id = String(b.id||"").trim().toLowerCase(); const u = db.users.find(x => id.includes("@") ? x.Email===id : x.Phone===normP(id)); if (!u || u.Password !== b.password) throw new Error("بيانات الدخول غير صحيحة"); if (u.Status===SUSP) throw new Error("حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان."); return { token:"demo."+u.UserID, user:pub(u) }; },
+    verifyOtp(b){ const o = db.otp; if (!o || o.ch !== b.challenge) throw new Error("انتهت مهلة التحقق، سجّل الدخول من جديد");
+      if (String(b.code||"") !== o.code) throw new Error("عذراً، رمز التحقق غير صحيح. تأكد منه وحاول مرة أخرى.");
+      const u = db.users.find(x=>x.UserID===o.uid); db.otp = null; save(); return Object.assign({ token:"demo."+u.UserID, user:pub(u) }, b.remember ? { trust:"trust."+u.UserID } : {}); },
+    resendOtp(b){ if (!db.otp) throw new Error("انتهت مهلة التحقق"); db.otp.code = String(Math.floor(100000+Math.random()*900000)); save(); toast("رمز التجربة: " + db.otp.code); return { sent:true }; },
+    login(b){ const id = String(b.id||"").trim().toLowerCase(); const u = db.users.find(x => id.includes("@") ? x.Email===id : x.Phone===normP(id)); if (!u || u.Password !== b.password) throw new Error("بيانات الدخول غير صحيحة"); if (u.Status===SUSP) throw new Error("حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان."); return otpOrToken(u, b.trust); },
     register(b){ const email=String(b.email||"").trim().toLowerCase(), phone=normP(b.phone);
       if (String(b.name||"").trim().length<2) throw new Error("أدخل الاسم الكامل");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("البريد غير صحيح");
@@ -518,7 +546,7 @@ const Demo = (() => {
       if (sim.length && !b.confirmNew) return sim.length===1 ? { similar:{ name:sim[0].Name, hint:maskE(sim[0].Email) } } : { similarMany:sim.length };
       const u = { UserID:"U"+Date.now().toString(36), Name:b.name.trim(), Email:email, Phone:phone, Password:b.password, CreatedAt:now() };
       db.users.push(u); note("ADMIN","newuser","انضم موظف جديد: "+u.Name);
-      if (sim.length) note("ADMIN","dup","تسجيل قد يكون مكرراً: «"+u.Name+"» يشبه حساب «"+sim.map(x=>x.Name).join("» و«")+"»"); save(); return { token:"demo."+u.UserID, user:pub(u) }; },
+      if (sim.length) note("ADMIN","dup","تسجيل قد يكون مكرراً: «"+u.Name+"» يشبه حساب «"+sim.map(x=>x.Name).join("» و«")+"»"); save(); return otpOrToken(u, []); },
     resetRequest(b){ const email = String(b.email||"").trim().toLowerCase(); if (!db.users.some(u=>u.Email===email)) throw new Error("البريد غير مسجّل");
       db.reset = { email, code:String(Math.floor(100000+Math.random()*900000)) }; save(); return { sent:true, demoCode:db.reset.code }; },
     resetConfirm(b){ const email = String(b.email||"").trim().toLowerCase();
@@ -970,8 +998,32 @@ function checkMatch(k){
   bb.classList.toggle("mismatch", !ok); if (ok && /متطابقة/.test($(err).textContent)) showErr(err); icons();
   return ok;
 }
+document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
+/* ---------- التحقق بخطوتين ---------- */
+const trusts = () => store.get("bayan_trust") || [];
+function saveTrust(t){ if (!t) return; const l = trusts().filter(x => x !== t); l.unshift(t); store.set("bayan_trust", l.slice(0, 5)); }
+function enterApp(r, msg){
+  S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); saveTrust(r.trust);
+  ["#lPw", "#oCode"].forEach(id => { const i = $(id); if (i) i.value = ""; });
+  resetAuthView(); startApp(); toast(msg || ("أهلاً " + r.user.Name.split(" ")[0]));
+}
+let otpTimer = null;
+function showOtp(o){
+  S.otp = o.challenge;
+  ["#authSeg", "#authLogin", "#authReg", "#authReset", "#regCheck"].forEach(id => $(id).hidden = true);
+  $("#otpTo").textContent = o.hint; $("#oCode").value = ""; showErr("#otpErr");
+  const p = $("#authOtp"); p.hidden = false; p.classList.remove("view"); void p.offsetWidth; p.classList.add("view"); icons();
+  if (o.demoCode) toast("رمز التجربة: " + o.demoCode);
+  startResendTimer(); setTimeout(() => $("#oCode").focus(), 60);
+}
+function startResendTimer(){
+  const b = $("#otpResend"); let n = 60; clearInterval(otpTimer); b.disabled = true;
+  const tick = () => { b.textContent = n > 0 ? "إعادة إرسال الرمز (" + n + ")" : "إعادة إرسال الرمز"; if (n-- <= 0) { b.disabled = false; clearInterval(otpTimer); } };
+  tick(); otpTimer = setInterval(tick, 1000);
+}
+
 /* ---------- التسجيل مع منع الحسابات المكررة ---------- */
 function doRegister(confirmNew, btn){
   busy(btn, true);
@@ -980,6 +1032,7 @@ function doRegister(confirmNew, btn){
       if (r.exists) return regPanel("exists", r.exists);
       if (r.similar) return regPanel("similar", r.similar);
       if (r.similarMany) return regPanel("verify");
+      if (r.otp) { S.otpReg = true; $("#regForm").reset(); checkMatch(); return showOtp(r.otp); }
       S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); $("#regForm").reset(); checkMatch(); resetAuthView(); startApp(); toast("تم إنشاء حسابك");
     })
     .catch(er => { closeRegPanel(); showErr("#regErr", er.message); }).finally(() => busy(btn, false));
@@ -1007,7 +1060,7 @@ function regPanel(kind, d){
 }
 function closeRegPanel(){ const p = $("#regCheck"); if (p) p.hidden = true; }
 function resetAuthView(){
-  closeRegPanel(); $("#authSeg").hidden = false; $("#authLogin").hidden = false; $("#authReg").hidden = true; $("#authReset").hidden = true;
+  closeRegPanel(); $("#authOtp").hidden = true; $("#authSeg").hidden = false; $("#authLogin").hidden = false; $("#authReg").hidden = true; $("#authReset").hidden = true;
   $("#authSeg").classList.remove("r"); $("#authSeg").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === 0));
   const lh = $("#loginHint"); if (lh) lh.hidden = true; S.regFound = null;
 }
@@ -1086,6 +1139,8 @@ document.addEventListener("click", e => {
     return;
   }
   if (t.id === "resendBtn") { sendCode(t); return; }
+  if (t.id === "otpResend") { busy(t, true); call("resendOtp", { challenge: S.otp }).then(() => { busy(t, false); startResendTimer(); toast("أُرسل رمز جديد إلى بريدك"); }).catch(er => { busy(t, false); showErr("#otpErr", er.message); }); return; }
+  if (t.id === "otpBack") { clearInterval(otpTimer); S.otp = null; resetAuthView(); return; }
   if (t.dataset.rc) {
     const a = t.dataset.rc, em = $("#rEmail").value.trim(), ph = $("#rPhone").value.trim();
     if (a === "login") { const d = S.regFound; goLoginWithHint(d && d.by === "email" ? em : d && d.by === "phone" ? ph : ""); }
@@ -1152,8 +1207,8 @@ document.addEventListener("submit", e => {
   const f = e.target, btn = f.querySelector('[type="submit"]');
   if (f.id === "loginForm") {
     showErr("#loginErr"); busy(btn, true);
-    call("login", { id: $("#lId").value, password: $("#lPw").value })
-      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); $("#lPw").value = ""; startApp(); toast("أهلاً " + r.user.Name.split(" ")[0]); })
+    call("login", { id: $("#lId").value, password: $("#lPw").value, trust: trusts() })
+      .then(r => { if (r.otp) return showOtp(r.otp); enterApp(r); })
       .catch(er => showErr("#loginErr", er.message)).finally(() => busy(btn, false));
   }
   if (f.id === "regForm") {
@@ -1168,6 +1223,12 @@ document.addEventListener("submit", e => {
       .then(r => { S.tasks.push(r.task); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tStart").value = ""; $("#tEnd").value = ""; render(); updDur("t"); toast("نُشر إنجازك · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); toast(er.message, true); });
   }
+  if (f.id === "otpForm") {
+    showErr("#otpErr"); busy(btn, true);
+    call("verifyOtp", { challenge: S.otp, code: $("#oCode").value, remember: $("#oRemember").checked })
+      .then(r => { clearInterval(otpTimer); enterApp(r, S.otpReg ? "تم تأكيد بريدك وإنشاء حسابك" : null); S.otpReg = false; })
+      .catch(er => { showErr("#otpErr", er.message); $("#oCode").select(); }).finally(() => busy(btn, false));
+  }
   if (f.id === "resetForm1") { sendCode(btn); }
   if (f.id === "verifyForm") {
     showErr("#verifyErr"); busy(btn, true);
@@ -1178,7 +1239,7 @@ document.addEventListener("submit", e => {
   if (f.id === "resetForm2") {
     showErr("#reset2Err"); busy(btn, true);
     call("resetConfirm", { email: $("#xEmail").value, code: $("#xCode").value, newPassword: $("#xPw").value })
-      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); $("#xCode").value = ""; $("#xPw").value = "";
+      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); saveTrust(r.trust); $("#xCode").value = ""; $("#xPw").value = "";
         $("#backLogin").click(); startApp(); toast("تم تغيير كلمة المرور"); })
       .catch(er => showErr("#reset2Err", er.message)).finally(() => busy(btn, false));
   }
@@ -1223,7 +1284,7 @@ document.addEventListener("submit", e => {
     if (($("#pNew").value || $("#pNew2").value) && $("#pNew").value !== $("#pNew2").value) { checkMatch("prof"); showErr("#profErr", "كلمة المرور الجديدة غير متطابقة، أعد كتابتها"); $("#pNew2").focus(); return; }
     busy(btn, true);
     call("updateProfile", { name: $("#pName").value, phone: $("#pPhone").value, currentPassword: $("#pCur").value, newPassword: $("#pNew").value })
-      .then(r => { S.user = r.user; $("#pCur").value = ""; $("#pNew").value = ""; $("#pNew2").value = ""; $("#whoName").textContent = r.user.Name; $("#whoAva").textContent = initial(r.user.Name); render(); toast("تم حفظ التعديلات"); })
+      .then(r => { S.user = r.user; if (r.token) { S.token = r.token; store.set("bayan_token", r.token); saveTrust(r.trust); } $("#pCur").value = ""; $("#pNew").value = ""; $("#pNew2").value = ""; $("#whoName").textContent = r.user.Name; $("#whoAva").textContent = initial(r.user.Name); render(); toast("تم حفظ التعديلات"); })
       .catch(er => { busy(btn, false); showErr("#profErr", er.message); });
   }
 });
