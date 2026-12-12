@@ -186,6 +186,12 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .num{font-variant-numeric:tabular-nums;font-weight:500}
 .link{background:none;border:0;padding:0;color:var(--color-primary);font-weight:500;cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-align:start}
 .link:hover{color:var(--color-secondary)}
+.acts{display:flex;align-items:center;gap:2px;justify-content:flex-end}
+.acts .left{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#A85F42;background:var(--warm-bg);padding:2px 8px;border-radius:999px;margin-inline-end:4px;white-space:nowrap}
+.acts .left svg.lucide{width:13px;height:13px}
+.edt{color:var(--muted)}.edt:hover{background:var(--teal-bg)!important;color:var(--color-secondary)}
+.locked{color:#B8C4CF;display:inline-flex;justify-content:flex-end;width:100%}
+.edit-card{width:min(520px,100%)!important}
 .del{color:var(--muted)}.del:hover{background:var(--alert-bg)!important;color:var(--color-accent-alert)}
 @media(max-width:720px){
   .tbl thead{display:none}
@@ -196,6 +202,8 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
   .tbl td.c-main{grid-column:1/-1;display:block;font-size:16px}
   .tbl td.c-act{grid-column:1/-1;justify-content:stretch}
   .tbl td.c-act .btn{flex:1}
+  .tbl td.c-tools{grid-column:1/-1;justify-content:flex-end}
+  .tbl td.c-tools:empty{display:none}
   .top .who span.nm{display:none}
 }
 </style>
@@ -326,7 +334,7 @@ function call(action, data){
 
 /* ======================= وضع المعاينة (بدون خادم) ======================= */
 const Demo = (() => {
-  const KEY = "bayan_demo_v1";
+  const KEY = "bayan_demo_v2";
   function seed(){
     const d = new Date(), f = off => { const x = new Date(d); x.setDate(x.getDate() - off); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
     const users = [
@@ -342,7 +350,8 @@ const Demo = (() => {
     ];
     const tasks = rows.map((r,i) => {
       const u = users.find(x => x.UserID === r[0]);
-      return { TaskID:"T"+(100+i), UserID:r[0], UserName:u.Name, Title:r[1], Notes:r[2], Date:f(r[3]), Hours:r[4], Status:r[5]?APPROVED:PENDING, ApprovedAt:r[5]?f(r[3]-1)+" 10:30":"" };
+      const created = Date.now() - (r[3] * 24 + 3) * 36e5 + 6e5;
+      return { TaskID:"T"+(100+i), UserID:r[0], UserName:u.Name, Title:r[1], Notes:r[2], Date:f(r[3]), Hours:r[4], Status:r[5]?APPROVED:PENDING, ApprovedAt:r[5]?f(r[3]-1)+" 10:30":"", CreatedAt:created, EditUntil:created + 24*36e5 };
     });
     return { users, tasks };
   }
@@ -351,6 +360,17 @@ const Demo = (() => {
   const pub = u => ({ UserID:u.UserID, Name:u.Name, Email:u.Email, Phone:u.Phone, CreatedAt:u.CreatedAt, role:u.Email===ADMIN_EMAIL?"admin":"employee" });
   const normP = p => { let d = String(p||"").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""); if (d.indexOf("966")===0) d=d.slice(3); if (d.length===9&&d[0]==="5") d="0"+d; return d; };
   const me = t => { const u = db.users.find(x => "demo."+x.UserID === t); if (!u) throw new Error("انتهت الجلسة، سجّل الدخول"); return u; };
+  const input = b => { const h = Math.round(Number(b.hours)*100)/100;
+    if (String(b.title||"").trim().length<2) throw new Error("أدخل عنوان المهمة");
+    if (!b.date) throw new Error("التاريخ غير صحيح");
+    if (b.date > todayStr()) throw new Error("لا يمكن تسجيل تاريخ مستقبلي");
+    if (!(h>0&&h<=24)) throw new Error("الساعات بين 0.25 و 24");
+    return { Title:b.title.trim(), Notes:(b.notes||"").trim(), Date:b.date, Hours:h }; };
+  const editable = (u, id) => { const t = db.tasks.find(x=>x.TaskID===id);
+    if (!t || t.UserID!==u.UserID) throw new Error("المهمة غير موجودة");
+    if (t.Status===APPROVED) throw new Error("المهمة معتمدة ولا يمكن تعديلها");
+    if (!(t.EditUntil > Date.now())) throw new Error("انتهت مهلة التعديل (24 ساعة)");
+    return t; };
   const now = () => { const d = new Date(); return todayStr()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); };
   const A = {
     login(b){ const id = String(b.id||"").trim().toLowerCase(); const u = db.users.find(x => id.includes("@") ? x.Email===id : x.Phone===normP(id)); if (!u || u.Password !== b.password) throw new Error("بيانات الدخول غير صحيحة"); return { token:"demo."+u.UserID, user:pub(u) }; },
@@ -370,16 +390,12 @@ const Demo = (() => {
       if (db.users.some(x=>x.Phone===phone && x!==u)) throw new Error("الجوال مسجّل مسبقاً");
       if (b.newPassword){ if (b.newPassword.length<6) throw new Error("كلمة المرور 6 أحرف على الأقل"); if (b.currentPassword!==u.Password) throw new Error("كلمة المرور الحالية غير صحيحة"); u.Password=b.newPassword; }
       u.Name=b.name.trim(); u.Phone=phone; db.tasks.forEach(t=>{ if(t.UserID===u.UserID) t.UserName=u.Name; }); save(); return { user:pub(u) }; },
-    addTask(b){ const u = me(b.token), h = Math.round(Number(b.hours)*100)/100;
-      if (String(b.title||"").trim().length<2) throw new Error("أدخل عنوان المهمة");
-      if (!b.date) throw new Error("التاريخ غير صحيح");
-      if (b.date > todayStr()) throw new Error("لا يمكن تسجيل تاريخ مستقبلي");
-      if (!(h>0&&h<=24)) throw new Error("الساعات بين 0.25 و 24");
-      const t = { TaskID:"T"+Date.now().toString(36), UserID:u.UserID, UserName:u.Name, Title:b.title.trim(), Notes:(b.notes||"").trim(), Date:b.date, Hours:h, Status:PENDING, ApprovedAt:"" };
+    addTask(b){ const u = me(b.token), inp = input(b), c = Date.now();
+      const t = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c + 24*36e5 }, inp);
       db.tasks.push(t); save(); return { task:t }; },
+    updateTask(b){ const u = me(b.token), inp = input(b), t = editable(u, b.taskId); Object.assign(t, inp); save(); return { task:t }; },
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID) }; },
-    deleteTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
-      if (!t || t.UserID!==u.UserID) throw new Error("المهمة غير موجودة"); if (t.Status===APPROVED) throw new Error("لا يمكن حذف مهمة معتمدة");
+    deleteTask(b){ const u = me(b.token), t = editable(u, b.taskId);
       db.tasks = db.tasks.filter(x=>x!==t); save(); return { deleted:b.taskId }; },
     adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); return { users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(pub), tasks:db.tasks }; },
     approveTask(b){ return A.approveMany({ token:b.token, ids:[b.taskId] }); },
@@ -418,6 +434,15 @@ function stat(cls, icon, v, unit, label){
   return '<div class="card stat ' + cls + '"><div class="ic"><i data-lucide="' + icon + '"></i></div><div class="v" data-v="' + v + '">' + fmtH(v) + (unit ? '<small>' + unit + '</small>' : '') + '</div><div class="l">' + label + '</div></div>';
 }
 const initial = n => (String(n || "؟").trim().charAt(0) || "؟").replace(/[إأآ]/, "ا");
+const canEdit = t => t.Status !== APPROVED && Number(t.EditUntil) > Date.now();
+function leftLabel(t){ const m = Math.max(1, Math.ceil((Number(t.EditUntil) - Date.now()) / 6e4)); return m >= 60 ? Math.ceil(m / 60) + " س" : m + " د"; }
+function taskActions(t){
+  if (canEdit(t)) return '<div class="acts"><span class="left" title="متبقٍ على انتهاء مهلة التعديل"><i data-lucide="timer"></i>' + leftLabel(t) + '</span>' +
+    '<button class="icon-btn edt" data-edit="' + esc(t.TaskID) + '" title="تعديل" aria-label="تعديل"><i data-lucide="pencil"></i></button>' +
+    '<button class="icon-btn del" data-del="' + esc(t.TaskID) + '" title="حذف" aria-label="حذف"><i data-lucide="trash-2"></i></button></div>';
+  if (t.Status !== APPROVED) return '<span class="locked" title="انتهت مهلة التعديل (24 ساعة)"><i data-lucide="lock"></i></span>';
+  return "";
+}
 const sumH = arr => arr.reduce((a, t) => a + Number(t.Hours || 0), 0);
 
 /* ======================= التوجيه ======================= */
@@ -486,12 +511,13 @@ function viewTasks(){
           '<div class="field"><label for="tHours">الساعات</label><input id="tHours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required></div></div>' +
           '<div class="hours-q">' + [1,2,3,4,8].map(h => '<button type="button" data-h="' + h + '">' + h + ' س</button>').join("") + '</div>' +
           '<button class="btn" type="submit"><i data-lucide="send"></i>نشر المهمة</button>' +
+          '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="timer"></i>يمكنك تعديل المهمة أو حذفها خلال 24 ساعة من نشرها</div>' +
         '</form></section>' +
       '<section class="card"><div class="sec-t"><h2><i data-lucide="calendar-range"></i>سجل المهام</h2><span class="muted" style="font-size:14px">' + list.length + ' مهمة</span></div>' +
         (list.length ? '<table class="tbl"><thead><tr><th>المهمة</th><th>التاريخ</th><th>الساعات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           list.map(t => '<tr data-id="' + esc(t.TaskID) + '"><td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
             '<td data-l="التاريخ" class="num">' + esc(t.Date) + '</td><td data-l="الساعات" class="num">' + fmtH(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
-            '<td>' + (t.Status !== APPROVED ? '<button class="icon-btn del" data-del="' + esc(t.TaskID) + '" title="حذف" aria-label="حذف"><i data-lucide="trash-2"></i></button>' : '') + '</td></tr>').join("") +
+            '<td class="c-tools">' + taskActions(t) + '</td></tr>').join("") +
           '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا مهام في هذه الدورة</div></div>') +
       '</section>' +
     '</div>';
@@ -574,6 +600,22 @@ function openEmp(uid){
     '<div class="body">' + (list.length ? taskRows(list, false) : '<div class="empty"><i data-lucide="inbox"></i><div>لا مهام في هذه الفترة</div></div>') + '</div></div></div>';
   S.modalEmp = uid; icons();
 }
+function openEdit(id){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  if (!canEdit(t)) { toast("انتهت مهلة التعديل (24 ساعة)", true); render(); return; }
+  $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
+    '<div class="sec-t"><div><h2><i data-lucide="pencil"></i>تعديل المهمة</h2><div class="muted" style="font-size:13px">متاح لمدة ' + leftLabel(t) + '</div></div>' +
+    '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    '<form id="editForm" data-id="' + esc(t.TaskID) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      '<div class="field"><label for="eTitle">عنوان المهمة</label><input id="eTitle" maxlength="150" value="' + esc(t.Title) + '" required></div>' +
+      '<div class="field"><label for="eNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="eNotes" maxlength="500">' + esc(t.Notes) + '</textarea></div>' +
+      '<div class="row2"><div class="field"><label for="eDate">التاريخ</label><input id="eDate" type="date" max="' + todayStr() + '" value="' + esc(t.Date) + '" required></div>' +
+      '<div class="field"><label for="eHours">الساعات</label><input id="eHours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" value="' + esc(t.Hours) + '" required></div></div>' +
+      '<div class="err" id="editErr" hidden></div>' +
+      '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ التعديل</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
+    '</form></div></div>';
+  icons(); setTimeout(() => { const i = $("#eTitle"); if (i) i.focus(); }, 60);
+}
 function closeModal(){
   const m = $("#modal"); if (!m) return; S.modalEmp = null;
   m.classList.add("closing"); setTimeout(() => { $("#modalRoot").innerHTML = ""; }, 190);
@@ -610,6 +652,7 @@ document.addEventListener("click", e => {
   if (t.dataset.ok) return approve([t.dataset.ok], t);
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
   if (t.dataset.emp) return openEmp(t.dataset.emp);
+  if (t.dataset.edit) return openEdit(t.dataset.edit);
   if (t.hasAttribute("data-close") || (t.classList.contains("modal") && e.target === t)) return closeModal();
   if (t.dataset.del) {
     if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.style.background = "var(--alert-bg)"; t.style.color = "var(--color-accent-alert)"; t.title = "اضغط مجدداً للحذف"; toast("اضغط مرة أخرى لتأكيد الحذف"); setTimeout(() => { t.dataset.sure = ""; t.style.background = ""; t.style.color = ""; }, 3000); return; }
@@ -646,6 +689,13 @@ document.addEventListener("submit", e => {
     call("addTask", { title: $("#tTitle").value, notes: $("#tNotes").value, date: $("#tDate").value, hours: $("#tHours").value })
       .then(r => { S.tasks.push(r.task); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tHours").value = ""; render(); toast("نُشرت المهمة · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); toast(er.message, true); });
+  }
+  if (f.id === "editForm") {
+    showErr("#editErr"); busy(btn, true);
+    call("updateTask", { taskId: f.dataset.id, title: $("#eTitle").value, notes: $("#eNotes").value, date: $("#eDate").value, hours: $("#eHours").value })
+      .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); closeModal(); render(); toast("تم حفظ التعديل");
+        const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
+      .catch(er => { busy(btn, false); showErr("#editErr", er.message); if (/مهلة|معتمدة/.test(er.message)) load(); });
   }
   if (f.id === "profForm") {
     showErr("#profErr"); busy(btn, true);
