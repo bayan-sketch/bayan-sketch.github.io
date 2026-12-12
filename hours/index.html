@@ -637,8 +637,10 @@ function viewProfile(){
       '<div class="field"><label for="pName">الاسم</label><input id="pName" value="' + esc(u.Name) + '" required></div>' +
       '<div class="field"><label for="pPhone">الجوال</label><input id="pPhone" type="tel" dir="ltr" value="' + esc(u.Phone) + '" required></div>' +
       '<hr class="divider"><div class="muted" style="font-size:14px">تغيير كلمة المرور <span>(اختياري)</span></div>' +
-      '<div class="row2"><div class="field"><label for="pCur">الحالية</label><div class="pw"><input id="pCur" type="password" autocomplete="current-password"><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div>' +
-      '<div class="field"><label for="pNew">الجديدة</label><div class="pw"><input id="pNew" type="password" autocomplete="new-password"><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div></div>' +
+      '<div class="field"><label for="pCur">كلمة المرور الحالية</label><div class="pw"><input id="pCur" type="password" autocomplete="current-password"><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div>' +
+      '<div class="row2"><div class="field"><label for="pNew">الجديدة</label><div class="pw"><input id="pNew" type="password" autocomplete="new-password"><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div>' +
+      '<div class="field"><label for="pNew2">تأكيد الجديدة</label><div class="pw"><input id="pNew2" type="password" autocomplete="new-password"><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div></div>' +
+      '<div class="match" id="pwMatch2" aria-live="polite"></div>' +
       '<div class="err" id="profErr" hidden></div>' +
       '<button class="btn" type="submit"><i data-lucide="save"></i>حفظ</button>' +
     '</form></section>';
@@ -774,16 +776,18 @@ function openDone(id){
     '</form></div></div>';
   icons(); setTimeout(() => { const i = $("#dHours"); if (i) i.focus(); }, 60);
 }
-function checkMatch(){
-  const a = $("#rPw").value, b = $("#rPw2").value, m = $("#pwMatch"), i = $("#rPw2");
-  if (!b) { m.className = "match"; m.innerHTML = ""; i.classList.remove("mismatch"); return true; }
-  const ok = a === b;
+const PAIRS = { reg: ["rPw", "rPw2", "pwMatch", "#regErr"], prof: ["pNew", "pNew2", "pwMatch2", "#profErr"] };
+function checkMatch(k){
+  k = k || "reg"; const [p1, p2, mid, err] = PAIRS[k];
+  const a = $("#" + p1), bb = $("#" + p2), m = $("#" + mid); if (!a || !bb || !m) return true;
+  if (!bb.value) { m.className = "match"; m.innerHTML = ""; bb.classList.remove("mismatch"); return true; }
+  const ok = a.value === bb.value;
   m.className = "match " + (ok ? "ok" : "bad");
   m.innerHTML = '<i data-lucide="' + (ok ? "circle-check" : "circle-alert") + '"></i>' + (ok ? "كلمتا المرور متطابقتان" : "كلمة المرور غير متطابقة");
-  i.classList.toggle("mismatch", !ok); if (ok && /متطابقة/.test($("#regErr").textContent)) showErr("#regErr"); icons();
+  bb.classList.toggle("mismatch", !ok); if (ok && /متطابقة/.test($(err).textContent)) showErr(err); icons();
   return ok;
 }
-document.addEventListener("input", e => { if (e.target.id === "rPw" || e.target.id === "rPw2") checkMatch(); });
+document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
 function sendCode(btn){
   const err = $("#resetForm2").hidden ? "#reset1Err" : "#reset2Err";
   showErr(err); busy(btn, true);
@@ -934,9 +938,11 @@ document.addEventListener("submit", e => {
       .catch(er => { busy(btn, false); showErr("#editErr", er.message); if (/مهلة|معتمدة/.test(er.message)) load(); });
   }
   if (f.id === "profForm") {
-    showErr("#profErr"); busy(btn, true);
+    showErr("#profErr");
+    if (($("#pNew").value || $("#pNew2").value) && $("#pNew").value !== $("#pNew2").value) { checkMatch("prof"); showErr("#profErr", "كلمة المرور الجديدة غير متطابقة، أعد كتابتها"); $("#pNew2").focus(); return; }
+    busy(btn, true);
     call("updateProfile", { name: $("#pName").value, phone: $("#pPhone").value, currentPassword: $("#pCur").value, newPassword: $("#pNew").value })
-      .then(r => { S.user = r.user; $("#pCur").value = ""; $("#pNew").value = ""; $("#whoName").textContent = r.user.Name; $("#whoAva").textContent = initial(r.user.Name); render(); toast("تم حفظ التعديلات"); })
+      .then(r => { S.user = r.user; $("#pCur").value = ""; $("#pNew").value = ""; $("#pNew2").value = ""; $("#whoName").textContent = r.user.Name; $("#whoAva").textContent = initial(r.user.Name); render(); toast("تم حفظ التعديلات"); })
       .catch(er => { busy(btn, false); showErr("#profErr", er.message); });
   }
 });
