@@ -1,0 +1,827 @@
+/**
+ * نظام رصد ساعات ومهام بيان — الخادم (Google Apps Script)
+ * ------------------------------------------------------------
+ * الواجهة مستضافة على GitHub Pages (APP_URL) وتتصل بهذا الكود عبر doPost.
+ * - doPost : واجهة API بصيغة JSON
+ * - doGet  : ?action=ping للفحص، وبدونه يحوّل إلى رابط التطبيق
+ *
+ * النشر: Deploy > New deployment > Web app
+ *   Execute as: Me   |   Who has access: Anyone
+ */
+
+const APP_URL      = 'https://bayan-sketch.github.io/hours/';
+const SHEET_ID     = '1kaqmxxBEt0eS5lHaEC586FvrE4XdUJp04S9ufRkjNN8';
+const ADMIN_EMAIL  = 'bayan@gheras.sa';
+const TZ           = 'Asia/Riyadh';
+const PENDING      = 'بانتظار التعميد';
+const APPROVED     = 'معتمدة';
+const REQUESTED    = 'مطلوبة';          // مهمة طلبها المدير ولم تُنجز بعد
+const ADMIN_TO     = 'ADMIN';           // مستلم إشعارات الإدارة
+const SUSPENDED    = 'موقوف';          // حالة الحساب الموقوف
+const SUSPENDED_MSG = 'حسابك غير مفعّل حالياً. للاستفسار تواصل مع إدارة بيان.';
+const SEND_EMAILS  = true;              // إرسال الإشعارات بالبريد أيضاً (false لإيقافه)
+const TOKEN_DAYS   = 14;
+const EDIT_HOURS   = 24;   // مهلة تعديل/حذف المهمة بعد نشرها
+
+const USER_COLS = ['UserID', 'Name', 'Email', 'Phone', 'Password', 'CreatedAt', 'Status', 'Reason'];
+const NOTE_COLS = ['NoteID', 'To', 'Type', 'Message', 'TaskID', 'Read', 'CreatedAt'];
+const TASK_COLS = ['TaskID', 'UserID', 'UserName', 'Title', 'Notes', 'Date', 'Hours', 'Status', 'ApprovedAt', 'CreatedAt', 'Start', 'End'];
+
+/* ============================ المداخل ============================ */
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === 'ping') return json_(handle_({ action: 'ping' }));
+  return HtmlService.createHtmlOutput(
+    '<div dir="rtl" style="font-family:Tahoma,sans-serif;text-align:center;padding:60px 20px">' +
+    '<p>هذا خادم نظام بيان. افتح التطبيق من الرابط:</p>' +
+    '<p><a href="' + APP_URL + '" target="_top" style="font-size:18px">' + APP_URL + '</a></p></div>')
+    .setTitle('بيان | رصد الساعات والإنجازات');
+}
+
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+  catch (err) { return json_({ ok: false, error: 'طلب غير صالح' }); }
+  return json_(handle_(body));
+}
+
+/** تستدعيها الواجهة عبر google.script.run */
+function api(payload) {
+  let body = {};
+  try { body = typeof payload === 'string' ? JSON.parse(payload) : (payload || {}); }
+  catch (err) { return JSON.stringify({ ok: false, error: 'طلب غير صالح' }); }
+  return JSON.stringify(handle_(body));
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ============================ الموجّه ============================ */
+
+function handle_(b) {
+  try {
+    const routes = {
+      ping:          () => ({ pong: true, time: now_() }),
+      register:      () => register_(b),
+      login:         () => login_(b),
+      resetRequest:  () => resetRequest_(b),
+      findMine:      () => findMine_(b),
+      resetConfirm:  () => resetConfirm_(b),
+      session:       () => ({ user: publicUser_(auth_(b.token)) }),
+      updateProfile: () => updateProfile_(auth_(b.token), b),
+      addTask:       () => addTask_(auth_(b.token), b),
+      myTasks:       () => { const u = auth_(b.token); return { tasks: readTasks_().filter(t => t.UserID === u.UserID).map(stripRow_), notes: notesFor_(u.UserID) }; },
+      completeTask:  () => completeTask_(auth_(b.token), b),
+      markRead:      () => markRead_(auth_(b.token)),
+      assignTask:    () => assignTask_(admin_(b.token), b),
+      cancelRequest: () => cancelRequest_(admin_(b.token), b.taskId),
+      editRequest:   () => editRequest_(admin_(b.token), b),
+      adminEditUser: () => adminEditUser_(admin_(b.token), b),
+      suspendUser:   () => setStatus_(admin_(b.token), b.userId, true, b.reason),
+      activateUser:  () => setStatus_(admin_(b.token), b.userId, false, ''),
+      deleteUser:    () => deleteUser_(admin_(b.token), b.userId, !!b.force),
+      adminDeleteTask: () => adminDeleteTask_(admin_(b.token), b.taskId),
+      updateTask:    () => updateTask_(auth_(b.token), b),
+      deleteTask:    () => deleteTask_(auth_(b.token), b.taskId),
+      adminData:     () => adminData_(admin_(b.token)),
+      approveTask:   () => approve_(admin_(b.token), [b.taskId]),
+      approveMany:   () => approve_(admin_(b.token), b.ids || [])
+    };
+    const fn = routes[b.action];
+    if (!fn) throw new Error('إجراء غير معروف');
+    return Object.assign({ ok: true }, fn());
+  } catch (err) {
+    return { ok: false, error: err.message || String(err) };
+  }
+}
+
+/* ============================ الحسابات ============================ */
+
+function register_(b) {
+  const name  = clean_(b.name, 80);
+  const email = normEmail_(b.email);
+  const phone = normPhone_(b.phone);
+  const pw    = String(b.password || '');
+
+  if (name.length < 2)                         throw new Error('أدخل الاسم الكامل');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('البريد غير صحيح');
+  if (!/^05\d{8}$/.test(phone))                throw new Error('رقم الجوال غير صحيح');
+  if (pw.length < 6)                           throw new Error('كلمة المرور 6 أحرف على الأقل');
+
+  return withLock_(() => {
+    const users = readUsers_();
+    // 1) نفس البريد أو الجوال: حساب سابق مؤكد
+    const same = users.find(u => u.Email === email) || users.find(u => u.Phone === phone);
+    if (same) return { exists: { by: same.Email === email ? 'email' : 'phone', name: same.Name, hint: maskEmail_(same.Email) } };
+
+    // 2) اسم مشابه ببريد وجوال مختلفين: نسأله قبل إنشاء حساب مكرر
+    const similar = email === ADMIN_EMAIL ? [] : users.filter(u => !isAdmin_(u) && sameName_(u.Name, name));
+    if (similar.length && !b.confirmNew) {
+      if (similar.length === 1) return { similar: { name: similar[0].Name, hint: maskEmail_(similar[0].Email) } };
+      return { similarMany: similar.length };   // أسماء متكررة: لا نعرض بيانات، نطلب التحقق
+    }
+
+    const user = {
+      UserID: id_('U'), Name: name, Email: email, Phone: phone,
+      Password: hashPw_(pw), CreatedAt: now_()
+    };
+    appendRow_('Users', USER_COLS, user);
+    if (!isAdmin_(user)) {
+      notify_(ADMIN_TO, 'newuser', 'انضم موظف جديد: ' + name, '', {
+        subject: 'موظف جديد: ' + name, title: 'انضم موظف جديد إلى نظام بيان',
+        rows: [['الاسم', name], ['البريد', email], ['الجوال', phone], ['تاريخ التسجيل', arDate_(user.CreatedAt.slice(0, 10))]],
+        cta: 'فتح لوحة الإدارة', foot: 'يمكنك الآن طلب مهام منه ومتابعة إنجازاته.' });
+      if (similar.length) {
+        notify_(ADMIN_TO, 'dup', 'تسجيل قد يكون مكرراً: «' + name + '» يشبه حساب «' + similar.map(u => u.Name).join('» و«') + '»', '', {
+          subject: 'تسجيل قد يكون مكرراً: ' + name, title: 'تسجيل جديد باسم يشبه حساباً موجوداً',
+          rows: [['الحساب الجديد', name + ' · ' + email + ' · ' + phone]].concat(similar.map(u => ['حساب سابق', u.Name + ' · ' + u.Email + ' · ' + u.Phone])),
+          foot: 'أكّد الموظف أن الحساب السابق ليس له. إن كان مكرراً فاحذف الجديد من «الموظفون ← إدارة ← حذف نهائي».', cta: 'فتح لوحة الإدارة' });
+      }
+    }
+    return { token: makeToken_(user.UserID), user: publicUser_(user) };
+  });
+}
+
+function login_(b) {
+  const idf = String(b.id || '').trim();
+  const pw  = String(b.password || '');
+  if (!idf || !pw) throw new Error('أدخل بيانات الدخول');
+
+  const byEmail = idf.indexOf('@') > -1;
+  const key = byEmail ? normEmail_(idf) : normPhone_(idf);
+  const user = readUsers_().find(u => byEmail ? u.Email === key : u.Phone === key);
+  if (!user || !checkPw_(pw, user.Password)) throw new Error('بيانات الدخول غير صحيحة');
+  if (isSuspended_(user)) throw new Error(SUSPENDED_MSG);
+
+  return { token: makeToken_(user.UserID), user: publicUser_(user) };
+}
+
+/* ---------- منع الحسابات المكررة ---------- */
+
+/** يُخفي 4 أحرف فقط من البريد: ibraheems3ed@gmail.com → ibrahe••••ed@gmail.com */
+function maskEmail_(e) {
+  const at = e.indexOf('@'); if (at < 1) return e;
+  if (at <= 2) return e[0] + '•' + e.slice(at);
+  const l = e.slice(0, at), n = l.length <= 4 ? Math.max(1, l.length - 2) : 4;
+  const keepEnd = l.length <= 4 ? 1 : 2, start = Math.max(1, l.length - n - keepEnd);
+  return l.slice(0, start) + '•'.repeat(l.length - start - keepEnd) + l.slice(l.length - keepEnd) + e.slice(at);
+}
+
+/** يوحّد الاسم للمقارنة: الهمزات، التاء المربوطة، «ال»، الأسماء المركبة (عبد الله) */
+function nameKey_(n) {
+  const t = String(n || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/(^|\s)(عبد|ابو)\s+/g, '$1$2').trim().split(/\s+/).filter(w => !/^(بن|بنت|ابن)$/.test(w))
+    .map(w => w.replace(/^ال(?=..)/, ''));
+  return t.length < 2 ? '' : t[0] + '|' + t[t.length - 1];
+}
+function sameName_(a, b) { const x = nameKey_(a); return !!x && x === nameKey_(b); }
+
+/** التحقق بالجوال أو البريد عند تكرار الأسماء */
+function findMine_(b) {
+  const key = String(b.key || '').trim();
+  if (!key) throw new Error('أدخل الجوال أو البريد');
+  const users = readUsers_();
+  const u = key.indexOf('@') > -1 ? users.find(x => x.Email === normEmail_(key)) : users.find(x => x.Phone === normPhone_(key));
+  return u && !isAdmin_(u) ? { found: { name: u.Name, hint: maskEmail_(u.Email) } } : { found: null };
+}
+
+/* ---------- استعادة كلمة المرور برمز على البريد ---------- */
+
+function resetRequest_(b) {
+  const email = normEmail_(b.email);
+  const user = readUsers_().find(u => u.Email === email);
+  if (!user) throw new Error('البريد غير مسجّل');
+  if (isSuspended_(user)) throw new Error(SUSPENDED_MSG);
+  const cache = CacheService.getScriptCache(), key = 'rst_' + email;
+  const old = JSON.parse(cache.get(key) || 'null');
+  if (old && Date.now() - old.sent < 60e3) throw new Error('انتظر دقيقة قبل طلب رمز جديد');
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  cache.put(key, JSON.stringify({ h: sha256_(email + code), sent: Date.now(), tries: 0 }), 900); // صالح 15 دقيقة
+  MailApp.sendEmail({
+    to: email, name: 'برنامج بيان - جمعية غراس', replyTo: ADMIN_EMAIL, subject: 'بيان | رمز التحقق ' + code,
+    body: 'مرحباً ' + user.Name + '،\n\nرمز استعادة كلمة المرور: ' + code + '\nصالح 15 دقيقة. إن لم تطلبه فتجاهل الرسالة.\n\n— برنامج بيان، جمعية غراس لتنمية الطفل',
+    htmlBody:
+      '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:auto;border:1px solid #E3E8EF;border-radius:12px;overflow:hidden">' +
+      '<div style="background:#24385F;color:#fff;padding:14px 20px;font-size:16px">بيان | استعادة كلمة المرور</div>' +
+      '<div style="padding:24px 20px;color:#1B2740;font-size:15px;line-height:1.8">مرحباً ' + esc_(user.Name) + '،<br>رمز استعادة كلمة المرور:' +
+      '<div style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#24385F;margin:14px 0;direction:ltr;text-align:center">' + code + '</div>' +
+      '<span style="color:#64748B;font-size:13px">صالح 15 دقيقة. إن لم تطلبه فتجاهل الرسالة.</span></div></div>'
+  });
+  return { sent: true };
+}
+
+function resetConfirm_(b) {
+  const email = normEmail_(b.email);
+  const code  = toLatinDigits_(b.code).replace(/\D/g, '');
+  const pw    = String(b.newPassword || '');
+  const cache = CacheService.getScriptCache(), key = 'rst_' + email;
+  const st = JSON.parse(cache.get(key) || 'null');
+  if (!st) throw new Error('انتهت صلاحية الرمز، اطلب رمزاً جديداً');
+  if (st.tries >= 5) { cache.remove(key); throw new Error('محاولات كثيرة، اطلب رمزاً جديداً'); }
+  if (sha256_(email + code) !== st.h) {
+    st.tries++; cache.put(key, JSON.stringify(st), 900);
+    throw new Error('الرمز غير صحيح');
+  }
+  if (pw.length < 6) throw new Error('كلمة المرور 6 أحرف على الأقل');
+  return withLock_(() => {
+    const u = readUsers_().find(x => x.Email === email);
+    if (!u) throw new Error('البريد غير مسجّل');
+    if (isSuspended_(u)) throw new Error(SUSPENDED_MSG);
+    sheet_('Users').getRange(u._row, 5).setValue(hashPw_(pw));
+    cache.remove(key);
+    return { token: makeToken_(u.UserID), user: publicUser_(u) };
+  });
+}
+
+function updateProfile_(user, b) {
+  const name  = clean_(b.name, 80);
+  const phone = normPhone_(b.phone);
+  const newPw = String(b.newPassword || '');
+
+  if (name.length < 2)          throw new Error('أدخل الاسم الكامل');
+  if (!/^05\d{8}$/.test(phone)) throw new Error('رقم الجوال غير صحيح');
+  if (newPw) {
+    if (newPw.length < 6) throw new Error('كلمة المرور 6 أحرف على الأقل');
+    if (!checkPw_(String(b.currentPassword || ''), user.Password)) throw new Error('كلمة المرور الحالية غير صحيحة');
+  }
+
+  return withLock_(() => {
+    const sh = sheet_('Users');
+    const users = readUsers_();
+    if (users.some(u => u.Phone === phone && u.UserID !== user.UserID)) throw new Error('الجوال مسجّل مسبقاً');
+    const me = users.find(u => u.UserID === user.UserID);
+    if (!me) throw new Error('الحساب غير موجود');
+
+    sh.getRange(me._row, 2).setValue(name);
+    sh.getRange(me._row, 4).setNumberFormat('@').setValue(phone);
+    if (newPw) sh.getRange(me._row, 5).setValue(hashPw_(newPw));
+
+    // تحديث اسم الموظف في مهامه
+    if (name !== me.Name) {
+      const tsh = sheet_('Tasks');
+      readTasks_().forEach(t => { if (t.UserID === me.UserID) tsh.getRange(t._row, 3).setValue(name); });
+    }
+    if (name !== me.Name && !isAdmin_(me)) {
+      notify_(ADMIN_TO, 'rename', 'تغيّر اسم «' + me.Name + '» إلى «' + name + '»', '');
+    }
+    me.Name = name; me.Phone = phone;
+    return { user: publicUser_(me) };
+  });
+}
+
+/* ============================ المهام ============================ */
+
+/** يتحقق من العنوان والتاريخ ووقتي البداية والنهاية، ويحسب الساعات تلقائياً */
+function taskInput_(b) {
+  const t = {
+    Title: clean_(b.title, 150),
+    Notes: cleanText_(b.notes, 1000),
+    Date:  String(b.date || '').trim(),
+    Start: normTime_(b.start),
+    End:   normTime_(b.end)
+  };
+  if (t.Title.length < 2)                    throw new Error('أدخل العنوان');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t.Date))   throw new Error('التاريخ غير صحيح');
+  if (t.Date > today_())                     throw new Error('لا يمكن تسجيل تاريخ مستقبلي');
+  if (!t.Start || !t.End)                    throw new Error('أدخل وقت البداية والنهاية');
+  const mins = mins_(t.End) - mins_(t.Start);
+  if (mins <= 0)                             throw new Error('وقت النهاية يجب أن يكون بعد البداية');
+  if (mins < 5)                              throw new Error('المدة أقل من 5 دقائق');
+  if (t.Date === today_() && t.End > Utilities.formatDate(new Date(), TZ, 'HH:mm')) throw new Error('وقت النهاية لم يأتِ بعد');
+  t.Hours = Math.round(mins / 60 * 100) / 100;
+  return t;
+}
+
+function normTime_(v) {
+  const m = toLatinDigits_(v).trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m || +m[1] > 23 || +m[2] > 59) return '';
+  return ('0' + m[1]).slice(-2) + ':' + m[2];
+}
+function mins_(hhmm) { const p = hhmm.split(':'); return +p[0] * 60 + +p[1]; }
+function fmt12_(hhmm) {
+  if (!hhmm) return '';
+  let h = +hhmm.slice(0, 2); const m = hhmm.slice(3), ap = h < 12 ? 'ص' : 'م';
+  h = h % 12 || 12; return h + ':' + m + ' ' + ap;
+}
+function timeRange_(t) { return t.Start && t.End ? 'من ' + fmt12_(t.Start) + ' إلى ' + fmt12_(t.End) : ''; }
+
+/** يمنع تسجيل إنجازين متداخلين في الوقت لنفس الموظف */
+function checkOverlap_(userId, t, exceptId) {
+  const s = mins_(t.Start), e = mins_(t.End);
+  const hit = readTasks_().find(x => x.UserID === userId && x.TaskID !== exceptId && x.Status !== REQUESTED &&
+    x.Date === t.Date && x.Start && x.End && s < mins_(x.End) && e > mins_(x.Start));
+  if (hit) throw new Error('هذا الوقت يتداخل مع إنجاز «' + hit.Title + '» (' + timeRange_(hit) + ')');
+}
+
+function addTask_(user, b) {
+  if (isAdmin_(user)) throw new Error('حساب الإدارة لا ينشر إنجازات');
+  const input = taskInput_(b);
+  return withLock_(() => {
+    checkOverlap_(user.UserID, input, '');
+    const task = Object.assign({
+      TaskID: id_('T'), UserID: user.UserID, UserName: user.Name,
+      Status: PENDING, ApprovedAt: '', CreatedAt: nowSec_()
+    }, input);
+    appendRow_('Tasks', TASK_COLS, task);
+    task.EditUntil = editUntil_(task.CreatedAt);
+    notify_(ADMIN_TO, 'done', 'سجّل ' + user.Name + ' إنجازاً: «' + task.Title + '» (' + dur_(task.Hours) + ') · بانتظار تعميدك', task.TaskID, {
+      subject: 'إنجاز جديد من ' + user.Name + ': ' + task.Title, title: 'سجّل ' + user.Name + ' إنجازاً جديداً بانتظار تعميدك',
+      rows: [['الإنجاز', task.Title], ['التاريخ', arDate_(task.Date)], ['الوقت', timeRange_(task)], ['المدة', dur_(task.Hours)], ['ملاحظة', task.Notes]], cta: 'مراجعة وتعميد' });
+    return { task: task };
+  });
+}
+
+/** المهمة قابلة للتعديل/الحذف: لصاحبها، غير معتمدة، وخلال 24 ساعة من نشرها */
+function editableTask_(user, taskId) {
+  const t = readTasks_().find(x => x.TaskID === taskId);
+  if (!t || t.UserID !== user.UserID) throw new Error('الإنجاز غير موجود');
+  if (t.Status === APPROVED)          throw new Error('الإنجاز معتمد ولا يمكن تعديله');
+  if (t.Status === REQUESTED)         throw new Error('المهمة لم تُنجز بعد');
+  if (!(t.EditUntil > Date.now()))    throw new Error('انتهت مهلة التعديل (24 ساعة)');
+  return t;
+}
+
+function updateTask_(user, b) {
+  const input = taskInput_(b);
+  return withLock_(() => {
+    const t = editableTask_(user, b.taskId);
+    checkOverlap_(user.UserID, input, t.TaskID);
+    const sh = sheet_('Tasks');
+    sh.getRange(t._row, 4, 1, 4).setNumberFormats([['@', '@', '@', 'General']])
+      .setValues([[input.Title, input.Notes, input.Date, input.Hours]]);
+    sh.getRange(t._row, 11, 1, 2).setNumberFormat('@').setValues([[input.Start, input.End]]);
+    return { task: stripRow_(Object.assign(t, input)) };
+  });
+}
+
+function deleteTask_(user, taskId) {
+  return withLock_(() => {
+    const t = editableTask_(user, taskId);
+    sheet_('Tasks').deleteRow(t._row);
+    return { deleted: taskId };
+  });
+}
+
+function adminData_() {
+  return {
+    users: readUsers_().filter(u => u.Email !== ADMIN_EMAIL).map(adminUser_),
+    tasks: readTasks_().map(stripRow_),
+    notes: notesFor_(ADMIN_TO)
+  };
+}
+
+function approve_(admin, ids) {
+  ids = (ids || []).map(String).filter(Boolean);
+  if (!ids.length) throw new Error('لا توجد مهام محددة');
+  return withLock_(() => {
+    const sh = sheet_('Tasks');
+    const stamp = now_();
+    const set = {};
+    ids.forEach(i => set[i] = true);
+    const done = [];
+    readTasks_().forEach(t => {
+      if (set[t.TaskID] && t.Status === PENDING) {
+        sh.getRange(t._row, 8, 1, 2).setNumberFormat('@').setValues([[APPROVED, stamp]]);
+        t.Status = APPROVED; t.ApprovedAt = stamp;
+        done.push(stripRow_(t));
+      }
+    });
+    // إشعار واحد لكل موظف
+    const byUser = {};
+    done.forEach(t => (byUser[t.UserID] = byUser[t.UserID] || []).push(t));
+    Object.keys(byUser).forEach(uid => {
+      const l = byUser[uid];
+      const hrs = Math.round(l.reduce((a, t) => a + Number(t.Hours || 0), 0) * 100) / 100;
+      notify_(uid, 'approved', l.length === 1
+        ? 'عُمّد إنجازك «' + l[0].Title + '» (' + dur_(hrs) + ') ✓'
+        : 'عُمّدت إنجازاتك (' + l.length + ') · ' + dur_(hrs) + ' ✓', l.length === 1 ? l[0].TaskID : '');
+    });
+    return { tasks: done };
+  });
+}
+
+/* ============================ طلب المهام ============================ */
+
+function assignTask_(admin, b) {
+  const title = clean_(b.title, 150);
+  const notes = cleanText_(b.notes, 1000);
+  const due   = String(b.due || '').trim();
+  if (title.length < 2) throw new Error('أدخل العنوان');
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) throw new Error('الموعد غير صحيح');
+  const emp = readUsers_().find(u => u.UserID === b.userId && !isAdmin_(u));
+  if (!emp) throw new Error('اختر الموظف');
+  if (isSuspended_(emp)) throw new Error('حساب هذا الموظف موقوف');
+  return withLock_(() => {
+    const task = {
+      TaskID: id_('T'), UserID: emp.UserID, UserName: emp.Name, Title: title, Notes: notes,
+      Date: due, Hours: '', Status: REQUESTED, ApprovedAt: '', CreatedAt: '', Start: '', End: ''
+    };
+    appendRow_('Tasks', TASK_COLS, task);
+    notify_(emp.UserID, 'assigned', 'مهمة جديدة من إدارة بيان: «' + title + '»' + (due ? ' · موعدها ' + arDate_(due) : ''), task.TaskID, {
+      subject: 'مهمة جديدة: ' + title, title: 'لديك مهمة جديدة من إدارة بيان',
+      rows: [['المهمة', title], ['التفاصيل', notes], ['الموعد', due ? arDate_(due) : '']], cta: 'فتح المهمة',
+      foot: 'بعد إنجازها اضغط «إنجاز» في التطبيق وسجّل ساعاتك.' });
+    task.EditUntil = 0;
+    return { task: task };
+  });
+}
+
+function completeTask_(user, b) {
+  return withLock_(() => {
+    const t = readTasks_().find(x => x.TaskID === b.taskId);
+    if (!t || t.UserID !== user.UserID || t.Status !== REQUESTED) throw new Error('المهمة غير متاحة');
+    const input = taskInput_({ title: t.Title, notes: b.notes, date: b.date, start: b.start, end: b.end });
+    checkOverlap_(user.UserID, input, t.TaskID);
+    const created = nowSec_();
+    sheet_('Tasks').getRange(t._row, 4, 1, 9)
+      .setNumberFormats([['@', '@', '@', 'General', '@', '@', '@', '@', '@']])
+      .setValues([[input.Title, input.Notes, input.Date, input.Hours, PENDING, '', created, input.Start, input.End]]);
+    Object.assign(t, input, { Status: PENDING, ApprovedAt: '', CreatedAt: created, EditUntil: editUntil_(created) });
+    notify_(ADMIN_TO, 'done', 'أنجز ' + user.Name + ' المهمة المطلوبة «' + t.Title + '» (' + dur_(t.Hours) + ') · بانتظار تعميدك', t.TaskID, {
+      subject: 'أنجز ' + user.Name + ' المهمة المطلوبة: ' + t.Title, title: 'أنجز ' + user.Name + ' المهمة التي طلبتها منه',
+      rows: [['المهمة', t.Title], ['تاريخ الإنجاز', arDate_(t.Date)], ['الوقت', timeRange_(t)], ['المدة', dur_(t.Hours)], ['ملاحظة', t.Notes]], cta: 'مراجعة وتعميد' });
+    return { task: stripRow_(t) };
+  });
+}
+
+/** تعديل المدير لمهمة أرسلها ولم تُنجز بعد */
+function editRequest_(admin, b) {
+  const title = clean_(b.title, 150);
+  const notes = cleanText_(b.notes, 1000);
+  const due   = String(b.due || '').trim();
+  if (title.length < 2) throw new Error('أدخل عنوان المهمة');
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) throw new Error('الموعد غير صحيح');
+  return withLock_(() => {
+    const t = readTasks_().find(x => x.TaskID === b.taskId);
+    if (!t || t.Status !== REQUESTED) throw new Error('لا يمكن تعديل مهمة أُنجزت');
+    sheet_('Tasks').getRange(t._row, 4, 1, 3).setNumberFormat('@').setValues([[title, notes, due]]);
+    Object.assign(t, { Title: title, Notes: notes, Date: due });
+    notify_(t.UserID, 'reqedit', 'عدّلت إدارة بيان المهمة «' + title + '»', t.TaskID, {
+      subject: 'تعديل مهمة: ' + title, title: 'عدّلت إدارة بيان مهمة مطلوبة منك',
+      rows: [['المهمة', title], ['التفاصيل', notes], ['الموعد', due ? arDate_(due) : '']], cta: 'فتح المهمة' });
+    return { task: stripRow_(t) };
+  });
+}
+
+function cancelRequest_(admin, taskId) {
+  return withLock_(() => {
+    const t = readTasks_().find(x => x.TaskID === taskId);
+    if (!t || t.Status !== REQUESTED) throw new Error('الطلب غير موجود');
+    sheet_('Tasks').deleteRow(t._row);
+    notify_(t.UserID, 'cancelled', 'أُلغيت المهمة «' + t.Title + '»', '', {
+      subject: 'إلغاء مهمة: ' + t.Title, title: 'ألغت إدارة بيان هذه المهمة، لا حاجة لإنجازها', rows: [['المهمة', t.Title]], cta: 'فتح التطبيق' });
+    return { deleted: taskId };
+  });
+}
+
+/* ============================ إدارة الحسابات ============================ */
+
+function employee_(userId) {
+  const u = readUsers_().find(x => x.UserID === userId && !isAdmin_(x));
+  if (!u) throw new Error('الموظف غير موجود');
+  return u;
+}
+
+/** تعديل المدير لبيانات موظف (الاسم، البريد، الجوال) */
+function adminEditUser_(admin, b) {
+  const name  = clean_(b.name, 80);
+  const email = normEmail_(b.email);
+  const phone = normPhone_(b.phone);
+  if (name.length < 2)                           throw new Error('أدخل الاسم الكامل');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('البريد غير صحيح');
+  if (email === ADMIN_EMAIL)                     throw new Error('هذا البريد مخصص للإدارة');
+  if (!/^05\d{8}$/.test(phone))                  throw new Error('رقم الجوال غير صحيح');
+  return withLock_(() => {
+    const users = readUsers_();
+    const u = users.find(x => x.UserID === b.userId && !isAdmin_(x));
+    if (!u) throw new Error('الموظف غير موجود');
+    if (users.some(x => x.Email === email && x.UserID !== u.UserID)) throw new Error('البريد مسجّل لحساب آخر');
+    if (users.some(x => x.Phone === phone && x.UserID !== u.UserID)) throw new Error('الجوال مسجّل لحساب آخر');
+    const changed = [];
+    if (name !== u.Name)   changed.push(['الاسم', name]);
+    if (email !== u.Email) changed.push(['البريد (للدخول)', email]);
+    if (phone !== u.Phone) changed.push(['الجوال', phone]);
+    if (!changed.length) return { user: adminUser_(u) };
+    const sh = sheet_('Users');
+    sh.getRange(u._row, 2, 1, 3).setNumberFormat('@').setValues([[name, email, phone]]);
+    if (name !== u.Name) {
+      const tsh = sheet_('Tasks');
+      readTasks_().forEach(t => { if (t.UserID === u.UserID) tsh.getRange(t._row, 3).setValue(name); });
+    }
+    Object.assign(u, { Name: name, Email: email, Phone: phone });
+    notify_(u.UserID, 'updated', 'حدّثت إدارة بيان بيانات حسابك: ' + changed.map(c => c[0]).join('، '), '', {
+      subject: 'تحديث بيانات حسابك', title: 'حدّثت إدارة بيان بيانات حسابك', rows: changed,
+      foot: changed.some(c => c[0].indexOf('البريد') === 0) ? 'استخدم بريدك الجديد عند تسجيل الدخول.' : '', cta: 'فتح التطبيق' });
+    return { user: adminUser_(u) };
+  });
+}
+
+/** إيقاف الحساب أو إعادة تفعيله — البيانات والإنجازات تبقى محفوظة */
+function setStatus_(admin, userId, suspend, reason) {
+  return withLock_(() => {
+    const u = employee_(userId);
+    const r = suspend ? clean_(reason, 300) : '';
+    sheet_('Users').getRange(u._row, 7, 1, 2).setNumberFormat('@').setValues([[suspend ? SUSPENDED : '', r]]);
+    u.Status = suspend ? SUSPENDED : ''; u.Reason = r;
+    if (!suspend) {
+      notify_(u.UserID, 'activated', 'أُعيد تفعيل حسابك، أهلاً بعودتك', '', {
+        subject: 'أُعيد تفعيل حسابك', title: 'أُعيد تفعيل حسابك في نظام بيان، أهلاً بعودتك', cta: 'تسجيل الدخول' });
+    }
+    return { user: adminUser_(u) };
+  });
+}
+
+/** حذف نهائي للحساب. إن كانت له إنجازات يلزم تأكيد صريح (force) وتُحذف معه */
+function deleteUser_(admin, userId, force) {
+  return withLock_(() => {
+    const u = employee_(userId);
+    const tasks = readTasks_().filter(t => t.UserID === u.UserID);
+    if (tasks.some(t => t.Status !== REQUESTED) && !force) throw new Error('للحساب إنجازات مسجّلة، أكّد حذفها');
+    const tsh = sheet_('Tasks');
+    tasks.map(t => t._row).sort((a, b) => b - a).forEach(r => tsh.deleteRow(r));   // مهام مطلوبة لم تُنجز
+    const nsh = sheet_('Notifications');
+    readRows_('Notifications', NOTE_COLS).filter(n => n.To === u.UserID).map(n => n._row).sort((a, b) => b - a).forEach(r => nsh.deleteRow(r));
+    sheet_('Users').deleteRow(u._row);
+    return { deleted: userId };
+  });
+}
+
+/** حذف المدير لأي إنجاز أو مهمة (بأي حالة) */
+function adminDeleteTask_(admin, taskId) {
+  return withLock_(() => {
+    const t = readTasks_().find(x => x.TaskID === taskId);
+    if (!t) throw new Error('الإنجاز غير موجود');
+    sheet_('Tasks').deleteRow(t._row);
+    return { deleted: taskId };
+  });
+}
+
+/* ============================ الإشعارات ============================ */
+
+function notify_(to, type, message, taskId, mail) {
+  try {
+    appendRow_('Notifications', NOTE_COLS, {
+      NoteID: id_('N'), To: to, Type: type, Message: message, TaskID: taskId || '', Read: '', CreatedAt: nowSec_()
+    });
+  } catch (e) { console.error('notify', e); }
+  if (SEND_EMAILS) {
+    try {
+      const u = to === ADMIN_TO ? null : readUsers_().find(x => x.UserID === to);
+      const email = to === ADMIN_TO ? ADMIN_EMAIL : (u && u.Email);
+      if (email) sendMail_(email, message, mail, u ? u.Name.split(' ')[0] : '', type);
+    } catch (e) { console.error('mail', e); }
+  }
+}
+
+/** عنوان الشريط العلوي في الإيميل حسب نوعه */
+const MAIL_HEADS = {
+  assigned: 'بيان | المهام الجديدة', done: 'بيان | إنجازات بانتظار التعميد', approved: 'بيان | تعميد الإنجازات',
+  newuser: 'بيان | موظف جديد', dup: 'بيان | تنبيه تسجيل مكرر', rename: 'بيان | تحديث بيانات موظف',
+  updated: 'بيان | تحديث بيانات حسابك', activated: 'بيان | إعادة تفعيل الحساب', cancelled: 'بيان | إلغاء مهمة',
+  reqedit: 'بيان | تعديل مهمة'
+};
+
+function sendMail_(email, message, mail, name, type) {
+  mail = mail || {};
+  const rows = (mail.rows || []).filter(r => String(r[1] == null ? '' : r[1]).trim() !== '');
+  const html =
+    '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:540px;margin:auto;border:1px solid #E3E8EF;border-radius:14px;overflow:hidden;color:#1B2740">' +
+    '<div style="background:#24385F;color:#fff;padding:16px 22px;font-size:17px">' + (MAIL_HEADS[type] || 'بيان | رصد الساعات والإنجازات') + '</div>' +
+    '<div style="padding:24px 22px 8px;font-size:16px;line-height:1.8">' +
+      (name ? 'مرحباً ' + esc_(name) + '،<br>' : '') +
+      '<b style="font-size:18px;color:#24385F">' + esc_(mail.title || message) + '</b></div>' +
+    (rows.length ? '<table style="margin:8px 22px 0;border-collapse:collapse;width:calc(100% - 44px);font-size:15px">' +
+      rows.map(r => '<tr><td style="padding:9px 0;color:#64748B;width:110px;border-bottom:1px solid #EEF3F6;vertical-align:top">' + esc_(r[0]) +
+        '</td><td style="padding:9px 0;border-bottom:1px solid #EEF3F6">' + esc_(r[1]).replace(/\n/g, '<br>') + '</td></tr>').join('') + '</table>' : '') +
+    (mail.foot ? '<div style="padding:14px 22px 0;color:#64748B;font-size:14px">' + esc_(mail.foot) + '</div>' : '') +
+    '<div style="padding:22px 22px 10px"><a href="' + APP_URL + '" style="background:#457C8A;color:#fff;text-decoration:none;padding:11px 22px;border-radius:9px;display:inline-block;font-size:15px">' + esc_(mail.cta || 'فتح التطبيق') + '</a></div>' +
+    '<div style="padding:0 22px 18px;color:#94A3B8;font-size:12px">برنامج بيان · جمعية غراس لتنمية الطفل</div>' +
+    '</div>';
+  const text = (name ? 'مرحباً ' + name + '،\n\n' : '') + (mail.title || message) + '\n\n' +
+    rows.map(r => r[0] + ': ' + r[1]).join('\n') + (rows.length ? '\n\n' : '') + (mail.foot ? mail.foot + '\n\n' : '') +
+    (mail.cta || 'فتح التطبيق') + ': ' + APP_URL + '\n\n— برنامج بيان، جمعية غراس لتنمية الطفل';
+  MailApp.sendEmail({ to: email, subject: 'بيان | ' + String(mail.subject || message).slice(0, 90), body: text, htmlBody: html,
+    name: 'برنامج بيان - جمعية غراس', replyTo: ADMIN_EMAIL });
+}
+
+function notesFor_(to) {
+  return readRows_('Notifications', NOTE_COLS)
+    .filter(n => n.To === to)
+    .slice(-40).reverse()
+    .map(n => ({ NoteID: n.NoteID, Type: n.Type, Message: n.Message, TaskID: n.TaskID, Read: n.Read === 'نعم', CreatedAt: n.CreatedAt }));
+}
+
+function markRead_(user) {
+  const to = isAdmin_(user) ? ADMIN_TO : user.UserID;
+  return withLock_(() => {
+    const sh = sheet_('Notifications');
+    const last = sh.getLastRow();
+    if (last < 2) return { read: 0 };
+    const rng = sh.getRange(2, 2, last - 1, 5);       // To..Read
+    const vals = rng.getValues();
+    let n = 0;
+    vals.forEach(r => { if (String(r[0]) === to && r[4] !== 'نعم') { r[4] = 'نعم'; n++; } });
+    if (n) sh.getRange(2, 6, last - 1, 1).setNumberFormat('@').setValues(vals.map(r => [r[4]]));
+    return { read: n };
+  });
+}
+
+/* ============================ الصلاحيات ============================ */
+
+function isAdmin_(u) { return u && u.Email === ADMIN_EMAIL; }
+
+function admin_(token) {
+  const u = auth_(token);
+  if (!isAdmin_(u)) throw new Error('صلاحية الإدارة مطلوبة');
+  return u;
+}
+
+function auth_(token) {
+  const uid = verifyToken_(token);
+  const u = readUsers_().find(x => x.UserID === uid);
+  if (!u) throw new Error('انتهت الجلسة، سجّل الدخول');
+  if (isSuspended_(u)) throw new Error(SUSPENDED_MSG);   // خروج فوري من كل الأجهزة
+  return u;
+}
+
+function isSuspended_(u) { return u && u.Status === SUSPENDED; }
+
+function publicUser_(u) {
+  return {
+    UserID: u.UserID, Name: u.Name, Email: u.Email, Phone: u.Phone,
+    CreatedAt: u.CreatedAt, role: isAdmin_(u) ? 'admin' : 'employee'
+  };
+}
+
+/** بيانات الموظف كما يراها المدير (تشمل الحالة وسبب الإيقاف) */
+function adminUser_(u) {
+  return Object.assign(publicUser_(u), { Status: u.Status || '', Reason: u.Reason || '' });
+}
+
+/* ---------- كلمات المرور: SHA-256 مع ملح عشوائي (لا تُحفظ نصاً صريحاً) ---------- */
+
+function hashPw_(pw) {
+  const salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  return salt + '$' + sha256_(salt + pw);
+}
+
+function checkPw_(pw, stored) {
+  stored = String(stored || '');
+  const i = stored.indexOf('$');
+  if (i < 0) return stored !== '' && stored === pw; // دعم كلمات مرور قديمة مُدخلة يدوياً
+  return sha256_(stored.slice(0, i) + pw) === stored.slice(i + 1);
+}
+
+function sha256_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    .map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+}
+
+/* ---------- رموز الجلسة الموقّعة (HMAC) ---------- */
+
+function secret_() {
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('TOKEN_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('TOKEN_SECRET', s); }
+  return s;
+}
+
+function makeToken_(uid) {
+  const body = uid + '.' + (Date.now() + TOKEN_DAYS * 864e5);
+  return Utilities.base64EncodeWebSafe(body) + '.' + sign_(body);
+}
+
+function verifyToken_(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) throw new Error('انتهت الجلسة، سجّل الدخول');
+  const body = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString();
+  const exp = Number(body.split('.').pop());
+  if (sign_(body) !== parts[1] || !(exp > Date.now())) throw new Error('انتهت الجلسة، سجّل الدخول');
+  return body.slice(0, body.lastIndexOf('.'));
+}
+
+function sign_(s) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, secret_())).replace(/=+$/, '');
+}
+
+/* ============================ الجداول ============================ */
+
+function sheet_(name) {
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(name);
+  if (!sh) throw new Error('الورقة ' + name + ' غير موجودة');
+  return sh;
+}
+
+function readRows_(name, cols) {
+  const sh = sheet_(name);
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, cols.length).getValues()
+    .map((r, i) => {
+      const o = { _row: i + 2 };
+      cols.forEach((c, j) => o[c] = cell_(r[j], c));
+      return o;
+    })
+    .filter(o => o[cols[0]]);
+}
+
+function readUsers_() {
+  return readRows_('Users', USER_COLS).map(u => {
+    u.Email = normEmail_(u.Email);
+    u.Phone = normPhone_(u.Phone);
+    return u;
+  });
+}
+
+function readTasks_() {
+  return readRows_('Tasks', TASK_COLS).map(t => {
+    t.Hours = Number(t.Hours) || 0;
+    t.EditUntil = editUntil_(t.CreatedAt);
+    return t;
+  });
+}
+
+function cell_(v, col) {
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, TZ, col === 'Date' ? 'yyyy-MM-dd' : (col === 'Start' || col === 'End') ? 'HH:mm' : 'yyyy-MM-dd HH:mm:ss');
+  }
+  return col === 'Hours' ? v : String(v == null ? '' : v).trim();
+}
+
+function appendRow_(name, cols, obj) {
+  const sh = sheet_(name);
+  const row = sh.getLastRow() + 1;
+  const range = sh.getRange(row, 1, 1, cols.length);
+  const formats = cols.map(c => c === 'Hours' ? 'General' : '@');
+  range.setNumberFormats([formats]).setValues([cols.map(c => obj[c] == null ? '' : obj[c])]);
+}
+
+function stripRow_(o) { const c = Object.assign({}, o); delete c._row; return c; }
+
+/* ============================ أدوات ============================ */
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function id_(p) {
+  return p + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+
+const AR_MONTHS_ = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate_(d) { const p = String(d).split('-').map(Number); return p[2] + ' ' + AR_MONTHS_[p[1] - 1]; }
+function esc_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/** 2.5 → «2 س 30 د» */
+function dur_(h) {
+  const m = Math.round(Number(h || 0) * 60), hh = Math.floor(m / 60), mm = m % 60;
+  return (hh ? hh + ' س' : '') + (hh && mm ? ' ' : '') + (mm ? mm + ' د' : '') || '0 د';
+}
+
+function now_()   { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
+function nowSec_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
+
+/** نهاية مهلة التعديل (بالمللي ثانية) من تاريخ النشر؛ 0 للمهام القديمة بلا تاريخ نشر */
+function editUntil_(createdAt) {
+  const s = String(createdAt || '').trim();
+  if (!s) return 0;
+  try {
+    const d = Utilities.parseDate(s.length === 16 ? s + ':00' : s, TZ, 'yyyy-MM-dd HH:mm:ss');
+    return d.getTime() + EDIT_HOURS * 36e5;
+  } catch (e) { return 0; }
+}
+
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+
+/** نص متعدد الأسطر: يحفظ الأسطر كما كُتبت (بحد أقصى سطر فارغ واحد) */
+function cleanText_(s, max) {
+  return String(s || '').replace(/[<>]/g, '').replace(/\r\n?/g, '\n').split('\n')
+    .map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+}
+function clean_(s, max) { return String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max); }
+
+function toLatinDigits_(s) {
+  return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+
+function normEmail_(e) { return toLatinDigits_(e).trim().toLowerCase(); }
+
+/** يوحّد صيغة الجوال إلى 05XXXXXXXX (يقبل +966 و 966 و 5XXXXXXXX) */
+function normPhone_(p) {
+  let d = toLatinDigits_(p).replace(/\D/g, '');
+  if (d.indexOf('00966') === 0) d = d.slice(5);
+  else if (d.indexOf('966') === 0) d = d.slice(3);
+  if (d.length === 9 && d[0] === '5') d = '0' + d;
+  return d;
+}
+
+/** تشغيل يدوي اختياري من المحرّر للتأكد من الربط والصلاحيات */
+function testConnection() {
+  Logger.log('Users: %s | Tasks: %s', readUsers_().length, readTasks_().length);
+}
