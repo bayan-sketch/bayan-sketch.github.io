@@ -344,6 +344,17 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 <style>
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(20,32,56,.45);backdrop-filter:blur(3px);animation:fade .25s both}
 .modal.closing{animation:fade .2s reverse both}
+.cfm{z-index:55}
+.cfm .card{width:min(400px,100%)!important;padding:26px 24px 20px;text-align:center;gap:0}
+.cfm-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--alert-bg);color:var(--color-accent-alert)}
+.cfm-ic svg{width:26px;height:26px}
+.cfm h3{margin:0 0 6px;font-size:18px;color:var(--color-primary)}
+.cfm p{margin:0 0 6px;color:var(--muted);font-size:14px;line-height:1.7}
+.cfm .what{background:var(--color-bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:14px;color:var(--ink,#1f2937);word-break:break-word}
+.cfm .acts{display:flex;gap:10px;margin-top:18px}
+.cfm .acts .btn{flex:1}
+.btn.danger{background:var(--color-accent-alert);color:#fff}
+.btn.danger:hover{filter:brightness(.95)}
 .modal .card{width:min(860px,100%);max-height:88vh;display:flex;flex-direction:column;animation:pop .32s var(--ease) both}
 .modal .body{overflow:auto}
 @keyframes fade{from{opacity:0}}
@@ -389,6 +400,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 }
 </style>
 <div id="modalRoot"></div>
+<div id="confirmRoot"></div>
 <div class="loader" id="loader"><i></i></div>
 
 <!-- ================= الموظف + الإدارة (أنماط) ================= -->
@@ -1166,6 +1178,25 @@ function openEdit(id){
     '</form></div></div>';
   icons(); updDur("e"); setTimeout(() => { const i = $("#eTitle"); if (i) i.focus(); }, 60);
 }
+function confirmBox(o){
+  return new Promise(res => {
+    const root = $("#confirmRoot");
+    root.innerHTML = '<div class="modal cfm" id="cfm"><div class="card" role="alertdialog" aria-modal="true" aria-labelledby="cfmT">' +
+      '<div class="cfm-ic"><i data-lucide="' + (o.icon || "trash-2") + '"></i></div>' +
+      '<h3 id="cfmT">' + esc(o.title) + '</h3>' +
+      (o.what ? '<div class="what">' + esc(o.what) + '</div>' : '') +
+      (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
+      '<div class="acts"><button class="btn danger" data-cfm="1"><i data-lucide="' + (o.icon || "trash-2") + '"></i>' + esc(o.ok || "حذف") + '</button>' +
+      '<button class="btn ghost" data-cfm="0">تراجع</button></div></div></div>';
+    icons();
+    const box = $("#cfm");
+    const done = v => { document.removeEventListener("keydown", key, true); box.classList.add("closing"); setTimeout(() => { root.innerHTML = ""; }, 190); res(v); };
+    const key = e => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); done(false); } };
+    document.addEventListener("keydown", key, true);
+    box.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-cfm]"); if (b) done(b.dataset.cfm === "1"); else if (e.target === box) done(false); });
+    setTimeout(() => { const b = box.querySelector('[data-cfm="0"]'); if (b) b.focus(); }, 60);
+  });
+}
 function closeModal(){
   const m = $("#modal"); if (!m) return; S.modalEmp = null;
   m.classList.add("closing"); setTimeout(() => { $("#modalRoot").innerHTML = ""; }, 190);
@@ -1235,8 +1266,10 @@ document.addEventListener("click", e => {
   if (t.dataset.activate) { const id = t.dataset.activate; busy(t, true);
     call("activateUser", { userId: id }).then(r => afterUser(r.user, "أُعيد تفعيل الحساب")).catch(er => { busy(t, false); toast(er.message, true); }); return; }
   if (t.dataset.adel) {
-    if (!t.classList.contains("sure")) { t.classList.add("sure"); t.title = "اضغط مجدداً للحذف"; toast("اضغط مرة أخرى لتأكيد حذف الإنجاز"); setTimeout(() => t.isConnected && t.classList.remove("sure"), 3000); return; }
-    const id = t.dataset.adel, tr = t.closest("tr"); busy(t, true);
+    if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.adel);
+      confirmBox({ title: "حذف الإنجاز؟", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "سيُحذف نهائياً ولا يمكن استرجاعه" + (x && x.Status === APPROVED ? "، وتُخصم ساعاته من رصيد الموظف." : ".") })
+        .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
+    delete t.dataset.cf; const id = t.dataset.adel, tr = t.closest("tr"); busy(t, true);
     call("adminDeleteTask", { taskId: id }).then(() => {
       if (tr) tr.classList.add("out");
       setTimeout(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); const re = S.modalEmp; render(); if (re) { openEmp(re); const m = $("#modal"); if (m) { m.style.animation = "none"; m.querySelector(".card").style.animation = "none"; } } toast("حُذف الإنجاز"); }, 280);
@@ -1251,16 +1284,20 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-assign")) return openAssign(t.dataset.assign);
   if (t.id === "bellBtn") return toggleNotes();
   if (t.dataset.cancel) {
-    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.innerHTML = '<i data-lucide="circle-x"></i>اضغط للتأكيد'; icons(); setTimeout(() => { if (t.isConnected) { t.dataset.sure = ""; t.innerHTML = '<i data-lucide="circle-x"></i>إلغاء المهمة'; icons(); } }, 3000); return; }
-    const id = t.dataset.cancel; busy(t, true);
+    if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.cancel);
+      confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء." })
+        .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
+    delete t.dataset.cf; const id = t.dataset.cancel; busy(t, true);
     call("cancelRequest", { taskId: id }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast("أُلغيت المهمة"); })
       .catch(er => { busy(t, false); toast(er.message, true); });
     return;
   }
   if (t.hasAttribute("data-close") || (t.classList.contains("modal") && e.target === t)) return closeModal();
   if (t.dataset.del) {
-    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.style.background = "var(--alert-bg)"; t.style.color = "var(--color-accent-alert)"; t.title = "اضغط مجدداً للحذف"; toast("اضغط مرة أخرى لتأكيد الحذف"); setTimeout(() => { t.dataset.sure = ""; t.style.background = ""; t.style.color = ""; }, 3000); return; }
-    const id = t.dataset.del, tr = t.closest("tr"); busy(t, true);
+    if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.del);
+      confirmBox({ title: "حذف الإنجاز؟", what: x ? x.Title : "", text: "سيُحذف نهائياً ولا يمكن استرجاعه." })
+        .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
+    delete t.dataset.cf; const id = t.dataset.del, tr = t.closest("tr"); busy(t, true);
     call("deleteTask", { taskId: id }).then(() => {
       tr.classList.add("out");
       setTimeout(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast("تم حذف الإنجاز"); }, 280);
