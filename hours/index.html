@@ -53,6 +53,11 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .field label{font-size:14px;color:var(--muted)}
 .field input,.field select,.field textarea,select.sel{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:16px;transition:border-color .2s,box-shadow .2s}
 .field textarea{min-height:76px;resize:vertical}
+/* Safari (iPhone): خانات التاريخ والوقت تأخذ عرضاً ثابتاً وتخرج عن صندوقها — نجبرها على عرض الحقل */
+.field input[type=date],.field input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:46px;line-height:44px;padding-block:0;background:#fff;text-align:start}
+.field input[type=date]::-webkit-date-and-time-value,.field input[type=time]::-webkit-date-and-time-value{text-align:start;margin:0;min-height:44px;line-height:44px}
+.field input[type=date]::-webkit-datetime-edit,.field input[type=time]::-webkit-datetime-edit{padding:0}
+.field{min-width:0}
 .field input:focus,.field textarea:focus,select:focus{border-color:var(--color-secondary);box-shadow:0 0 0 4px rgba(69,124,138,.12);outline:0}
 .pw{position:relative}.pw input{padding-inline-end:46px}
 .pw button{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);color:var(--muted)}
@@ -340,7 +345,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .emp-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
 .new-task form{display:grid;gap:14px;padding:20px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .times .field label{display:flex;justify-content:space-between;align-items:center}
 .now-btn{border:0;background:var(--teal-bg);color:var(--color-secondary);border-radius:7px;font-size:12px;padding:2px 9px;cursor:pointer;font-weight:500}
 .now-btn:hover{background:var(--color-secondary);color:#fff}
