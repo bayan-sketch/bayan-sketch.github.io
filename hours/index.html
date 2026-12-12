@@ -116,6 +116,15 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .susp-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}.susp-row:last-child{border-bottom:0}
 .facts{list-style:none;margin:0;padding:12px 14px;background:var(--soft);border-radius:12px;display:grid;gap:8px;font-size:14px}
 .facts li{display:flex;gap:8px;align-items:flex-start}.facts svg.lucide{color:var(--color-secondary);margin-top:3px}
+.reg-check{display:grid;gap:14px;text-align:center}
+.reg-check h2{font-size:23px}.reg-check p{margin:0}
+.rc-ic{width:64px;height:64px;margin:0 auto;border-radius:20px;display:grid;place-items:center;background:var(--teal-bg);color:var(--color-secondary)}
+.rc-ic svg.lucide{width:30px;height:30px}
+.acct-card{display:flex;gap:12px;align-items:center;text-align:start;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--color-secondary);border-radius:14px;padding:14px 16px;box-shadow:var(--sh)}
+.acct-card .ava{width:44px;height:44px;font-size:18px}
+.acct-mail{color:var(--muted);font-size:15px;letter-spacing:.3px;text-align:start}
+.rc-acts{display:grid;gap:10px}
+.acct-hint{display:flex;gap:8px;align-items:center;background:var(--teal-bg);color:var(--color-primary);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 .forgot{justify-self:center;font-size:14px;padding:6px;color:var(--color-secondary)}
 .otp{text-align:center;font-size:24px!important;letter-spacing:10px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:16px;line-height:1.8}
@@ -138,6 +147,7 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
       <div class="seg" id="authSeg"><i></i><button type="button" class="on" data-m="login">دخول</button><button type="button" data-m="register">حساب جديد</button></div>
       <div id="authLogin">
         <h2>أهلاً بعودتك</h2>
+        <div class="acct-hint" id="loginHint" hidden></div>
         <form id="loginForm" novalidate>
           <div class="field"><label for="lId">البريد أو الجوال</label><input id="lId" autocomplete="username" required></div>
           <div class="field"><label for="lPw">كلمة المرور</label><div class="pw"><input id="lPw" type="password" autocomplete="current-password" required><button type="button" class="icon-btn" data-eye aria-label="إظهار"><i data-lucide="eye"></i></button></div></div>
@@ -164,6 +174,7 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
         </form>
         <button type="button" class="link forgot" id="backLogin" style="margin-top:14px"><i data-lucide="arrow-right"></i>رجوع لتسجيل الدخول</button>
       </div>
+      <div id="regCheck" class="reg-check" hidden></div>
       <div id="authReg" hidden>
         <h2>حساب جديد</h2>
         <form id="regForm" novalidate>
@@ -252,7 +263,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .ni.new{background:#F6FAFB}
 .ni .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
 .ni .ic.done{background:var(--warm-bg);color:#B5684A}.ni .ic.approved{background:var(--teal-bg);color:var(--color-secondary)}
-.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.updated{background:#E8ECF3;color:var(--color-primary)}.ni .ic.activated{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
+.ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.dup{background:var(--warm-bg);color:#B5684A}.ni .ic.updated{background:#E8ECF3;color:var(--color-primary)}.ni .ic.activated{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
 .ni time{display:block;font-size:12px;color:var(--muted)}
 .badge.req{background:#E8ECF3;color:var(--color-primary)}.badge.req::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-primary)}
 .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px 20px}
@@ -413,7 +424,7 @@ function call(action, data){
 
 /* ======================= وضع المعاينة (بدون خادم) ======================= */
 const Demo = (() => {
-  const KEY = "bayan_demo_v5";
+  const KEY = "bayan_demo_v6";
   function seed(){
     const d = new Date(), f = off => { const x = new Date(d); x.setDate(x.getDate() - off); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
     const users = [
@@ -470,6 +481,8 @@ const Demo = (() => {
     if (t.Status===REQUESTED) throw new Error("المهمة لم تُنجز بعد");
     if (!(t.EditUntil > Date.now())) throw new Error("انتهت مهلة التعديل (24 ساعة)");
     return t; };
+  const maskE = e => { const at = e.indexOf("@"); if (at < 1) return e; if (at <= 2) return e[0] + "•" + e.slice(at); const l = e.slice(0, at), n = l.length <= 4 ? Math.max(1, l.length - 2) : 4, ke = l.length <= 4 ? 1 : 2, st = Math.max(1, l.length - n - ke); return l.slice(0, st) + "•".repeat(l.length - st - ke) + l.slice(l.length - ke) + e.slice(at); };
+  const nk = n => { const t = String(n||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/(^|\s)(عبد|ابو)\s+/g,"$1$2").trim().split(/\s+/).filter(w=>!/^(بن|بنت|ابن)$/.test(w)).map(w=>w.replace(/^ال(?=..)/,"")); return t.length<2 ? "" : t[0]+"|"+t[t.length-1]; };
   const nowS = () => { const d = new Date(); return todayStr()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); };
   const note = (to, type, msg, id) => db.notes.push({ NoteID:"N"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), To:to, Type:type, Message:msg, TaskID:id||"", Read:false, CreatedAt:nowS() });
   const notesFor = to => db.notes.filter(n => n.To === to).slice(-40).reverse();
@@ -483,10 +496,13 @@ const Demo = (() => {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("البريد غير صحيح");
       if (!/^05\d{8}$/.test(phone)) throw new Error("رقم الجوال غير صحيح");
       if (String(b.password||"").length<6) throw new Error("كلمة المرور 6 أحرف على الأقل");
-      if (db.users.some(u=>u.Email===email)) throw new Error("البريد مسجّل مسبقاً");
-      if (db.users.some(u=>u.Phone===phone)) throw new Error("الجوال مسجّل مسبقاً");
+      const same = db.users.find(u=>u.Email===email) || db.users.find(u=>u.Phone===phone);
+      if (same) return { exists:{ by: same.Email===email ? "email" : "phone", name:same.Name, hint:maskE(same.Email) } };
+      const sim = db.users.filter(u => u.Email!==ADMIN_EMAIL && nk(u.Name) && nk(u.Name)===nk(b.name));
+      if (sim.length && !b.confirmNew) return sim.length===1 ? { similar:{ name:sim[0].Name, hint:maskE(sim[0].Email) } } : { similarMany:sim.length };
       const u = { UserID:"U"+Date.now().toString(36), Name:b.name.trim(), Email:email, Phone:phone, Password:b.password, CreatedAt:now() };
-      db.users.push(u); note("ADMIN","newuser","انضم موظف جديد: "+u.Name); save(); return { token:"demo."+u.UserID, user:pub(u) }; },
+      db.users.push(u); note("ADMIN","newuser","انضم موظف جديد: "+u.Name);
+      if (sim.length) note("ADMIN","dup","تسجيل قد يكون مكرراً: «"+u.Name+"» يشبه حساب «"+sim.map(x=>x.Name).join("» و«")+"»"); save(); return { token:"demo."+u.UserID, user:pub(u) }; },
     resetRequest(b){ const email = String(b.email||"").trim().toLowerCase(); if (!db.users.some(u=>u.Email===email)) throw new Error("البريد غير مسجّل");
       db.reset = { email, code:String(Math.floor(100000+Math.random()*900000)) }; save(); return { sent:true, demoCode:db.reset.code }; },
     resetConfirm(b){ const email = String(b.email||"").trim().toLowerCase();
@@ -506,6 +522,9 @@ const Demo = (() => {
     deleteUser(b){ admin(b.token); const u = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL); if (!u) throw new Error("الموظف غير موجود");
       if (db.tasks.some(t=>t.UserID===u.UserID && t.Status!==REQUESTED)) throw new Error("للحساب إنجازات مسجّلة، استخدم «إيقاف الحساب» بدلاً من الحذف");
       db.tasks=db.tasks.filter(t=>t.UserID!==u.UserID); db.notes=db.notes.filter(n=>n.To!==u.UserID); db.users=db.users.filter(x=>x!==u); save(); return { deleted:b.userId }; },
+    findMine(b){ const k=String(b.key||"").trim(); if (!k) throw new Error("أدخل الجوال أو البريد");
+      const u = k.includes("@") ? db.users.find(x=>x.Email===k.toLowerCase()) : db.users.find(x=>x.Phone===normP(k));
+      return { found: u && u.Email!==ADMIN_EMAIL ? { name:u.Name, hint:maskE(u.Email) } : null }; },
     session(b){ return { user:pub(me(b.token)) }; },
     updateProfile(b){ const u = me(b.token), phone = normP(b.phone);
       if (String(b.name||"").trim().length<2) throw new Error("أدخل الاسم الكامل");
@@ -625,7 +644,7 @@ function startApp(){
   load(true);
 }
 function logout(silent){
-  S.token = null; S.user = null; S.notes = []; store.del("bayan_token");
+  S.token = null; S.user = null; S.notes = []; store.del("bayan_token"); resetAuthView();
   $("#notifPanel").hidden = true; closeModal();
   show("auth"); if (!silent) toast("تم تسجيل الخروج");
 }
@@ -833,7 +852,7 @@ function openEmp(uid){
   S.modalEmp = uid; icons();
 }
 const arDate = d => { const p = String(d).split("-").map(Number); return p.length === 3 ? p[2] + " " + MONTHS[p[1]-1] : d; };
-const NICON = { updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
+const NICON = { dup:"copy", updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
 function ago(s){
   const d = new Date(String(s).replace(" ", "T")); if (isNaN(d)) return esc(s);
   const m = Math.floor((Date.now() - d) / 6e4);
@@ -905,6 +924,53 @@ function checkMatch(k){
   return ok;
 }
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
+/* ---------- التسجيل مع منع الحسابات المكررة ---------- */
+function doRegister(confirmNew, btn){
+  busy(btn, true);
+  call("register", { name: $("#rName").value, email: $("#rEmail").value, phone: $("#rPhone").value, password: $("#rPw").value, confirmNew: !!confirmNew })
+    .then(r => {
+      if (r.exists) return regPanel("exists", r.exists);
+      if (r.similar) return regPanel("similar", r.similar);
+      if (r.similarMany) return regPanel("verify");
+      S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); $("#regForm").reset(); checkMatch(); resetAuthView(); startApp(); toast("تم إنشاء حسابك");
+    })
+    .catch(er => { closeRegPanel(); showErr("#regErr", er.message); }).finally(() => busy(btn, false));
+}
+function regPanel(kind, d){
+  const p = $("#regCheck"), acct = d ? '<div class="acct-card"><span class="ava">' + esc(initial(d.name)) + '</span><div><b>' + esc(d.name) + '</b><div dir="ltr" class="acct-mail">' + esc(d.hint) + '</div></div></div>' : "";
+  const acts = '<button type="button" class="btn" data-rc="login"><i data-lucide="log-in"></i>نعم، أدخل بحسابي</button><button type="button" class="btn ghost" data-rc="forgot"><i data-lucide="key-round"></i>نسيت كلمة المرور</button>';
+  let h = "";
+  if (kind === "exists") h = '<div class="rc-ic"><i data-lucide="user-round-check"></i></div><h2>لديك حساب سابق في نظام بيان 👋</h2>' +
+    '<p class="muted">' + (d.by === "email" ? "هذا البريد مسجّل بالفعل. هذا حسابك:" : d.by === "phone" ? "رقم الجوال هذا مسجّل بالفعل. هذا حسابك:" : "وجدنا حسابك:") + '</p>' + acct + '<div class="rc-acts">' + acts.replace("نعم، أدخل بحسابي", "تسجيل الدخول") + '</div>';
+  if (kind === "similar") h = '<div class="rc-ic"><i data-lucide="user-search"></i></div><h2>هل سجّلت معنا سابقاً؟</h2>' +
+    '<p class="muted">وجدنا حساباً باسم مشابه لاسمك:</p>' + acct + '<div class="rc-acts">' + acts + '<button type="button" class="btn ghost" data-rc="new">ليس حسابي، أكمل التسجيل</button></div>';
+  if (kind === "verify") h = '<div class="rc-ic"><i data-lucide="user-search"></i></div><h2>هل سجّلت معنا سابقاً؟</h2>' +
+    '<p class="muted">يوجد أكثر من حساب باسم مشابه. للتأكد، أدخل رقم جوالك أو بريدك المسجّل سابقاً:</p>' +
+    '<form id="verifyForm" novalidate style="display:grid;gap:12px;margin:0"><div class="field"><input id="vKey" dir="ltr" placeholder="05XXXXXXXX أو البريد"></div>' +
+    '<div class="err" id="verifyErr" hidden></div><button class="btn" type="submit"><i data-lucide="search"></i>تحقق</button></form>' +
+    '<div class="rc-acts"><button type="button" class="btn ghost" data-rc="new">ليس لدي حساب سابق، أكمل التسجيل</button></div>';
+  if (kind === "notfound") h = '<div class="rc-ic"><i data-lucide="search-x"></i></div><h2>لم نجد حساباً بهذه البيانات</h2>' +
+    '<p class="muted">يبدو أنه ليس لديك حساب سابق، أكمل تسجيلك.</p><div class="rc-acts"><button type="button" class="btn" data-rc="new"><i data-lucide="user-plus"></i>أكمل التسجيل</button><button type="button" class="btn ghost" data-rc="verify">جرّب بيانات أخرى</button></div>';
+  S.regFound = d || null;
+  p.innerHTML = h + '<button type="button" class="link forgot" data-rc="back"><i data-lucide="arrow-right"></i>رجوع للتسجيل</button>';
+  $("#authSeg").hidden = true; $("#authReg").hidden = true; p.hidden = false;
+  p.classList.remove("view"); void p.offsetWidth; p.classList.add("view"); icons();
+  const k = $("#vKey"); if (k) setTimeout(() => k.focus(), 60);
+}
+function closeRegPanel(){ const p = $("#regCheck"); if (p) p.hidden = true; }
+function resetAuthView(){
+  closeRegPanel(); $("#authSeg").hidden = false; $("#authLogin").hidden = false; $("#authReg").hidden = true; $("#authReset").hidden = true;
+  $("#authSeg").classList.remove("r"); $("#authSeg").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === 0));
+  const lh = $("#loginHint"); if (lh) lh.hidden = true; S.regFound = null;
+}
+function goLoginWithHint(prefill){
+  closeRegPanel(); $("#authSeg").hidden = false; $("#authReset").hidden = true;
+  $("#authSeg").querySelector('[data-m="login"]').click();
+  const d = S.regFound, h = $("#loginHint");
+  if (d) { h.innerHTML = '<i data-lucide="info"></i><span>حسابك السابق: <b dir="ltr"></b></span>'; h.querySelector("b").textContent = d.hint; h.hidden = false; icons(); }
+  if (prefill) $("#lId").value = prefill;
+  setTimeout(() => (prefill ? $("#lPw") : $("#lId")).focus(), 60);
+}
 function sendCode(btn){
   const err = $("#resetForm2").hidden ? "#reset1Err" : "#reset2Err";
   showErr(err); busy(btn, true);
@@ -952,6 +1018,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, .modal");
   if (!t) return;
   if (t.matches("[data-eye]")) { const i = t.parentElement.querySelector("input"); const on = i.type === "password"; i.type = on ? "text" : "password"; t.innerHTML = '<i data-lucide="' + (on ? "eye-off" : "eye") + '"></i>'; icons(); return; }
+  if (t.matches("#authSeg button") && e.isTrusted) { const lh = $("#loginHint"); if (lh) lh.hidden = true; }
   if (t.matches("#authSeg button")) {
     const reg = t.dataset.m === "register";
     $("#authSeg").classList.toggle("r", reg);
@@ -971,6 +1038,15 @@ document.addEventListener("click", e => {
     return;
   }
   if (t.id === "resendBtn") { sendCode(t); return; }
+  if (t.dataset.rc) {
+    const a = t.dataset.rc, em = $("#rEmail").value.trim(), ph = $("#rPhone").value.trim();
+    if (a === "login") { const d = S.regFound; goLoginWithHint(d && d.by === "email" ? em : d && d.by === "phone" ? ph : ""); }
+    else if (a === "forgot") { goLoginWithHint(""); $("#forgotBtn").click(); if (S.regFound && S.regFound.by === "email") $("#xEmail").value = em; }
+    else if (a === "new") doRegister(true, t);
+    else if (a === "verify") regPanel("verify");
+    else if (a === "back") { closeRegPanel(); $("#authSeg").hidden = false; $("#authReg").hidden = false; }
+    return;
+  }
   if (t.id === "refreshBtn") { const ic = t.querySelector("svg"); if (ic) ic.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}], { duration: 600 }); load().then(() => toast("تم التحديث")); return; }
   if (t.dataset.now) { const p = t.dataset.now; $("#" + p + "End").value = nowHM(); const d = $("#" + p + "Date"); if (d && !d.value) d.value = todayStr(); updDur(p); return; }
   if (t.dataset.ok) return approve([t.dataset.ok], t);
@@ -1025,9 +1101,7 @@ document.addEventListener("submit", e => {
     showErr("#regErr");
     if ($("#rPw").value !== $("#rPw2").value) { checkMatch(); showErr("#regErr", "كلمة المرور غير متطابقة، أعد كتابتها"); $("#rPw2").focus(); return; }
     busy(btn, true);
-    call("register", { name: $("#rName").value, email: $("#rEmail").value, phone: $("#rPhone").value, password: $("#rPw").value })
-      .then(r => { S.token = r.token; S.user = r.user; store.set("bayan_token", r.token); f.reset(); checkMatch(); startApp(); toast("تم إنشاء حسابك"); })
-      .catch(er => showErr("#regErr", er.message)).finally(() => busy(btn, false));
+    doRegister(false, btn);
   }
   if (f.id === "taskForm") {
     busy(btn, true);
@@ -1036,6 +1110,12 @@ document.addEventListener("submit", e => {
       .catch(er => { busy(btn, false); toast(er.message, true); });
   }
   if (f.id === "resetForm1") { sendCode(btn); }
+  if (f.id === "verifyForm") {
+    showErr("#verifyErr"); busy(btn, true);
+    call("findMine", { key: $("#vKey").value })
+      .then(r => r.found ? regPanel("exists", Object.assign({ by: "" }, r.found)) : regPanel("notfound"))
+      .catch(er => { busy(btn, false); showErr("#verifyErr", er.message); });
+  }
   if (f.id === "resetForm2") {
     showErr("#reset2Err"); busy(btn, true);
     call("resetConfirm", { email: $("#xEmail").value, code: $("#xCode").value, newPassword: $("#xPw").value })
