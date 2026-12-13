@@ -249,7 +249,7 @@ function opts(list, val, k, label, empty) { return (empty ? '<option value="">' 
 /* ============ التبويبات ============ */
 var TABS = {
   admin: [['ov', 'نظرة عامة'], ['ents', 'الجهات'], ['hals', 'الحلقات'], ['users', 'المستخدمون'], ['studs', 'الطلاب'], ['att', 'التحضير'], ['visits', 'الزيارات'], ['reps', 'التقارير الشهرية']],
-  sup: [['ov', 'نظرة عامة'], ['mine', 'جهاتي ومعلميّ'], ['visits', 'الزيارات الإشرافية'], ['eval', 'تقييم الأداء'], ['reps', 'التقارير الشهرية']],
+  sup: [['ov', 'نظرة عامة'], ['mine', 'جهاتي ومعلميّ'], ['users', 'المعلمون'], ['hals', 'الحلقات'], ['studs', 'الطلاب'], ['visits', 'الزيارات الإشرافية'], ['eval', 'تقييم الأداء'], ['reps', 'التقارير الشهرية']],
   teacher: [['ov', 'حلقتي'], ['studs', 'الطلاب'], ['att', 'التحضير']]
 };
 function buildTabs(keep) {
@@ -344,7 +344,7 @@ VIEWS.hals = function (v) {
     L.map(function (h) { return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(E(h.EntityID).Name) + '</td><td>' + (h.TeacherID ? esc(U(h.TeacherID).Name) : '<span class="pill r">بلا معلم</span>') + '</td><td class="muted">' + esc(h.Level) + '</td><td class="muted">' + esc([h.Period, h.Days].filter(Boolean).join(' · ')) + '</td><td>' + studentsOf(h.HalaqaID).length + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + h.HalaqaID + '">تعديل</button><button class="btn ghost sm" data-d="' + h.HalaqaID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
   function form(h) {
     h = h || {};
-    if (!S.d.entities.length) return toast('أضف جهة أولاً', true);
+    if (!S.d.entities.length) return toast(S.me.role === 'sup' ? 'لم تُسند إليك جهات بعد' : 'أضف جهة أولاً', true);
     modal(h.HalaqaID ? 'تعديل حلقة' : 'حلقة جديدة', '<div class="fgrid">' + field('Name', 'اسم الحلقة', 'text', h.Name, { req: 1, full: 1 }) +
       field('EntityID', 'الجهة', 'select', '', { req: 1, options: opts(S.d.entities, h.EntityID, 'EntityID', function (e) { return e.Name; }, 'اختر…') }) +
       field('TeacherID', 'المعلم', 'select', '', { options: opts(users('معلم'), h.TeacherID, 'UserID', function (u) { return u.Name; }, '— بلا معلم —') }) +
@@ -359,16 +359,18 @@ VIEWS.hals = function (v) {
 
 /* ---- الإدارة: المستخدمون ---- */
 VIEWS.users = function (v) {
-  v.innerHTML = '<div class="h"><h2>المستخدمون</h2><div class="filters"><select id="rf"><option value="">كل الأدوار</option><option>مدير</option><option>مشرف</option><option>معلم</option></select><input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span><button class="btn terra" id="add">+ مستخدم جديد</button></div><div class="card" id="list"></div>' +
-    '<p class="muted" style="font-size:.85rem">يدخل كل مستخدم ببريده ورمز يصله على البريد. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.</p>';
+  var SUP = S.me.role === 'sup';
+  v.innerHTML = '<div class="h"><h2>' + (SUP ? 'المعلمون' : 'المستخدمون') + '</h2><div class="filters">' + (SUP ? '' : '<select id="rf"><option value="">كل الأدوار</option><option>مدير</option><option>مشرف</option><option>معلم</option></select>') + '<input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span><button class="btn terra" id="add">+ ' + (SUP ? 'معلم جديد' : 'مستخدم جديد') + '</button></div><div class="card" id="list"></div>' +
+    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'يدخل المعلم إلى لوحته ببريده ورمز يصله على البريد، بعد أن تسند إليه حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
   function draw() {
-    var q = $('#q').value.trim(), rf = $('#rf').value;
-    var L = S.d.users.filter(function (u) { return (!rf || u.Role === rf) && (!q || (u.Name + u.Email + u.Phone).indexOf(q) > -1); });
+    var q = $('#q').value.trim(), rf = SUP ? 'معلم' : $('#rf').value;
+    var L = S.d.users.filter(function (u) { return (!rf || u.Role === rf) && (!q || (u.Name + (u.Email || '') + (u.Phone || '')).indexOf(q) > -1); });
+    if (!L.length) { $('#list').innerHTML = '<p class="empty">' + (SUP ? 'لم تُضف معلمين بعد.' : 'لا يوجد مستخدمون.') + '</p>'; return; }
     $('#list').innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>الاسم</th><th>الدور</th><th>البريد</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead><tbody>' +
       L.map(function (u) {
-        var self = u.UserID === S.me.UserID;
+        var self = u.UserID === S.me.UserID, mine = !SUP || u.CreatedBy === S.me.UserID;
         return '<tr><td><b>' + esc(u.Name) + '</b></td><td><span class="pill ' + (u.Role === 'مدير' ? 'n' : u.Role === 'مشرف' ? 'r' : '') + '">' + esc(u.Role) + '</span></td><td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + u.UserID + '">تعديل</button>' +
-          (self ? '' : '<button class="btn ghost sm" data-s="' + u.UserID + '">' + (u.Status === 'موقوف' ? 'تفعيل' : 'إيقاف') + '</button><button class="btn ghost sm" data-t="' + u.UserID + '">إلغاء الأجهزة الموثوقة</button><button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>') + '</div></td></tr>';
+          (self ? '' : SUP ? (mine ? '<button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>' : '') : '<button class="btn ghost sm" data-s="' + u.UserID + '">' + (u.Status === 'موقوف' ? 'تفعيل' : 'إيقاف') + '</button><button class="btn ghost sm" data-t="' + u.UserID + '">إلغاء الأجهزة الموثوقة</button><button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(U(b.dataset.e)); }; });
     $$('[data-s]', v).forEach(function (b) { b.onclick = function () { var u = U(b.dataset.s); api('userStatus', { id: u.UserID, status: u.Status === 'موقوف' ? 'نشط' : 'موقوف' }).then(function () { toast('تم'); load(true); }).catch(function (e) { toast(e.message, true); }); }; });
@@ -378,10 +380,10 @@ VIEWS.users = function (v) {
   function form(u) {
     u = u || {};
     modal(u.UserID ? 'تعديل مستخدم' : 'مستخدم جديد', '<div class="fgrid">' + field('Name', 'الاسم', 'text', u.Name, { req: 1, full: 1 }) + field('Email', 'البريد الإلكتروني', 'email', u.Email, { req: 1, dir: 'ltr' }) + field('Phone', 'الجوال', 'tel', u.Phone, { dir: 'ltr' }) +
-      field('Role', 'الدور', 'select', '', { req: 1, options: opts(['معلم', 'مشرف', 'مدير'], u.Role || 'معلم') }) + '</div>',
+      (SUP ? '<input type="hidden" name="Role" value="معلم">' : field('Role', 'الدور', 'select', '', { req: 1, options: opts(['معلم', 'مشرف', 'مدير'], u.Role || 'معلم') })) + '</div>',
       function (f) { return save('saveUser', Object.assign({ UserID: u.UserID || '' }, formObj(f))); });
   }
-  $('#q').oninput = draw; $('#rf').onchange = draw; $('#add').onclick = function () { form(); }; draw();
+  $('#q').oninput = draw; if ($('#rf')) $('#rf').onchange = draw; $('#add').onclick = function () { form(); }; draw();
 };
 
 /* ---- الطلاب (الإدارة والمعلم) ---- */
