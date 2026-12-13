@@ -347,6 +347,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .chat-in textarea{flex:1;min-height:44px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;line-height:1.5}
 .chat-in textarea:focus{outline:none;border-color:var(--color-secondary);box-shadow:0 0 0 3px var(--teal-bg)}
 .chat-in .btn{width:46px;padding:0;flex:none}
+.chat-in .btn svg{transform:scaleX(-1)}
 .chat-err{padding:0 14px 10px;background:#fff}
 .lg{display:grid;gap:6px;max-height:220px;overflow:auto;padding:2px}
 .lg-i{border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6;background:var(--color-bg);border:1px solid var(--line)}
@@ -560,7 +561,7 @@ function chatPrev(t, admin){
   const who = e.by === "a" ? (admin ? "أنت" : "الإدارة") : (admin ? first : "أنت");
   const fresh = admin ? (e.by === "e" && e.k === "ask") : e.by === "a";
   const lab = e.k === "ask" || e.k === "reply" ? "" : (LOGK[e.k] || "") + (e.x ? ": " : "");
-  return '<button class="cprev" data-chat="' + esc(t.TaskID) + '"><span class="ci' + (fresh ? ' new' : '') + '"><i data-lucide="messages-square"></i></span><span class="cb"><b>المحادثة · ' + l.length + (l.length > 2 && l.length < 11 ? ' رسائل' : ' رسالة') + '</b><span>' + esc(who) + ': ' + esc(lab + (e.x || "")) + '</span></span><i data-lucide="chevron-left" class="muted"></i></button>';
+  return '<button class="cprev" data-chat="' + esc(t.TaskID) + '"><span class="ci' + (fresh ? ' new' : '') + '"><i data-lucide="messages-square"></i></span><span class="cb"><b>المحادثة · ' + (l.length === 1 ? 'رسالة واحدة' : l.length === 2 ? 'رسالتان' : l.length + (l.length < 11 ? ' رسائل' : ' رسالة')) + '</b><span>' + esc(who) + ': ' + esc(lab + (e.x || "")) + '</span></span><i data-lucide="chevron-left" class="muted"></i></button>';
 }
 const KIC = { postpone:"calendar-clock", postponeOk:"calendar-check", postponeNo:"calendar-x", decline:"hand", "return":"undo-2", reassign:"user-round-plus", partial:"circle-dot-dashed" };
 function chatBody(t, admin){
