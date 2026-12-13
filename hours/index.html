@@ -325,6 +325,29 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .rchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
 .rchip svg{width:14px;height:14px}
 .rchip.warm{background:var(--warm-bg);color:#B5684A}.rchip.alert{background:var(--alert-bg);color:var(--color-accent-alert)}.rchip.teal{background:var(--teal-bg);color:var(--color-secondary)}
+.cprev{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--color-bg);cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background-color .2s}
+.cprev:hover{border-color:var(--color-secondary);background:#fff}
+.cprev .ci{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#E8ECF3;color:var(--color-primary);flex:none;position:relative}
+.cprev .ci svg{width:16px;height:16px}
+.cprev .ci.new::after{content:"";position:absolute;top:0;inset-inline-end:0;width:9px;height:9px;border-radius:50%;background:var(--color-accent-alert);border:2px solid #fff}
+.cprev .cb{min-width:0;flex:1}
+.cprev .cb b{display:block;font-size:12.5px;color:var(--color-primary);font-weight:600}
+.cprev .cb span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat{display:flex;flex-direction:column;gap:10px;padding:16px 18px;overflow:auto;max-height:min(58vh,520px);min-height:160px;background:var(--color-bg)}
+.cm{max-width:82%;display:flex;flex-direction:column;gap:3px;align-self:flex-start;animation:enter .25s var(--ease) both}
+.cm.me{align-self:flex-end;align-items:flex-end}
+.cm .bb{padding:9px 13px;border-radius:16px;border-start-start-radius:5px;background:#fff;border:1px solid var(--line);font-size:14px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.cm.me .bb{background:var(--color-primary);color:#fff;border-color:transparent;border-radius:16px;border-start-end-radius:5px}
+.cm .tg{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:2px}
+.cm.me .tg{background:rgba(255,255,255,.16);color:#fff}
+.cm .tg svg{width:12px;height:12px}
+.cm .mt{font-size:11px;color:var(--muted);padding:0 4px}
+.chat-empty{margin:auto;color:var(--muted);font-size:14px;text-align:center}
+.chat-in{display:flex;gap:8px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:#fff;border-radius:0 0 16px 16px}
+.chat-in textarea{flex:1;min-height:44px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;line-height:1.5}
+.chat-in textarea:focus{outline:none;border-color:var(--color-secondary);box-shadow:0 0 0 3px var(--teal-bg)}
+.chat-in .btn{width:46px;padding:0;flex:none}
+.chat-err{padding:0 14px 10px;background:#fff}
 .lg{display:grid;gap:6px;max-height:220px;overflow:auto;padding:2px}
 .lg-i{border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6;background:var(--color-bg);border:1px solid var(--line)}
 .lg-i.a{background:#EEF2F8;border-color:#DCE3EE}
@@ -529,6 +552,42 @@ function logHtml(t, admin){
     if (e.k === "partial" && e.h) lab += " (" + dur(e.h) + ")";
     return '<div class="lg-i ' + (e.by === "a" ? "a" : "e") + '"><b>' + esc(who) + ' · ' + esc(lab) + '</b><time>' + esc(ago(e.at)) + '</time>' + (e.x ? '<div class="x">' + esc(e.x) + '</div>' : '') + '</div>';
   }).join("") + '</div>';
+}
+function lastMsg(t){ const l = (t.Log || []).filter(e => e.k !== "reassign" || e.x); return l[l.length - 1]; }
+function chatPrev(t, admin){
+  const l = (t.Log || []).filter(e => e.k !== "reassign" || e.x); if (!l.length) return "";
+  const e = l[l.length - 1], first = String(t.UserName || "").split(" ")[0];
+  const who = e.by === "a" ? (admin ? "أنت" : "الإدارة") : (admin ? first : "أنت");
+  const fresh = admin ? (e.by === "e" && e.k === "ask") : e.by === "a";
+  const lab = e.k === "ask" || e.k === "reply" ? "" : (LOGK[e.k] || "") + (e.x ? ": " : "");
+  return '<button class="cprev" data-chat="' + esc(t.TaskID) + '"><span class="ci' + (fresh ? ' new' : '') + '"><i data-lucide="messages-square"></i></span><span class="cb"><b>المحادثة · ' + l.length + (l.length > 2 && l.length < 11 ? ' رسائل' : ' رسالة') + '</b><span>' + esc(who) + ': ' + esc(lab + (e.x || "")) + '</span></span><i data-lucide="chevron-left" class="muted"></i></button>';
+}
+const KIC = { postpone:"calendar-clock", postponeOk:"calendar-check", postponeNo:"calendar-x", decline:"hand", "return":"undo-2", reassign:"user-round-plus", partial:"circle-dot-dashed" };
+function chatBody(t, admin){
+  const l = (t.Log || []).filter(e => e.k !== "reassign" || e.x);
+  if (!l.length) return '<div class="chat-empty"><i data-lucide="messages-square"></i><div>' + (admin ? "اكتب رسالتك للموظف بخصوص المهمة" : "اكتب استفسارك وستصلك إجابة الإدارة هنا") + '</div></div>';
+  const first = String(t.UserName || "").split(" ")[0];
+  return l.map(e => {
+    const me = admin ? e.by === "a" : e.by === "e";
+    const who = me ? "أنت" : (e.by === "a" ? "الإدارة" : first);
+    let lab = e.k === "ask" || e.k === "reply" ? "" : (LOGK[e.k] || "");
+    if (e.k === "postpone" && e.d) lab += " إلى " + arDate(e.d);
+    if (e.k === "postponeOk" && e.d) lab += " · " + arDate(e.d);
+    if (e.k === "partial" && e.h) lab += " · " + dur(e.h);
+    return '<div class="cm' + (me ? ' me' : '') + '"><div class="bb">' + (lab ? '<span class="tg"><i data-lucide="' + (KIC[e.k] || "info") + '"></i>' + esc(lab) + '</span>' + (e.x ? '<br>' : '') : '') + esc(e.x || "") + '</div><span class="mt">' + esc(who) + ' · ' + esc(ago(e.at)) + '</span></div>';
+  }).join("");
+}
+function openChat(id){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  const admin = !!S.admin, open = isReq(t) && (admin || t.ReqState !== RS_DECLINED);
+  $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true" style="overflow:hidden">' +
+    '<div class="sec-t"><div style="min-width:0"><h2><i data-lucide="messages-square"></i>' + esc(t.Title) + '</h2><div class="muted" style="font-size:13px">' + (admin ? 'محادثة مع ' + esc(t.UserName) : 'محادثة مع إدارة بيان') + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    '<div class="chat" id="chatBox">' + chatBody(t, admin) + '</div>' +
+    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea><button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
+    '</div></div>';
+  icons();
+  const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
+  setTimeout(() => { const i = $("#chatText"); if (i && !matchMedia("(pointer:coarse)").matches) i.focus(); }, 80);
 }
 function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
 function partsChip(t){
@@ -936,7 +995,7 @@ function viewTasks(){
       reqs.map(t => { const pp = t.ReqState === RS_POSTPONE, chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
         return '<div class="req-c' + (pp ? ' st-postpone' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>' +
-        (chips ? '<div class="rchips">' + chips + '</div>' : '') + logHtml(t, false) +
+        (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, false) +
         '<div class="req-btns"><button class="btn teal sm" data-done="' + esc(t.TaskID) + '"><i data-lucide="circle-check"></i>إنجاز</button>' +
         '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }).join("") +
     '</div></section>' : '') +
@@ -1017,8 +1076,8 @@ function viewApprove(){
           : dc ? '<div class="req-btns"><button class="btn teal sm" data-radm="reassign" data-id="' + id + '"><i data-lucide="user-round-plus"></i>إسناد لآخر</button><button class="btn ghost sm" data-radm="return" data-id="' + id + '"><i data-lucide="undo-2"></i>إعادة له</button></div>' : '';
         return '<div class="req-c' + (pp ? ' st-postpone' : dc ? ' st-declined' : ak ? ' st-ask' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="calendar-clock"></i>' + (t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
-        (chips ? '<div class="rchips">' + chips + '</div>' : '') + logHtml(t, true) + stBtns +
-        '<div class="req-btns three"><button class="btn ghost sm" data-radm="reply" data-id="' + id + '"><i data-lucide="message-circle-reply"></i>رسالة</button>' +
+        (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, true) + stBtns +
+        '<div class="req-btns three"><button class="btn ghost sm" data-chat="' + id + '"><i data-lucide="message-circle-reply"></i>رسالة</button>' +
         '<button class="btn ghost sm" data-editreq="' + id + '"><i data-lucide="pencil"></i>تعديل</button>' +
         '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="circle-x"></i>إلغاء</button></div></div>'; }).join("") +
     '</div></section>' : '') +
@@ -1184,7 +1243,7 @@ function openMore(id){
   const o = (k, ic, c, b, sm) => '<button class="act-o" data-ract="' + k + '" data-id="' + esc(id) + '"><span class="ai ' + c + '"><i data-lucide="' + ic + '"></i></span><span><b>' + b + '</b><small>' + sm + '</small></span></button>';
   reqModal('<i data-lucide="ellipsis"></i>إجراءات المهمة', t.Title, '<div class="act-list">' +
     o("partial", "circle-dot-dashed", "teal", "إنجاز جزئي", "سجّل ما أنجزته اليوم وتبقى المهمة مفتوحة") +
-    o("ask", "message-circle-question-mark", "navy", "استفسار", "اسأل الإدارة عن تفاصيل المهمة") +
+    o("chat", "message-circle-question-mark", "navy", "استفسار", "محادثة مع الإدارة حول تفاصيل المهمة") +
     (t.ReqState === RS_POSTPONE ? '' : o("postpone", "calendar-clock", "warm", "طلب تأجيل", "اقترح موعداً جديداً مع ذكر السبب")) +
     o("decline", "hand", "alert", "اعتذار عن المهمة", "إذا تعذّر عليك تنفيذها، مع ذكر السبب") + '</div>');
 }
@@ -1246,6 +1305,7 @@ function checkMatch(k){
   return ok;
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
+document.addEventListener("input", e => { if (e.target.id === "chatText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
 document.addEventListener("change", e => { if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
@@ -1483,7 +1543,8 @@ document.addEventListener("click", e => {
       .catch(er => { busy(t, false); showErr("#delUserErr", er.message); }); return; }
   if (t.dataset.done) return openDone(t.dataset.done);
   if (t.dataset.more) return openMore(t.dataset.more);
-  if (t.dataset.ract) return openReqAct(t.dataset.id, t.dataset.ract);
+  if (t.dataset.ract) return t.dataset.ract === "chat" ? openChat(t.dataset.id) : openReqAct(t.dataset.id, t.dataset.ract);
+  if (t.dataset.chat) return openChat(t.dataset.chat);
   if (t.dataset.radm) return openReqAdm(t.dataset.id, t.dataset.radm);
   if (t.dataset.editreq) return openEditReq(t.dataset.editreq);
   if (t.hasAttribute("data-assign")) return openAssign(t.dataset.assign);
@@ -1591,6 +1652,18 @@ document.addEventListener("submit", e => {
       closeModal(); render();
       toast({ partial: "سُجّل الإنجاز الجزئي · بانتظار التعميد", ask: "أُرسل استفسارك للإدارة", postpone: "أُرسل طلب التأجيل للإدارة", decline: "أُرسل اعتذارك للإدارة" }[k]);
     }).catch(er => { busy(btn, false); showErr("#reqActErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
+  }
+  if (f.id === "chatForm") {
+    const id = f.dataset.id, ta = $("#chatText"), txt = ta.value;
+    showErr("#chatErr");
+    if (txt.trim().length < 2) { ta.focus(); return; }
+    busy(btn, true);
+    call(S.admin ? "reqReply" : "reqAsk", { taskId: id, text: txt }).then(r => {
+      S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x);
+      render(); busy(btn, false); ta.value = ""; ta.style.height = "";
+      const box = $("#chatBox"); if (box) { box.innerHTML = chatBody(r.task, !!S.admin); icons(); box.scrollTop = box.scrollHeight; }
+      ta.focus();
+    }).catch(er => { busy(btn, false); showErr("#chatErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
   }
   if (f.id === "reqAdmForm") {
     const k = f.dataset.k, id = f.dataset.id, txt = $("#hText").value;
