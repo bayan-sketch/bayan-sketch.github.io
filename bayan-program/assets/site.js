@@ -485,7 +485,7 @@
         const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) }); const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'failed');
         try { localStorage.removeItem(QKEY); } catch (x) {}
-        qf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#doneMsg').firstChild.textContent = 'سيتواصل معكم فريق بيـان قريباً لتعريفكم بالبرنامج وخطوات البدء. للاستفسار: ';
+        qf.hidden = true; $('#refNo').textContent = j.ref || '';
         $('#jdone').hidden = false; $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       } catch (x) {
         qerr.innerHTML = 'تعذّر الإرسال، يمكن المحاولة بعد قليل أو التواصل عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false;
