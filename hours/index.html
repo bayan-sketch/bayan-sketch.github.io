@@ -316,6 +316,30 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px 20px}
 .req-c{border:1px solid var(--line);border-inline-start:4px solid var(--color-primary);border-radius:12px;padding:14px 16px;display:grid;gap:8px;background:#fff;animation:enter .35s var(--ease) both}
 .req-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.req-btns.three{grid-template-columns:repeat(3,1fr)}
+.req-btns .btn{min-width:0}
+.req-c.st-postpone{border-inline-start-color:var(--color-accent-warm)}
+.req-c.st-declined{border-inline-start-color:var(--color-accent-alert)}
+.req-c.st-ask{border-inline-start-color:var(--color-secondary)}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.rchip svg{width:14px;height:14px}
+.rchip.warm{background:var(--warm-bg);color:#B5684A}.rchip.alert{background:var(--alert-bg);color:var(--color-accent-alert)}.rchip.teal{background:var(--teal-bg);color:var(--color-secondary)}
+.lg{display:grid;gap:6px;max-height:220px;overflow:auto;padding:2px}
+.lg-i{border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6;background:var(--color-bg);border:1px solid var(--line)}
+.lg-i.a{background:#EEF2F8;border-color:#DCE3EE}
+.lg-i b{font-weight:600;color:var(--color-primary);font-size:12.5px}
+.lg-i .x{white-space:pre-line;overflow-wrap:anywhere;color:var(--ink,#1f2937)}
+.lg-i time{font-size:11px;color:var(--muted);margin-inline-start:6px}
+.act-list{display:grid;gap:10px;padding:18px 20px 20px}
+.act-o{display:flex;align-items:center;gap:12px;text-align:start;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background-color .2s,transform .15s var(--ease)}
+.act-o:hover{border-color:var(--color-secondary);background:var(--color-bg)}.act-o:active{transform:scale(.98)}
+.act-o .ai{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.act-o .ai svg{width:19px;height:19px}
+.act-o b{display:block;color:var(--color-primary);font-weight:600}
+.act-o small{color:var(--muted);font-size:12.5px}
+.ai.teal{background:var(--teal-bg);color:var(--color-secondary)}.ai.navy{background:#E8ECF3;color:var(--color-primary)}.ai.warm{background:var(--warm-bg);color:#B5684A}.ai.alert{background:var(--alert-bg);color:var(--color-accent-alert)}
+.ni .ic.ask,.ni .ic.reply{background:#E8ECF3;color:var(--color-primary)}.ni .ic.postpone,.ni .ic.partial{background:var(--warm-bg);color:#B5684A}.ni .ic.postres,.ni .ic.returned{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.declined{background:var(--alert-bg);color:var(--color-accent-alert)}
 .req-c .meta{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);align-items:center}
 .req-c .meta span{display:inline-flex;gap:5px;align-items:center}
 .head-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -396,8 +420,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .cfm .what{background:var(--color-bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-size:14px;color:var(--ink,#1f2937);word-break:break-word}
 .cfm .acts{display:flex;gap:10px;margin-top:18px}
 .cfm .acts .btn{flex:1}
-.btn.danger{background:var(--color-accent-alert);color:#fff}
-.btn.danger:hover{filter:brightness(.95)}
+
 .modal .card{width:min(860px,100%);max-height:88vh;display:flex;flex-direction:column;animation:pop .32s var(--ease) both}
 .modal .body{overflow:auto}
 @keyframes fade{from{opacity:0}}
@@ -492,6 +515,28 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyJnJQ5zUSA2tRdn-BRfSuW
 const LOGO_SRC = (document.getElementById("loaderLogo") || {}).src || "";
 const PENDING = "بانتظار التعميد", APPROVED = "معتمدة", REQUESTED = "مطلوبة";
 const isReq = t => t.Status === REQUESTED;
+const RS_POSTPONE = "طلب تأجيل", RS_DECLINED = "اعتذر الموظف";
+const LOGK = { ask:"استفسار", reply:"رد الإدارة", postpone:"طلب تأجيل", postponeOk:"وافقت الإدارة على التأجيل", postponeNo:"لم توافق الإدارة على التأجيل", decline:"اعتذار", "return":"أعادت الإدارة المهمة", reassign:"ملاحظة الإدارة", partial:"إنجاز جزئي" };
+function logHtml(t, admin){
+  const l = (t.Log || []).filter(e => e.k !== "reassign" || e.x);
+  if (!l.length) return "";
+  const first = String(t.UserName || "").split(" ")[0];
+  return '<div class="lg">' + l.map(e => {
+    const who = e.by === "a" ? (admin ? "أنت" : "الإدارة") : (admin ? first : "أنت");
+    let lab = LOGK[e.k] || "";
+    if (e.k === "postpone" && e.d) lab += " إلى " + arDate(e.d);
+    if (e.k === "postponeOk" && e.d) lab += " · " + arDate(e.d);
+    if (e.k === "partial" && e.h) lab += " (" + dur(e.h) + ")";
+    return '<div class="lg-i ' + (e.by === "a" ? "a" : "e") + '"><b>' + esc(who) + ' · ' + esc(lab) + '</b><time>' + esc(ago(e.at)) + '</time>' + (e.x ? '<div class="x">' + esc(e.x) + '</div>' : '') + '</div>';
+  }).join("") + '</div>';
+}
+function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
+function partsChip(t){
+  const ps = partsOf(t); if (!ps.length) return "";
+  return '<span class="rchip teal"><i data-lucide="circle-dot-dashed"></i>أُنجز جزئياً ' + dur(ps.reduce((a, x) => a + Number(x.Hours || 0), 0)) + (ps.length > 1 ? ' على ' + ps.length + ' مرات' : '') + '</span>';
+}
+const lastAsk = t => { const l = t.Log || []; for (let i = l.length - 1; i >= 0; i--) { if (l[i].k === "ask") return true; if (l[i].by === "a") return false; } return false; };
+const reqNeeds = t => t.ReqState === RS_POSTPONE || t.ReqState === RS_DECLINED || lastAsk(t);
 const MODE = (typeof google !== "undefined" && google.script && google.script.run) ? "gas" : (API_URL ? "api" : "demo");
 
 /* ======================= أدوات ======================= */
@@ -555,7 +600,7 @@ function call(action, data){
 
 /* ======================= وضع المعاينة (بدون خادم) ======================= */
 const Demo = (() => {
-  const KEY = "bayan_demo_v7";
+  const KEY = "bayan_demo_v8";
   function seed(){
     const d = new Date(), f = off => { const x = new Date(d); x.setDate(x.getDate() - off); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
     const users = [
@@ -677,6 +722,7 @@ const Demo = (() => {
       db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     completeTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
       if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة");
+      if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة"); t.ReqState="";
       const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, t.TaskID);
       Object.assign(t, inp, { Status:PENDING, CreatedAt:c, EditUntil:c+24*36e5 });
       note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
@@ -689,6 +735,33 @@ const Demo = (() => {
       Object.assign(t,{ Title:title, Notes:String(b.notes||"").trim(), Date:b.due||"" }); note(t.UserID,"reqedit","عدّلت إدارة بيان المهمة «"+title+"»",t.TaskID); save(); return { task:t }; },
     cancelRequest(b){ admin(b.token); const t = db.tasks.find(x=>x.TaskID===b.taskId && x.Status===REQUESTED); if (!t) throw new Error("الطلب غير موجود");
       db.tasks = db.tasks.filter(x=>x!==t); note(t.UserID,"cancelled","أُلغيت المهمة «"+t.Title+"»"); save(); return { deleted:b.taskId }; },
+    reqAsk(b){ return A._emp(b, "ask"); }, reqPostpone(b){ return A._emp(b, "postpone"); }, reqDecline(b){ return A._emp(b, "decline"); },
+    _req(id){ const t = db.tasks.find(x=>x.TaskID===id && x.Status===REQUESTED); if (!t) throw new Error("المهمة غير متاحة، ربما أُنجزت أو أُلغيت"); t.Log = t.Log || []; return t; },
+    _log(t, e){ e.at = now(); t.Log.push(e); },
+    _emp(b, k){ const u = me(b.token), t = A._req(b.taskId), x = String(b.text||"").trim(), d = String(b.date||"");
+      if (t.UserID!==u.UserID) throw new Error("المهمة غير متاحة"); if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة");
+      if (x.length<2) throw new Error(k==="ask"?"اكتب استفسارك":"اكتب السبب");
+      if (k==="ask"){ A._log(t,{by:"e",k:"ask",x}); note("ADMIN","ask",u.Name+" يستفسر عن «"+t.Title+"»: "+x,t.TaskID); }
+      else if (k==="postpone"){ if (t.ReqState===RS_POSTPONE) throw new Error("لديك طلب تأجيل بانتظار رد الإدارة"); if (d && d<todayStr()) throw new Error("الموعد المقترح يجب أن يكون اليوم أو بعده");
+        A._log(t,{by:"e",k:"postpone",x,d}); t.ReqState=RS_POSTPONE; note("ADMIN","postpone",u.Name+" يطلب تأجيل «"+t.Title+"»"+(d?" إلى "+arD(d):""),t.TaskID); }
+      else { A._log(t,{by:"e",k:"decline",x}); t.ReqState=RS_DECLINED; note("ADMIN","declined","اعتذر "+u.Name+" عن «"+t.Title+"»: "+x,t.TaskID); }
+      save(); return { task:t }; },
+    partialTask(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID) throw new Error("المهمة غير متاحة"); if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة");
+      if (String(b.notes||"").trim().length<2) throw new Error("اكتب توضيحاً لما أنجزته");
+      const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, "");
+      const p = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c+24*36e5, ParentID:t.TaskID }, inp); p.Title = t.Title+" (جزئي)";
+      db.tasks.push(p); A._log(t,{by:"e",k:"partial",x:inp.Notes,h:inp.Hours,id:p.TaskID});
+      note("ADMIN","partial","أنجز "+u.Name+" جزءاً من «"+t.Title+"» ("+dur(p.Hours)+") · بانتظار تعميدك",p.TaskID); save(); return { task:t, part:p }; },
+    reqReply(b){ return A._adm(b,"reply"); }, reqPostponeOk(b){ return A._adm(b,"postponeOk"); }, reqPostponeNo(b){ return A._adm(b,"postponeNo"); }, reqReturn(b){ return A._adm(b,"return"); }, reqReassign(b){ return A._adm(b,"reassign"); },
+    _adm(b, k){ admin(b.token); const t = A._req(b.taskId), x = String(b.text||"").trim();
+      if (k==="reply"){ if (x.length<2) throw new Error("اكتب ردك"); A._log(t,{by:"a",k,x}); note(t.UserID,"reply","ردّت إدارة بيان بخصوص «"+t.Title+"»: "+x,t.TaskID); }
+      else if (k==="postponeOk"||k==="postponeNo"){ if (t.ReqState!==RS_POSTPONE) throw new Error("لا يوجد طلب تأجيل لهذه المهمة");
+        const r = t.Log.slice().reverse().find(e=>e.k==="postpone")||{}, ok = k==="postponeOk"; if (ok && r.d) t.Date = r.d;
+        A._log(t,{by:"a",k,x,d:ok?(r.d||""):""}); t.ReqState=""; note(t.UserID,"postres",(ok?"وافقت الإدارة على تأجيل «":"لم توافق الإدارة على تأجيل «")+t.Title+"»",t.TaskID); }
+      else if (k==="return"){ if (t.ReqState!==RS_DECLINED) throw new Error("المهمة ليست معتذَراً عنها"); A._log(t,{by:"a",k,x}); t.ReqState=""; note(t.UserID,"returned","أعادت إدارة بيان إليك المهمة «"+t.Title+"»",t.TaskID); }
+      else { const e = db.users.find(z=>z.UserID===b.userId && z.Email!==ADMIN_EMAIL); if (!e) throw new Error("اختر الموظف"); if (e.UserID===t.UserID) throw new Error("المهمة مسندة لهذا الموظف أصلاً");
+        t.UserID=e.UserID; t.UserName=e.Name; t.Log=[]; A._log(t,{by:"a",k,x}); t.ReqState=""; note(e.UserID,"assigned","مهمة جديدة من إدارة بيان: «"+t.Title+"»",t.TaskID); }
+      save(); return { task:t }; },
     markRead(b){ const u = me(b.token), to = u.Email===ADMIN_EMAIL ? "ADMIN" : u.UserID; let n=0; db.notes.forEach(x=>{ if(x.To===to && !x.Read){ x.Read=true; n++; } }); save(); return { read:n }; },
     updateTask(b){ const u = me(b.token), inp = input(b), t = editable(u, b.taskId); overlap(u.UserID, inp, t.TaskID); Object.assign(t, inp); save(); return { task:t }; },
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID), notes:notesFor(u.UserID) }; },
@@ -763,7 +836,7 @@ function updDur(p){
   if (b <= a) { box.classList.add("bad"); sp.textContent = "وقت النهاية يجب أن يكون بعد البداية"; return; }
   sp.innerHTML = "المدة: <b>" + dur((b - a) / 60) + "</b>";
 }
-document.addEventListener("input", e => { const m = String(e.target.id).match(/^([tde])(Start|End)$/); if (m) updDur(m[1]); });
+document.addEventListener("input", e => { const m = String(e.target.id).match(/^([tdeg])(Start|End)$/); if (m) updDur(m[1]); });
 const SUSP = "موقوف";
 const isActive = u => u.Status !== SUSP;
 const sortAr = l => l.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
@@ -846,7 +919,7 @@ function viewTasks(){
   const ap = month.filter(t => t.Status === APPROVED), pe = list.filter(t => t.Status === PENDING);
   const D = new Date(), DAYS = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   const first = (S.user.Name || "").split(" ")[0];
-  const reqs = S.tasks.filter(isReq).sort((a,b) => (a.Date || "9").localeCompare(b.Date || "9"));
+  const reqs = S.tasks.filter(t => isReq(t) && t.ReqState !== RS_DECLINED).sort((a,b) => (a.Date || "9").localeCompare(b.Date || "9"));
   return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + DAYS[D.getDay()] + ' ' + D.getDate() + ' ' + MONTHS[D.getMonth()] + '</p></div></div>' +
     '<div class="stats">' +
       stat("hero", "clock-check", sumH(ap), "ساعة", "ساعات معتمدة هذا الشهر") +
@@ -860,9 +933,12 @@ function viewTasks(){
         'إن وجدتها هناك اضغط «ليست غير مرغوب فيها»، وأضف العنوان إلى جهات اتصالك حتى تصلك دائماً في البريد الوارد.</p></div>' +
         '<button class="btn sm" data-tipok><i data-lucide="check"></i>فهمت</button></div>') +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مطلوبة منك</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
-      reqs.map(t => '<div class="req-c"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
+      reqs.map(t => { const pp = t.ReqState === RS_POSTPONE, chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
+        return '<div class="req-c' + (pp ? ' st-postpone' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>' +
-        '<button class="btn teal sm" data-done="' + esc(t.TaskID) + '"><i data-lucide="circle-check"></i>إنجاز</button></div>').join("") +
+        (chips ? '<div class="rchips">' + chips + '</div>' : '') + logHtml(t, false) +
+        '<div class="req-btns"><button class="btn teal sm" data-done="' + esc(t.TaskID) + '"><i data-lucide="circle-check"></i>إنجاز</button>' +
+        '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }).join("") +
     '</div></section>' : '') +
     '<div class="emp-grid">' +
       '<section class="card new-task"><div class="sec-t"><h2><i data-lucide="plus"></i>إنجاز جديد</h2></div>' +
@@ -930,14 +1006,21 @@ function viewApprove(){
   if (S.f.status !== "all") list = list.filter(t => (S.f.status === "approved") === (t.Status === APPROVED));
   list.sort((a,b) => (a.Status === APPROVED) - (b.Status === APPROVED) || (b.Date + b.TaskID).localeCompare(a.Date + a.TaskID));
   const pend = list.filter(t => t.Status === PENDING);
-  const reqs = S.tasks.filter(t => isReq(t) && (S.f.emp === "all" || t.UserID === S.f.emp));
+  const reqs = S.tasks.filter(t => isReq(t) && (S.f.emp === "all" || t.UserID === S.f.emp)).sort((a,b) => reqNeeds(b) - reqNeeds(a) || (a.Date || "9").localeCompare(b.Date || "9"));
   const emps = S.users.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
   return adminHead("التعميد", "اعتمد إنجازات الفريق بضغطة") +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مهام مطلوبة لم تُنجز</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
-      reqs.map(t => '<div class="req-c"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
+      reqs.map(t => { const id = esc(t.TaskID), pp = t.ReqState === RS_POSTPONE, dc = t.ReqState === RS_DECLINED, ak = !pp && !dc && lastAsk(t);
+        const chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
+          (ak ? '<span class="rchip teal"><i data-lucide="message-circle-question-mark"></i>استفسار بانتظار ردك</span>' : '') + partsChip(t);
+        const stBtns = pp ? '<div class="req-btns"><button class="btn teal sm" data-radm="postponeOk" data-id="' + id + '"><i data-lucide="calendar-check"></i>موافقة</button><button class="btn ghost sm" data-radm="postponeNo" data-id="' + id + '"><i data-lucide="calendar-x"></i>رفض التأجيل</button></div>'
+          : dc ? '<div class="req-btns"><button class="btn teal sm" data-radm="reassign" data-id="' + id + '"><i data-lucide="user-round-plus"></i>إسناد لآخر</button><button class="btn ghost sm" data-radm="return" data-id="' + id + '"><i data-lucide="undo-2"></i>إعادة له</button></div>' : '';
+        return '<div class="req-c' + (pp ? ' st-postpone' : dc ? ' st-declined' : ak ? ' st-ask' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="calendar-clock"></i>' + (t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
-        '<div class="req-btns"><button class="btn ghost sm" data-editreq="' + esc(t.TaskID) + '"><i data-lucide="pencil"></i>تعديل المهمة</button>' +
-        '<button class="btn ghost sm danger" data-cancel="' + esc(t.TaskID) + '"><i data-lucide="circle-x"></i>إلغاء المهمة</button></div></div>').join("") +
+        (chips ? '<div class="rchips">' + chips + '</div>' : '') + logHtml(t, true) + stBtns +
+        '<div class="req-btns three"><button class="btn ghost sm" data-radm="reply" data-id="' + id + '"><i data-lucide="message-circle-reply"></i>رسالة</button>' +
+        '<button class="btn ghost sm" data-editreq="' + id + '"><i data-lucide="pencil"></i>تعديل</button>' +
+        '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="circle-x"></i>إلغاء</button></div></div>'; }).join("") +
     '</div></section>' : '') +
     '<section class="card"><div class="sec-t"><div class="filters"><i data-lucide="funnel" class="muted"></i>' +
       '<select id="fEmp" aria-label="الموظف"><option value="all">كل الموظفين</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (S.f.emp === u.UserID ? " selected" : "") + '>' + esc(u.Name) + (isActive(u) ? '' : ' (موقوف)') + '</option>').join("") + '</select>' +
@@ -1030,7 +1113,7 @@ function openEmp(uid){
   S.modalEmp = uid; icons();
 }
 const arDate = d => { const p = String(d).split("-").map(Number); return p.length === 3 ? p[2] + " " + MONTHS[p[1]-1] : d; };
-const NICON = { reqedit:"pencil", dup:"copy", updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
+const NICON = { ask:"message-circle-question-mark", reply:"message-circle-reply", postpone:"calendar-clock", postres:"calendar-check", declined:"hand", returned:"undo-2", partial:"circle-dot-dashed", reqedit:"pencil", dup:"copy", updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
 function ago(s){
   const d = new Date(String(s).replace(" ", "T")); if (isNaN(d)) return esc(s);
   const m = Math.floor((Date.now() - d) / 6e4);
@@ -1090,6 +1173,53 @@ function openEditReq(id){
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ التعديل</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
     '</form></div></div>';
   icons(); setTimeout(() => { const i = $("#qTitle"); if (i) i.focus(); }, 60);
+}
+function reqModal(title, sub, inner){
+  $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
+    '<div class="sec-t"><div><h2>' + title + '</h2>' + (sub ? '<div class="muted" style="font-size:14px">' + esc(sub) + '</div>' : '') + '</div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' + inner + '</div></div>';
+  icons();
+}
+function openMore(id){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  const o = (k, ic, c, b, sm) => '<button class="act-o" data-ract="' + k + '" data-id="' + esc(id) + '"><span class="ai ' + c + '"><i data-lucide="' + ic + '"></i></span><span><b>' + b + '</b><small>' + sm + '</small></span></button>';
+  reqModal('<i data-lucide="ellipsis"></i>إجراءات المهمة', t.Title, '<div class="act-list">' +
+    o("partial", "circle-dot-dashed", "teal", "إنجاز جزئي", "سجّل ما أنجزته اليوم وتبقى المهمة مفتوحة") +
+    o("ask", "message-circle-question-mark", "navy", "استفسار", "اسأل الإدارة عن تفاصيل المهمة") +
+    (t.ReqState === RS_POSTPONE ? '' : o("postpone", "calendar-clock", "warm", "طلب تأجيل", "اقترح موعداً جديداً مع ذكر السبب")) +
+    o("decline", "hand", "alert", "اعتذار عن المهمة", "إذا تعذّر عليك تنفيذها، مع ذكر السبب") + '</div>');
+}
+function openReqAct(id, k){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  const T = { partial: ["circle-dot-dashed", "إنجاز جزئي"], ask: ["message-circle-question-mark", "استفسار"], postpone: ["calendar-clock", "طلب تأجيل"], decline: ["hand", "اعتذار عن المهمة"] }[k];
+  let f = '<form id="reqActForm" data-id="' + esc(id) + '" data-k="' + k + '" novalidate style="display:grid;gap:14px;padding:20px">';
+  if (k === "partial") f += '<div class="field"><label for="gDate">التاريخ</label><input id="gDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' + timeFields("g", "", "") +
+    '<div class="field"><label for="gText">ماذا أنجزت في هذا الجزء؟</label><textarea id="gText" maxlength="500" rows="3" placeholder="مثال: أنهيت القسم الأول من الدليل"></textarea></div>' +
+    '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="info"></i>يُرسل للتعميد كإنجاز مستقل، وتبقى المهمة مفتوحة حتى تضغط «إنجاز»</div>';
+  else if (k === "postpone") f += '<div class="field"><label for="gDate">الموعد المقترح <span class="muted">(اختياري)</span></label><input id="gDate" type="date" min="' + todayStr() + '"></div>' +
+    '<div class="field"><label for="gText">سبب التأجيل</label><textarea id="gText" maxlength="600" rows="3"></textarea></div>';
+  else f += '<div class="field"><label for="gText">' + (k === "ask" ? "استفسارك" : "سبب الاعتذار") + '</label><textarea id="gText" maxlength="600" rows="4"></textarea></div>' +
+    (k === "decline" ? '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="info"></i>ستُزال المهمة من قائمتك وتعود للإدارة لتقرر بشأنها</div>' : '');
+  f += '<div class="err" id="reqActErr" hidden></div><div style="display:flex;gap:10px"><button class="btn' + (k === "decline" ? ' dangerfill' : ' teal') + '" type="submit" style="flex:1"><i data-lucide="send"></i>إرسال</button><button class="btn ghost" type="button" data-more="' + esc(id) + '">رجوع</button></div></form>';
+  reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title, f);
+  setTimeout(() => { const i = $(k === "partial" ? "#gStart" : "#gText"); if (i) i.focus(); }, 60);
+}
+function openReqAdm(id, k){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  const req = (t.Log || []).slice().reverse().find(e => e.k === "postpone") || {};
+  const T = { reply: ["message-circle-reply", "رسالة للموظف", "رسالتك", true, "إرسال"], postponeOk: ["calendar-check", "موافقة على التأجيل", "ملاحظة (اختياري)", false, "موافقة"],
+    postponeNo: ["calendar-x", "رفض التأجيل", "ملاحظة للموظف (اختياري)", false, "رفض التأجيل"], "return": ["undo-2", "إعادة المهمة للموظف", "ملاحظة للموظف (اختياري)", false, "إعادة المهمة"],
+    reassign: ["user-round-plus", "إسناد لموظف آخر", "ملاحظة للموظف الجديد (اختياري)", false, "إسناد"] }[k];
+  const emps = sortAr(S.users.filter(u => isActive(u) && u.UserID !== t.UserID));
+  let f = '<form id="reqAdmForm" data-id="' + esc(id) + '" data-k="' + k + '" novalidate style="display:grid;gap:14px;padding:20px">';
+  if (k === "postponeOk" || k === "postponeNo") f += '<div class="rchips"><span class="rchip">الموعد الحالي: ' + (t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span><span class="rchip warm">المقترح: ' + (req.d ? esc(arDate(req.d)) : 'لم يحدد') + '</span></div>' +
+    (k === "postponeOk" && !req.d ? '<div class="muted" style="font-size:13px">لم يقترح الموظف موعداً، يمكنك تعديل الموعد لاحقاً من «تعديل».</div>' : '');
+  if (k === "reassign") { if (!emps.length) { toast("لا يوجد موظف آخر نشط", true); return; }
+    f += '<div class="field"><label for="hUser">الموظف</label><select id="hUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '">' + esc(u.Name) + '</option>').join("") + '</select></div>'; }
+  f += '<div class="field"><label for="hText">' + T[2] + '</label><textarea id="hText" maxlength="600" rows="3"></textarea></div>' +
+    '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>سيصل الموظف إشعار وإيميل</div>' +
+    '<div class="err" id="reqAdmErr" hidden></div><div style="display:flex;gap:10px"><button class="btn' + (k === "postponeNo" ? '' : ' teal') + '" type="submit" style="flex:1"><i data-lucide="send"></i>' + T[4] + '</button><button class="btn ghost" type="button" data-close>إلغاء</button></div></form>';
+  reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title + ' · ' + t.UserName, f);
+  setTimeout(() => { const i = $(k === "reassign" ? "#hUser" : "#hText"); if (i) i.focus(); }, 60);
 }
 function openDone(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
@@ -1258,7 +1388,7 @@ function confirmBox(o){
       '<h3 id="cfmT">' + esc(o.title) + '</h3>' +
       (o.what ? '<div class="what">' + esc(o.what) + '</div>' : '') +
       (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
-      '<div class="acts"><button class="btn danger" data-cfm="1"><i data-lucide="' + (o.icon || "trash-2") + '"></i>' + esc(o.ok || "حذف") + '</button>' +
+      '<div class="acts"><button class="btn dangerfill" data-cfm="1"><i data-lucide="' + (o.icon || "trash-2") + '"></i>' + esc(o.ok || "حذف") + '</button>' +
       '<button class="btn ghost" data-cfm="0">تراجع</button></div></div></div>';
     icons();
     const box = $("#cfm");
@@ -1352,6 +1482,9 @@ document.addEventListener("click", e => {
     call("deleteUser", { userId: id, force: t.dataset.force === "1" }).then(() => { S.users = S.users.filter(x => x.UserID !== id); S.tasks = S.tasks.filter(x => x.UserID !== id); S.modalEmp = null; closeModal(); render(); toast("حُذف الحساب نهائياً"); })
       .catch(er => { busy(t, false); showErr("#delUserErr", er.message); }); return; }
   if (t.dataset.done) return openDone(t.dataset.done);
+  if (t.dataset.more) return openMore(t.dataset.more);
+  if (t.dataset.ract) return openReqAct(t.dataset.id, t.dataset.ract);
+  if (t.dataset.radm) return openReqAdm(t.dataset.id, t.dataset.radm);
   if (t.dataset.editreq) return openEditReq(t.dataset.editreq);
   if (t.hasAttribute("data-assign")) return openAssign(t.dataset.assign);
   if (t.id === "bellBtn") return toggleNotes();
@@ -1444,6 +1577,33 @@ document.addEventListener("submit", e => {
     call("editRequest", { taskId: f.dataset.id, title: $("#qTitle").value, notes: $("#qNotes").value, due: $("#qDue").value })
       .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); closeModal(); render(); toast("عُدّلت المهمة وأُبلغ الموظف"); })
       .catch(er => { busy(btn, false); showErr("#editReqErr", er.message); });
+  }
+  if (f.id === "reqActForm") {
+    const k = f.dataset.k, id = f.dataset.id, txt = $("#gText").value;
+    showErr("#reqActErr");
+    if (txt.trim().length < 2) { showErr("#reqActErr", k === "ask" ? "اكتب استفسارك" : k === "partial" ? "اكتب توضيحاً لما أنجزته" : "اكتب السبب"); $("#gText").focus(); return; }
+    busy(btn, true);
+    const act = { partial: "partialTask", ask: "reqAsk", postpone: "reqPostpone", decline: "reqDecline" }[k];
+    const body = k === "partial" ? { taskId: id, notes: txt, date: $("#gDate").value, start: $("#gStart").value, end: $("#gEnd").value } : { taskId: id, text: txt, date: $("#gDate") ? $("#gDate").value : "" };
+    call(act, body).then(r => {
+      S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x);
+      if (r.part) S.tasks.push(r.part);
+      closeModal(); render();
+      toast({ partial: "سُجّل الإنجاز الجزئي · بانتظار التعميد", ask: "أُرسل استفسارك للإدارة", postpone: "أُرسل طلب التأجيل للإدارة", decline: "أُرسل اعتذارك للإدارة" }[k]);
+    }).catch(er => { busy(btn, false); showErr("#reqActErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
+  }
+  if (f.id === "reqAdmForm") {
+    const k = f.dataset.k, id = f.dataset.id, txt = $("#hText").value;
+    showErr("#reqAdmErr");
+    if (k === "reply" && txt.trim().length < 2) { showErr("#reqAdmErr", "اكتب رسالتك"); $("#hText").focus(); return; }
+    if (k === "reassign" && !$("#hUser").value) { showErr("#reqAdmErr", "اختر الموظف"); $("#hUser").focus(); return; }
+    busy(btn, true);
+    const act = { reply: "reqReply", postponeOk: "reqPostponeOk", postponeNo: "reqPostponeNo", "return": "reqReturn", reassign: "reqReassign" }[k];
+    call(act, { taskId: id, text: txt, userId: $("#hUser") ? $("#hUser").value : "" }).then(r => {
+      S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x);
+      closeModal(); render();
+      toast({ reply: "أُرسلت رسالتك للموظف", postponeOk: "تمت الموافقة على التأجيل", postponeNo: "رُفض طلب التأجيل", "return": "أُعيدت المهمة للموظف", reassign: "أُسندت المهمة · أُبلغ الموظف" }[k]);
+    }).catch(er => { busy(btn, false); showErr("#reqAdmErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
   }
   if (f.id === "doneForm") {
     showErr("#doneErr"); busy(btn, true);
