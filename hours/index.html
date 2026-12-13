@@ -321,6 +321,9 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
   .tbl td.c-tools{grid-column:1/-1;justify-content:flex-end}
   .tbl td.c-tools:empty{display:none}
   .top .who span.nm{display:none}
+  .tbl td[data-l="التاريخ"]{grid-column:1/-1;flex-wrap:wrap;column-gap:10px;row-gap:2px;white-space:nowrap}
+  .tbl td[data-l="التاريخ"] .t-note{margin:0;font-size:12.5px}
+  .tbl td[data-l="المدة"]{white-space:nowrap}
   .staff-tbl tr{grid-template-columns:repeat(3,1fr);gap:10px 8px}
   .staff-tbl td.c-ph{grid-column:1/-1;justify-content:flex-start;gap:10px}
   .staff-tbl td.c-ph::before{font-size:13px}
@@ -329,6 +332,24 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
   .staff-tbl td.c-st::before{font-size:11px;font-weight:500;line-height:1.3}
 }
 @media(max-width:600px){
+  .top .role{white-space:nowrap;font-size:11px;padding:3px 9px}
+  .head-acts{display:grid;grid-template-columns:1fr;gap:8px}
+  .head-acts>.btn{width:100%}
+  .head-acts .print-wrap{width:100%}
+  .head-acts .print-wrap select{flex:1;min-width:0}
+  .head-acts .print-wrap .btn{flex:0 0 auto}
+  .stats{display:flex!important;flex-wrap:wrap;gap:8px!important}
+  .stats .stat{flex:1 1 0;min-width:0;padding:12px 10px}
+  .stats .stat.hero{flex-basis:100%;padding:16px 18px}
+  .stats .stat:not(.hero) .ic{width:30px;height:30px;border-radius:9px;margin-bottom:8px}
+  .stats .stat:not(.hero) .ic svg{width:16px;height:16px}
+  .stats .stat:not(.hero) .v{font-size:22px}
+  .stats .stat:not(.hero) .v small{font-size:12px;margin-inline-start:2px}
+  .stats .stat:not(.hero) .l{font-size:12px;line-height:1.35;margin-top:4px}
+  .sec-t:has(.filters){flex-wrap:wrap;gap:10px}
+  .filters{width:100%;flex-wrap:nowrap;gap:8px}
+  .filters select{flex:1 1 0;min-width:0;padding:0 8px}
+  #okAll{width:100%}
   .emp-acts{flex-wrap:nowrap;gap:6px;padding:12px 14px}
   .emp-acts .btn{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;padding:8px 4px;min-height:58px;font-size:12px;white-space:nowrap}
   .emp-acts .btn svg{width:18px;height:18px}
