@@ -143,7 +143,7 @@ main{padding:1rem 0 3rem}
     </div>
     <div id="step2" hidden>
       <label class="fld"><span>رمز التحقق المرسل إلى <b id="lhint" dir="ltr"></b></span><input type="text" id="lcode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
-      <label class="chk"><input type="checkbox" id="lrem" checked> تذكّر هذا الجهاز دائماً</label>
+      <label class="chk"><input type="checkbox" id="lrem" checked> تذكّر هذا الجهاز</label>
       <button class="btn" style="width:100%" id="vbtn" type="submit">دخول</button>
       <p style="margin:.8rem 0 0"><button type="button" class="link" id="lresend">إعادة إرسال الرمز</button> · <button type="button" class="link" id="lback">تغيير البريد</button></p>
     </div>
@@ -169,8 +169,8 @@ main{padding:1rem 0 3rem}
 (function(){
 'use strict';
 /* رابط خادم اللوحات (Apps Script /exec) — يوضع بعد النشر */
-var API_URL = '';
-try { var q = new URLSearchParams(location.search).get('api'); if (q) { localStorage.setItem('bp_api', q); } API_URL = localStorage.getItem('bp_api') || API_URL; } catch (e) {}
+var API_URL = 'https://script.google.com/macros/s/AKfycbwc8IeasAV_8CEhJXm-8qLUrhooXOKDV9DBhbrRRabn5IagkL2OmCiUYHU8m3hGWmK9aA/exec';
+try { var q = new URLSearchParams(location.search).get('api'); if (q && /^http:\/\/localhost/.test(q)) API_URL = q; } catch (e) {}
 
 var LEVELS = ['المستوى الأول — الحروف', 'المستوى الثاني — الحركات والمدود', 'المستوى الثالث — التنوينات والسكون والشدّات', 'المستوى الرابع — أحكام التلاوة'];
 var STAGES = ['الحروف', 'الحركات', 'المدود', 'التنوينات', 'السكون', 'الشدّات', 'أحكام التلاوة'];
@@ -178,7 +178,6 @@ var KINDS = ['مجمع قرآني / مسجد / جامع', 'مدرسة / دار �
 var PERIODS = ['صباحي', 'عصر', 'مغرب'];
 var ATT = ['حاضر', 'غائب', 'متأخر', 'مستأذن'];
 var VITEMS = ['عدد الطلاب', 'المرحلة', 'جهة تدريب المعلم', 'تجهيز المكان', 'توفّر التحفيز', 'توفّر الكتب', 'توفّر الخطط', 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', 'تطبيق منهجية بيان', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)'];
-var TAQYEEM = 'https://bayan-sketch.github.io/taqyeem/';
 
 var S = { token: '', me: null, d: null, tab: '' };
 var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -498,11 +497,7 @@ VIEWS.visits = function (v) {
 
 /* ---- تقييم الأداء (بطاقة التقييم المعتمدة) ---- */
 VIEWS.eval = function (v) {
-  var hs = S.d.halaqat.filter(function (h) { return h.TeacherID; });
-  v.innerHTML = '<div class="h"><h2>تقييم أداء المعلم</h2><span class="sp"></span><a class="btn terra" href="' + TAQYEEM + '" target="_blank" rel="noopener">فتح بطاقة التقييم المعتمدة ↗</a></div>' +
-    '<div class="card pad"><p class="muted" style="margin-top:0">يُقيَّم المعلم ببطاقة «تقييم أداء معلم بيان» المعتمدة، وتُحفظ نتائجها تلقائياً في جدول «ملخص تقييم معلم بيان».</p>' +
-    (!hs.length ? '<p class="empty">لا يوجد معلمون في جهاتك بعد.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>المعلم</th><th>الحلقة</th><th>الجهة</th><th>المستوى</th><th></th></tr></thead><tbody>' +
-      hs.map(function (h) { return '<tr><td><b>' + esc(U(h.TeacherID).Name) + '</b></td><td>' + esc(h.Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td><td class="muted">' + esc(h.Level) + '</td><td><div class="acts"><a class="btn ghost sm" href="' + TAQYEEM + '" target="_blank" rel="noopener">تقييم</a></div></td></tr>'; }).join('') + '</tbody></table></div>') + '</div>';
+  v.innerHTML = '<div class="h"><h2>تقييم أداء المعلم</h2></div><div class="card pad empty" style="padding:3rem 1rem"><b style="color:var(--navy);font-size:1.1rem">سيتم تجهيز النموذج قريباً</b><p class="muted" style="margin:.4rem 0 0">نموذج تقييم أداء المعلم قيد الإعداد.</p></div>';
 };
 
 /* ---- التقارير الشهرية للطلاب ---- */
