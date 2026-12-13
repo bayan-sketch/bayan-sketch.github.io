@@ -515,3 +515,19 @@
   } catch (e) {}
 
 })();
+/* nav-v2 */
+(function(){
+  var dds=document.querySelectorAll('.links .dd');
+  function closeAll(ex){dds.forEach(function(d){if(d!==ex){d.classList.remove('open');var b=d.querySelector('.ddt');b&&b.setAttribute('aria-expanded','false')}})}
+  dds.forEach(function(d){
+    var b=d.querySelector('.ddt');
+    b.addEventListener('click',function(e){e.stopPropagation();var o=!d.classList.contains('open');closeAll(d);d.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o))});
+    d.addEventListener('keydown',function(e){if(e.key==='Escape'){d.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus()}});
+  });
+  document.addEventListener('click',function(e){if(!e.target.closest('.dd'))closeAll()});
+  /* close mobile menu after choosing a sub-page link on the same page */
+  document.querySelectorAll('.ddm a').forEach(function(a){a.addEventListener('click',function(){closeAll();var l=document.getElementById('links'),m=document.getElementById('menuBtn');if(l&&l.classList.contains('open')&&m)m.click()})});
+  /* portal tabs follow the hash when already on the page */
+  var map={'#curriculum':'t-curr','#media':'t-media','#training':'t-train','#tahajji':'t-tah','#resources':'t-res'};
+  window.addEventListener('hashchange',function(){var t=document.getElementById(map[location.hash]);if(t){t.click();var p=document.querySelector('.tabs');p&&p.scrollIntoView({behavior:'smooth',block:'start'})}});
+})();
