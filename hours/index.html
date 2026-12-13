@@ -321,6 +321,17 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
   .tbl td.c-tools{grid-column:1/-1;justify-content:flex-end}
   .tbl td.c-tools:empty{display:none}
   .top .who span.nm{display:none}
+  .staff-tbl tr{grid-template-columns:repeat(3,1fr);gap:10px 8px}
+  .staff-tbl td.c-ph{grid-column:1/-1;justify-content:flex-start;gap:10px}
+  .staff-tbl td.c-ph::before{font-size:13px}
+  .staff-tbl td.c-ph span{font-size:15px;font-weight:600}
+  .staff-tbl td.c-st{flex-direction:column;justify-content:space-between;gap:2px;background:var(--color-bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:18px;font-weight:600;text-align:center}
+  .staff-tbl td.c-st::before{font-size:11px;font-weight:500;line-height:1.3}
+}
+@media(max-width:600px){
+  .emp-acts{flex-wrap:nowrap;gap:6px;padding:12px 14px}
+  .emp-acts .btn{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;padding:8px 4px;min-height:58px;font-size:12px;white-space:nowrap}
+  .emp-acts .btn svg{width:18px;height:18px}
 }
 </style>
 <div id="appView" hidden>
@@ -881,13 +892,13 @@ function viewStaff(){
   const rows = S.users.filter(isActive).map(u => Object.assign({ u }, staffStats(u.UserID))).sort((a,b) => (b.ap + b.pe) - (a.ap + a.pe));
   const susp = sortAr(S.users.filter(u => !isActive(u)));
   return adminHead("الموظفون", "ساعات كل موظف في الدورة") +
-    '<section class="card">' + (rows.length ? '<table class="tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>ساعات معتمدة</th><th>ساعات بانتظار التعميد</th><th>عدد الإنجازات</th><th></th></tr></thead><tbody>' +
+    '<section class="card">' + (rows.length ? '<table class="tbl staff-tbl"><thead><tr><th>الموظف</th><th>الجوال</th><th>ساعات معتمدة</th><th>ساعات بانتظار التعميد</th><th>عدد الإنجازات</th><th></th></tr></thead><tbody>' +
       rows.map(r => { const tot = r.ap + r.pe || 1;
         return '<tr><td class="c-main"><span class="who-n"><span class="ava" style="width:30px;height:30px;font-size:13px">' + esc(initial(r.u.Name)) + '</span>' + esc(r.u.Name) + '</span></td>' +
-          '<td data-l="الجوال" class="num" dir="ltr" style="text-align:end">' + esc(r.u.Phone) + '</td>' +
-          '<td data-l="ساعات معتمدة" class="num" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
-          '<td data-l="ساعات بانتظار التعميد" class="num" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
-          '<td data-l="عدد الإنجازات" class="num">' + r.n + '</td>' +
+          '<td data-l="الجوال" class="num c-ph"><span dir="ltr">' + esc(r.u.Phone) + '</span></td>' +
+          '<td data-l="ساعات معتمدة" class="num c-st" style="color:var(--color-secondary)">' + fmtH(r.ap) + '</td>' +
+          '<td data-l="ساعات بانتظار التعميد" class="num c-st" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
+          '<td data-l="عدد الإنجازات" class="num c-st">' + r.n + '</td>' +
           '<td class="c-tools"><div class="acts"><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span>' +
           '<button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
       '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
