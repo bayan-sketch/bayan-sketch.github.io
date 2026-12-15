@@ -513,7 +513,7 @@ function supHTML(){
   const seg=`<div class="seg" role="radiogroup" aria-label="نوع مؤدي الاختبار">${Object.values(SUP_T).map(x=>`<button type="button" data-st="${x}" aria-pressed="${ty===x}">${x}</button>`).join("")}</div>`;
   let box="";
   if(ty===SUP_T.b) box=`<div class="sup-row"><select id="i_sup" data-info="sup"><option value="">— اختيار الاسم —</option>${BAYAN_SUPS.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>
-      <input id="i_code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr" placeholder="الكود" aria-label="كود مؤدي الاختبار" value="${esc(S.info.code||"")}" ${v?"":"disabled"}></div>
+      <input id="i_code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr" placeholder="الكود" aria-label="كود مؤدي الاختبار" value="${esc(S.info.code||"")}" ${v?"":"disabled"}></div>
       <small class="code-msg ${S.codeOk?"ok":""}" id="codeMsg">${S.codeOk?"✓ تم التحقق من الكود":""}</small>`;
   else if(ty===SUP_T.e) box=`<input id="i_sup" data-info="sup" type="text" value="${esc(v)}" placeholder="اسم مؤدي الاختبار" autocomplete="off">`;
   else box=`<small class="code-msg">يُحدَّد نوع مؤدي الاختبار أولاً.</small>`;
