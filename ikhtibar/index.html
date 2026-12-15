@@ -798,7 +798,7 @@ function showPane(k,scroll){
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===k));
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));
   try{history.replaceState(null,"","#"+k);}catch(e){}
-  if(scroll){const top=document.querySelector(".tabs").offsetTop; if(scrollY>top) scrollTo({top,behavior:"smooth"});}
+  if(scroll){ const pane=document.querySelector(`.pane[data-pane="${k}"]`), tb=document.querySelector(".tabs"); const off=matchMedia("(max-width:900px)").matches? tb.offsetHeight+8 : 18; const y=Math.max(0, pane.getBoundingClientRect().top+scrollY-off); if(Math.abs(scrollY-y)>4) scrollTo({top:y,behavior:"smooth"}); }
 }
 
 /* ---------- events ---------- */
