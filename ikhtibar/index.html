@@ -383,6 +383,19 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
 .mdlg-act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.mdlg-act:empty{display:none}
 .rep-retry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:10px 12px;border-radius:10px;background:var(--peach-t);color:#A8603F;font-size:13.5px}
 .rep-retry[hidden]{display:none}
+.fin-logo{position:relative;display:flex;justify-content:center;margin:2px 0 8px}
+.fin-img{position:relative;display:inline-block;overflow:hidden;border-radius:10px;animation:breathe 2.4s ease-in-out infinite}
+.fin-img img{display:block;height:58px;width:auto}
+.fin-img::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:shine 2.2s ease-in-out infinite}
+.fin-ok{position:absolute;top:-6px;left:calc(50% + 70px);width:28px;height:28px;border-radius:50%;background:#2F7A5B;color:#fff;font-weight:700;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.fin-logo.done .fin-ok{transform:scale(1)}.fin-logo.done .fin-img{animation:none}.fin-logo.done .fin-img::after{animation:none;opacity:0}
+.fin-say{text-align:center;margin:0 0 16px;font-size:16px;font-weight:700;color:var(--navy);min-height:1.6em;transition:opacity .3s}
+.fin-say.fade{opacity:0}
+.fin-say.dots::after{content:"";display:inline-block;width:1.2em;text-align:start;animation:dots 1.2s steps(4,end) infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes shine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media (prefers-reduced-motion:reduce){.fin-img,.fin-img::after,.fin-say.dots::after,.steps li.run i{animation:none!important}.fin-say{transition:none}}
 </style>
 </head>
 <body>
@@ -471,7 +484,7 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
       </div>
       <div class="block-b fin-b">
         <div class="fin-step"><button class="btn p" id="bSave" type="button"><svg class="ic"><use href="#i-send"/></svg><span>إنهاء الاختبار وإرسال النتائج</span></button>
-          <small id="saveHint">تُرسل النتائج والتقرير إلى إدارة بيان، ثم يظهر زر تحميل التقرير.</small></div>
+          <small id="saveHint">⏱ يستغرق تجهيز التقرير وإرساله نحو 10 إلى 20 ثانية. تبقى الصفحة مفتوحة والإنترنت متصلاً حتى ظهور زر تحميل التقرير.</small></div>
         <div class="fin-step" id="pdfBox" hidden><b class="sent-ok">✓ تم إنهاء الاختبار وإرسال النتائج</b>
           <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>تحميل التقرير PDF</span></button>
           <small>يُحفظ الملف على الجهاز، ويمكن طباعته أو إرساله.</small>
@@ -489,7 +502,9 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
   </div>
 </div>
 <div class="mdlg" id="fin" hidden><div class="mdlg-in" role="dialog" aria-modal="true" aria-labelledby="finT">
-  <h3 id="finT">جارٍ إنهاء الاختبار…</h3>
+  <div class="fin-logo" id="finLogo"><span class="fin-img"><img src="assets/logo.png" alt="بيان"></span><span class="fin-ok" aria-hidden="true">✓</span></div>
+  <p class="fin-say" id="finSay" aria-live="polite"></p>
+  <h3 id="finT" hidden>جارٍ إنهاء الاختبار…</h3>
   <ol class="steps" id="finSteps"></ol>
   <div class="pbar"><b id="finBar"></b></div>
   <small id="finMsg"></small>
@@ -886,20 +901,25 @@ async function makeReportPdf(){
 }
 function reportFileName(){ return ["تقرير اختبار الطلاب",S.info.stage,S.info.halaqa,S.info.teacher,String(S.info.date||"").replace(/\//g,"-")].filter(x=>String(x||"").trim()).join(" - ").replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf"; }
 const FIN={
-  open(title,steps){ $("#finT").textContent=title; $("#finSteps").innerHTML=steps.map((t,k)=>`<li data-s="${k}"><i></i>${t}</li>`).join(""); this.bar(0); this.msg("يُرجى عدم إغلاق الصفحة حتى اكتمال الإرسال."); $("#finAct").innerHTML=""; $("#fin").hidden=false; },
+  open(title,steps){ $("#finT").textContent=title; $("#finT").hidden=true; $("#finLogo").classList.remove("done"); $("#finSay").textContent=""; $("#finSteps").innerHTML=steps.map((t,k)=>`<li data-s="${k}"><i></i>${t}</li>`).join(""); this.bar(0); this.msg("⚠️ يُرجى إبقاء هذه الصفحة مفتوحة، وعدم الانتقال إلى تطبيق آخر أو قطع الإنترنت حتى اكتمال الإرسال."); $("#finAct").innerHTML=""; $("#fin").hidden=false; busy(true); },
+  say(t,dots=true){ const e=$("#finSay"); if(e.textContent===t) return; e.classList.add("fade"); setTimeout(()=>{ e.textContent=t; e.classList.toggle("dots",dots); e.classList.remove("fade"); },200); },
+  ok(){ $("#finLogo").classList.add("done"); this.say("تم بحمد الله ✓",false); },
   step(k,st){ const li=document.querySelector(`#finSteps li[data-s="${k}"]`); if(li) li.className=st; },
   bar(p){ $("#finBar").style.width=p+"%"; },
   msg(t,bad){ const m=$("#finMsg"); m.textContent=t; m.classList.toggle("bad",!!bad); },
-  act(html){ $("#finAct").innerHTML=html; },
-  close(){ $("#fin").hidden=true; }
+  act(html){ $("#finAct").innerHTML=html; $("#finT").hidden=false; $("#finSay").textContent=""; busy(false); },
+  close(){ $("#fin").hidden=true; busy(false); }
 };
+let BUSY=false, WL=null;
+function busy(on){ BUSY=on; try{ if(on&&navigator.wakeLock&&!WL) navigator.wakeLock.request("screen").then(l=>{WL=l; if(!BUSY){WL.release().catch(()=>{}); WL=null;}}).catch(()=>{}); if(!on&&WL){ WL.release().catch(()=>{}); WL=null; } }catch(e){} }
+window.addEventListener("beforeunload",e=>{ if(BUSY){ e.preventDefault(); e.returnValue=""; return ""; } });
 function creep(from,to,ms){ let p=from, t0=Date.now(); const h=setInterval(()=>{ p=from+(to-from)*(1-Math.exp(-(Date.now()-t0)/ms)); FIN.bar(p); },400); return ()=>clearInterval(h); }
 async function finishTest(){
   const data=payload(); S.sentAt=data.submittedAt;
   FIN.open("جارٍ إنهاء الاختبار…",["تجهيز تقرير أداء الطلاب","إرسال النتائج والتقرير إلى إدارة بيان","حفظ التقرير"]);
-  FIN.step(0,"run"); FIN.bar(6); await sleep(120);
+  FIN.say("جارٍ تجهيز تقرير أداء الطلاب"); FIN.step(0,"run"); FIN.bar(6); await sleep(250);
   let pdf=null; try{ pdf=await makeReportPdf(); }catch(e){ pdf=null; }
-  FIN.step(0,pdf?"done":"skip"); FIN.bar(40); FIN.step(1,"run");
+  FIN.step(0,pdf?"done":"skip"); FIN.bar(40); FIN.step(1,"run"); FIN.say("جارٍ إرسال النتائج إلى إدارة بيان");
   const stop=creep(40,88,6000), slow=setTimeout(()=>FIN.msg("الاتصال بطيء قليلاً، والإرسال مستمر…"),15000);
   let j=null;
   try{
@@ -913,23 +933,23 @@ async function finishTest(){
     FIN.act(`<button type="button" class="btn p" id="finRetry"><span>إعادة المحاولة</span></button><button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`);
     $("#finRetry").onclick=()=>finishTest(); $("#finClose").onclick=()=>FIN.close(); return;
   }
-  FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); await sleep(350);
-  FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100);
+  FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); FIN.say("جارٍ حفظ التقرير"); await sleep(450);
+  FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100); FIN.ok();
   S.sentFp=fp(); S.sentId=data.id; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
-  await sleep(700); FIN.close(); refreshSent();
+  await sleep(1200); FIN.close(); refreshSent();
   toast(`تم إنهاء الاختبار وإرسال نتائج ${data.students.length} طلاب ✓`,5000);
   setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
 }
 async function retryReport(){
   FIN.open("إعادة إرسال التقرير…",["تجهيز تقرير أداء الطلاب","إرسال التقرير إلى إدارة بيان"]);
-  FIN.step(0,"run"); FIN.bar(8); await sleep(120);
+  FIN.say("جارٍ تجهيز تقرير أداء الطلاب"); FIN.step(0,"run"); FIN.bar(8); await sleep(250);
   let pdf=lastPdf; try{ if(!pdf) pdf=await makeReportPdf(); }catch(e){ pdf=null; }
   if(!pdf){ FIN.step(0,"fail"); $("#finT").textContent="تعذّر تجهيز التقرير"; FIN.msg("تعذّر تجهيز ملف التقرير على هذا الجهاز.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
-  lastPdf=pdf; FIN.step(0,"done"); FIN.bar(40); FIN.step(1,"run"); const stop=creep(40,90,5000);
+  lastPdf=pdf; FIN.step(0,"done"); FIN.bar(40); FIN.step(1,"run"); FIN.say("جارٍ إرسال التقرير إلى إدارة بيان"); const stop=creep(40,90,5000);
   let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"report",id:S.sentId,info:{stage:S.info.stage,halaqa:S.info.halaqa,teacher:S.info.teacher,date:S.info.date},pdf})}); j=await r.json().catch(()=>null); }catch(e){ j=null; }
   stop();
   if(!j||!j.ok){ FIN.step(1,"fail"); $("#finT").textContent="تعذّر إرسال التقرير"; FIN.msg(j&&j.error==="old"?"مضى وقت طويل على الإرسال؛ يُتواصل مع إدارة بيان.":"تعذّر الإرسال الآن؛ تُعاد المحاولة بعد قليل.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
-  FIN.step(1,"done"); FIN.bar(100); S.reportOk=true; persist(); await sleep(600); FIN.close(); refreshSent(); toast("تم إرسال التقرير ✓",4000);
+  FIN.step(1,"done"); FIN.bar(100); FIN.ok(); S.reportOk=true; persist(); await sleep(1100); FIN.close(); refreshSent(); toast("تم إرسال التقرير ✓",4000);
 }
 function fp(){ try{ const p=payload(); delete p.id; delete p.submittedAt; return JSON.stringify(p); }catch(e){ return "x"+Math.random(); } }
 function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
