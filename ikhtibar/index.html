@@ -539,23 +539,23 @@ const SHORT = {L1:"التعرف على الحرف",L2:"مواضع الحروف",
 const M1 = "https://drive.google.com/file/d/1YDb42i-DLpOrw5PJyYu-PrJ-jnKn9-Xb/view?usp=sharing";
 const M2 = "https://drive.google.com/file/d/1AVGnW5q955ZA401U8J3YOMrA9VzQRKii/view?usp=sharing";
 const STAGES = {
-  "حروف":{crits:["L1","L2","L3"], model:M1, pts:["التعرف على شكل الحرف ونطقه منفرداً","التمييز بين الحروف المتشابهة (ب/ت/ث – ج/ح/خ …)"]},
-  "حركات ومدود":{crits:["H1","R"], model:M1, pts:["التفريق بين الحركات والمدود","عدم حذف الحركة أو قلبها","عدم حذف حرف المد أو قلبه"]},
-  "تنوينات وسكون وشدّات":{crits:["T1","R"], model:M1, pts:["التفريق بين قواعد التنوينات والسكون والشدّات","عدم حذف حركة التنوين أو قلبها","عدم حذف حركة السكون أو قلبها","عدم حذف حركة الشدّات أو قلبها"]},
+  "الحروف":{crits:["L1","L2","L3"], model:M1, pts:["التعرف على شكل الحرف ونطقه منفرداً","التمييز بين الحروف المتشابهة (ب/ت/ث – ج/ح/خ …)"]},
+  "الحركات والمدود":{crits:["H1","R"], model:M1, pts:["التفريق بين الحركات والمدود","عدم حذف الحركة أو قلبها","عدم حذف حرف المد أو قلبه"]},
+  "التنوينات والسكون والشدّات":{crits:["T1","R"], model:M1, pts:["التفريق بين قواعد التنوينات والسكون والشدّات","عدم حذف حركة التنوين أو قلبها","عدم حذف حركة السكون أو قلبها","عدم حذف حركة الشدّات أو قلبها"]},
   "خاتمة التلاوة":{crits:["K1","K2"], model:M2, pts:["التعرف على أحكام التجويد والقدرة على استخراجها مع سلامة التطبيق ومهارة الاستشهاد بالدليل من التحفة","القراءة المتصلة دون تهجئة"]},
 };
 const QR = {
-  "حروف":["الفاتحة","الناس","الفلق","الإخلاص","المسد","النصر","الكافرون","الكوثر","الماعون","قريش","الفيل","الهمزة","العصر","التكاثر","القارعة","العاديات","الزلزلة","البينة"],
-  "حركات ومدود":["القدر","العلق","التين","الشرح","الضحى","الليل","الشمس","البلد","الفجر","الغاشية","الأعلى","الطارق","البروج","الانشقاق","المطففين"],
-  "تنوينات وسكون وشدّات":["الانفطار","التكوير","عبس","النازعات","النبأ","المرسلات","الإنسان","القيامة"],
+  "الحروف":["الفاتحة","الناس","الفلق","الإخلاص","المسد","النصر","الكافرون","الكوثر","الماعون","قريش","الفيل","الهمزة","العصر","التكاثر","القارعة","العاديات","الزلزلة","البينة"],
+  "الحركات والمدود":["القدر","العلق","التين","الشرح","الضحى","الليل","الشمس","البلد","الفجر","الغاشية","الأعلى","الطارق","البروج","الانشقاق","المطففين"],
+  "التنوينات والسكون والشدّات":["الانفطار","التكوير","عبس","النازعات","النبأ","المرسلات","الإنسان","القيامة"],
   "خاتمة التلاوة":["المدثر","المزمل","الجن","نوح","المعارج","الحاقة","القلم","الملك"]
 };
-const TH = {"حروف":[1,14],"حركات ومدود":[15,28],"تنوينات وسكون وشدّات":[29,61],"خاتمة التلاوة":[1,61]};
+const TH = {"الحروف":[1,14],"الحركات والمدود":[15,28],"التنوينات والسكون والشدّات":[29,61],"خاتمة التلاوة":[1,61]};
 // ملفات المقرر لكل مرحلة (تُضاف روابطها حين تجهز)
-const QPDF = {"حروف":"https://drive.google.com/file/d/1ZHWUqv3PKgoU9VLxFAcTK3indycHLcYA/view?usp=sharing","حركات ومدود":"https://drive.google.com/file/d/13yiHVT95jJTTwjMU9Xu0sGH-jEOgOm6c/view?usp=sharing","تنوينات وسكون وشدّات":"https://drive.google.com/file/d/1A7NhjqQS4uhH_rnGKuY3O_2jvziNTXr7/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1T39WxlvcPB7_JNByVpj9UPKw4QBfr1K0/view?usp=sharing"},
-      TPDF = {"حروف":"https://drive.google.com/file/d/1ufq_1c7lm2-G0VPcMBQ9qgOV1xw44Uk6/view?usp=sharing","حركات ومدود":"https://drive.google.com/file/d/13l_oCmnq5CRF-SWluShh0oxtQBRi9kKA/view?usp=sharing","تنوينات وسكون وشدّات":"https://drive.google.com/file/d/1S8O-yoqgudxwJ_pWDHVwyHcsy_h4AreB/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1txy2yD6PW3Nqj9JsVV6sP-xRDReBPkMr/view?usp=sharing"};
+const QPDF = {"الحروف":"https://drive.google.com/file/d/1ZHWUqv3PKgoU9VLxFAcTK3indycHLcYA/view?usp=sharing","الحركات والمدود":"https://drive.google.com/file/d/13yiHVT95jJTTwjMU9Xu0sGH-jEOgOm6c/view?usp=sharing","التنوينات والسكون والشدّات":"https://drive.google.com/file/d/1A7NhjqQS4uhH_rnGKuY3O_2jvziNTXr7/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1T39WxlvcPB7_JNByVpj9UPKw4QBfr1K0/view?usp=sharing"},
+      TPDF = {"الحروف":"https://drive.google.com/file/d/1ufq_1c7lm2-G0VPcMBQ9qgOV1xw44Uk6/view?usp=sharing","الحركات والمدود":"https://drive.google.com/file/d/13l_oCmnq5CRF-SWluShh0oxtQBRi9kKA/view?usp=sharing","التنوينات والسكون والشدّات":"https://drive.google.com/file/d/1S8O-yoqgudxwJ_pWDHVwyHcsy_h4AreB/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1txy2yD6PW3Nqj9JsVV6sP-xRDReBPkMr/view?usp=sharing"};
 const W = {b:70, q:10, t:5};   // بيان من 70 · القرآن سؤالان × 10 · التحفة سؤالان × 5
-function qRange(sg){ const a=QR[sg]||[]; if(!a.length) return ""; return sg==="حروف" ? `سورة الفاتحة، ومن سورة ${a[1]} إلى سورة ${a[a.length-1]}` : `من سورة ${a[0]} إلى سورة ${a[a.length-1]}`; }
+function qRange(sg){ const a=QR[sg]||[]; if(!a.length) return ""; return sg==="الحروف" ? `سورة الفاتحة، ومن سورة ${a[1]} إلى سورة ${a[a.length-1]}` : `من سورة ${a[0]} إلى سورة ${a[a.length-1]}`; }
 function tRange(sg){ const r=TH[sg]; if(!r) return ""; return sg==="خاتمة التلاوة" ? "المتن كاملاً (الأبيات 1 – 61)" : `الأبيات ${r[0]} – ${r[1]}`; }
 const INFO = [
   ["sup","مؤدي الاختبار","sup"],
@@ -565,13 +565,13 @@ const INFO = [
   ["period","الفترة","select",["صباحي","العصر","المغرب"]],
   ["place","مكان الزيارة","select",["حضوري","عن بعد"]],
   ["program","البرنامج","select",["غرس","بيان","لبنات","فنار"]],
-  ["kind","القسم","select",["بنين","بنات"]],
+  ["kind","الفئة","select",["حلقة قرآنية","دار نسائية"]],
   ["halaqa","اسم المسجد / الحلقة / رقم القاعة","text"],
   ["teacher","اسم معلم الحلقة / الفصل (الثلاثي)","text"],
 ];
 const LABELS = {
-  "بنين":{halaqa:"اسم المسجد / الحلقة / رقم القاعة", teacher:"اسم معلم الحلقة / الفصل (الثلاثي)"},
-  "بنات":{halaqa:"اسم المدرسة / الدار", teacher:"اسم المعلمة (الثلاثي)"},
+  "حلقة قرآنية":{halaqa:"اسم المسجد / الحلقة", teacher:"اسم معلم الحلقة (الثلاثي)"},
+  "دار نسائية":{halaqa:"اسم الدار", teacher:"اسم المعلمة (الثلاثي)"},
 };
 const REQ_INFO = INFO.map(f=>f[0]);
 const KEY = "bayan-final-test-1448-draft-v2";
@@ -586,10 +586,11 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
 function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب") s.info.kind="بنين"; s.info.date=hijriToday(); if(s.info.kind==="طالبات") s.info.kind="بنات"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; S=Object.assign(blank(),s);}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
-const lab = k => (LABELS[S.info.kind]||LABELS["بنين"])[k] || INFO.find(f=>f[0]===k)[1];
+const lab = k => (LABELS[S.info.kind]||LABELS["حلقة قرآنية"])[k] || INFO.find(f=>f[0]===k)[1];
+const ROLE = () => S.info.kind==="دار نسائية" ? {s2:"مشرفة الدار", t:"المعلمة"} : {s2:"مشرف الحلقة/الفصل", t:"معلم/ـة الحلقة/الفصل"};
 
 /* ---------- scoring ---------- */
 function calc(st){
@@ -634,7 +635,7 @@ async function checkCode(){
     const r=await fetch(`${SCRIPT_URL}?action=who&code=${encodeURIComponent(code)}`);
     const j=await r.json(); if(seq!==codeSeq) return;
     if(j && j.valid && j.name){ S.codeOk=true; S.info.sup=j.name;
-      if(/آسية|لمياء/.test(j.name) && !S.info.kind){ S.info.kind="بنات"; const kk=$("#i_kind"); if(kk) kk.value="بنات"; }
+      if(/آسية|لمياء/.test(j.name) && !S.info.kind){ S.info.kind="دار نسائية"; const kk=$("#i_kind"); if(kk) kk.value="دار نسائية"; }
       renderSup(); relabel(); }
     else if(j && j.error==="wait"){ msg.className="code-msg bad"; msg.textContent="محاولات كثيرة، تُعاد المحاولة بعد دقائق."; }
     else { msg.className="code-msg bad"; msg.textContent="الكود غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته."; }
@@ -657,7 +658,7 @@ function renderInfo(){
   }).join("");
   gateInfo();
 }
-function relabel(){ ["halaqa","teacher"].forEach(k=>{ const el=$("#l_"+k); if(el) el.firstChild.textContent=lab(k); }); }
+function relabel(){ ["halaqa","teacher"].forEach(k=>{ const el=$("#l_"+k); if(el) el.firstChild.textContent=lab(k); }); const R=ROLE(), h2=document.querySelector('.sig[data-sig="sig2"] .sig-h b'), i2=$("#supName2"), h3=$("#sig3T"); if(h2) h2.textContent="توقيع "+R.s2; if(i2) i2.placeholder="اسم "+R.s2; if(h3) h3.textContent="توقيع "+R.t; }
 function critHTML(st,k){
   const c=CRIT[k], i=st.sel[k];
   return `<div class="crit ${i!=null?"done":""}" data-crit="${k}"><div class="crit-h"><div class="ct">${c.t}${c.hint?`<small>${c.hint}</small>`:""}</div><div class="cs" data-cs="${k}"></div></div>
@@ -829,7 +830,7 @@ function setInfo(k,v){
   }
   S.info[k]=v;
   if(k==="sup" && S.info.supType===SUP_T.b){ S.info.code=""; S.codeOk=false; const c=$("#i_code"); if(c){c.value=""; c.disabled=!v; if(v) c.focus();} const m=$("#codeMsg"); if(m){m.className="code-msg"; m.textContent="";} }
-  if(k==="sup" && /آسية|لمياء/.test(v) && !S.info.kind){ S.info.kind="بنات"; $("#i_kind").value="بنات"; }
+  if(k==="sup" && /آسية|لمياء/.test(v) && !S.info.kind){ S.info.kind="دار نسائية"; $("#i_kind").value="دار نسائية"; }
   if(k==="sup"||k==="kind") relabel();
   update();
 }
@@ -994,8 +995,8 @@ function buildReport(){
   ${S.notes&&S.notes.trim()?`<h3>ملاحظات عامة</h3><div class="rep-notes">${esc(S.notes.trim())}</div>`:""}
   <div class="rep-sign">
     <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار<br><b style="color:var(--ink)">${esc(S.info.supType||"")}${S.info.sup?`: ${esc(S.info.sup)}`:""}</b></div>
-    ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع مشرف الحلقة/الفصل<br><b style="color:var(--ink)">مشرف الحلقة/الفصل${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>`}
-    <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع معلم/ـة الحلقة/الفصل<br><b style="color:var(--ink)">معلم/ـة الحلقة/الفصل${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>
+    ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع ${ROLE().s2}<br><b style="color:var(--ink)">${ROLE().s2}${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>`}
+    <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${ROLE().t}<br><b style="color:var(--ink)">${ROLE().t}${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>
   </div>
   <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
 }
@@ -1038,7 +1039,7 @@ $("#bPdf").onclick=async()=>{
 $("#bRetry").onclick=()=>retryReport();
 
 function boot(){
-  renderInfo(); renderTabs(); renderStudents(); addPagers();
+  renderInfo(); renderTabs(); renderStudents(); addPagers(); relabel();
   $("#notes").value=S.notes||""; $("#supName2").value=S.sup2||"";
   update(); showPane(missingInfo().length?"info":((location.hash||"").slice(1)||CUR));
   if(S.info.supType===SUP_T.b && latinD(S.info.code).length>=4) checkCode();
