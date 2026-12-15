@@ -251,7 +251,9 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .fin-b .btn[hidden]{display:none}
 .sig-note{margin:0 0 12px;color:var(--muted);font-size:13px}
 .sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+body.sup-e .sig[data-sig="sig2"]{display:none}
 @media (max-width:1100px){.sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1101px){body.sup-e .sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.sigs{grid-template-columns:minmax(0,1fr)}}
 .sig{display:flex;flex-direction:column;min-width:0}
 .sig-h{margin-bottom:8px}
@@ -601,7 +603,7 @@ function calc(st){
   r.pts = r1(r.b+r.q+r.t); r.pct = r.pts; return r;
 }
 const TOTAL_LEFT = () => stage()? stage().crits.length+8 : 0;
-const pctCls = p => p>=90?"g1": p>=80?"g2": p>=70?"g3": p>=60?"g4":"g5";
+const pctCls = p => p>=90?"g1": p>=80?"g2": p>=70?"g3":"g5";
 const active = () => S.students.map((s,i)=>({s,i})).filter(o=>!o.s.absent && (o.s.name.trim() || Object.keys(o.s.sel).length || Object.keys(o.s.x||{}).length));
 function result(){ let p=0,m=0; active().forEach(o=>{const r=calc(o.s); p+=r.pts; m+=r.max;}); return m? r1(p/m*100) : null; }
 
@@ -640,6 +642,7 @@ async function checkCode(){
   gateInfo(); update();
 }
 function gateInfo(){
+  document.body.classList.toggle("sup-e",S.info.supType===SUP_T.e);
   const g=$("#infoGrid"); if(g) g.classList.toggle("gated",!infoOpen());
   const ps=$("#i_program"); if(ps){ const lk=S.info.supType===SUP_T.e; if(lk){ S.info.program="بيان"; ps.value="بيان"; } ps.disabled=lk; ps.classList.toggle("lock",lk); }
 }
@@ -862,7 +865,7 @@ function payload(){
   });
   const info=Object.assign({},S.info); delete info.code;
   return {id:"T"+Date.now().toString(36).toUpperCase(),info,code:S.info.supType===SUP_T.b?latinD(S.info.code):"",result:result(),students,notes:S.notes,
-    sup2:(S.sup2||"").trim(),sigs:{sup:S.sig||"",sup2:S.sig2||"",teacher:S.sig3||""},submittedAt:new Date().toISOString()};
+    sup2:S.info.supType===SUP_T.e?"":(S.sup2||"").trim(),sigs:{sup:S.sig||"",sup2:S.info.supType===SUP_T.e?"":(S.sig2||""),teacher:S.sig3||""},submittedAt:new Date().toISOString()};
 }
 $("#bSave").onclick=async()=>{
   const st=status();
@@ -960,7 +963,7 @@ function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
 function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#saveHint"), rr=$("#repRetry"); if(p) p.hidden=!ok; if(b) b.hidden=ok; if(h) h.hidden=ok; if(rr) rr.hidden=!(ok&&S.reportOk===false); }
 
 /* ---------- تقرير PDF ---------- */
-const GRADES=[["g1","ممتاز","#2F7A5B"],["g2","جيد جدًا","#457C8A"],["g3","جيد","#24385F"],["g4","مقبول","#D89478"],["g5","يحتاج متابعة","#C05648"]];
+const GRADES=[["g1","ممتاز","#2F7A5B"],["g2","جيد جداً","#457C8A"],["g3","جيد","#24385F"],["g5","يحتاج متابعة","#C05648"]];
 const gName=p=>GRADES.find(g=>g[0]===pctCls(p))[1];
 function buildReport(){
   const sg=stage(), A=active(), R=A.map(o=>({...o,r:calc(o.s)}));
@@ -987,12 +990,11 @@ function buildReport(){
   <h3>نتائج الطلاب</h3>
   <table><thead><tr><th>م</th><th>اسم الطالب</th><th>اختبار بيان<br><small>من 70</small></th><th>تحفة الأطفال<br><small>من 10</small></th><th>القرآن الكريم<br><small>من 20</small></th><th>المجموع<br><small>من 100</small></th><th>التقدير</th></tr></thead>
   <tbody>${rows||`<tr><td colspan="7">لم تُسجَّل نتائج بعد</td></tr>`}</tbody></table>
-  <div class="rep-crit">المجموع = اختبار بيان (من 70) + تحفة الأطفال (من 10) + القرآن الكريم (من 20). التقدير: ممتاز 90 فأعلى · جيد جدًا 80 · جيد 70 · مقبول 60 · يحتاج متابعة أقل من 60. نتيجة الحلقة = متوسط مجاميع الطلاب.</div>
   ${left?`<div class="rep-warn">بقي ${left} معايير لم تُقيَّم، وتظهر في الجدول بعلامة «—».</div>`:""}
   ${S.notes&&S.notes.trim()?`<h3>ملاحظات عامة</h3><div class="rep-notes">${esc(S.notes.trim())}</div>`:""}
   <div class="rep-sign">
     <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار<br><b style="color:var(--ink)">${esc(S.info.supType||"")}${S.info.sup?`: ${esc(S.info.sup)}`:""}</b></div>
-    <div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع مشرف الحلقة/الفصل<br><b style="color:var(--ink)">مشرف الحلقة/الفصل${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>
+    ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع مشرف الحلقة/الفصل<br><b style="color:var(--ink)">مشرف الحلقة/الفصل${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>`}
     <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع معلم/ـة الحلقة/الفصل<br><b style="color:var(--ink)">معلم/ـة الحلقة/الفصل${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>
   </div>
   <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
