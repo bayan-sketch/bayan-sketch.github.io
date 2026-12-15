@@ -71,6 +71,10 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 #supBox>input{max-width:560px}
 .code-msg{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);min-height:1em}
 .code-msg.ok{color:#2F7A5B}.code-msg.bad{color:var(--red)}
+.grid.gated .f:not(.f-sup){display:none}
+.f input:disabled.lock,.f select:disabled.lock{background:var(--line2);color:var(--muted);cursor:not-allowed;opacity:1}
+.sup-name{margin-top:10px;max-width:560px}
+.tab.lock{opacity:.55}
 .numsel select{width:100%;max-width:320px;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);background:#FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324385F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center;border-radius:var(--r-sm);padding:11px 14px 11px 40px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .numsel select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
 .crit.done .numsel select{border-color:var(--teal);background-color:color-mix(in srgb,var(--teal) 8%,#fff)}
@@ -483,7 +487,7 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
 function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب") s.info.kind="بنين"; if(s.info.kind==="طالبات") s.info.kind="بنات"; } S=Object.assign(blank(),s);}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب") s.info.kind="بنين"; if(s.info.kind==="طالبات") s.info.kind="بنات"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
 const lab = k => (LABELS[S.info.kind]||LABELS["بنين"])[k] || INFO.find(f=>f[0]===k)[1];
@@ -505,16 +509,16 @@ const active = () => S.students.map((s,i)=>({s,i})).filter(o=>!o.s.absent && (o.
 function result(){ let p=0,m=0; active().forEach(o=>{const r=calc(o.s); p+=r.pts; m+=r.max;}); return m? r1(p/m*100) : null; }
 
 /* ---------- render ---------- */
-const BAYAN_SUPS=["أ. علي خلف دسوقي","أ. عادل السيد الغلبان","أ. محمد تاج الدين","أ. آسية فهد الضعيان","أ. لمياء إبراهيم آل عنيزان"];
-const SUP_T={b:"مشرف/ـة بيان",e:"مشرف الحلقة/الفصل"};
+const SUP_T={b:"مشرف/ـة بيان",e:"مشرف/ـة الحلقة/الفصل"};
+const infoOpen=()=>S.info.supType===SUP_T.e||(S.info.supType===SUP_T.b&&S.codeOk);
 const latinD = v => String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
 function supHTML(){
   const ty=S.info.supType||"", v=S.info.sup||"";
   const seg=`<div class="seg" role="radiogroup" aria-label="نوع مؤدي الاختبار">${Object.values(SUP_T).map(x=>`<button type="button" data-st="${x}" aria-pressed="${ty===x}">${x}</button>`).join("")}</div>`;
   let box="";
-  if(ty===SUP_T.b) box=`<div class="sup-row"><select id="i_sup" data-info="sup"><option value="">— اختيار الاسم —</option>${BAYAN_SUPS.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>
-      <input id="i_code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr" placeholder="الكود" aria-label="كود مؤدي الاختبار" value="${esc(S.info.code||"")}" ${v?"":"disabled"}></div>
-      <small class="code-msg ${S.codeOk?"ok":""}" id="codeMsg">${S.codeOk?"✓ تم التحقق من الكود":""}</small>`;
+  if(ty===SUP_T.b) box=`<input id="i_code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr" style="max-width:220px" placeholder="كود التحقق" aria-label="كود التحقق" value="${esc(S.info.code||"")}">
+      <small class="code-msg ${S.codeOk?"ok":""}" id="codeMsg">${S.codeOk?"✓ تم التحقق من الكود":"يُكتب كود التحقق الخاص بمشرف/ـة بيان."}</small>
+      <div id="supNameBox">${S.codeOk&&v?`<input class="sup-name lock" type="text" value="${esc(v)}" disabled aria-label="اسم مؤدي الاختبار">`:""}</div>`;
   else if(ty===SUP_T.e) box=`<input id="i_sup" data-info="sup" type="text" value="${esc(v)}" placeholder="اسم مؤدي الاختبار" autocomplete="off">`;
   else box=`<small class="code-msg">يُحدَّد نوع مؤدي الاختبار أولاً.</small>`;
   return `<div class="f f-sup"><label id="l_sup">مؤدي الاختبار<span class="req" aria-hidden="true">*</span></label>${seg}<div id="supBox">${box}</div></div>`;
@@ -522,19 +526,25 @@ function supHTML(){
 function renderSup(){ const el=document.querySelector(".f-sup"); if(el) el.outerHTML=supHTML(); }
 let codeT=null, codeSeq=0;
 async function checkCode(){
-  const msg=$("#codeMsg"), code=latinD(S.info.code), name=S.info.sup||""; S.codeOk=false;
+  const msg=$("#codeMsg"), code=latinD(S.info.code); S.codeOk=false; S.info.sup="";
   if(!msg) return;
   msg.className="code-msg"; msg.textContent="";
-  if(!name||code.length<4) { update(); return; }
+  if(code.length<4) { gateInfo(); update(); return; }
   msg.textContent="جارٍ التحقق…"; const seq=++codeSeq;
   try{
-    const r=await fetch(`${SCRIPT_URL}?action=check&name=${encodeURIComponent(name)}&code=${encodeURIComponent(code)}`);
+    const r=await fetch(`${SCRIPT_URL}?action=who&code=${encodeURIComponent(code)}`);
     const j=await r.json(); if(seq!==codeSeq) return;
-    if(j && j.valid){ S.codeOk=true; msg.className="code-msg ok"; msg.textContent="✓ تم التحقق من الكود"; }
+    if(j && j.valid && j.name){ S.codeOk=true; S.info.sup=j.name;
+      if(/آسية|لمياء/.test(j.name) && !S.info.kind){ S.info.kind="بنات"; const kk=$("#i_kind"); if(kk) kk.value="بنات"; }
+      renderSup(); relabel(); }
     else if(j && j.error==="wait"){ msg.className="code-msg bad"; msg.textContent="محاولات كثيرة، تُعاد المحاولة بعد دقائق."; }
     else { msg.className="code-msg bad"; msg.textContent="الكود غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته."; }
   }catch(e){ if(seq!==codeSeq) return; msg.className="code-msg bad"; msg.textContent="تعذّر التحقق من الكود الآن؛ يلزم الاتصال بالإنترنت."; }
-  update();
+  gateInfo(); update();
+}
+function gateInfo(){
+  const g=$("#infoGrid"); if(g) g.classList.toggle("gated",!infoOpen());
+  const ps=$("#i_program"); if(ps){ const lk=S.info.supType===SUP_T.e; if(lk){ S.info.program="بيان"; ps.value="بيان"; } ps.disabled=lk; ps.classList.toggle("lock",lk); }
 }
 function renderInfo(){
   $("#infoGrid").innerHTML = INFO.map(([k,l,t,o])=>{
@@ -545,6 +555,7 @@ function renderInfo(){
       : `<input id="i_${k}" data-info="${k}" type="text" value="${esc(v)}" ${t==="list"?'list="supList" placeholder="اختر من القائمة أو اكتب الاسم" autocomplete="off"':""} ${k==="date"?'placeholder="1448/05/21" inputmode="numeric" dir="ltr" style="text-align:right"':""}>`;
     return `<div class="f"><label for="i_${k}" id="l_${k}">${k==="halaqa"||k==="teacher"?lab(k):l}<span class="req" aria-hidden="true">*</span></label>${ctl}</div>`;
   }).join("");
+  gateInfo();
 }
 function relabel(){ ["halaqa","teacher"].forEach(k=>{ const el=$("#l_"+k); if(el) el.firstChild.textContent=lab(k); }); }
 function critHTML(st,k){
@@ -632,11 +643,17 @@ function renderSummary(){
 }
 function missingInfo(){
   const m=[];
-  if(!S.info.supType) m.push(["sup","نوع مؤدي الاختبار (مشرف/ـة بيان أو مشرف الحلقة/الفصل)"]);
+  if(!S.info.supType) m.push(["sup","نوع مؤدي الاختبار (مشرف/ـة بيان أو مشرف/ـة الحلقة/الفصل)"]);
+  else if(S.info.supType===SUP_T.b && !S.codeOk) m.push(["code","كود التحقق"]);
   else if(!String(S.info.sup||"").trim()) m.push(["sup","مؤدي الاختبار"]);
-  else if(S.info.supType===SUP_T.b && !S.codeOk) m.push(["code","كود مؤدي الاختبار"]);
   REQ_INFO.filter(k=>k!=="sup" && !String(S.info[k]??"").trim()).forEach(k=>m.push([k,(k==="halaqa"||k==="teacher")?lab(k):INFO.find(f=>f[0]===k)[1]]));
   return m;
+}
+function infoGate(){
+  const m=missingInfo(); if(!m.length) return true;
+  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الطلاب":`بيانات الاختبار غير مكتملة: «${m[0][1]}»`); showPane("info",true);
+  setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
+  return false;
 }
 function doneCount(){ return active().filter(o=>o.s.name.trim() && !calc(o.s).left).length; }
 function minGate(){
@@ -658,7 +675,7 @@ function status(){
   const res=result(); setTab("summary", res==null?"—":`نتيجة الحلقة ${res}`, false);
   return {needInfo,left,noName,A};
 }
-function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); return status(); }
+function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); const lk=missingInfo().length>0; document.querySelectorAll('.tab[data-tab="students"],.tab[data-tab="summary"]').forEach(b=>b.classList.toggle("lock",lk)); return status(); }
 
 /* ---------- tabs ---------- */
 const TABS=[
@@ -690,8 +707,8 @@ function showPane(k,scroll){
 /* ---------- events ---------- */
 const stuIdx = el => { const c=el.closest(".stu"); return c? +c.dataset.i : null; };
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; if(S.info.supType===SUP_T.e){ S.info.program="بيان"; const ps=$("#i_program"); if(ps) ps.value="بيان"; } renderSup(); relabel(); update(); } return; }
-  const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
+  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; codeSeq++; renderSup(); gateInfo(); relabel(); update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
+  const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k!=="info" && !infoGate()) return; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
   const o=e.target.closest(".opt[data-k]");
   if(o){const i=stuIdx(o),k=o.dataset.k,j=+o.dataset.j, st=S.students[i];
     if(st.sel[k]===j) delete st.sel[k]; else st.sel[k]=j; update(i); return;}
@@ -718,7 +735,7 @@ function setInfo(k,v){
 }
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="i_code"){S.info.code=latinD(t.value).slice(0,6); S.codeOk=false; clearTimeout(codeT); codeT=setTimeout(checkCode,350); return;}
+  if(t.id==="i_code"){S.info.code=latinD(t.value).slice(0,6); if(S.codeOk||S.info.sup){ S.codeOk=false; S.info.sup=""; const nb=$("#supNameBox"); if(nb) nb.innerHTML=""; const m=$("#codeMsg"); if(m){m.className="code-msg"; m.textContent="";} gateInfo(); update(); } clearTimeout(codeT); codeT=setTimeout(checkCode,350); return;}
   if(t.dataset.info && t.tagName==="INPUT"){setInfo(t.dataset.info,t.value); return;}
   if(t.hasAttribute("data-name")){S.students[stuIdx(t)].name=t.value; update(); return;}
   if(t.id==="notes"){S.notes=t.value; persist(); return;}
@@ -836,6 +853,7 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
   window._sigWho=who;
 })();
 $("#bPdf").onclick=()=>{
+  if(!infoGate()) return;
   if(!stage()){toast("المرحلة لم تُحدَّد بعد في بيانات الاختبار"); showPane("info",true); return;}
   if(!active().length){toast("لا توجد نتائج مسجّلة بعد للتقرير"); showPane("students",true); return;}
   if(!minGate()) return;
@@ -851,7 +869,8 @@ $("#bPdf").onclick=()=>{
 function boot(){
   renderInfo(); renderTabs(); renderStudents(); addPagers();
   $("#notes").value=S.notes||""; $("#supName2").value=S.sup2||"";
-  update(); showPane((location.hash||"").slice(1)||CUR);
+  update(); showPane(missingInfo().length?"info":((location.hash||"").slice(1)||CUR));
+  if(S.info.supType===SUP_T.b && latinD(S.info.code).length>=4) checkCode();
   if(window._sigInit) setTimeout(window._sigInit,30);
 }
 load(); boot();
