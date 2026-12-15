@@ -213,7 +213,8 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdf-b{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line2)}
 .sig-note{margin:0 0 12px;color:var(--muted);font-size:13px}
-.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1100px){.sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.sigs{grid-template-columns:minmax(0,1fr)}}
 .sig{display:flex;flex-direction:column;min-width:0}
 .sig-h{margin-bottom:8px}
@@ -373,6 +374,11 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
             <div class="sig-h"><b>توقيع مشرف الحلقة / الفصل</b></div>
             <input type="text" id="supName2" class="sig-in" placeholder="اسم مشرف الحلقة / الفصل" autocomplete="off">
             <div class="sig-box"><canvas aria-label="مربع توقيع مشرف الحلقة"></canvas><span class="sig-ph">التوقيع هنا</span></div>
+            <div class="sig-tools"><span class="sig-who"></span><button type="button" class="sig-clr">مسح التوقيع</button></div>
+          </div>
+          <div class="sig" data-sig="sig3">
+            <div class="sig-h"><b id="sig3T">توقيع معلم الحلقة / الفصل</b></div>
+            <div class="sig-box"><canvas aria-label="مربع توقيع معلم الحلقة"></canvas><span class="sig-ph">التوقيع هنا</span></div>
             <div class="sig-tools"><span class="sig-who"></span><button type="button" class="sig-clr">مسح التوقيع</button></div>
           </div>
         </div>
@@ -554,7 +560,7 @@ function status(){
   const res=result(); setTab("summary", res==null?"—":`نتيجة الحلقة ${res}`, false);
   return {needInfo,left,noName,A};
 }
-function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); return status(); }
+function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); return status(); }
 
 /* ---------- tabs ---------- */
 const TABS=[
@@ -690,10 +696,11 @@ function buildReport(){
   <div class="rep-sign">
     <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار${S.info.sup?`<br><b style="color:var(--ink)">${esc(S.info.sup)}</b>`:""}</div>
     <div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع مشرف الحلقة / الفصل${S.sup2&&S.sup2.trim()?`<br><b style="color:var(--ink)">${esc(S.sup2.trim())}</b>`:""}</div>
-    <div><div class="ln"></div>توقيع ${esc(lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,""))}${S.info.teacher?`<br><b style="color:var(--ink)">${esc(S.info.teacher)}</b>`:""}</div>
+    <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${esc(tLab())}${S.info.teacher?`<br><b style="color:var(--ink)">${esc(S.info.teacher)}</b>`:""}</div>
   </div>
   <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
 }
+const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
 /* ---------- لوحات التوقيع ---------- */
 (function(){
   const pads=[...document.querySelectorAll(".sig[data-sig]")].map(el=>{
@@ -711,7 +718,7 @@ function buildReport(){
     P.ctx.lineWidth=2.4; P.ctx.lineCap="round"; P.ctx.lineJoin="round"; P.ctx.strokeStyle="#24385F";
     if(S[P.key]){const im=new Image(); im.onload=()=>P.ctx.drawImage(im,0,0,r.width,r.height); im.src=S[P.key];}
     P.box.classList.toggle("has",!!S[P.key]);}
-  function who(){ pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):(S.sup2||"مشرف الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
+  function who(){ pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):P.key==="sig2"?(S.sup2||"مشرف الحلقة"):(S.info.teacher||"معلم الحلقة"); if(P.key==="sig3") $("#sig3T").textContent="توقيع "+tLab(); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
   const all=()=>{pads.forEach(size); who();};
   window.addEventListener("resize",()=>{ if(CUR==="summary") all(); });
   document.addEventListener("click",e=>{ if(e.target.closest('[data-tab="summary"],[data-go="summary"]')) setTimeout(all,30); });
