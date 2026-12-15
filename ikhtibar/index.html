@@ -534,7 +534,7 @@ function renderSummary(){
   const absent=S.students.filter(s=>s.absent).length;
   const res=result(), pcts=R.map(x=>x.r.pct);
   $("#stats").innerHTML = [
-    ["المختبَرون", R.length, absent?`<i> + ${absent} غياب</i>`:""],
+    ["عدد الطلاب المختبَرين", R.length, absent?`<i> + ${absent} غياب</i>`:""],
     ["نتيجة الحلقة", res??"—", res!=null?"<i> من 100</i>":""],
     ["أعلى نسبة", pcts.length?Math.max(...pcts)+"%":"—",""],
     ["أدنى نسبة", pcts.length?Math.min(...pcts)+"%":"—",""],
@@ -671,7 +671,7 @@ function buildReport(){
   const ks=sg.crits; let left=0; R.forEach(x=>left+=x.r.left);
   const info=INFO.map(([k,l])=>[k==="halaqa"||k==="teacher"?lab(k):l, S.info[k]]).filter(x=>String(x[1]??"").trim());
   const dist=GRADES.map(g=>[g,R.filter(x=>pctCls(x.r.pct)===g[0]).length]);
-  const kpi=[["نتيجة الحلقة",res==null?"—":res,res==null?"":"من 100",1],["عدد المختبَرين",R.length,"",0],["أعلى نسبة",pcts.length?Math.max(...pcts)+"%":"—","",0],["أدنى نسبة",pcts.length?Math.min(...pcts)+"%":"—","",0]];
+  const kpi=[["نتيجة الحلقة",res==null?"—":res,res==null?"":"من 100",1],["عدد الطلاب المختبَرين",R.length,"",0],["أعلى نسبة",pcts.length?Math.max(...pcts)+"%":"—","",0],["أدنى نسبة",pcts.length?Math.min(...pcts)+"%":"—","",0]];
   const now=new Date(), g=now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"});
   const rows=S.students.map((s,i)=>{
     if(s.absent) return s.name.trim()?`<tr class="ab-row"><td>${i+1}</td><td class="n">${esc(s.name)}</td><td colspan="${ks.length+3}">غائب</td></tr>`:"";
