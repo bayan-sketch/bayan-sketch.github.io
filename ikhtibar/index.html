@@ -658,7 +658,7 @@ function missingInfo(){
 }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
-  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الطلاب":`البيانات الأساسية غير مكتملة: «${m[0][1]}»`); showPane("info",true);
+  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الاختبار":`البيانات الأساسية غير مكتملة: «${m[0][1]}»`); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
 }
@@ -687,7 +687,7 @@ function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(wi
 /* ---------- tabs ---------- */
 const TABS=[
   {k:"info",t:"البيانات الأساسية",c:"#5E6E8F"},
-  {k:"students",t:"الطلاب والتقييم",c:"var(--navy)"},
+  {k:"students",t:"الاختبار",c:"var(--navy)"},
   {k:"summary",t:"الملخص والملاحظات",c:"var(--teal)"},
 ];
 let CUR="info";
