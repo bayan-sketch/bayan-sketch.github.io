@@ -1184,6 +1184,7 @@ function openEmp(uid){
     (isActive(u) ? '' : '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف' + (u.Reason ? ' · السبب: ' + esc(u.Reason) : '') + '</span></div>') +
     '<div class="emp-acts">' +
       '<button class="btn ghost sm" data-msgu="' + esc(u.UserID) + '"><i data-lucide="messages-square"></i>رسالة</button>' +
+      '<button class="btn ghost sm" data-printemp="' + esc(u.UserID) + '" title="تقرير الموظف للفترة المختارة"><i data-lucide="printer"></i><span class="lf">طباعة التقرير</span><span class="ls">طباعة</span></button>' +
       (isActive(u) ? '' : '<button class="btn teal sm" data-activate="' + esc(u.UserID) + '"><i data-lucide="user-check"></i>إعادة تفعيل</button>') +
       '<button class="btn ghost sm" data-edituser="' + esc(u.UserID) + '"><i data-lucide="user-pen"></i><span class="lf">تعديل البيانات</span><span class="ls">تعديل</span></button>' +
       (isActive(u) ? '<button class="btn ghost sm warn" data-suspend="' + esc(u.UserID) + '"><i data-lucide="user-x"></i><span class="lf">إيقاف الحساب</span><span class="ls">إيقاف</span></button>' : '') +
@@ -1417,7 +1418,35 @@ function buildReport(){
   h += '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
   box.innerHTML = h;
 }
-window.addEventListener("beforeprint", buildReport);
+/* ---------- تقرير موظف واحد (زر «طباعة التقرير» في نافذة إدارة الموظف) ---------- */
+function buildEmpReport(uid){
+  const box = $("#printReport"); if (!box || !S.admin) return;
+  const u = S.users.find(x => x.UserID === uid); if (!u) return;
+  const key = S.cycle;
+  const l = S.tasks.filter(t => t.UserID === uid && inCycle(t, key) && (t.Status === APPROVED || t.Status === PENDING)).sort((a, b) => (a.Date + (a.Start || "")).localeCompare(b.Date + (b.Start || "")));
+  const apL = l.filter(t => t.Status === APPROVED), peL = l.filter(t => t.Status === PENDING);
+  const ap = sumH(apL), pe = sumH(peL);
+  const period = key === "all" ? "جميع الفترات" : cycleName(key) + " · من " + cycleRange(key).replace(" – ", " إلى ");
+  const d = new Date(), printed = d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + " · " + fmt12(nowHM());
+  let h = '<div class="rep-head"><div><h1>تقرير ساعات الموظف <span class="rep-type">فردي</span></h1>' +
+    '<p><b style="color:#24385F">' + esc(u.Name) + '</b>' + (isActive(u) ? '' : ' <span class="muted-s">(موقوف)</span>') + (u.Phone ? ' · <span dir="ltr">' + esc(u.Phone) + '</span>' : '') + '</p>' +
+    '<p>' + esc(period) + '</p><p class="muted-s">تاريخ الطباعة: ' + esc(printed) + '</p></div>' +
+    '<img src="' + LOGO_SRC + '" alt="بيان"></div>' +
+    '<table><thead><tr><th>الإنجازات المعتمدة</th><th>الساعات المعتمدة</th><th>بانتظار التعميد</th><th>إجمالي الإنجازات المسجّلة</th></tr></thead><tbody>' +
+    '<tr class="tot"><td class="n">' + apL.length + '</td><td class="n">' + dur(ap) + ' <span class="muted-s">(' + fmtH(ap) + ' ساعة)</span></td><td class="n">' + (pe ? dur(pe) : '—') + '</td><td class="n">' + l.length + '</td></tr>' +
+    '</tbody></table>' +
+    (pe ? '<div class="warn">يوجد ' + dur(pe) + ' بانتظار التعميد لم تُحتسب في الساعات المعتمدة.</div>' : '') +
+    '<h2>تفاصيل الإنجازات</h2>' +
+    (l.length ? '<table><thead><tr><th>#</th><th>التاريخ</th><th>الإنجاز</th><th>الوقت</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
+      l.map((t, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="n">' + esc(t.Date) + '</td><td>' + esc(t.Title) + (t.Notes ? '<div class="muted-s">' + esc(t.Notes) + '</div>' : '') + '</td><td class="n">' + (t.Start ? timeRange(t) : '—') + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'بانتظار التعميد') + '</td></tr>').join("") +
+      '<tr class="tot"><td></td><td></td><td>إجمالي الساعات المعتمدة</td><td></td><td class="n">' + dur(ap) + '</td><td></td></tr>' +
+      '</tbody></table>' : '<p>لا توجد إنجازات مسجّلة لهذا الموظف في هذه الفترة.</p>') +
+    '<div class="sign"><div>توقيع الموظف</div><div>اعتماد المدير</div><div>التاريخ</div></div>' +
+    '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
+  box.innerHTML = h;
+}
+window.addEventListener("beforeprint", () => { if (S.repEmp) buildEmpReport(S.repEmp); else buildReport(); });
+window.addEventListener("afterprint", () => { S.repEmp = null; });
 
 /* ---------- التحقق بخطوتين ---------- */
 const trusts = () => store.get("bayan_trust") || [];
@@ -1571,7 +1600,8 @@ document.addEventListener("click", e => {
   }
   if (t.dataset.tab) { S.tab = t.dataset.tab; S.animNext = true; render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (t.id === "logoutBtn") return logout();
-  if (t.id === "printBtn") { buildReport(); window.print(); return; }
+  if (t.id === "printBtn") { S.repEmp = null; buildReport(); window.print(); return; }
+  if (t.dataset.printemp) { S.repEmp = t.dataset.printemp; buildEmpReport(S.repEmp); window.print(); return; }
   if (t.id === "forgotBtn" || t.id === "backLogin") {
     const toReset = t.id === "forgotBtn";
     $("#authSeg").hidden = toReset; $("#authLogin").hidden = toReset; $("#authReg").hidden = true; $("#authReset").hidden = !toReset;
