@@ -506,6 +506,11 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
   .rep .det{page-break-before:always}
   .rep .det-emp{page-break-inside:avoid}
   .rep .muted-s{color:#64748B;font-size:10pt}
+  .rep table.cmp{table-layout:fixed;margin-top:4px}
+  .rep table.cmp th{padding:5px 8px;font-size:10pt}
+  .rep table.cmp td{padding:4px 8px;font-size:10pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rep table.cmp tr{page-break-inside:avoid}
+  .rep table.cmp tr.tot td{font-size:10.5pt}
 }
 </style>
 <div id="modalRoot"></div>
@@ -1433,13 +1438,13 @@ function buildEmpReport(uid){
     '<p>' + esc(period) + '</p><p class="muted-s">تاريخ الطباعة: ' + esc(printed) + '</p></div>' +
     '<img src="' + LOGO_SRC + '" alt="بيان"></div>' +
     '<table><thead><tr><th>الإنجازات المعتمدة</th><th>الساعات المعتمدة</th><th>بانتظار التعميد</th><th>إجمالي الإنجازات المسجّلة</th></tr></thead><tbody>' +
-    '<tr class="tot"><td class="n">' + apL.length + '</td><td class="n">' + dur(ap) + ' <span class="muted-s">(' + fmtH(ap) + ' ساعة)</span></td><td class="n">' + (pe ? dur(pe) : '—') + '</td><td class="n">' + l.length + '</td></tr>' +
+    '<tr class="tot"><td class="n">' + apL.length + '</td><td class="n">' + (ap ? dur(ap) + ' <span class="muted-s">(' + fmtH(ap) + ' ساعة)</span>' : '0') + '</td><td class="n">' + (pe ? dur(pe) : '—') + '</td><td class="n">' + l.length + '</td></tr>' +
     '</tbody></table>' +
     (pe ? '<div class="warn">يوجد ' + dur(pe) + ' بانتظار التعميد لم تُحتسب في الساعات المعتمدة.</div>' : '') +
     '<h2>تفاصيل الإنجازات</h2>' +
-    (l.length ? '<table><thead><tr><th>#</th><th>التاريخ</th><th>الإنجاز</th><th>الوقت</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
-      l.map((t, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="n">' + esc(t.Date) + '</td><td>' + esc(t.Title) + (t.Notes ? '<div class="muted-s">' + esc(t.Notes) + '</div>' : '') + '</td><td class="n">' + (t.Start ? timeRange(t) : '—') + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'بانتظار التعميد') + '</td></tr>').join("") +
-      '<tr class="tot"><td></td><td></td><td>إجمالي الساعات المعتمدة</td><td></td><td class="n">' + dur(ap) + '</td><td></td></tr>' +
+    (l.length ? '<table class="cmp"><colgroup><col style="width:7%"><col style="width:15%"><col><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>#</th><th>التاريخ</th><th>الإنجاز</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
+      l.map((t, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="n">' + esc(arDate(t.Date)) + '</td><td title="' + esc(t.Title) + '">' + esc(t.Title) + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'معلّقة') + '</td></tr>').join("") +
+      '<tr class="tot"><td></td><td></td><td>إجمالي الساعات المعتمدة</td><td class="n">' + (ap ? dur(ap) : '0') + '</td><td></td></tr>' +
       '</tbody></table>' : '<p>لا توجد إنجازات مسجّلة لهذا الموظف في هذه الفترة.</p>') +
     '<div class="sign"><div>توقيع الموظف</div><div>اعتماد المدير</div><div>التاريخ</div></div>' +
     '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
