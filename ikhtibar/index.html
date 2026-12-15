@@ -211,6 +211,71 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
     .hero .sep{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pdf-b{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line2)}
+.sig-note{margin:0 0 12px;color:var(--muted);font-size:13px}
+.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:640px){.sigs{grid-template-columns:minmax(0,1fr)}}
+.sig{display:flex;flex-direction:column;min-width:0}
+.sig-h{margin-bottom:8px}
+.sig-in{margin-bottom:8px}
+.sig .sig-box{margin-top:auto}
+.sig-box{position:relative;height:150px;border:1.5px dashed var(--line);border-radius:var(--r-md);background:#FBFCFE;touch-action:none}
+.sig-box.has{border-style:solid;border-color:var(--teal)}
+.sig-box canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.sig-ph{position:absolute;inset:0;display:grid;place-items:center;color:#B7C0CF;font-size:15px;pointer-events:none}
+.sig-box.has .sig-ph{display:none}
+.sig-tools{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:13px;color:var(--muted)}
+.sig-clr{margin-inline-start:auto;background:none;border:0;color:var(--red);font:inherit;cursor:pointer;padding:4px 2px}
+.pdf-b small{color:var(--muted);font-size:13px}
+.rep{display:none}
+@media print{
+  body.rep-on>*:not(#rep){display:none!important}
+  body.rep-on{background:#fff}
+  body.rep-on #rep{display:block!important}
+  .rep{font-family:var(--ui);color:var(--ink);font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep-hd{display:flex;align-items:center;gap:16px;padding-bottom:10px;border-bottom:3px solid var(--navy);position:relative}
+  .rep-hd::after{content:"";position:absolute;inset:auto 0 -6px 0;height:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
+  .rep-hd img{height:44px;width:auto}
+  .rep-hd .sep{width:1px;align-self:stretch;background:var(--line)}
+  .rep-hd h1{margin:0;font-size:17pt;color:var(--navy);font-weight:700}
+  .rep-hd p{margin:2px 0 0;color:var(--muted);font-size:10pt}
+  .rep-hd .dt{margin-inline-start:auto;text-align:left;font-size:9pt;color:var(--muted);line-height:1.6}
+  .rep h3{font-size:11.5pt;color:var(--navy);margin:16px 0 7px;display:flex;align-items:center;gap:7px}
+  .rep h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--teal)}
+  .rep-info{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .rep-info div{padding:6px 10px;border-bottom:1px solid var(--line2);border-inline-start:1px solid var(--line2)}
+  .rep-info small{display:block;color:var(--muted);font-size:8.5pt}
+  .rep-info b{font-size:10pt;font-weight:600}
+  .rep-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .rep-kpi div{background:var(--navy-t);border-radius:10px;padding:8px 10px}
+  .rep-kpi div.main{background:var(--navy);color:#fff}
+  .rep-kpi small{display:block;font-size:8.5pt;opacity:.8}
+  .rep-kpi b{font-size:16pt;font-weight:700;line-height:1.3}
+  .rep-kpi i{font-style:normal;font-size:9pt;opacity:.8;margin-inline-start:4px}
+  .rep-dist{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:6px;background:var(--line2)}
+  .rep-dist span{height:100%}
+  .rep-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:9pt;color:var(--muted)}
+  .rep-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+  .rep table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  .rep thead{display:table-header-group}
+  .rep th{background:var(--navy);color:#fff;font-weight:600;padding:6px 6px;text-align:center}
+  .rep th:nth-child(2){text-align:right}
+  .rep td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line2)}
+  .rep td.n{text-align:right;font-weight:600}
+  .rep tr{break-inside:avoid}
+  .rep tbody tr:nth-child(even) td{background:#F8FAFC}
+  .rep tr.ab-row td{color:var(--muted)}
+  .rep .gr{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:9pt}
+  .rep-crit{font-size:8.5pt;color:var(--muted);margin-top:5px}
+  .rep-notes{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;white-space:pre-wrap;line-height:1.7}
+  .rep-warn{margin-top:10px;padding:6px 10px;border-radius:8px;background:var(--peach-t);color:#A8603F;font-size:9.5pt}
+  .rep-sign{display:flex;gap:22px;margin-top:26px;break-inside:avoid}
+  .rep-sign>div{flex:1;text-align:center;color:var(--muted);font-size:9.5pt}
+  .rep-sign .ln{height:62px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--muted);margin-bottom:5px}
+  .rep-sign .ln img{max-height:58px;max-width:90%}
+  .rep-foot{margin-top:18px;text-align:center;font-size:8.5pt;color:var(--muted)}
+}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;font-size:11.5px}
@@ -294,6 +359,29 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
       <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-pen"/></svg></div><h2>ملاحظات عامة</h2></div>
       <div class="block-b"><textarea id="notes" rows="3" placeholder="ملاحظات عامة عن مستوى الحلقة وتوصيات للمعلم/ـة…"></textarea></div>
     </section>
+    <section class="block c-b pdf-box">
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-doc"/></svg></div><h2>تقرير النتائج<small>تقرير مرتب بهوية بيان، يُحفظ ملف PDF أو يُطبع</small></h2></div>
+      <div class="block-b">
+        <p class="sig-note">يُرسم التوقيع بالإصبع أو الفأرة داخل المربع، ويظهر في التقرير مباشرة.</p>
+        <div class="sigs">
+          <div class="sig" data-sig="sig">
+            <div class="sig-h"><b>توقيع مؤدي الاختبار</b></div>
+            <div class="sig-box"><canvas aria-label="مربع توقيع مؤدي الاختبار"></canvas><span class="sig-ph">التوقيع هنا</span></div>
+            <div class="sig-tools"><span class="sig-who"></span><button type="button" class="sig-clr">مسح التوقيع</button></div>
+          </div>
+          <div class="sig" data-sig="sig2">
+            <div class="sig-h"><b>توقيع مشرف الحلقة / الفصل</b></div>
+            <input type="text" id="supName2" class="sig-in" placeholder="اسم مشرف الحلقة / الفصل" autocomplete="off">
+            <div class="sig-box"><canvas aria-label="مربع توقيع مشرف الحلقة"></canvas><span class="sig-ph">التوقيع هنا</span></div>
+            <div class="sig-tools"><span class="sig-who"></span><button type="button" class="sig-clr">مسح التوقيع</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="block-b pdf-b">
+        <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>تصدير تقرير PDF</span></button>
+        <small>في نافذة الطباعة يُختار «حفظ بتنسيق PDF» من قائمة الطابعة.</small>
+      </div>
+    </section>
   </div>
 </main>
 </div>
@@ -306,11 +394,12 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="rep" class="rep" aria-hidden="true"></div>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaH0LbwNuHJB0v5G4vbP-2I-llRfgIHMmUlxIW0r8WY3IkZF9KoGRulKr5VLXasRANOw/exec";
 
-const MAX_STU = 10, DEF_STU = 1;
+const DEF_STU = 1;
 const LV5 = (arr) => arr.map((l,i)=>[l,5-i]);
 const CRIT = {
   L1:{t:"السرعة في التعرف على الحرف", opts:LV5(["يعرف 5 حروف من أصل 5 حروف","يعرف 4 حروف من أصل 5 حروف","يعرف 3 حروف من أصل 5 حروف","يعرف حرفين من أصل 5 حروف","يعرف حرفاً واحداً من أصل 5 حروف","لا يعرف أي حرف"])},
@@ -415,8 +504,7 @@ function renderStudents(){
     <ul><li>يتم تقييم 5 نماذج عشوائية من الحلقة / الفصل</li>${sg.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
     <a class="mdl" href="${sg.model}" target="_blank" rel="noopener"><svg class="ic" style="width:16px;height:16px"><use href="#i-doc"/></svg>نموذج الاختبار</a></div></div>`;
   $("#stuList").innerHTML = S.students.map(stuHTML).join("");
-  $("#addStu").style.display = S.students.length>=MAX_STU?"none":"";
-  $("#cap").textContent = `${S.students.length} من ${MAX_STU} طلاب`;
+  $("#cap").textContent = `عدد الطلاب: ${S.students.length}`;
   S.students.forEach((_,i)=>refreshStu(i));
 }
 function refreshStu(i){
@@ -508,7 +596,7 @@ document.addEventListener("click",e=>{
     if(has && !confirm(`حذف «${st.name.trim()||"الطالب "+(i+1)}» وتقييمه؟`)) return;
     S.students.splice(i,1); renderStudents(); update(); return;}
 });
-$("#addStu").onclick=()=>{ if(S.students.length>=MAX_STU) return; S.students.push(newStu()); renderStudents(); update();
+$("#addStu").onclick=()=>{ S.students.push(newStu()); renderStudents(); update();
   const el=document.querySelector(`.stu[data-i="${S.students.length-1}"] .sname`); el.scrollIntoView({block:"center",behavior:"smooth"}); el.focus({preventScroll:true}); };
 function setInfo(k,v){
   if(k==="stage" && v!==S.info.stage){
@@ -527,6 +615,7 @@ document.addEventListener("input",e=>{
   if(t.dataset.info && t.tagName==="INPUT"){setInfo(t.dataset.info,t.value); return;}
   if(t.hasAttribute("data-name")){S.students[stuIdx(t)].name=t.value; update(); return;}
   if(t.id==="notes"){S.notes=t.value; persist(); return;}
+  if(t.id==="supName2"){S.sup2=t.value; persist(); if(window._sigWho) window._sigWho(); return;}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -567,10 +656,85 @@ $("#bSave").onclick=async()=>{
   finally{ b.disabled=false; b.querySelector("span").textContent="حفظ وإرسال النتائج"; }
 };
 
+/* ---------- تقرير PDF ---------- */
+const GRADES=[["g1","ممتاز","#2F7A5B"],["g2","جيد جدًا","#457C8A"],["g3","جيد","#24385F"],["g4","مقبول","#D89478"],["g5","يحتاج متابعة","#C05648"]];
+const gName=p=>GRADES.find(g=>g[0]===pctCls(p))[1];
+function buildReport(){
+  const sg=stage(), A=active(), R=A.map(o=>({...o,r:calc(o.s)}));
+  const absent=S.students.filter(s=>s.absent&&s.name.trim()).length, res=result(), pcts=R.map(x=>x.r.pct);
+  const ks=sg.crits; let left=0; R.forEach(x=>left+=x.r.left);
+  const info=INFO.map(([k,l])=>[k==="halaqa"||k==="teacher"?lab(k):l, S.info[k]]).filter(x=>String(x[1]??"").trim());
+  const dist=GRADES.map(g=>[g,R.filter(x=>pctCls(x.r.pct)===g[0]).length]);
+  const kpi=[["نتيجة الحلقة",res==null?"—":res,res==null?"":"من 100",1],["عدد المختبَرين",R.length,"",0],["أعلى نسبة",pcts.length?Math.max(...pcts)+"%":"—","",0],["أدنى نسبة",pcts.length?Math.min(...pcts)+"%":"—","",0]];
+  const now=new Date(), g=now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+  const rows=S.students.map((s,i)=>{
+    if(s.absent) return s.name.trim()?`<tr class="ab-row"><td>${i+1}</td><td class="n">${esc(s.name)}</td><td colspan="${ks.length+3}">غائب</td></tr>`:"";
+    const x=R.find(o=>o.i===i); if(!x) return "";
+    return `<tr><td>${i+1}</td><td class="n">${esc(s.name)||"—"}</td>${ks.map(k=>`<td>${s.sel[k]==null?"—":CRIT[k].opts[s.sel[k]][1]}</td>`).join("")}<td><b>${x.r.pts}</b> / ${x.r.max}</td><td><span class="gr ${pctCls(x.r.pct)}">${x.r.pct}%</span></td><td>${gName(x.r.pct)}</td></tr>`;
+  }).join("");
+  $("#rep").innerHTML=`
+  <div class="rep-hd"><img src="assets/logo.png" alt="بيان"><span class="sep"></span><div><h1>تقرير نتائج اختبار الطلاب</h1><p>الاختبار النهائي المعتمد 1448 هـ · مرحلة ${esc(S.info.stage)}</p></div>
+    <div class="dt">${esc(S.info.date||"")} هـ<br>${g} م</div></div>
+  <h3>بيانات الاختبار</h3>
+  <div class="rep-info">${info.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>
+  <div class="rep-kpi">${kpi.map(([l,v,x,m])=>`<div class="${m?"main":""}"><small>${l}</small><b>${v}</b><i>${x}</i></div>`).join("")}</div>
+  ${R.length?`<h3>توزيع مستويات الطلاب</h3>
+  <div class="rep-dist">${dist.filter(d=>d[1]).map(([gr,n])=>`<span style="width:${n/R.length*100}%;background:${gr[2]}"></span>`).join("")}</div>
+  <div class="rep-leg">${dist.map(([gr,n])=>`<span><i style="background:${gr[2]}"></i>${gr[1]}: <b>${n}</b></span>`).join("")}${absent?`<span>غائب: <b>${absent}</b></span>`:""}</div>`:""}
+  <h3>نتائج الطلاب</h3>
+  <table><thead><tr><th>م</th><th>اسم الطالب</th>${ks.map(k=>`<th>${SHORT[k]}<br><small>من ${CRIT[k].opts[0][1]}</small></th>`).join("")}<th>الدرجة</th><th>النسبة</th><th>التقدير</th></tr></thead>
+  <tbody>${rows||`<tr><td colspan="${ks.length+5}">لم تُسجَّل نتائج بعد</td></tr>`}</tbody></table>
+  <div class="rep-crit">التقدير: ممتاز 90% فأعلى · جيد جدًا 80% · جيد 70% · مقبول 60% · يحتاج متابعة أقل من 60%. نتيجة الحلقة = مجموع درجات الطلاب ÷ الدرجة الكاملة × 100.</div>
+  ${left?`<div class="rep-warn">بقي ${left} معايير لم تُقيَّم، وتظهر في الجدول بعلامة «—».</div>`:""}
+  ${S.notes&&S.notes.trim()?`<h3>ملاحظات عامة</h3><div class="rep-notes">${esc(S.notes.trim())}</div>`:""}
+  <div class="rep-sign">
+    <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار${S.info.sup?`<br><b style="color:var(--ink)">${esc(S.info.sup)}</b>`:""}</div>
+    <div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع مشرف الحلقة / الفصل${S.sup2&&S.sup2.trim()?`<br><b style="color:var(--ink)">${esc(S.sup2.trim())}</b>`:""}</div>
+    <div><div class="ln"></div>توقيع ${esc(lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,""))}${S.info.teacher?`<br><b style="color:var(--ink)">${esc(S.info.teacher)}</b>`:""}</div>
+  </div>
+  <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
+}
+/* ---------- لوحات التوقيع ---------- */
+(function(){
+  const pads=[...document.querySelectorAll(".sig[data-sig]")].map(el=>{
+    const P={el, key:el.dataset.sig, cv:el.querySelector("canvas"), box:el.querySelector(".sig-box"), ctx:null, drawing:false, last:null, dirty:false};
+    const pt=e=>{const r=P.cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
+    P.cv.addEventListener("pointerdown",e=>{ if(!P.ctx) size(P); P.drawing=true; P.last=pt(e); P.cv.setPointerCapture(e.pointerId); P.ctx.beginPath(); P.ctx.arc(P.last.x,P.last.y,1.1,0,7); P.ctx.fillStyle="#24385F"; P.ctx.fill(); P.dirty=true; P.box.classList.add("has"); e.preventDefault(); });
+    P.cv.addEventListener("pointermove",e=>{ if(!P.drawing) return; const p=pt(e); P.ctx.beginPath(); P.ctx.moveTo(P.last.x,P.last.y); P.ctx.lineTo(p.x,p.y); P.ctx.stroke(); P.last=p; e.preventDefault(); });
+    const end=()=>{ if(!P.drawing) return; P.drawing=false; if(P.dirty){S[P.key]=P.cv.toDataURL("image/png"); persist(); who();} };
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>P.cv.addEventListener(ev,end));
+    el.querySelector(".sig-clr").onclick=()=>{ S[P.key]=""; persist(); if(P.ctx) P.ctx.clearRect(0,0,P.cv.width,P.cv.height); P.box.classList.remove("has"); P.dirty=false; who(); };
+    return P;
+  });
+  function size(P){const r=P.cv.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return;
+    P.cv.width=Math.round(r.width*d); P.cv.height=Math.round(r.height*d); P.ctx=P.cv.getContext("2d"); P.ctx.setTransform(d,0,0,d,0,0);
+    P.ctx.lineWidth=2.4; P.ctx.lineCap="round"; P.ctx.lineJoin="round"; P.ctx.strokeStyle="#24385F";
+    if(S[P.key]){const im=new Image(); im.onload=()=>P.ctx.drawImage(im,0,0,r.width,r.height); im.src=S[P.key];}
+    P.box.classList.toggle("has",!!S[P.key]);}
+  function who(){ pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):(S.sup2||"مشرف الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
+  const all=()=>{pads.forEach(size); who();};
+  window.addEventListener("resize",()=>{ if(CUR==="summary") all(); });
+  document.addEventListener("click",e=>{ if(e.target.closest('[data-tab="summary"],[data-go="summary"]')) setTimeout(all,30); });
+  window._sigInit=()=>{ if(CUR==="summary") all(); };
+  window._sigWho=who;
+})();
+$("#bPdf").onclick=()=>{
+  if(!stage()){toast("المرحلة لم تُحدَّد بعد في بيانات الاختبار"); showPane("info",true); return;}
+  if(!active().length){toast("لا توجد نتائج مسجّلة بعد للتقرير"); showPane("students",true); return;}
+  buildReport();
+  const t=document.title; document.title=["تقرير اختبار",S.info.halaqa,S.info.date].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g,"-");
+  document.body.classList.add("rep-on");
+  const done=()=>{document.body.classList.remove("rep-on"); document.title=t; window.removeEventListener("afterprint",done);};
+  window.addEventListener("afterprint",done);
+  const img=$("#rep img"); const go=()=>setTimeout(()=>window.print(),50);
+  if(img.complete) go(); else {img.onload=go; img.onerror=go;}
+};
+
 function boot(){
   renderInfo(); renderTabs(); renderStudents(); addPagers();
-  $("#notes").value=S.notes||"";
+  $("#notes").value=S.notes||""; $("#supName2").value=S.sup2||"";
   update(); showPane((location.hash||"").slice(1)||CUR);
+  if(window._sigInit) setTimeout(window._sigInit,30);
 }
 load(); boot();
 (function(){let t=null;try{t=sessionStorage.getItem("ikhtibar_sent");sessionStorage.removeItem("ikhtibar_sent");}catch(e){}
