@@ -237,6 +237,14 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdf-b{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line2)}
+.dock{display:none!important}
+.fin-b{display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line2)}
+.fin-step{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fin-step[hidden]{display:none}
+.fin-step small{color:var(--muted);font-size:13px}
+.sent-ok{color:#2F7A5B;font-size:14px;width:100%}
+.fin-new{border-top:1px dashed var(--line);padding-top:14px}
+.fin-b .btn[hidden]{display:none}
 .sig-note{margin:0 0 12px;color:var(--muted);font-size:13px}
 .sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media (max-width:1100px){.sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -345,13 +353,10 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 </nav>
 
 <main class="wrap">
-  <!-- بيانات الاختبار -->
+  <!-- البيانات الأساسية -->
   <div class="pane" data-pane="info">
-    <div class="guide"><svg class="ic"><use href="#i-alert"/></svg><div>
-      يُختبر الطلاب/الطالبات وفق <b>نموذج الاختبار</b> الخاص بالمرحلة، ثم يُسجَّل التقييم هنا. أكمل بيانات الاختبار واختر <b>المرحلة</b>، ثم انتقل إلى <b>«الطلاب والتقييم»</b>. تُحفظ المسودة تلقائياً على هذا الجهاز حتى تنقر <b>«حفظ وإرسال النتائج»</b>.
-    </div></div>
     <section class="block c-b">
-      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-info"/></svg></div><h2>بيانات الاختبار<small>مؤدي الاختبار والحلقة والمرحلة</small></h2></div>
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-info"/></svg></div><h2>البيانات الأساسية<small>مؤدي الاختبار والحلقة والمرحلة</small></h2></div>
       <div class="block-b"><div class="grid" id="infoGrid"></div>
       </div>
     </section>
@@ -401,9 +406,13 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
           </div>
         </div>
       </div>
-      <div class="block-b pdf-b">
-        <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>تصدير تقرير PDF</span></button>
-        <small>في نافذة الطباعة يُختار «حفظ بتنسيق PDF» من قائمة الطابعة.</small>
+      <div class="block-b fin-b">
+        <div class="fin-step"><button class="btn p" id="bSave" type="button"><svg class="ic"><use href="#i-send"/></svg><span>حفظ وإرسال النتائج</span></button>
+          <small id="saveHint">تُحفظ النتائج وتُرسل أولاً، ثم يظهر زر طباعة التقرير.</small></div>
+        <div class="fin-step" id="pdfBox" hidden><b class="sent-ok">✓ تم حفظ النتائج وإرسالها</b>
+          <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>طباعة التقرير PDF</span></button>
+          <small>في نافذة الطباعة يُختار «حفظ بتنسيق PDF» من قائمة الطابعة.</small></div>
+        <div class="fin-step fin-new"><button class="btn g" id="bNew" type="button"><svg class="ic"><use href="#i-new"/></svg><span>اختبار جديد</span></button></div>
       </div>
     </section>
   </div>
@@ -413,8 +422,6 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 <div class="dock">
   <div class="dock-in">
     <div class="live"><div class="prog"><i id="dProg"></i></div><small id="dLeft"></small></div>
-    <button class="btn g" id="bNew" type="button"><svg class="ic"><use href="#i-new"/></svg><span>اختبار جديد</span></button>
-    <button class="btn p" id="bSave" type="button"><svg class="ic"><use href="#i-send"/></svg><span>حفظ وإرسال النتائج</span></button>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -588,7 +595,7 @@ function stuHTML(st,i){
 function renderStudents(){
   const sg=stage();
   if(!sg){
-    $("#stageCard").innerHTML=""; $("#stuList").innerHTML=`<div class="nostage">اختر <b>المرحلة</b> في بيانات الاختبار أولاً؛ فلكل مرحلة معايير تقييم مختلفة.<br><button type="button" class="btn s" data-go="info" style="background:var(--line2);color:var(--navy)">الذهاب إلى بيانات الاختبار</button></div>`;
+    $("#stageCard").innerHTML=""; $("#stuList").innerHTML=`<div class="nostage">اختر <b>المرحلة</b> في البيانات الأساسية أولاً؛ فلكل مرحلة معايير تقييم مختلفة.<br><button type="button" class="btn s" data-go="info" style="background:var(--line2);color:var(--navy)">الذهاب إلى البيانات الأساسية</button></div>`;
     $("#addStu").style.display="none"; $("#cap").textContent=""; return;
   }
   $("#stageCard").innerHTML = `<div class="stage-card"><div class="dom"><svg class="ic"><use href="#i-book"/></svg></div><div><h3>مرحلة ${esc(S.info.stage)}</h3>
@@ -651,7 +658,7 @@ function missingInfo(){
 }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
-  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الطلاب":`بيانات الاختبار غير مكتملة: «${m[0][1]}»`); showPane("info",true);
+  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الطلاب":`البيانات الأساسية غير مكتملة: «${m[0][1]}»`); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
 }
@@ -675,11 +682,11 @@ function status(){
   const res=result(); setTab("summary", res==null?"—":`نتيجة الحلقة ${res}`, false);
   return {needInfo,left,noName,A};
 }
-function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); const lk=missingInfo().length>0; document.querySelectorAll('.tab[data-tab="students"],.tab[data-tab="summary"]').forEach(b=>b.classList.toggle("lock",lk)); return status(); }
+function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); const lk=missingInfo().length>0; document.querySelectorAll('.tab[data-tab="students"],.tab[data-tab="summary"]').forEach(b=>b.classList.toggle("lock",lk)); if(S.sentFp) refreshSent(); return status(); }
 
 /* ---------- tabs ---------- */
 const TABS=[
-  {k:"info",t:"بيانات الاختبار",c:"#5E6E8F"},
+  {k:"info",t:"البيانات الأساسية",c:"#5E6E8F"},
   {k:"students",t:"الطلاب والتقييم",c:"var(--navy)"},
   {k:"summary",t:"الملخص والملاحظات",c:"var(--teal)"},
 ];
@@ -738,7 +745,7 @@ document.addEventListener("input",e=>{
   if(t.id==="i_code"){S.info.code=latinD(t.value).slice(0,6); if(S.codeOk||S.info.sup){ S.codeOk=false; S.info.sup=""; const nb=$("#supNameBox"); if(nb) nb.innerHTML=""; const m=$("#codeMsg"); if(m){m.className="code-msg"; m.textContent="";} gateInfo(); update(); } clearTimeout(codeT); codeT=setTimeout(checkCode,350); return;}
   if(t.dataset.info && t.tagName==="INPUT"){setInfo(t.dataset.info,t.value); return;}
   if(t.hasAttribute("data-name")){S.students[stuIdx(t)].name=t.value; update(); return;}
-  if(t.id==="notes"){S.notes=t.value; persist(); return;}
+  if(t.id==="notes"){S.notes=t.value; persist(); if(S.sentFp) refreshSent(); return;}
   if(t.id==="supName2"){S.sup2=t.value; persist(); if(window._sigWho) window._sigWho(); return;}
 });
 document.addEventListener("change",e=>{
@@ -770,7 +777,7 @@ function payload(){
 $("#bSave").onclick=async()=>{
   const st=status();
   if(st.needInfo){const [k,l]=missingInfo()[0];
-    toast(`بيانات الاختبار غير مكتملة: «${l}»`); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k)||document.querySelector(".f-sup"); if(el){if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
+    toast(`البيانات الأساسية غير مكتملة: «${l}»`); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k)||document.querySelector(".f-sup"); if(el){if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
   if(!minGate()) return;
   if(!st.A.length){toast("قيّم طالباً واحداً على الأقل"); showPane("students",true); return;}
   if(st.noName){toast("اكتب اسم كل طالب/ـة له تقييم"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
@@ -783,11 +790,14 @@ $("#bSave").onclick=async()=>{
     const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
     const j=await res.json().catch(()=>null);
     if(!j||!j.ok){ toast(j&&j.error==="code"?"كود مؤدي الاختبار غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته.":"تعذّر حفظ النتائج؛ تُعاد المحاولة بعد قليل. المسودة محفوظة على الجهاز.",6000); if(j&&j.error==="code"){S.codeOk=false; showPane("info",true); renderSup(); update();} return; }
-    try{sessionStorage.setItem("ikhtibar_sent",`${data.students.length}|${S.info.teacher||""}`);}catch(e){}
-    S=blank(); persist(); try{history.replaceState(null,"","#info");}catch(e){} location.reload(); return;
+    S.sentFp=fp(); persist(); refreshSent(); toast(`تم إرسال نتائج ${data.students.length} طلاب بنجاح ✓`,5000);
+    setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200); return;
   }catch(err){ toast("تعذّر الإرسال؛ تحقق من الاتصال وأعد المحاولة. المسودة محفوظة على الجهاز.",5000); }
-  finally{ b.disabled=false; b.querySelector("span").textContent="حفظ وإرسال النتائج"; }
+  finally{ b.disabled=false; b.querySelector("span").textContent="حفظ وإرسال النتائج"; refreshSent(); }
 };
+function fp(){ try{ const p=payload(); delete p.id; delete p.submittedAt; return JSON.stringify(p); }catch(e){ return "x"+Math.random(); } }
+function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
+function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#saveHint"); if(p) p.hidden=!ok; if(b) b.hidden=ok; if(h) h.hidden=ok; }
 
 /* ---------- تقرير PDF ---------- */
 const GRADES=[["g1","ممتاز","#2F7A5B"],["g2","جيد جدًا","#457C8A"],["g3","جيد","#24385F"],["g4","مقبول","#D89478"],["g5","يحتاج متابعة","#C05648"]];
@@ -808,7 +818,7 @@ function buildReport(){
   $("#rep").innerHTML=`
   <div class="rep-hd"><img src="assets/logo.png" alt="بيان"><span class="sep"></span><div><h1>تقرير نتائج اختبار الطلاب</h1><p>الاختبار النهائي · مرحلة ${esc(S.info.stage)}</p></div>
     <div class="dt">${esc(S.info.date||"")} هـ<br>${g} م</div></div>
-  <h3>بيانات الاختبار</h3>
+  <h3>البيانات الأساسية</h3>
   <div class="rep-info">${info.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>
   <div class="rep-kpi">${kpi.map(([l,v,x,m])=>`<div class="${m?"main":""}"><small>${l}</small><b>${v}</b><i>${x}</i></div>`).join("")}</div>
   ${R.length?`<h3>توزيع مستويات الطلاب</h3>
@@ -845,7 +855,7 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
     P.ctx.lineWidth=2.4; P.ctx.lineCap="round"; P.ctx.lineJoin="round"; P.ctx.strokeStyle="#24385F";
     if(S[P.key]){const im=new Image(); im.onload=()=>P.ctx.drawImage(im,0,0,r.width,r.height); im.src=S[P.key];}
     P.box.classList.toggle("has",!!S[P.key]);}
-  function who(){ pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):P.key==="sig2"?(S.sup2||"مشرف الحلقة"):(S.info.teacher||"معلم الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
+  function who(){ if(S.sentFp&&window.refreshSent) refreshSent(); pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):P.key==="sig2"?(S.sup2||"مشرف الحلقة"):(S.info.teacher||"معلم الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
   const all=()=>{pads.forEach(size); who();};
   window.addEventListener("resize",()=>{ if(CUR==="summary") all(); });
   document.addEventListener("click",e=>{ if(e.target.closest('[data-tab="summary"],[data-go="summary"]')) setTimeout(all,30); });
@@ -854,7 +864,8 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
 })();
 $("#bPdf").onclick=()=>{
   if(!infoGate()) return;
-  if(!stage()){toast("المرحلة لم تُحدَّد بعد في بيانات الاختبار"); showPane("info",true); return;}
+  if(!isSent()){ refreshSent(); toast("تغيّرت النتائج بعد الإرسال؛ يلزم حفظها وإرسالها من جديد قبل الطباعة",5000); return; }
+  if(!stage()){toast("المرحلة لم تُحدَّد بعد في البيانات الأساسية"); showPane("info",true); return;}
   if(!active().length){toast("لا توجد نتائج مسجّلة بعد للتقرير"); showPane("students",true); return;}
   if(!minGate()) return;
   buildReport();
