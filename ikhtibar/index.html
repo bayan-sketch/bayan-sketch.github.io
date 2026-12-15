@@ -62,12 +62,16 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 @media (max-width:640px){.xsec .xrow{grid-template-columns:minmax(0,1fr) 110px}.xsec .xl{grid-column:1/-1}}
 .xrng{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:13.5px;color:var(--ink)}
 .xrng b{color:var(--navy)}
-.mdls{display:flex;flex-wrap:wrap;gap:8px}
+.mdls{display:flex;flex-wrap:nowrap;gap:8px}
+.stage-card>div:last-child{flex:1;min-width:0}
+.stage-card .mdls .mdl{flex:1 1 auto;min-width:0;justify-content:center;white-space:nowrap}
+@media (max-width:560px){.stage-card .mdls{gap:6px;margin-inline-start:-62px}.stage-card .mdls .mdl{font-size:12px;padding:7px 4px}.stage-card .mdls .mdl .ic{display:none}}
 .seg{display:inline-flex;gap:6px;padding:4px;border-radius:999px;background:var(--line2);margin-bottom:10px}
 .seg button{border:0;background:transparent;font:inherit;font-weight:600;font-size:14px;color:var(--muted);padding:8px 18px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .sup-row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;max-width:560px}
 #i_code{text-align:center;letter-spacing:6px;font-weight:700}
+#i_code::placeholder{letter-spacing:0;font-weight:500}
 #supBox>input{max-width:560px}
 .code-msg{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);min-height:1em}
 .code-msg.ok{color:#2F7A5B}.code-msg.bad{color:var(--red)}
