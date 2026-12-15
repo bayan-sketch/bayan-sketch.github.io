@@ -433,7 +433,7 @@ const CRIT = {
 };
 const CRIT_ORDER = ["L1","L2","L3","H1","T1","R","K1","K2"];
 const SHORT = {L1:"التعرف على الحرف",L2:"مواضع الحروف",L3:"صحة النطق",H1:"دقة القراءة",T1:"دقة القراءة",R:"الانطلاق في القراءة",K1:"الجانب النظري",K2:"الجانب العملي"};
-const M1 = "https://drive.google.com/file/d/19P_sAhQP5rEsr8UJd0gKrrZYXxUJ7Cvy/view?usp=sharing";
+const M1 = "https://drive.google.com/file/d/1YDb42i-DLpOrw5PJyYu-PrJ-jnKn9-Xb/view?usp=sharing";
 const M2 = "https://drive.google.com/file/d/1AVGnW5q955ZA401U8J3YOMrA9VzQRKii/view?usp=sharing";
 const STAGES = {
   "حروف":{crits:["L1","L2","L3"], model:M1, pts:["التعرف على شكل الحرف ونطقه منفرداً","التمييز بين الحروف المتشابهة (ب/ت/ث – ج/ح/خ …)"]},
@@ -449,7 +449,8 @@ const QR = {
 };
 const TH = {"حروف":[1,14],"حركات ومدود":[15,28],"تنوينات وسكون وشدّات":[29,61],"خاتمة التلاوة":[1,61]};
 // ملفات المقرر لكل مرحلة (تُضاف روابطها حين تجهز)
-const QPDF = {}, TPDF = {};
+const QPDF = {"حروف":"https://drive.google.com/file/d/1ZHWUqv3PKgoU9VLxFAcTK3indycHLcYA/view?usp=sharing","حركات ومدود":"https://drive.google.com/file/d/13yiHVT95jJTTwjMU9Xu0sGH-jEOgOm6c/view?usp=sharing","تنوينات وسكون وشدّات":"https://drive.google.com/file/d/1A7NhjqQS4uhH_rnGKuY3O_2jvziNTXr7/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1T39WxlvcPB7_JNByVpj9UPKw4QBfr1K0/view?usp=sharing"},
+      TPDF = {"حروف":"https://drive.google.com/file/d/1ufq_1c7lm2-G0VPcMBQ9qgOV1xw44Uk6/view?usp=sharing","حركات ومدود":"https://drive.google.com/file/d/13l_oCmnq5CRF-SWluShh0oxtQBRi9kKA/view?usp=sharing","تنوينات وسكون وشدّات":"https://drive.google.com/file/d/1S8O-yoqgudxwJ_pWDHVwyHcsy_h4AreB/view?usp=sharing","خاتمة التلاوة":"https://drive.google.com/file/d/1txy2yD6PW3Nqj9JsVV6sP-xRDReBPkMr/view?usp=sharing"};
 const W = {b:70, q:10, t:5};   // بيان من 70 · القرآن سؤالان × 10 · التحفة سؤالان × 5
 function qRange(sg){ const a=QR[sg]||[]; if(!a.length) return ""; return sg==="حروف" ? `سورة الفاتحة، ومن سورة ${a[1]} إلى سورة ${a[a.length-1]}` : `من سورة ${a[0]} إلى سورة ${a[a.length-1]}`; }
 function tRange(sg){ const r=TH[sg]; if(!r) return ""; return sg==="خاتمة التلاوة" ? "المتن كاملاً (الأبيات 1 – 61)" : `الأبيات ${r[0]} – ${r[1]}`; }
