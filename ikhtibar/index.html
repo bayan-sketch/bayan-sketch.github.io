@@ -99,7 +99,6 @@ section.block{background:var(--card);border:1px solid var(--line);border-radius:
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.grid{grid-template-columns:1fr}}
-.f[hidden]{display:none!important}
 .f label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
 .req{color:#D63B2F;font-weight:700;margin-inline-start:4px}
 .f input,.f select,textarea{width:100%;border:1.5px solid var(--line);background:#FAFBFD;border-radius:var(--r-sm);padding:10px 13px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
@@ -544,10 +543,10 @@ function renderInfo(){
     const ctl = t==="select"
       ? `<select id="i_${k}" data-info="${k}"><option value="">— اختر —</option>${o.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`
       : `<input id="i_${k}" data-info="${k}" type="text" value="${esc(v)}" ${t==="list"?'list="supList" placeholder="اختر من القائمة أو اكتب الاسم" autocomplete="off"':""} ${k==="date"?'placeholder="1448/05/21" inputmode="numeric" dir="ltr" style="text-align:right"':""}>`;
-    return `<div class="f" id="f_${k}" ${k==="program"&&S.info.supType===SUP_T.e?"hidden":""}><label for="i_${k}" id="l_${k}">${k==="halaqa"||k==="teacher"?lab(k):l}<span class="req" aria-hidden="true">*</span></label>${ctl}</div>`;
+    return `<div class="f"><label for="i_${k}" id="l_${k}">${k==="halaqa"||k==="teacher"?lab(k):l}<span class="req" aria-hidden="true">*</span></label>${ctl}</div>`;
   }).join("");
 }
-function relabel(){ ["halaqa","teacher"].forEach(k=>{ const el=$("#l_"+k); if(el) el.firstChild.textContent=lab(k); }); const pf=$("#f_program"); if(pf) pf.hidden=S.info.supType===SUP_T.e; }
+function relabel(){ ["halaqa","teacher"].forEach(k=>{ const el=$("#l_"+k); if(el) el.firstChild.textContent=lab(k); }); }
 function critHTML(st,k){
   const c=CRIT[k], i=st.sel[k];
   return `<div class="crit ${i!=null?"done":""}" data-crit="${k}"><div class="crit-h"><div class="ct">${c.t}${c.hint?`<small>${c.hint}</small>`:""}</div><div class="cs" data-cs="${k}"></div></div>
@@ -636,7 +635,7 @@ function missingInfo(){
   if(!S.info.supType) m.push(["sup","نوع مؤدي الاختبار (مشرف/ـة بيان أو مشرف الحلقة/الفصل)"]);
   else if(!String(S.info.sup||"").trim()) m.push(["sup","مؤدي الاختبار"]);
   else if(S.info.supType===SUP_T.b && !S.codeOk) m.push(["code","كود مؤدي الاختبار"]);
-  REQ_INFO.filter(k=>k!=="sup" && !(k==="program"&&S.info.supType===SUP_T.e) && !String(S.info[k]??"").trim()).forEach(k=>m.push([k,(k==="halaqa"||k==="teacher")?lab(k):INFO.find(f=>f[0]===k)[1]]));
+  REQ_INFO.filter(k=>k!=="sup" && !String(S.info[k]??"").trim()).forEach(k=>m.push([k,(k==="halaqa"||k==="teacher")?lab(k):INFO.find(f=>f[0]===k)[1]]));
   return m;
 }
 function doneCount(){ return active().filter(o=>o.s.name.trim() && !calc(o.s).left).length; }
@@ -691,7 +690,7 @@ function showPane(k,scroll){
 /* ---------- events ---------- */
 const stuIdx = el => { const c=el.closest(".stu"); return c? +c.dataset.i : null; };
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; if(S.info.supType===SUP_T.e){ S.info.program=""; const ps=$("#i_program"); if(ps) ps.value=""; } renderSup(); relabel(); update(); } return; }
+  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; if(S.info.supType===SUP_T.e){ S.info.program="بيان"; const ps=$("#i_program"); if(ps) ps.value="بيان"; } renderSup(); relabel(); update(); } return; }
   const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
   const o=e.target.closest(".opt[data-k]");
   if(o){const i=stuIdx(o),k=o.dataset.k,j=+o.dataset.j, st=S.students[i];
