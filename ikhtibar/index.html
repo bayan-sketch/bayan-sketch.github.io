@@ -320,6 +320,69 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   section.block,.stat,.tw{break-inside:avoid}
   .sum th,.gr,.hero::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.rep{font-family:var(--ui);color:var(--ink);font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-hd{display:flex;align-items:center;gap:16px;padding-bottom:10px;border-bottom:3px solid var(--navy);position:relative}
+.rep-hd::after{content:"";position:absolute;inset:auto 0 -6px 0;height:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
+.rep-hd img{height:44px;width:auto}
+.rep-hd .sep{width:1px;align-self:stretch;background:var(--line)}
+.rep-hd h1{margin:0;font-size:17pt;color:var(--navy);font-weight:700}
+.rep-hd p{margin:2px 0 0;color:var(--muted);font-size:10pt}
+.rep-hd .dt{margin-inline-start:auto;text-align:left;font-size:9pt;color:var(--muted);line-height:1.6}
+.rep h3{font-size:11.5pt;color:var(--navy);margin:16px 0 7px;display:flex;align-items:center;gap:7px}
+.rep h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--teal)}
+.rep-info{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rep-info div{padding:6px 10px;border-bottom:1px solid var(--line2);border-inline-start:1px solid var(--line2)}
+.rep-info small{display:block;color:var(--muted);font-size:8.5pt}
+.rep-info b{font-size:10pt;font-weight:600}
+.rep-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.rep-kpi div{background:var(--navy-t);border-radius:10px;padding:8px 10px}
+.rep-kpi div.main{background:var(--navy);color:#fff}
+.rep-kpi small{display:block;font-size:8.5pt;opacity:.8}
+.rep-kpi b{font-size:16pt;font-weight:700;line-height:1.3}
+.rep-kpi i{font-style:normal;font-size:9pt;opacity:.8;margin-inline-start:4px}
+.rep-dist{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:6px;background:var(--line2)}
+.rep-dist span{height:100%}
+.rep-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:9pt;color:var(--muted)}
+.rep-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.rep table{width:100%;border-collapse:collapse;font-size:9.5pt}
+.rep thead{display:table-header-group}
+.rep th{background:var(--navy);color:#fff;font-weight:600;padding:6px 6px;text-align:center}
+.rep th:nth-child(2){text-align:right}
+.rep td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line2)}
+.rep td.n{text-align:right;font-weight:600}
+.rep tr{break-inside:avoid}
+.rep tbody tr:nth-child(even) td{background:#F8FAFC}
+.rep tr.ab-row td{color:var(--muted)}
+.rep .gr{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:9pt}
+.rep-crit{font-size:8.5pt;color:var(--muted);margin-top:5px}
+.rep-notes{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;white-space:pre-wrap;line-height:1.7}
+.rep-warn{margin-top:10px;padding:6px 10px;border-radius:8px;background:var(--peach-t);color:#A8603F;font-size:9.5pt}
+.rep-sign{display:flex;gap:22px;margin-top:26px;break-inside:avoid}
+.rep-sign>div{flex:1;text-align:center;color:var(--muted);font-size:9.5pt}
+.rep-sign .ln{height:62px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--muted);margin-bottom:5px}
+.rep-sign .ln img{max-height:58px;max-width:90%}
+.rep-foot{margin-top:18px;text-align:center;font-size:8.5pt;color:var(--muted)}
+body.cap #rep{text-align:right;display:block!important;position:absolute;left:-12000px;top:0;width:703px;background:#fff;padding:0}
+.mdlg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.mdlg[hidden]{display:none}
+.mdlg-in{background:#fff;border-radius:18px;padding:24px 26px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(15,23,42,.25)}
+.mdlg-in h3{margin:0 0 14px;font-size:18px;color:var(--navy)}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14.5px}
+.steps li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.steps li.run{color:var(--ink);font-weight:600}.steps li.run i{border-color:var(--teal);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ink)}.steps li.done i{background:#2F7A5B;border-color:#2F7A5B;color:#fff}.steps li.done i::after{content:"✓"}
+.steps li.fail i{background:var(--red);border-color:var(--red);color:#fff}.steps li.fail i::after{content:"!"}
+.steps li.skip i{border-style:dashed}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pbar{height:8px;border-radius:9px;background:var(--line2);overflow:hidden}
+.pbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:9px;transition:width .6s var(--ease)}
+.mdlg-in small{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+.mdlg-in small.bad{color:var(--red)}
+.mdlg-act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.mdlg-act:empty{display:none}
+.rep-retry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:10px 12px;border-radius:10px;background:var(--peach-t);color:#A8603F;font-size:13.5px}
+.rep-retry[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -407,11 +470,12 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
         </div>
       </div>
       <div class="block-b fin-b">
-        <div class="fin-step"><button class="btn p" id="bSave" type="button"><svg class="ic"><use href="#i-send"/></svg><span>حفظ وإرسال النتائج</span></button>
-          <small id="saveHint">تُحفظ النتائج وتُرسل أولاً، ثم يظهر زر طباعة التقرير.</small></div>
-        <div class="fin-step" id="pdfBox" hidden><b class="sent-ok">✓ تم حفظ النتائج وإرسالها</b>
-          <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>طباعة التقرير PDF</span></button>
-          <small>في نافذة الطباعة يُختار «حفظ بتنسيق PDF» من قائمة الطابعة.</small></div>
+        <div class="fin-step"><button class="btn p" id="bSave" type="button"><svg class="ic"><use href="#i-send"/></svg><span>إنهاء الاختبار وإرسال النتائج</span></button>
+          <small id="saveHint">تُرسل النتائج والتقرير إلى إدارة بيان، ثم يظهر زر تحميل التقرير.</small></div>
+        <div class="fin-step" id="pdfBox" hidden><b class="sent-ok">✓ تم إنهاء الاختبار وإرسال النتائج</b>
+          <button type="button" class="btn p" id="bPdf"><svg class="ic"><use href="#i-doc"/></svg><span>تحميل التقرير PDF</span></button>
+          <small>يُحفظ الملف على الجهاز، ويمكن طباعته أو إرساله.</small>
+          <div class="rep-retry" id="repRetry" hidden><span>تعذّر حفظ نسخة التقرير لدى إدارة بيان، والنتائج وصلت كاملة.</span><button type="button" class="btn g" id="bRetry"><span>إعادة إرسال التقرير</span></button></div></div>
         <div class="fin-step fin-new"><button class="btn g" id="bNew" type="button"><svg class="ic"><use href="#i-new"/></svg><span>اختبار جديد</span></button></div>
       </div>
     </section>
@@ -424,6 +488,13 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
     <div class="live"><div class="prog"><i id="dProg"></i></div><small id="dLeft"></small></div>
   </div>
 </div>
+<div class="mdlg" id="fin" hidden><div class="mdlg-in" role="dialog" aria-modal="true" aria-labelledby="finT">
+  <h3 id="finT">جارٍ إنهاء الاختبار…</h3>
+  <ol class="steps" id="finSteps"></ol>
+  <div class="pbar"><b id="finBar"></b></div>
+  <small id="finMsg"></small>
+  <div class="mdlg-act" id="finAct"></div>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
 
@@ -784,20 +855,85 @@ $("#bSave").onclick=async()=>{
   if(st.left){toast(`بقي ${st.left} معايير لم تُقيَّم؛ اختر مستوى لكل معيار`); showPane("students",true);
     const el=[...document.querySelectorAll(".stu:not(.absent) .crit:not(.done)")].find(c=>{const s=S.students[stuIdx(c)]; return s.name.trim()||Object.keys(s.sel).length;});
     if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),250); return;}
-  const data=payload();
-  const b=$("#bSave"); b.disabled=true; b.querySelector("span").textContent="جارٍ الإرسال…";
-  try{
-    const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
-    const j=await res.json().catch(()=>null);
-    if(!j||!j.ok){ toast(j&&j.error==="code"?"كود مؤدي الاختبار غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته.":"تعذّر حفظ النتائج؛ تُعاد المحاولة بعد قليل. المسودة محفوظة على الجهاز.",6000); if(j&&j.error==="code"){S.codeOk=false; showPane("info",true); renderSup(); update();} return; }
-    S.sentFp=fp(); persist(); refreshSent(); toast(`تم إرسال نتائج ${data.students.length} طلاب بنجاح ✓`,5000);
-    setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200); return;
-  }catch(err){ toast("تعذّر الإرسال؛ تحقق من الاتصال وأعد المحاولة. المسودة محفوظة على الجهاز.",5000); }
-  finally{ b.disabled=false; b.querySelector("span").textContent="حفظ وإرسال النتائج"; refreshSent(); }
+  await finishTest();
 };
+/* ---------- إنهاء الاختبار: تقرير PDF + إرسال ---------- */
+let lastPdf=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function loadJs(src){ return new Promise((ok,no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=()=>no(new Error(src)); document.head.appendChild(t); }); }
+async function pdfLibs(){ if(!window.html2canvas) await loadJs("vendor/html2canvas.min.js"); if(!window.jspdf) await loadJs("vendor/jspdf.umd.min.js"); }
+async function makeReportPdf(){
+  await pdfLibs(); buildReport(); document.body.classList.add("cap");
+  try{
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const el=$("#rep");
+    await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
+    const W=186, H=273, wCss=el.offsetWidth, total=el.offsetHeight, scale=3.125, pageCss=H*wCss/W;
+    const box=el.getBoundingClientRect(), top0=box.top;
+    const cand=[...el.querySelectorAll(":scope>*, tr, .rep-sign")].map(e=>e.getBoundingClientRect().top-top0).filter(v=>v>0).sort((a,b)=>a-b);
+    const cuts=[0]; let y=0;
+    while(total-y>pageCss*1.08){ let c=cand.filter(v=>v>y+20&&v<=y+pageCss).pop(); if(!c) c=y+pageCss; cuts.push(c); y=c; }
+    cuts.push(total);
+    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+    for(let p=0;p<cuts.length-1;p++){
+      const h=cuts[p+1]-cuts[p];
+      const cv=await html2canvas(el,{scale,backgroundColor:"#ffffff",logging:false,useCORS:true,x:0,y:cuts[p],width:wCss,height:Math.ceil(h)});
+      if(p) pdf.addPage();
+      const hm=h*W/wCss, f=Math.min(1,H/hm); pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",12+W*(1-f)/2,12,W*f,hm*f);
+    }
+    return pdf.output("datauristring");
+  } finally { document.body.classList.remove("cap"); }
+}
+function reportFileName(){ return ["تقرير اختبار الطلاب",S.info.stage,S.info.halaqa,S.info.teacher,String(S.info.date||"").replace(/\//g,"-")].filter(x=>String(x||"").trim()).join(" - ").replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf"; }
+const FIN={
+  open(title,steps){ $("#finT").textContent=title; $("#finSteps").innerHTML=steps.map((t,k)=>`<li data-s="${k}"><i></i>${t}</li>`).join(""); this.bar(0); this.msg("يُرجى عدم إغلاق الصفحة حتى اكتمال الإرسال."); $("#finAct").innerHTML=""; $("#fin").hidden=false; },
+  step(k,st){ const li=document.querySelector(`#finSteps li[data-s="${k}"]`); if(li) li.className=st; },
+  bar(p){ $("#finBar").style.width=p+"%"; },
+  msg(t,bad){ const m=$("#finMsg"); m.textContent=t; m.classList.toggle("bad",!!bad); },
+  act(html){ $("#finAct").innerHTML=html; },
+  close(){ $("#fin").hidden=true; }
+};
+function creep(from,to,ms){ let p=from, t0=Date.now(); const h=setInterval(()=>{ p=from+(to-from)*(1-Math.exp(-(Date.now()-t0)/ms)); FIN.bar(p); },400); return ()=>clearInterval(h); }
+async function finishTest(){
+  const data=payload(); S.sentAt=data.submittedAt;
+  FIN.open("جارٍ إنهاء الاختبار…",["تجهيز تقرير أداء الطلاب","إرسال النتائج والتقرير إلى إدارة بيان","حفظ التقرير"]);
+  FIN.step(0,"run"); FIN.bar(6); await sleep(120);
+  let pdf=null; try{ pdf=await makeReportPdf(); }catch(e){ pdf=null; }
+  FIN.step(0,pdf?"done":"skip"); FIN.bar(40); FIN.step(1,"run");
+  const stop=creep(40,88,6000), slow=setTimeout(()=>FIN.msg("الاتصال بطيء قليلاً، والإرسال مستمر…"),15000);
+  let j=null;
+  try{
+    const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},data,{pdf:pdf||""}))});
+    j=await res.json().catch(()=>null);
+  }catch(err){ j=null; }
+  stop(); clearTimeout(slow);
+  if(!j||!j.ok){
+    if(j&&j.error==="code"){ FIN.close(); toast("كود مؤدي الاختبار غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته.",6000); S.codeOk=false; showPane("info",true); renderSup(); update(); return; }
+    FIN.step(1,"fail"); $("#finT").textContent="تعذّر الإرسال"; FIN.msg("تعذّر الإرسال، والبيانات محفوظة على الجهاز.",true);
+    FIN.act(`<button type="button" class="btn p" id="finRetry"><span>إعادة المحاولة</span></button><button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`);
+    $("#finRetry").onclick=()=>finishTest(); $("#finClose").onclick=()=>FIN.close(); return;
+  }
+  FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); await sleep(350);
+  FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100);
+  S.sentFp=fp(); S.sentId=data.id; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
+  await sleep(700); FIN.close(); refreshSent();
+  toast(`تم إنهاء الاختبار وإرسال نتائج ${data.students.length} طلاب ✓`,5000);
+  setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
+}
+async function retryReport(){
+  FIN.open("إعادة إرسال التقرير…",["تجهيز تقرير أداء الطلاب","إرسال التقرير إلى إدارة بيان"]);
+  FIN.step(0,"run"); FIN.bar(8); await sleep(120);
+  let pdf=lastPdf; try{ if(!pdf) pdf=await makeReportPdf(); }catch(e){ pdf=null; }
+  if(!pdf){ FIN.step(0,"fail"); $("#finT").textContent="تعذّر تجهيز التقرير"; FIN.msg("تعذّر تجهيز ملف التقرير على هذا الجهاز.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
+  lastPdf=pdf; FIN.step(0,"done"); FIN.bar(40); FIN.step(1,"run"); const stop=creep(40,90,5000);
+  let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"report",id:S.sentId,info:{stage:S.info.stage,halaqa:S.info.halaqa,teacher:S.info.teacher,date:S.info.date},pdf})}); j=await r.json().catch(()=>null); }catch(e){ j=null; }
+  stop();
+  if(!j||!j.ok){ FIN.step(1,"fail"); $("#finT").textContent="تعذّر إرسال التقرير"; FIN.msg(j&&j.error==="old"?"مضى وقت طويل على الإرسال؛ يُتواصل مع إدارة بيان.":"تعذّر الإرسال الآن؛ تُعاد المحاولة بعد قليل.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
+  FIN.step(1,"done"); FIN.bar(100); S.reportOk=true; persist(); await sleep(600); FIN.close(); refreshSent(); toast("تم إرسال التقرير ✓",4000);
+}
 function fp(){ try{ const p=payload(); delete p.id; delete p.submittedAt; return JSON.stringify(p); }catch(e){ return "x"+Math.random(); } }
 function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
-function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#saveHint"); if(p) p.hidden=!ok; if(b) b.hidden=ok; if(h) h.hidden=ok; }
+function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#saveHint"), rr=$("#repRetry"); if(p) p.hidden=!ok; if(b) b.hidden=ok; if(h) h.hidden=ok; if(rr) rr.hidden=!(ok&&S.reportOk===false); }
 
 /* ---------- تقرير PDF ---------- */
 const GRADES=[["g1","ممتاز","#2F7A5B"],["g2","جيد جدًا","#457C8A"],["g3","جيد","#24385F"],["g4","مقبول","#D89478"],["g5","يحتاج متابعة","#C05648"]];
@@ -809,7 +945,7 @@ function buildReport(){
   const info=INFO.map(([k,l])=>[k==="halaqa"||k==="teacher"?lab(k):l, S.info[k]]).filter(x=>String(x[1]??"").trim());
   const dist=GRADES.map(g=>[g,R.filter(x=>pctCls(x.r.pct)===g[0]).length]);
   const kpi=[["نتيجة الحلقة",res==null?"—":res,res==null?"":"من 100",1],["عدد الطلاب المختبَرين",R.length,"",0],["أعلى مجموع",pcts.length?Math.max(...pcts):"—",pcts.length?"من 100":"",0],["أدنى مجموع",pcts.length?Math.min(...pcts):"—",pcts.length?"من 100":"",0]];
-  const now=new Date(), g=now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+  const now=S.sentAt?new Date(S.sentAt):new Date(), g=now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric"});
   const rows=S.students.map((s,i)=>{
     if(s.absent) return s.name.trim()?`<tr class="ab-row"><td>${i+1}</td><td class="n">${esc(s.name)}</td><td colspan="5">غائب</td></tr>`:"";
     const x=R.find(o=>o.i===i); if(!x) return "";
@@ -862,20 +998,18 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
   window._sigInit=()=>{ if(CUR==="summary") all(); };
   window._sigWho=who;
 })();
-$("#bPdf").onclick=()=>{
-  if(!infoGate()) return;
-  if(!isSent()){ refreshSent(); toast("تغيّرت النتائج بعد الإرسال؛ يلزم حفظها وإرسالها من جديد قبل الطباعة",5000); return; }
-  if(!stage()){toast("المرحلة لم تُحدَّد بعد في البيانات الأساسية"); showPane("info",true); return;}
-  if(!active().length){toast("لا توجد نتائج مسجّلة بعد للتقرير"); showPane("students",true); return;}
-  if(!minGate()) return;
-  buildReport();
-  const t=document.title; document.title=["تقرير اختبار",S.info.halaqa,S.info.date].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g,"-");
-  document.body.classList.add("rep-on");
-  const done=()=>{document.body.classList.remove("rep-on"); document.title=t; window.removeEventListener("afterprint",done);};
-  window.addEventListener("afterprint",done);
-  const img=$("#rep img"); const go=()=>setTimeout(()=>window.print(),50);
-  if(img.complete) go(); else {img.onload=go; img.onerror=go;}
+$("#bPdf").onclick=async()=>{
+  if(!isSent()){ refreshSent(); toast("تغيّرت النتائج بعد الإرسال؛ يلزم إرسالها من جديد قبل تحميل التقرير",5000); return; }
+  const b=$("#bPdf"), sp=b.querySelector("span"); b.disabled=true; sp.textContent="جارٍ تجهيز الملف…";
+  try{
+    const uri=lastPdf||await makeReportPdf(); lastPdf=uri;
+    const bin=atob(uri.split(",")[1]), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k);
+    const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"})), a=document.createElement("a");
+    a.href=url; a.download=reportFileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){ toast("تعذّر تجهيز ملف التقرير على هذا الجهاز.",5000); }
+  finally{ b.disabled=false; sp.textContent="تحميل التقرير PDF"; }
 };
+$("#bRetry").onclick=()=>retryReport();
 
 function boot(){
   renderInfo(); renderTabs(); renderStudents(); addPagers();
