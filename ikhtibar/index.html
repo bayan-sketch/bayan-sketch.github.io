@@ -82,6 +82,8 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .f-sup.miss .seg{box-shadow:0 0 0 2px var(--red)}
 .crit.miss{border-color:var(--red)!important;background:#FDF3F2!important}
 .sname.miss{border-color:var(--red);background:#FDF3F2}
+.sig-box.miss{border-color:var(--red)!important;border-style:solid!important;background:#FDF3F2!important}
+.sig-in.miss{border-color:var(--red)!important;background:#FDF3F2!important}
 .tab.lock{opacity:.55}
 .numsel select{width:100%;max-width:320px;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);background:#FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324385F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center;border-radius:var(--r-sm);padding:11px 14px 11px 40px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .numsel select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
@@ -763,7 +765,9 @@ function markMiss(){
     T.forEach(i=>{ const el=document.querySelector(`.stu[data-i="${i}"]`); if(!el) return;
       el.querySelectorAll(".crit").forEach(c=>{ if(!c.classList.contains("done")) c.classList.add("miss"); });
       if(!S.students[i].name.trim()) el.querySelector(".sname").classList.add("miss"); }); }
+  if(window._sg) sigMissing().forEach(k=>{ const el=k==="sup2"?$("#supName2"):document.querySelector(`.sig[data-sig="${k}"] .sig-box`); if(el) el.classList.add("miss"); });
 }
+function sigMissing(){ const e=S.info.supType===SUP_T.e, m=[]; if(!S.sig) m.push("sig"); if(!e){ if(!(S.sup2||"").trim()) m.push("sup2"); if(!S.sig2) m.push("sig2"); } if(!S.sig3) m.push("sig3"); return m; }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
   window._mi=true; markMiss();
@@ -860,7 +864,7 @@ document.addEventListener("input",e=>{
   if(t.dataset.info && t.tagName==="INPUT"){setInfo(t.dataset.info,t.value); return;}
   if(t.hasAttribute("data-name")){S.students[stuIdx(t)].name=t.value; update(); return;}
   if(t.id==="notes"){S.notes=t.value; persist(); if(S.sentFp) refreshSent(); return;}
-  if(t.id==="supName2"){S.sup2=t.value; persist(); if(window._sigWho) window._sigWho(); return;}
+  if(t.id==="supName2"){S.sup2=t.value; persist(); if(window._sigWho) window._sigWho(); else markMiss(); return;}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -895,10 +899,12 @@ $("#bSave").onclick=async()=>{
   if(!minGate()) return;
   if(!st.A.length){toast("قيّم طالباً واحداً على الأقل"); showPane("students",true); return;}
   if(st.noName||st.left){ window._ms=true; markMiss(); }
-  if(st.noName){toast("يلزم كتابة اسم كل طالب"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
+  if(st.noName){toast("يلزم كتابة اسم الطالب"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
   if(st.left){toast("المعايير غير مكتملة"); showPane("students",true);
     const el=[...document.querySelectorAll(".stu:not(.absent) .crit:not(.done)")].find(c=>{const s=S.students[stuIdx(c)]; return s.name.trim()||Object.keys(s.sel).length;});
     if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),250); return;}
+  if(sigMissing().length){ window._sg=true; markMiss(); toast("التواقيع غير مكتملة"); showPane("summary",true);
+    const el=document.querySelector(".sig-box.miss,.sig-in.miss"); if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300); return; }
   await finishTest();
 };
 /* ---------- إنهاء الاختبار: تقرير PDF + إرسال ---------- */
@@ -1039,7 +1045,7 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
     P.ctx.lineWidth=2.4; P.ctx.lineCap="round"; P.ctx.lineJoin="round"; P.ctx.strokeStyle="#24385F";
     if(S[P.key]){const im=new Image(); im.onload=()=>P.ctx.drawImage(im,0,0,r.width,r.height); im.src=S[P.key];}
     P.box.classList.toggle("has",!!S[P.key]);}
-  function who(){ if(S.sentFp&&window.refreshSent) refreshSent(); pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):P.key==="sig2"?(S.sup2||"مشرف الحلقة"):(S.info.teacher||"معلم الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
+  function who(){ if(S.sentFp&&window.refreshSent) refreshSent(); markMiss(); pads.forEach(P=>{ const n=P.key==="sig"?(S.info.sup||"مؤدي الاختبار"):P.key==="sig2"?(S.sup2||"مشرف الحلقة"):(S.info.teacher||"معلم الحلقة"); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
   const all=()=>{pads.forEach(size); who();};
   window.addEventListener("resize",()=>{ if(CUR==="summary") all(); });
   document.addEventListener("click",e=>{ if(e.target.closest('[data-tab="summary"],[data-go="summary"]')) setTimeout(all,30); });
