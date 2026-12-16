@@ -78,6 +78,10 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .grid.gated .f:not(.f-sup){display:none}
 .f input:disabled.lock,.f select:disabled.lock{background:var(--line2);color:var(--muted);cursor:not-allowed;opacity:1}
 .sup-name{margin-top:10px;max-width:560px}
+.f.miss input,.f.miss select{border-color:var(--red)!important;background:#FDF3F2!important}
+.f-sup.miss .seg{box-shadow:0 0 0 2px var(--red)}
+.crit.miss{border-color:var(--red)!important;background:#FDF3F2!important}
+.sname.miss{border-color:var(--red);background:#FDF3F2}
 .tab.lock{opacity:.55}
 .numsel select{width:100%;max-width:320px;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);background:#FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324385F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center;border-radius:var(--r-sm);padding:11px 14px 11px 40px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .numsel select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
@@ -586,7 +590,7 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
 function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); const mn=(s.info&&s.info.supType==="مشرف/ـة الحلقة/الفصل")?1:MIN_STU; while(keep.length<mn) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
 const lab = k => (LABELS[S.info.kind]||LABELS["حلقة قرآنية"])[k] || INFO.find(f=>f[0]===k)[1];
@@ -682,7 +686,7 @@ function stuHTML(st,i){
     <div class="stu-h"><div class="num">${i+1}</div>
       <input class="sname" data-name value="${esc(st.name)}" placeholder="اسم الطالب/ـة" aria-label="اسم الطالب ${i+1}">
       <div class="tot"><b data-tot></b><small data-max></small></div><span class="gr" data-gr></span>
-      ${S.students.length>MIN_STU?`<button type="button" class="rm" data-rm aria-label="حذف الطالب ${i+1}" title="حذف">×</button>`:""}
+      ${S.students.length>minStu()?`<button type="button" class="rm" data-rm aria-label="حذف الطالب ${i+1}" title="حذف">×</button>`:""}
     </div>
     <div class="crits">${sg.crits.map(k=>critHTML(st,k)).join("")}${qtHTML(st)}</div>
   </div>`;
@@ -752,16 +756,30 @@ function missingInfo(){
   REQ_INFO.filter(k=>k!=="sup" && !String(S.info[k]??"").trim()).forEach(k=>m.push([k,(k==="halaqa"||k==="teacher")?lab(k):INFO.find(f=>f[0]===k)[1]]));
   return m;
 }
+function markMiss(){
+  document.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss"));
+  if(window._mi) missingInfo().forEach(([k])=>{ const el=(k==="sup"||k==="code")?document.querySelector(".f-sup"):($("#i_"+k)||{closest:()=>null}).closest(".f"); if(el) el.classList.add("miss"); });
+  if(window._ms && stage()){ const T=new Set(active().map(o=>o.i)); S.students.forEach((x,i)=>{ if(i<minStu()&&!x.absent) T.add(i); });
+    T.forEach(i=>{ const el=document.querySelector(`.stu[data-i="${i}"]`); if(!el) return;
+      el.querySelectorAll(".crit").forEach(c=>{ if(!c.classList.contains("done")) c.classList.add("miss"); });
+      if(!S.students[i].name.trim()) el.querySelector(".sname").classList.add("miss"); }); }
+}
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
+  window._mi=true; markMiss();
   toast(m[0][0]==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
 }
 function doneCount(){ return active().filter(o=>o.s.name.trim() && !calc(o.s).left).length; }
+const minStu=()=>S.info.supType===SUP_T.e?1:MIN_STU;
+function fitStudents(){ const mn=minStu(), empty=x=>!x.absent&&!x.name.trim()&&!Object.keys(x.sel||{}).length&&!Object.keys(x.x||{}).length;
+  if(mn===1){ while(S.students.length>1 && empty(S.students[S.students.length-1])) S.students.pop(); }
+  while(S.students.length<mn) S.students.push(newStu()); }
 function minGate(){
-  const n=doneCount(); if(!stage()||n>=MIN_STU) return true;
-  toast(`يلزم تقييم ${MIN_STU} طلاب على الأقل قبل الانتقال إلى الملخص (المكتمل الآن: ${n})`); showPane("students",true);
+  const n=doneCount(), mn=minStu(); if(!stage()||n>=mn) return true;
+  window._ms=true; markMiss();
+  toast(mn===1?"يلزم تقييم طالب واحد على الأقل":`يلزم تقييم ${mn} طلاب على الأقل (المكتمل الآن: ${n})`); showPane("students",true);
   const el=[...document.querySelectorAll(".stu:not(.absent)")].find(c=>{const st=S.students[+c.dataset.i]; return !st.name.trim()||calc(st).left;});
   if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),250);
   return false;
@@ -778,7 +796,7 @@ function status(){
   const res=result(); setTab("summary", res==null?"—":`نتيجة الحلقة ${res}`, false);
   return {needInfo,left,noName,A};
 }
-function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); if(window._sigWho) window._sigWho(); const lk=missingInfo().length>0; document.querySelectorAll('.tab[data-tab="students"],.tab[data-tab="summary"]').forEach(b=>b.classList.toggle("lock",lk)); if(S.sentFp) refreshSent(); return status(); }
+function update(i){ if(i!=null) refreshStu(i); renderSummary(); persist(); markMiss(); if(window._sigWho) window._sigWho(); const lk=missingInfo().length>0; document.querySelectorAll('.tab[data-tab="students"],.tab[data-tab="summary"]').forEach(b=>b.classList.toggle("lock",lk)); if(S.sentFp) refreshSent(); return status(); }
 
 /* ---------- tabs ---------- */
 const TABS=[
@@ -810,7 +828,7 @@ function showPane(k,scroll){
 /* ---------- events ---------- */
 const stuIdx = el => { const c=el.closest(".stu"); return c? +c.dataset.i : null; };
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; S.supCat=""; codeSeq++; renderSup(); gateInfo(); relabel(); { const nr=$("#nRule"); if(nr) nr.textContent=nRuleT(); } update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
+  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; S.supCat=""; codeSeq++; fitStudents(); renderStudents(); renderSup(); gateInfo(); relabel(); { const nr=$("#nRule"); if(nr) nr.textContent=nRuleT(); } update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
   const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k!=="info" && !infoGate()) return; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
   const o=e.target.closest(".opt[data-k]");
   if(o){const i=stuIdx(o),k=o.dataset.k,j=+o.dataset.j, st=S.students[i];
@@ -872,12 +890,13 @@ function payload(){
 }
 $("#bSave").onclick=async()=>{
   const st=status();
-  if(st.needInfo){const [k,l]=missingInfo()[0];
+  if(st.needInfo){const [k,l]=missingInfo()[0]; window._mi=true; markMiss();
     toast(k==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k)||document.querySelector(".f-sup"); if(el){if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
   if(!minGate()) return;
   if(!st.A.length){toast("قيّم طالباً واحداً على الأقل"); showPane("students",true); return;}
-  if(st.noName){toast("اكتب اسم كل طالب/ـة له تقييم"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
-  if(st.left){toast(`بقي ${st.left} معايير لم تُقيَّم؛ اختر مستوى لكل معيار`); showPane("students",true);
+  if(st.noName||st.left){ window._ms=true; markMiss(); }
+  if(st.noName){toast("يلزم كتابة اسم كل طالب"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
+  if(st.left){toast("المعايير غير مكتملة"); showPane("students",true);
     const el=[...document.querySelectorAll(".stu:not(.absent) .crit:not(.done)")].find(c=>{const s=S.students[stuIdx(c)]; return s.name.trim()||Object.keys(s.sel).length;});
     if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),250); return;}
   await finishTest();
