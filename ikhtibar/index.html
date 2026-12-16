@@ -586,7 +586,7 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
 function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; S=Object.assign(blank(),s);}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); while(keep.length<MIN_STU) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
 const lab = k => (LABELS[S.info.kind]||LABELS["حلقة قرآنية"])[k] || INFO.find(f=>f[0]===k)[1];
@@ -626,7 +626,7 @@ function supHTML(){
 function renderSup(){ const el=document.querySelector(".f-sup"); if(el) el.outerHTML=supHTML(); }
 let codeT=null, codeSeq=0;
 async function checkCode(){
-  const msg=$("#codeMsg"), code=latinD(S.info.code); S.codeOk=false; S.info.sup="";
+  const msg=$("#codeMsg"), code=latinD(S.info.code); S.codeOk=false; S.info.sup=""; S.supCat="";
   if(!msg) return;
   msg.className="code-msg"; msg.textContent="";
   if(code.length<4) { gateInfo(); update(); return; }
@@ -634,8 +634,7 @@ async function checkCode(){
   try{
     const r=await fetch(`${SCRIPT_URL}?action=who&code=${encodeURIComponent(code)}`);
     const j=await r.json(); if(seq!==codeSeq) return;
-    if(j && j.valid && j.name){ S.codeOk=true; S.info.sup=j.name;
-      if(/آسية|لمياء/.test(j.name) && !S.info.kind){ S.info.kind="دار نسائية"; const kk=$("#i_kind"); if(kk) kk.value="دار نسائية"; }
+    if(j && j.valid && j.name){ S.codeOk=true; S.info.sup=j.name; S.supCat=j.cat||"";
       renderSup(); relabel(); }
     else if(j && j.error==="wait"){ msg.className="code-msg bad"; msg.textContent="محاولات كثيرة، تُعاد المحاولة بعد دقائق."; }
     else { msg.className="code-msg bad"; msg.textContent="الكود غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته."; }
@@ -645,6 +644,9 @@ async function checkCode(){
 function gateInfo(){
   document.body.classList.toggle("sup-e",S.info.supType===SUP_T.e);
   const g=$("#infoGrid"); if(g) g.classList.toggle("gated",!infoOpen());
+  const lockK=S.info.supType===SUP_T.b && S.codeOk && !!S.supCat, ks=$("#i_kind");
+  if(lockK && S.info.kind!==S.supCat){ S.info.kind=S.supCat; if(window.relabel) setTimeout(relabel,0); }
+  if(ks){ if(lockK) ks.value=S.supCat; ks.disabled=lockK; ks.classList.toggle("lock",lockK); }
   const ps=$("#i_program"); if(ps){ const lk=S.info.supType===SUP_T.e; if(lk){ S.info.program="بيان"; ps.value="بيان"; } ps.disabled=lk; ps.classList.toggle("lock",lk); }
 }
 function renderInfo(){
@@ -679,7 +681,6 @@ function stuHTML(st,i){
   return `<div class="stu ${st.absent?"absent":""}" data-i="${i}">
     <div class="stu-h"><div class="num">${i+1}</div>
       <input class="sname" data-name value="${esc(st.name)}" placeholder="اسم الطالب/ـة" aria-label="اسم الطالب ${i+1}">
-      <label class="abs"><input type="checkbox" data-abs ${st.absent?"checked":""}>غائب/ـة</label>
       <div class="tot"><b data-tot></b><small data-max></small></div><span class="gr" data-gr></span>
       ${S.students.length>MIN_STU?`<button type="button" class="rm" data-rm aria-label="حذف الطالب ${i+1}" title="حذف">×</button>`:""}
     </div>
@@ -808,7 +809,7 @@ function showPane(k,scroll){
 /* ---------- events ---------- */
 const stuIdx = el => { const c=el.closest(".stu"); return c? +c.dataset.i : null; };
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; codeSeq++; renderSup(); gateInfo(); relabel(); update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
+  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; S.supCat=""; codeSeq++; renderSup(); gateInfo(); relabel(); update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
   const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k!=="info" && !infoGate()) return; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
   const o=e.target.closest(".opt[data-k]");
   if(o){const i=stuIdx(o),k=o.dataset.k,j=+o.dataset.j, st=S.students[i];
@@ -836,7 +837,7 @@ function setInfo(k,v){
 }
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="i_code"){S.info.code=latinD(t.value).slice(0,6); if(S.codeOk||S.info.sup){ S.codeOk=false; S.info.sup=""; const nb=$("#supNameBox"); if(nb) nb.innerHTML=""; const m=$("#codeMsg"); if(m){m.className="code-msg"; m.textContent="";} gateInfo(); update(); } clearTimeout(codeT); codeT=setTimeout(checkCode,350); return;}
+  if(t.id==="i_code"){S.info.code=latinD(t.value).slice(0,6); if(S.codeOk||S.info.sup){ S.codeOk=false; S.info.sup=""; S.supCat=""; const nb=$("#supNameBox"); if(nb) nb.innerHTML=""; const m=$("#codeMsg"); if(m){m.className="code-msg"; m.textContent="";} gateInfo(); update(); } clearTimeout(codeT); codeT=setTimeout(checkCode,350); return;}
   if(t.dataset.info && t.tagName==="INPUT"){setInfo(t.dataset.info,t.value); return;}
   if(t.hasAttribute("data-name")){S.students[stuIdx(t)].name=t.value; update(); return;}
   if(t.id==="notes"){S.notes=t.value; persist(); if(S.sentFp) refreshSent(); return;}
