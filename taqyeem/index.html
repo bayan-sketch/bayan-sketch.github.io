@@ -177,6 +177,10 @@ section.block > .pager{margin:0;padding:18px 24px 24px;border-top:1px solid var(
 .grid.gated .f:not(.f-sup){display:none}
 .f input:disabled.lock,.f select:disabled.lock{background:var(--line2);color:var(--muted);cursor:not-allowed;opacity:1}
 .sup-name{margin-top:10px;max-width:560px}
+.f.miss input,.f.miss select{border-color:var(--red)!important;background:#FDF3F2!important}
+.f-sup.miss .seg{box-shadow:0 0 0 2px var(--red)}
+.item.miss{border-color:var(--red)!important;background:#FDF3F2!important}
+.pips{display:none!important}
 .tab.lock{opacity:.55}
 
 /* ---------- الإرسال والتقرير ---------- */
@@ -598,8 +602,14 @@ function missingInfo(){
   REQ_INFO.filter(k=>k!=="halaqaSup" && !String(S.info[k]??"").trim()).forEach(k=>m.push([k,lab(k)]));
   return m;
 }
+function markMiss(){
+  document.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss"));
+  if(window._mi) missingInfo().forEach(([k])=>{ const el=(k==="sup"||k==="code"||k==="halaqaSup")?document.querySelector(".f-sup"):($("#i_"+k)||{closest:()=>null}).closest(".f"); if(el) el.classList.add("miss"); });
+  if(window._ms) document.querySelectorAll(".pane [data-sc]").forEach(e=>{ const it=e.closest(".item"); if(it && !it.classList.contains("done") && !it.classList.contains("na")) it.classList.add("miss"); });
+}
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
+  window._mi=true; markMiss();
   toast(m[0][0]==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
@@ -710,7 +720,7 @@ function update(){
   });
   renderTabStatus(R);
   const dl=$("#dLeft"); if(dl) dl.textContent=R.unfilled?`بنود لم تُعبّأ: ${R.unfilled.toLocaleString("ar-SA")}`:"اكتملت البنود ✓";
-  persist(); if(typeof refreshSent==="function"&&$("#pdfBox")) refreshSent(); if(window._sigWho) window._sigWho(); return R;
+  persist(); markMiss(); if(typeof refreshSent==="function"&&$("#pdfBox")) refreshSent(); if(window._sigWho) window._sigWho(); return R;
 }
 
 document.addEventListener("click",e=>{
@@ -791,7 +801,8 @@ function payload(R){
 $("#bSave").onclick=async()=>{
   const R=update();
   if(!infoGate()) return;
-  if(R.unfilled && !confirm(`بقي ${R.unfilled} بنود محتسبة لم تُعبّأ وستُحسب صفراً. هل يُكمل الإرسال؟`)) return;
+  if(R.unfilled){ window._ms=true; markMiss(); toast("البنود غير مكتملة");
+    const it=document.querySelector(".item.miss"), pn=it&&it.closest(".pane"); if(pn){ showPane(pn.dataset.pane,true); setTimeout(()=>it.scrollIntoView({block:"center",behavior:"smooth"}),300); } return; }
   await finishEval();
 };
 $("#bPdf").onclick=async()=>{
