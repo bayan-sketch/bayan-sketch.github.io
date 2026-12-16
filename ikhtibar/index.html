@@ -754,7 +754,7 @@ function missingInfo(){
 }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
-  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى الاختبار":`البيانات الأساسية غير مكتملة: «${m[0][1]}»`); showPane("info",true);
+  toast(m[0][0]==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
 }
@@ -873,7 +873,7 @@ function payload(){
 $("#bSave").onclick=async()=>{
   const st=status();
   if(st.needInfo){const [k,l]=missingInfo()[0];
-    toast(`البيانات الأساسية غير مكتملة: «${l}»`); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k)||document.querySelector(".f-sup"); if(el){if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
+    toast(k==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true); setTimeout(()=>{const el=$("#i_"+k)||document.querySelector(".f-sup"); if(el){if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});}},250); return;}
   if(!minGate()) return;
   if(!st.A.length){toast("قيّم طالباً واحداً على الأقل"); showPane("students",true); return;}
   if(st.noName){toast("اكتب اسم كل طالب/ـة له تقييم"); showPane("students",true); const el=[...document.querySelectorAll(".sname")].find(x=>!x.value.trim()&&!x.closest(".stu").classList.contains("absent")&&x.closest(".stu").querySelector('.opt[aria-pressed="true"]')); if(el) setTimeout(()=>{el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"});},250); return;}
