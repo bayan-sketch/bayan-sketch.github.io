@@ -181,6 +181,7 @@ section.block > .pager{margin:0;padding:18px 24px 24px;border-top:1px solid var(
 .f-sup.miss .seg{box-shadow:0 0 0 2px var(--red)}
 .item.miss{border-color:var(--red)!important;background:#FDF3F2!important}
 .pips{display:none!important}
+.sig-box.miss{border-color:var(--red)!important;border-style:solid!important;background:#FDF3F2!important}
 .tab.lock{opacity:.55}
 
 /* ---------- الإرسال والتقرير ---------- */
@@ -605,8 +606,10 @@ function missingInfo(){
 function markMiss(){
   document.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss"));
   if(window._mi) missingInfo().forEach(([k])=>{ const el=(k==="sup"||k==="code"||k==="halaqaSup")?document.querySelector(".f-sup"):($("#i_"+k)||{closest:()=>null}).closest(".f"); if(el) el.classList.add("miss"); });
+  if(window._sg) sigMissing().forEach(k=>{ const el=document.querySelector(`.sig[data-sig="${k}"] .sig-box`); if(el) el.classList.add("miss"); });
   if(window._ms) document.querySelectorAll(".pane [data-sc]").forEach(e=>{ const it=e.closest(".item"); if(it && !it.classList.contains("done") && !it.classList.contains("na")) it.classList.add("miss"); });
 }
+function sigMissing(){ const m=[]; if(!S.sig) m.push("sig"); if(S.info.supType!==SUP_T.e && !S.sig2) m.push("sig2"); if(!S.sig3) m.push("sig3"); return m; }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
   window._mi=true; markMiss();
@@ -803,6 +806,8 @@ $("#bSave").onclick=async()=>{
   if(!infoGate()) return;
   if(R.unfilled){ window._ms=true; markMiss(); toast("البنود غير مكتملة");
     const it=document.querySelector(".item.miss"), pn=it&&it.closest(".pane"); if(pn){ showPane(pn.dataset.pane,true); setTimeout(()=>it.scrollIntoView({block:"center",behavior:"smooth"}),300); } return; }
+  if(sigMissing().length){ window._sg=true; markMiss(); toast("التواقيع غير مكتملة"); showPane("d",true);
+    const el=document.querySelector(".sig-box.miss"); if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300); return; }
   await finishEval();
 };
 $("#bPdf").onclick=async()=>{
@@ -950,7 +955,7 @@ function buildReport(){
     P.ctx.lineWidth=2.4; P.ctx.lineCap="round"; P.ctx.lineJoin="round"; P.ctx.strokeStyle="#24385F";
     if(S[P.key]){const im=new Image(); im.onload=()=>P.ctx.drawImage(im,0,0,r.width,r.height); im.src=S[P.key];}
     P.box.classList.toggle("has",!!S[P.key]);}
-  function who(){ pads.forEach(P=>{ const n=P.key==="sig"?(S.info.halaqaSup||evalRole()):P.key==="sig2"?(S.info.eduSup||ROLE().edu):(S.info.teacher||ROLE().t); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
+  function who(){ markMiss(); pads.forEach(P=>{ const n=P.key==="sig"?(S.info.halaqaSup||evalRole()):P.key==="sig2"?(S.info.eduSup||ROLE().edu):(S.info.teacher||ROLE().t); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
   const all=()=>{pads.forEach(size); who();};
   window.addEventListener("resize",()=>{ if(CUR==="d") all(); });
   window._sigInit=()=>{ if(CUR==="d") all(); };
