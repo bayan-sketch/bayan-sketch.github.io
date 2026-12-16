@@ -1052,17 +1052,29 @@ const tLab=()=>lab("teacher").replace(/^اسم\s*/,"").replace(/\s*\(.*\)$/,"");
   window._sigInit=()=>{ if(CUR==="summary") all(); };
   window._sigWho=who;
 })();
-$("#bPdf").onclick=async()=>{
+/* حفظ التقرير: قائمة المشاركة على الجوال والتابلت، والتحميل المباشر على الكمبيوتر */
+async function savePdf(){
+  const b=$("#bPdf"), sp=b.querySelector("span"), LBL="تحميل التقرير PDF";
   if(!isSent()){ refreshSent(); toast("تغيّرت النتائج بعد الإرسال؛ يلزم إرسالها من جديد قبل تحميل التقرير",5000); return; }
-  const b=$("#bPdf"), sp=b.querySelector("span"); b.disabled=true; sp.textContent="جارٍ تجهيز الملف…";
-  try{
-    const uri=lastPdf||await makeReportPdf(); lastPdf=uri;
-    const bin=atob(uri.split(",")[1]), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k);
-    const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"})), a=document.createElement("a");
-    a.href=url; a.download=reportFileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }catch(e){ toast("تعذّر تجهيز ملف التقرير على هذا الجهاز.",5000); }
-  finally{ b.disabled=false; sp.textContent="تحميل التقرير PDF"; }
-};
+  if(!lastPdf){
+    b.disabled=true; sp.textContent="جارٍ تجهيز الملف…";
+    try{ lastPdf=await makeReportPdf(); }catch(e){ lastPdf=null; }
+    b.disabled=false;
+    if(!lastPdf){ sp.textContent=LBL; toast("تعذّر تجهيز ملف التقرير على هذا الجهاز",5000); return; }
+    sp.textContent="الملف جاهز، انقر للحفظ"; return;
+  }
+  const bin=atob(lastPdf.split(",")[1]), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k);
+  const name=reportFileName(), file=new File([u8],name,{type:"application/pdf"});
+  const touch=(navigator.maxTouchPoints||0)>0 && matchMedia("(pointer:coarse)").matches;
+  if(touch && navigator.canShare && navigator.share){
+    try{ if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); sp.textContent=LBL; return; } }
+    catch(e){ if(e && e.name==="AbortError"){ sp.textContent=LBL; return; } }
+  }
+  const url=URL.createObjectURL(file), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  sp.textContent=LBL;
+}
+$("#bPdf").onclick=savePdf;
 $("#bRetry").onclick=()=>retryReport();
 
 function boot(){
