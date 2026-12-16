@@ -687,6 +687,7 @@ function stuHTML(st,i){
     <div class="crits">${sg.crits.map(k=>critHTML(st,k)).join("")}${qtHTML(st)}</div>
   </div>`;
 }
+const nRuleT=()=>S.info.supType===SUP_T.b?"يتم تقييم 5 نماذج عشوائية كحد أدنى من الحلقة / الفصل":"يتم تقييم جميع طلاب الحلقة / الفصل";
 function renderStudents(){
   const sg=stage();
   if(!sg){
@@ -694,7 +695,7 @@ function renderStudents(){
     $("#addStu").style.display="none"; $("#cap").textContent=""; return;
   }
   $("#stageCard").innerHTML = `<div class="stage-card"><div class="dom"><svg class="ic"><use href="#i-book"/></svg></div><div><h3>مرحلة ${esc(S.info.stage)}</h3>
-    <ul><li>يتم تقييم 5 نماذج عشوائية كحد أدنى من الحلقة / الفصل</li>${sg.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
+    <ul><li id="nRule">${nRuleT()}</li>${sg.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
     <div class="xrng"><span><b>القرآن الكريم:</b> ${esc(qRange(S.info.stage))}</span><span><b>تحفة الأطفال:</b> ${esc(tRange(S.info.stage))}</span></div>
     <div class="mdls"><a class="mdl" href="${sg.model}" target="_blank" rel="noopener"><svg class="ic" style="width:16px;height:16px"><use href="#i-doc"/></svg>نموذج الاختبار</a>${QPDF[S.info.stage]?`<a class="mdl" href="${QPDF[S.info.stage]}" target="_blank" rel="noopener"><svg class="ic" style="width:16px;height:16px"><use href="#i-book"/></svg>مقرر القرآن الكريم</a>`:""}${TPDF[S.info.stage]?`<a class="mdl" href="${TPDF[S.info.stage]}" target="_blank" rel="noopener"><svg class="ic" style="width:16px;height:16px"><use href="#i-book"/></svg>مقرر تحفة الأطفال</a>`:""}</div></div></div>`;
   $("#stuList").innerHTML = S.students.map(stuHTML).join("");
@@ -809,7 +810,7 @@ function showPane(k,scroll){
 /* ---------- events ---------- */
 const stuIdx = el => { const c=el.closest(".stu"); return c? +c.dataset.i : null; };
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; S.supCat=""; codeSeq++; renderSup(); gateInfo(); relabel(); update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
+  const sb=e.target.closest("[data-st]"); if(sb){ if(S.info.supType!==sb.dataset.st){ S.info.supType=sb.dataset.st; S.info.sup=""; S.info.code=""; S.codeOk=false; S.supCat=""; codeSeq++; renderSup(); gateInfo(); relabel(); { const nr=$("#nRule"); if(nr) nr.textContent=nRuleT(); } update(); if(S.info.supType===SUP_T.b){ const c=$("#i_code"); if(c) c.focus(); } } return; }
   const t=e.target.closest("[data-tab],[data-go]"); if(t){const k=t.dataset.tab||t.dataset.go; if(k!=="info" && !infoGate()) return; if(k==="summary" && !minGate()) return; showPane(k,true); return;}
   const o=e.target.closest(".opt[data-k]");
   if(o){const i=stuIdx(o),k=o.dataset.k,j=+o.dataset.j, st=S.students[i];
