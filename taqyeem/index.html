@@ -600,7 +600,7 @@ function missingInfo(){
 }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
-  toast(m[0][0]==="code"?"يلزم التحقق من كود مشرف/ـة بيان قبل الانتقال إلى التقييم":m.length>1?`بيانات الزيارة غير مكتملة: بقي ${m.length.toLocaleString("ar-SA")} حقول، أولها «${m[0][1]}»`:`بيانات الزيارة غير مكتملة: «${m[0][1]}»`); showPane("info",true);
+  toast(m[0][0]==="code"?"يلزم التحقق من الكود أولاً":"البيانات غير مكتملة"); showPane("info",true);
   setTimeout(()=>{const el=$("#i_"+m[0][0])||$("#i_code")||document.querySelector(".f-sup"); if(el){ if(el.focus) el.focus(); el.scrollIntoView({block:"center",behavior:"smooth"}); }},250);
   return false;
 }
@@ -990,7 +990,7 @@ function showPane(k,scroll){
   const tb=document.querySelector(`.tab[data-tab="${k}"]`); if(tb&&scroll){const c=tb.parentElement; if(c.scrollWidth>c.clientWidth){const a=tb.getBoundingClientRect(),r=c.getBoundingClientRect(); c.scrollBy({left:(a.left+a.width/2)-(r.left+r.width/2),behavior:"smooth"});}}
   try{history.replaceState(null,"","#"+k);}catch(e){}
   if(k==="d"&&window._sigInit) setTimeout(window._sigInit,30);
-  if(scroll){const top=document.querySelector(".tabs").offsetTop; if(scrollY>top) scrollTo({top,behavior:"smooth"});}
+  if(scroll){ const pane=document.querySelector(`.pane[data-pane="${k}"]`), tb=document.querySelector(".tabs"); if(pane){ const off=matchMedia("(max-width:900px)").matches? tb.offsetHeight+8 : 18; const y=Math.max(0, pane.getBoundingClientRect().top+scrollY-off); if(Math.abs(scrollY-y)>4) scrollTo({top:y,behavior:"smooth"}); } }
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tab],[data-go]"); if(!t) return;
