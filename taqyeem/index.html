@@ -810,13 +810,29 @@ $("#bSave").onclick=async()=>{
     const el=document.querySelector(".sig-box.miss"); if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300); return; }
   await finishEval();
 };
-$("#bPdf").onclick=async()=>{
+/* حفظ التقرير: قائمة المشاركة على الجوال والتابلت، والتحميل المباشر على الكمبيوتر */
+async function savePdf(){
+  const b=$("#bPdf"), sp=b.querySelector("span"), LBL="تحميل التقرير PDF";
   if(!isSent()){ refreshSent(); toast("تغيّر التقييم بعد الإرسال؛ يلزم إرساله من جديد قبل تحميل التقرير",5000); return; }
-  let pdf=lastPdf;
-  if(!pdf){ const b=$("#bPdf"); b.disabled=true; try{ pdf=await makeReportPdf(); lastPdf=pdf; }catch(e){ pdf=null; } b.disabled=false; }
-  if(!pdf){ toast("تعذّر تجهيز ملف التقرير على هذا الجهاز"); return; }
-  const a=document.createElement("a"); a.href=pdf; a.download=reportFileName(); document.body.appendChild(a); a.click(); a.remove();
-};
+  if(!lastPdf){
+    b.disabled=true; sp.textContent="جارٍ تجهيز الملف…";
+    try{ lastPdf=await makeReportPdf(); }catch(e){ lastPdf=null; }
+    b.disabled=false;
+    if(!lastPdf){ sp.textContent=LBL; toast("تعذّر تجهيز ملف التقرير على هذا الجهاز",5000); return; }
+    sp.textContent="الملف جاهز، انقر للحفظ"; return;
+  }
+  const bin=atob(lastPdf.split(",")[1]), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k);
+  const name=reportFileName(), file=new File([u8],name,{type:"application/pdf"});
+  const touch=(navigator.maxTouchPoints||0)>0 && matchMedia("(pointer:coarse)").matches;
+  if(touch && navigator.canShare && navigator.share){
+    try{ if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); sp.textContent=LBL; return; } }
+    catch(e){ if(e && e.name==="AbortError"){ sp.textContent=LBL; return; } }
+  }
+  const url=URL.createObjectURL(file), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  sp.textContent=LBL;
+}
+$("#bPdf").onclick=savePdf;
 $("#bRetry").onclick=()=>retryReport();
 
 /* ---------- الإرسال: تقرير PDF + حفظ في الجدول ---------- */
