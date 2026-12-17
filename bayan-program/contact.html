@@ -141,8 +141,10 @@
    زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. الطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */
 (function(){try{
   var S="bayan",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S,q="?s="+S;
-  if(!sessionStorage.getItem(K)){
-    sessionStorage.setItem(K,"1");q+="&c=1";
+  var f=1;try{f=!sessionStorage.getItem(K);if(f)sessionStorage.setItem(K,"1")}catch(e){}
+  if(!f)q+="&p="+((location.pathname.split("/").pop()||"index").replace(/\.html$/,""));
+  if(f){
+    q+="&c=1";
     var d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
     try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
   }

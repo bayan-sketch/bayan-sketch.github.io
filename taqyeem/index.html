@@ -1058,7 +1058,7 @@ load(); boot();
    زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
 (function(){try{
   var S="taqyeem",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1");
+  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
   var q="?s="+S+"&c=1",d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
   try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
   fetch(U+q).catch(function(){});
