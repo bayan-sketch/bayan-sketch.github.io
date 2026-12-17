@@ -1,5 +1,5 @@
 """يضيف عدّاد الزيارات تلقائيًا لأي صفحة HTML منشورة في هذا المستودع لا تحتوي عليه.
-رمز الموقع = اسم المجلد الأعلى (والصفحات في جذر المستودع = home)، وإن كان في المجلد صفحة فيها عدّاد يُستخدم رمزها نفسه.
+رمز الموقع = اسم المجلد الأعلى، ويُرسل رابط الصفحة مع أول زيارة فيُسجَّل في ورقة «المواقع» (والصفحات في جذر المستودع = home)، وإن كان في المجلد صفحة فيها عدّاد يُستخدم رمزها نفسه.
 لاستثناء صفحة: ضع فيها التعليق <!-- no-counter -->"""
 import pathlib, re
 
@@ -11,7 +11,7 @@ SNIPPET = """<script>
 (function(){try{
   var S="%s",U="%s",K="vc_"+S;
   try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1",d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
   try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
   fetch(U+q).catch(function(){});
 }catch(e){}})();
