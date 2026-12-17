@@ -1349,7 +1349,7 @@ VIEWS.fursan = function (v) {
 var FT = 'E';
 function fDraw(v) {
   var d = FD, W = d.weights, IE = d.items.filter(function (i) { return i.g === 'E'; }), IT = d.items.filter(function (i) { return i.g === 'T'; });
-  var head = '<div class="fx-hero"><div><span class="fx-k">مسابقة</span><h2>' + esc(d.cfg.name) + '</h2><p>' + (d.cfg.open ? 'الدورة مفتوحة، والدرجات تتحدّث تلقائياً من بيانات اللوحة.' : 'الدورة مغلقة.') + '</p></div>' + (d.cfg.logo ? '<img src="' + esc(d.cfg.logo) + '" alt="">' : '<span class="fx-ic">' + fxMark('#fff') + '</span>') + '<span class="fx-wm" aria-hidden="true">' + fxMark('#fff', 1) + '</span></div>';
+  var head = '<div class="fx-hero"><div><span class="fx-k">مسابقة</span><h2>' + esc(d.cfg.name) + '</h2>' + (d.cfg.open ? '' : '<p>الدورة مغلقة.</p>') + '</div>' + (d.cfg.logo ? '<img src="' + esc(d.cfg.logo) + '" alt="">' : '<span class="fx-ic">' + fxMark('#fff') + '</span>') + '<span class="fx-wm" aria-hidden="true">' + fxMark('#fff', 1) + '</span></div>';
   if (!d.full) {
     var e = d.entities[0], t = d.teachers;
     v.innerHTML = head + (e ? '<div class="card pad"><div class="h"><h3 class="pf-h" style="margin:0">' + esc(e.name) + '</h3><span class="sp"></span><span class="pill n">الترتيب ' + e.rank + '</span><b class="fx-tot">' + e.total + ' <small>من 100</small></b></div><div class="fx-items">' +
