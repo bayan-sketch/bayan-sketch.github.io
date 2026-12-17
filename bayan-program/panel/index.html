@@ -50,6 +50,19 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
 .logo{display:block;height:30px;width:70px;background:var(--navy);-webkit-mask:url("../assets/bayan-word.png") center/contain no-repeat;mask:url("../assets/bayan-word.png") center/contain no-repeat;flex:none}
 .top .role{font-size:.78rem;font-weight:700;color:#fff;background:var(--teal);padding:.12rem .6rem;border-radius:999px}
 .top .role.admin{background:var(--navy)}.top .role.sup{background:var(--terra)}
+.fmenu{position:relative}.fpop{position:absolute;top:calc(100% + .45rem);inset-inline-start:0;min-width:240px;border-radius:16px;padding:.35rem;z-index:40;display:flex;flex-direction:column}
+.fpop button{border:0;background:none;text-align:start;padding:.55rem .8rem;border-radius:10px;font-weight:700;color:var(--navy);cursor:pointer}.fpop button:hover,.fpop button[aria-current=true]{background:var(--teal-soft)}
+.fpop small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.perms{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .8rem;margin:.2rem 0 1rem}.perms label{display:flex;gap:.5rem;align-items:center;font-size:.9rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+@media (max-width:560px){.perms{grid-template-columns:1fr}}
+.rk{display:grid;grid-template-columns:320px 1fr;gap:1rem}@media (max-width:760px){.rk{grid-template-columns:1fr}}
+.rk-c{text-align:center;display:flex;flex-direction:column;align-items:center}
+.ring{--p:50;width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--teal-soft) 0);margin:.4rem auto .8rem}
+.ring>div{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line)}
+.ring b{font-size:2.6rem;color:var(--navy);line-height:1}.ring span{font-size:.85rem;color:var(--muted)}
+.cdn{display:flex;gap:.45rem;justify-content:center}.cdn div{background:var(--navy);color:#fff;border-radius:12px;padding:.35rem .55rem;min-width:58px;display:flex;flex-direction:column}.cdn b{font-size:1.25rem;line-height:1.2}.cdn span{font-size:.7rem;opacity:.8}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.ri{background:var(--bg);border-radius:12px;padding:.5rem .75rem;display:flex;flex-direction:column}.ri span{font-size:.78rem;color:var(--muted)}.ri b{color:var(--navy)}
+.drop{border:2px dashed rgba(66,117,132,.35);border-radius:16px;padding:1.2rem;text-align:center;background:var(--teal-soft);cursor:pointer}
 .top .who{margin-inline-start:auto;display:flex;align-items:center;gap:.6rem;font-size:.9rem;font-weight:700;color:var(--navy)}
 .tabs{display:flex;gap:.3rem;overflow:auto;padding:.35rem;margin:1rem auto .4rem;width:min(1180px,100% - 1rem);border-radius:18px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -175,7 +188,8 @@ main{padding:1rem 0 3rem}
     </div>
     <div id="step2" hidden>
       <label class="fld"><span>رمز التحقق المرسل إلى <b id="lhint" dir="ltr"></b></span><input type="text" id="lcode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
-      <label class="chk"><input type="checkbox" id="lrem" checked> تذكّر هذا الجهاز</label>
+      <label class="chk" style="margin-bottom:.2rem"><input type="checkbox" id="lrem" checked> حفظ الدخول على هذا الجهاز</label>
+      <p class="muted" style="font-size:.78rem;margin:0 0 1rem;line-height:1.6">يبقى الدخول محفوظاً 7 أيام، ثم يصل رمز تحقق جديد حفاظاً على أمان الحساب.</p>
       <button class="btn" style="width:100%" id="vbtn" type="submit">دخول</button>
       <p style="margin:.8rem 0 0"><button type="button" class="link" id="lresend">إعادة إرسال الرمز</button> · <button type="button" class="link" id="lback">تغيير البريد</button></p>
     </div>
@@ -189,6 +203,7 @@ main{padding:1rem 0 3rem}
   <header class="top glass">
     <span class="logo" role="img" aria-label="بيان"></span>
     <span class="role" id="roleTag"></span>
+    <div class="fmenu" id="fmenu" hidden><button class="btn ghost sm" type="button" id="fbtn" aria-haspopup="true" aria-expanded="false">الاستمارات ▾</button><div class="fpop glass" id="fpop" hidden></div></div>
     <div class="who"><span id="whoName"></span><button class="btn ghost sm" id="logout" type="button">خروج</button></div>
   </header>
   <nav class="tabs glass" id="tabs" role="tablist"></nav>
@@ -223,7 +238,7 @@ function api(action, p) {
   if (!API_URL) return Promise.reject(new Error('لم يُربط خادم اللوحات بعد. تواصل مع إدارة بيان.'));
   var body = Object.assign({ action: action, token: S.token }, p || {});
   return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j.ok) { if (/انتهت الجلسة|موقوف/.test(j.error || '')) { S.token = ''; store('bp_tok', null); setTimeout(showLogin, 50); } throw new Error(j.error || 'تعذّر الطلب'); }
+    if (!j.ok) { if (/انتهت الجلسة|موقوف/.test(j.error || '')) { S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} setTimeout(showLogin, 50); } throw new Error(j.error || 'تعذّر الطلب'); }
     return j;
   }, function () { throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); });
 }
@@ -247,15 +262,15 @@ function verify() {
   var b = $('#vbtn'); b.disabled = true;
   api('verify', { challenge: CH, code: code, remember: $('#lrem').checked }).then(function (j) {
     if (j.trust) { var t = (store('bp_trust') || []).filter(function (x) { return x.split('.')[0] !== j.trust.split('.')[0]; }); t.push(j.trust); store('bp_trust', t.slice(-5)); }
-    enter(j);
+    enter(j, $('#lrem').checked);
   }).catch(function (e) { lerr(e.message); }).then(function () { b.disabled = false; });
 }
 $('#lcode').addEventListener('input', function () { this.value = this.value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) verify(); });
 $('#lresend').addEventListener('click', function () { api('resend', { challenge: CH }).then(function () { toast('أُرسل رمز جديد'); }).catch(function (e) { lerr(e.message); }); });
 $('#lback').addEventListener('click', function () { $('#step1').hidden = false; $('#step2').hidden = true; lerr(''); });
-$('#logout').addEventListener('click', function () { S.token = ''; store('bp_tok', null); showLogin(); });
+$('#logout').addEventListener('click', function () { S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} showLogin(); });
 
-function enter(j) { S.token = j.token; store('bp_tok', j.token); load(); }
+function enter(j, keep) { S.token = j.token; if (keep === false) { store('bp_tok', null); try { sessionStorage.setItem('bp_tok', j.token); } catch (e) {} } else store('bp_tok', j.token); load(); }
 function load(keepTab) {
   return api('data').then(function (j) {
     S.d = j; S.me = j.me;
@@ -281,7 +296,7 @@ function opts(list, val, k, label, empty) { return (empty ? '<option value="">' 
 /* ============ التبويبات ============ */
 var TABS = {
   admin: [['ov', 'نظرة عامة'], ['reqs', 'الطلبات'], ['ents', 'الجهات'], ['hals', 'الحلقات'], ['users', 'المستخدمون'], ['studs', 'الطلاب'], ['att', 'التحضير'], ['visits', 'الزيارات'], ['reps', 'التقارير الشهرية']],
-  sup: [['ov', 'نظرة عامة'], ['users', 'المعلمون والمشرفون'], ['hals', 'الحلقات'], ['studs', 'الطلاب'], ['visits', 'الزيارات الإشرافية'], ['eval', 'تقييم الأداء'], ['reps', 'التقارير الشهرية']],
+  sup: [['ov', 'نظرة عامة'], ['users', 'المعلمون والمشرفون'], ['hals', 'الحلقات'], ['studs', 'الطلاب'], ['att', 'التحضير'], ['visits', 'الزيارات الإشرافية'], ['eval', 'تقييم الأداء'], ['reps', 'التقارير الشهرية']],
   teacher: [['ov', 'حلقتي'], ['studs', 'الطلاب'], ['att', 'التحضير']]
 };
 function buildTabs(keep) {
@@ -292,7 +307,100 @@ function buildTabs(keep) {
   $$('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.dataset.t; store('bp_tab_' + S.me.role, S.tab); $$('#tabs .tab').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); render(); }); });
   render();
 }
-function render() { var v = $('#view'); var f = VIEWS[S.tab]; v.innerHTML = ''; if (f) f(v); }
+function render() { var v = $('#view'); var f = VIEWS[S.tab]; v.innerHTML = ''; if (f) f(v); buildForms(); }
+
+/* ============ الاستمارات والصلاحيات ============ */
+var PERMS = [
+  ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'كشف استلام المطبوعات', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
+  ['rakaez', 'شهادة ركائز', 'عرض'], ['up_motiv', 'شواهد تحفيز الطلاب', 'رفع'], ['up_party', 'نماذج الحفل الختامي', 'رفع'], ['up_doc', 'توثيق البرنامج', 'رفع'], ['up_reports', 'التقارير الدورية لأولياء الأمور', 'رفع'],
+  ['quiz', 'الأسئلة والاختبارات', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة']
+];
+var UPLOADS = { up_motiv: { max: 10, hint: 'صور أو ملفات توضح آلية التحفيز' }, up_party: { max: 6, hint: 'مقطعا فيديو و4 صور كحد أعلى لكل مرحلة' }, up_doc: { max: 13, hint: '3 مقاطع فيديو و10 صور بجودة عالية' }, up_reports: { max: 3, hint: 'ملف PDF لكل فترة: الأولى، الثانية، الختامي' } };
+function can(k) { return S.me.role === 'admin' || (S.me.perms || []).indexOf(k) > -1; }
+function pname(k) { var p = PERMS.find(function (x) { return x[0] === k; }); return p ? p[1] : k; }
+function buildForms() {
+  var box = $('#fmenu'), pop = $('#fpop'), L = PERMS.filter(function (p) { return can(p[0]); });
+  if (S.me.role === 'admin') L = L.concat([['evid', 'كل الشواهد المرفوعة', 'إدارة']]);
+  box.hidden = !L.length; if (!L.length) return;
+  pop.innerHTML = L.map(function (p) { return '<button type="button" data-f="' + p[0] + '" aria-current="' + (S.tab === 'f_' + p[0]) + '">' + esc(p[1]) + '<small>' + p[2] + '</small></button>'; }).join('');
+  $$('[data-f]', pop).forEach(function (b) { b.onclick = function () { pop.hidden = true; $('#fbtn').setAttribute('aria-expanded', 'false'); S.tab = 'f_' + b.dataset.f; $$('#tabs .tab').forEach(function (x) { x.setAttribute('aria-selected', 'false'); }); render(); scrollTo({ top: 0, behavior: 'smooth' }); }; });
+}
+$('#fbtn').addEventListener('click', function (e) { e.stopPropagation(); var p = $('#fpop'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', String(!p.hidden)); });
+document.addEventListener('click', function (e) { if (!e.target.closest('#fmenu')) $('#fpop').hidden = true; });
+function soon(k) { return function (v) { v.innerHTML = '<div class="h"><h2>' + esc(pname(k)) + '</h2></div><div class="card pad empty" style="padding:3rem 1rem"><b style="color:var(--navy);font-size:1.1rem">قيد التجهيز</b><p class="muted" style="margin:.4rem 0 0">تُضاف هذه الاستمارة قريباً.</p></div>'; }; }
+function ext(n) { var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
+var EV_ST = { 'بانتظار الاعتماد': 'a', 'معتمد': 'g', 'يحتاج تعديل': 'b' };
+function evRows(L, review) {
+  if (!L.length) return '<p class="empty">لا توجد ملفات مرفوعة بعد.</p>';
+  return '<div class="scroll"><table class="tbl"><thead><tr><th>الملف</th>' + (review ? '<th>النوع</th><th>المرسل</th><th>الجهة</th>' : '') + '<th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>' + L.map(function (x) {
+    return '<tr><td><a href="' + esc(x.Url) + '" target="_blank" rel="noopener"><b>' + esc(x.FileName) + '</b></a>' + (x.Note ? '<div class="muted" style="font-size:.8rem">' + esc(x.Note) + '</div>' : '') + '</td>' + (review ? '<td>' + esc(pname(x.Kind)) + '</td><td>' + esc(x.UserName || U(x.UserID).Name || '') + '</td><td class="muted">' + esc(E(x.EntityID).Name || x.EntityName || '') + '</td>' : '') +
+      '<td class="muted">' + esc(String(x.At).slice(0, 10)) + '</td><td><span class="pill ' + (EV_ST[x.Status] || '') + '">' + esc(x.Status) + '</span>' + (x.Reason ? '<div class="muted" style="font-size:.78rem">السبب: ' + esc(x.Reason) + '</div>' : '') + '</td><td><div class="acts">' +
+      (review ? (x.Status !== 'معتمد' ? '<button class="btn green sm" data-ok="' + x.EvID + '">اعتماد</button>' : '') + '<button class="btn ghost sm" data-no="' + x.EvID + '">إعادة للتعديل</button>' : (x.Status !== 'معتمد' && (x.UserID === S.me.UserID) ? '<button class="btn ghost sm" data-del="' + x.EvID + '">حذف</button>' : '')) + '</div></td></tr>';
+  }).join('') + '</tbody></table></div>';
+}
+function evWire(v) {
+  $$('[data-ok]', v).forEach(function (b) { b.onclick = function () { b.disabled = true; api('evReview', { id: b.dataset.ok, status: 'معتمد' }).then(function () { toast('اعتُمد'); return load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); }; });
+  $$('[data-no]', v).forEach(function (b) { b.onclick = function () { modal('إعادة للتعديل', field('Reason', 'سبب الإعادة', 'textarea', '', { req: 1, full: 1 }), function (f) { return api('evReview', { id: b.dataset.no, status: 'يحتاج تعديل', reason: formObj(f).Reason }).then(function () { toast('أُعيد للتعديل'); return load(true); }); }, 'إرسال'); }; });
+  $$('[data-del]', v).forEach(function (b) { b.onclick = function () { confirmBox('حذف هذا الملف؟', function () { return api('evDelete', { id: b.dataset.del }).then(function () { toast('تم الحذف'); return load(true); }); }); }; });
+}
+function uploadView(k) {
+  return function (v) {
+    var cfg = UPLOADS[k], mine = (S.d.evidence || []).filter(function (x) { return x.Kind === k && (S.me.role !== 'teacher' || x.UserID === S.me.UserID); });
+    var review = can('review') && S.me.role === 'admin';
+    v.innerHTML = '<div class="h"><h2>' + esc(pname(k)) + '</h2></div><div class="card pad">' +
+      '<label class="drop" id="drop"><input type="file" id="fi" multiple hidden accept="image/*,video/*,application/pdf"><b style="color:var(--navy)">اختيار ملف للرفع</b><div class="muted" style="font-size:.85rem">' + esc(cfg.hint) + ' · الحد الأعلى للملف 25 ميجابايت</div></label>' +
+      field('Note', 'ملاحظة (اختياري)', 'text', '', { full: 1 }).replace('name="Note"', 'id="note"') +
+      '<div id="prog" class="muted" style="font-size:.88rem"></div><p class="muted" style="font-size:.82rem;margin:.4rem 0 0">تُحفظ الملفات في مجلد الجهة على Drive، وتظهر حالتها هنا بعد مراجعة إدارة بيان.</p></div>' +
+      '<div class="h" style="margin-top:1.2rem"><h2 style="font-size:1.05rem">المرفوع (' + mine.length + (cfg.max ? ' من ' + cfg.max : '') + ')</h2></div><div class="card" id="list">' + evRows(mine, review) + '</div>';
+    evWire(v);
+    $('#fi').onchange = function () {
+      var files = Array.prototype.slice.call(this.files); this.value = ''; if (!files.length) return;
+      var big = files.find(function (f) { return f.size > 25 * 1048576; }); if (big) return toast('الملف «' + big.name + '» أكبر من 25 ميجابايت', true);
+      var i = 0, note = $('#note').value.trim();
+      (function next() {
+        if (i >= files.length) { toast('تم الرفع'); return load(true); }
+        var f = files[i]; $('#prog').textContent = 'جارٍ رفع «' + f.name + '» (' + (i + 1) + ' من ' + files.length + ')…';
+        var r = new FileReader();
+        r.onload = function () { api('upload', { kind: k, name: f.name, mime: f.type || 'application/octet-stream', note: note, data: String(r.result).split(',')[1] }).then(function () { i++; next(); }).catch(function (e) { $('#prog').textContent = ''; toast(e.message, true); }); };
+        r.onerror = function () { toast('تعذّرت قراءة الملف', true); };
+        r.readAsDataURL(f);
+      })();
+    };
+  };
+}
+PERMS.forEach(function (p) { VIEWS['f_' + p[0]] = UPLOADS[p[0]] ? uploadView(p[0]) : p[0] === 'rakaez' ? rakaezView : p[0] === 'review' ? function (v) { reviewView(v, true); } : soon(p[0]); });
+VIEWS.f_evid = function (v) { reviewView(v, false); };
+function reviewView(v, pendingOnly) {
+  var all = S.d.evidence || [], st = pendingOnly ? 'بانتظار الاعتماد' : '';
+  v.innerHTML = '<div class="h"><h2>' + (pendingOnly ? 'اعتماد الشواهد' : 'كل الشواهد المرفوعة') + '</h2><div class="filters"><select id="ek"><option value="">كل الأنواع</option>' + PERMS.filter(function (p) { return UPLOADS[p[0]]; }).map(function (p) { return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('') + '</select><select id="es"><option value="">كل الحالات</option><option>بانتظار الاعتماد</option><option>معتمد</option><option>يحتاج تعديل</option></select></div></div><div class="card" id="list"></div>';
+  $('#es').value = st;
+  function draw() { var k = $('#ek').value, s = $('#es').value; $('#list').innerHTML = evRows(all.filter(function (x) { return (!k || x.Kind === k) && (!s || x.Status === s); }), true); evWire(v); }
+  $('#ek').onchange = draw; $('#es').onchange = draw; draw();
+}
+function rakaezView(v) {
+  v.innerHTML = '<div class="h"><h2>شهادة ركائز</h2></div><div class="card pad"><p class="muted">جارٍ جلب بيانات الشهادة…</p></div>';
+  api('rakaez').then(function (j) {
+    var c = j.cert;
+    if (!c) { v.innerHTML = '<div class="h"><h2>شهادة ركائز</h2></div><div class="card pad empty" style="padding:2.5rem 1rem"><b style="color:var(--navy)">لا توجد شهادة مسجّلة بهذا البريد أو الجوال</b><p class="muted" style="margin:.4rem 0 0">يُطابَق البريد والجوال المسجّلان في اللوحة مع سجل اعتماد شهادات ركائز. عند وجود اختلاف يُرجى التواصل مع إدارة بيان.</p></div>'; return; }
+    var active = /نشط/.test(c.Status), days = Math.max(0, +c.Days || 0), total = c.Years ? c.Years * 365 : 1095, pctv = Math.min(100, Math.round(days / total * 100));
+    var end = c.Days !== '' ? new Date(Date.now() + days * 864e5).toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+    var row = function (k, x) { return '<div class="ri"><span>' + k + '</span><b>' + esc(x || '—') + '</b></div>'; };
+    v.innerHTML = '<div class="h"><h2>شهادة ركائز</h2>' + (c.Url ? '<span class="sp"></span><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(c.Url) + '">عرض الشهادة</a>' : '') + '</div>' +
+      '<div class="rk"><div class="card pad rk-c"><div class="ring" style="--p:' + pctv + '"><div><b id="cd">' + days + '</b><span>يوماً متبقياً</span></div></div>' +
+      '<div class="cdn" id="cdn"></div><p class="muted" style="margin:.4rem 0 0;font-size:.85rem">تنتهي صلاحية الاعتماد في ' + esc(end) + '</p>' +
+      '<span class="pill ' + (active ? 'g' : 'b') + '" style="margin-top:.6rem;font-size:.9rem">' + esc(String(c.Status).replace(/[✔️✓]/g, '').trim() || '—') + '</span></div>' +
+      '<div class="card pad"><h3 style="margin:0 0 .8rem;color:var(--navy)">' + esc(c.Name) + '</h3><div class="rgrid">' + row('رقم الاعتماد', c.No) + row('حالة الاعتماد', String(c.Status).replace(/[✔️✓]/g, '').trim()) + row('تاريخ الإصدار', c.Issued) + row('مدة الاعتماد', c.Duration) + row('بداية البرنامج', c.Start) + row('نهاية البرنامج', c.End) + row('التقدير', c.Grade) + row('رقم الدورة', c.Course) + '</div>' +
+      '<p class="muted" style="font-size:.82rem;margin:.9rem 0 0">' + (active ? 'الاعتماد نشط، وتُحتسب به درجة بند ركائز في مسابقة فرسان بيان.' : 'الاعتماد غير نشط حالياً، ولا تُحتسب به درجة البند.') + '</p></div></div>';
+    var target = Date.now() + days * 864e5;
+    (function tick() { if (!$('#cdn')) return; var ms = Math.max(0, target - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3);
+      $('#cdn').innerHTML = [[d, 'يوم'], [h, 'ساعة'], [m, 'دقيقة'], [sc, 'ثانية']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join(''); setTimeout(tick, 1000); })();
+  }).catch(function (e) { v.innerHTML = '<div class="card pad empty">' + esc(e.message) + '</div>'; });
+}
+function permsForm(u) {
+  var cur = (u.Perms || '').split(',').filter(Boolean);
+  modal('صلاحيات ' + u.Name, '<p class="muted" style="margin:-.4rem 0 .8rem;font-size:.88rem">تظهر الصلاحيات المختارة له في قائمة «الاستمارات» أعلى لوحته.</p><div class="perms">' + PERMS.map(function (p) { return '<label><input type="checkbox" name="p_' + p[0] + '"' + (cur.indexOf(p[0]) > -1 ? ' checked' : '') + '> ' + esc(p[1]) + '</label>'; }).join('') + '</div>',
+    function (f) { var L = PERMS.filter(function (p) { return $('[name=p_' + p[0] + ']', f).checked; }).map(function (p) { return p[0]; }); return api('setPerms', { id: u.UserID, perms: L }).then(function () { toast('حُفظت الصلاحيات'); return load(true); }); });
+}
 
 /* ============ النوافذ والنماذج ============ */
 function modal(title, html, onSave, saveLabel, extra) {
@@ -356,11 +464,11 @@ function halTable(list) {
 
 /* ---- الإدارة: الجهات ---- */
 VIEWS.ents = function (v) {
-  v.innerHTML = '<div class="h"><h2>الجهات</h2><input class="search" type="text" placeholder="بحث…" id="q"><span class="sp"></span><button class="btn terra" id="add">+ جهة جديدة</button></div><div class="card" id="list"></div>';
+  v.innerHTML = '<div class="h"><h2>الجهات</h2><input class="search" type="text" placeholder="بحث…" id="q"><span class="sp"></span><button class="btn ghost" id="fold">مجلدات Drive</button><button class="btn terra" id="add">+ جهة جديدة</button></div><div class="card" id="list"></div>';
   function draw() {
     var q = $('#q').value.trim(), L = S.d.entities.filter(function (e) { return !q || (e.Name + e.Hood + e.City).indexOf(q) > -1; });
     $('#list').innerHTML = !L.length ? '<p class="empty">لا توجد جهات.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>الجهة</th><th>النوع</th><th>المدينة / الحي</th><th>الجمعية</th><th>المشرفون</th><th>الحلقات</th><th></th></tr></thead><tbody>' +
-      L.map(function (e) { return '<tr><td><b>' + esc(e.Name) + '</b>' + (e.Status === 'متوقفة' ? ' <span class="pill b">متوقفة</span>' : '') + '</td><td class="muted">' + esc(e.Kind) + '</td><td>' + esc([e.City, e.Hood].filter(Boolean).join(' — ')) + '</td><td class="muted">' + esc(e.Assoc) + '</td><td>' + (supsOf(e.EntityID).length ? esc(supsOf(e.EntityID).map(function (u) { return u.Name; }).join('، ')) : '<span class="pill r">بلا مشرف</span>') + '</td><td>' + S.d.halaqat.filter(function (h) { return h.EntityID === e.EntityID; }).length + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + e.EntityID + '">تعديل</button><button class="btn ghost sm" data-d="' + e.EntityID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
+      L.map(function (e) { return '<tr><td><b>' + esc(e.Name) + '</b>' + (e.Status === 'متوقفة' ? ' <span class="pill b">متوقفة</span>' : '') + (e.FolderID ? ' <a class="pill n" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(e.FolderID) + '">المجلد</a>' : '') + '</td><td class="muted">' + esc(e.Kind) + '</td><td>' + esc([e.City, e.Hood].filter(Boolean).join(' — ')) + '</td><td class="muted">' + esc(e.Assoc) + '</td><td>' + (supsOf(e.EntityID).length ? esc(supsOf(e.EntityID).map(function (u) { return u.Name; }).join('، ')) : '<span class="pill r">بلا مشرف</span>') + '</td><td>' + S.d.halaqat.filter(function (h) { return h.EntityID === e.EntityID; }).length + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + e.EntityID + '">تعديل</button><button class="btn ghost sm" data-d="' + e.EntityID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(E(b.dataset.e)); }; });
     $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delEntity', b.dataset.d, 'الجهة «' + E(b.dataset.d).Name + '»'); }; });
   }
@@ -371,6 +479,7 @@ field('Status', 'الحالة', 'select', '', { options: opts(['نشطة', 'مت
       function (f) { return save('saveEntity', Object.assign({ EntityID: e.EntityID || '' }, formObj(f))); });
   }
   $('#q').oninput = draw; $('#add').onclick = function () { form(); }; draw();
+  $('#fold').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ التجهيز…'; api('folders').then(function (j) { toast('جُهّزت مجلدات ' + j.count + ' جهة'); return load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; b.textContent = 'مجلدات Drive'; }); };
 };
 
 
@@ -504,7 +613,7 @@ VIEWS.hals = function (v) {
 VIEWS.users = function (v) {
   var SUP = S.me.role === 'sup';
   v.innerHTML = '<div class="h"><h2>' + (SUP ? 'المعلمون والمشرفون — ' + esc(S.me.EntityName || '') : 'المستخدمون') + '</h2><div class="filters"><select id="rf"><option value="">كل الأدوار</option>' + (SUP ? '' : '<option>مدير</option>') + '<option>مشرف</option><option>معلم</option></select>' + '<input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span><button class="btn terra" id="add">+ ' + (SUP ? 'إضافة معلم أو مشرف' : 'مستخدم جديد') + '</button></div><div class="card" id="list"></div>' +
-    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'كل من تضيفه يُربط بجهتك تلقائياً، ويدخل ببريده ورمز يصله على البريد. أسند المعلم إلى حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
+    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'كل من تضيفه يُربط بجهتك تلقائياً، ويدخل ببريده ورمز يصله على البريد. أسند المعلم إلى حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «الصلاحيات» تفعّل له استمارات ونوافذ رفع محددة. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
   function draw() {
     var q = $('#q').value.trim(), rf = $('#rf').value;
     var L = S.d.users.filter(function (u) { return (!rf || u.Role === rf) && (!q || (u.Name + (u.Email || '') + (u.Phone || '')).indexOf(q) > -1); });
@@ -513,9 +622,10 @@ VIEWS.users = function (v) {
       L.map(function (u) {
         var self = u.UserID === S.me.UserID, mine = true;
         return '<tr><td><b>' + esc(u.Name) + '</b></td><td><span class="pill ' + (u.Role === 'مدير' ? 'n' : u.Role === 'مشرف' ? 'r' : '') + '">' + esc(u.Role) + '</span></td>' + (SUP ? '' : '<td>' + esc(E(u.EntityID).Name || (u.Role === 'مدير' ? '' : '—')) + '</td>') + '<td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + u.UserID + '">تعديل</button>' +
-          (self ? '' : SUP ? (mine ? '<button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>' : '') : '<button class="btn ghost sm" data-s="' + u.UserID + '">' + (u.Status === 'موقوف' ? 'تفعيل' : 'إيقاف') + '</button><button class="btn ghost sm" data-t="' + u.UserID + '">إلغاء الأجهزة الموثوقة</button><button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>') + '</div></td></tr>';
+          (self ? '' : SUP ? (mine ? '<button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>' : '') : (u.Role !== 'مدير' ? '<button class="btn ghost sm" data-p="' + u.UserID + '">الصلاحيات' + ((u.Perms || '').split(',').filter(Boolean).length ? ' (' + (u.Perms || '').split(',').filter(Boolean).length + ')' : '') + '</button>' : '') + '<button class="btn ghost sm" data-s="' + u.UserID + '">' + (u.Status === 'موقوف' ? 'تفعيل' : 'إيقاف') + '</button><button class="btn ghost sm" data-t="' + u.UserID + '">إلغاء الأجهزة الموثوقة</button><button class="btn ghost sm" data-d="' + u.UserID + '">حذف</button>') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(U(b.dataset.e)); }; });
+    $$('[data-p]', v).forEach(function (b) { b.onclick = function () { permsForm(U(b.dataset.p)); }; });
     $$('[data-s]', v).forEach(function (b) { b.onclick = function () { var u = U(b.dataset.s); api('userStatus', { id: u.UserID, status: u.Status === 'موقوف' ? 'نشط' : 'موقوف' }).then(function () { toast('تم'); load(true); }).catch(function (e) { toast(e.message, true); }); }; });
     $$('[data-t]', v).forEach(function (b) { b.onclick = function () { confirmBox('إلغاء كل الأجهزة الموثوقة لـ ' + U(b.dataset.t).Name + '؟ سيُطلب منه رمز الدخول من جديد.', function () { return api('resetTrust', { id: b.dataset.t }).then(function () { toast('تم الإلغاء'); return load(true); }); }); }; });
     $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delUser', b.dataset.d, 'المستخدم «' + U(b.dataset.d).Name + '»'); }; });
@@ -559,7 +669,7 @@ VIEWS.studs = function (v) {
 
 /* ---- التحضير ---- */
 VIEWS.att = function (v) {
-  if (!S.d.halaqat.length) { v.innerHTML = '<div class="card empty">لم تُسند إليك حلقة بعد.</div>'; return; }
+  if (!S.d.halaqat.length) { v.innerHTML = '<div class="card empty">' + (S.me.role === 'teacher' ? 'لم تُسند إليك حلقة بعد.' : 'لا توجد حلقات بعد.') + '</div>'; return; }
   var hid = store('bp_h') && H(store('bp_h')).HalaqaID ? store('bp_h') : S.d.halaqat[0].HalaqaID, date = today(), marks = {};
   v.innerHTML = '<div class="h"><h2>تحضير الطلاب</h2><div class="filters">' + (S.d.halaqat.length > 1 ? halPicker('hp', hid) : '') + '<input type="date" id="dt" max="' + today() + '" value="' + date + '"></div></div>' +
     '<div class="card pad"><div class="h" style="margin-bottom:.5rem"><button class="btn ghost sm" id="all">الكل حاضر</button><div class="sumrow" id="sum"></div><span class="sp"></span><button class="btn green" id="sv">حفظ التحضير</button></div><div class="att" id="list"></div></div>' +
@@ -727,7 +837,7 @@ VIEWS.reps = function (v) {
 };
 
 /* ============ البدء ============ */
-S.token = store('bp_tok') || '';
+S.token = store('bp_tok') || (function () { try { return sessionStorage.getItem('bp_tok') || ''; } catch (e) { return ''; } })();
 if (!API_URL) { showLogin(); lerr('لوحات بيان قيد التجهيز، وستُفعَّل قريباً.'); $('#lbtn').disabled = true; }
 else if (S.token) load().then(function () { if (!S.d) showLogin(); });
 else showLogin();
