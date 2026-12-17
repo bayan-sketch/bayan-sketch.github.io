@@ -64,7 +64,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.ri{background:var(--bg);border-radius:12px;padding:.5rem .75rem;display:flex;flex-direction:column}.ri span{font-size:.78rem;color:var(--muted)}.ri b{color:var(--navy)}
 .pfb{display:flex;align-items:center;gap:.45rem;border:0;background:none;cursor:pointer;font:inherit;font-weight:700;color:var(--navy);padding:.2rem .3rem;border-radius:999px}.pfb:hover{background:var(--teal-soft)}
 .pfb i,.pf-id .av{font-style:normal;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;font-weight:700}
-.pfb i{width:28px;height:28px;font-size:.85rem}.pfb i.mk,.pf-id .av.mk{background:linear-gradient(135deg,#1E355E,#427584)}.pfb i.mk svg{width:12px;height:auto}.pf-id .av.mk svg{width:30px;height:auto}
+.pfb i{width:28px;height:28px;font-size:.85rem}.pfb i.mk,.pf-id .av.mk{background:linear-gradient(135deg,#1E355E,#427584)}.pfb i.r-edu,.pf-id .av.r-edu{background:#427584}.pfb i.r-sup,.pf-id .av.r-sup{background:#D2896E}.pf-id .av.r-admin{background:#1E355E}.pf-id .av.rl{font-size:.95rem;line-height:1.25;text-align:center;padding:.5rem;box-shadow:0 10px 24px -12px rgba(30,53,94,.55),inset 0 0 0 4px rgba(255,255,255,.18)}.pfb i.mk svg{width:12px;height:auto}.pf-id .av.mk svg{width:30px;height:auto}
 .pf{display:grid;grid-template-columns:300px 1fr;gap:1rem;align-items:start}@media (max-width:760px){.pf{grid-template-columns:1fr}}
 .pf-id{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.3rem}.pf-id .av{width:84px;height:84px;font-size:2.1rem;margin:.2rem 0 .4rem}.pf-n{font-size:1.15rem;color:var(--navy)}
 .pf-row{width:100%;display:flex;justify-content:space-between;gap:.5rem;border-top:1px solid var(--line);padding:.55rem 0 0;margin-top:.55rem;font-size:.88rem}.pf-row span{color:var(--muted)}
@@ -401,7 +401,7 @@ function applyData(j, keepTab) {
   S.d = j; S.me = j.me;
   $('#login').hidden = true; ldHide(); $('#app').hidden = false;
   $('#roleTag').textContent = 'لوحة ' + (S.me.role === 'admin' ? 'الإدارة' : S.me.role === 'edu' ? 'مشرف بيان التعليمي' : S.me.role === 'sup' ? 'مشرف الحلقة' : 'المعلم'); $('#roleTag').className = 'role ' + S.me.role; document.body.classList.toggle('is-admin', S.me.role === 'admin');
-  $('#whoName').textContent = S.me.Name; var av = $('#pfAv'); av.classList.toggle('mk', S.me.role === 'admin'); if (S.me.role === 'admin' && window.LD_L) av.innerHTML = fxMark('#fff'); else av.textContent = String(S.me.Name || '؟').trim().charAt(0);
+  $('#whoName').textContent = S.me.Name; var av = $('#pfAv'); av.className = 'r-' + S.me.role; av.classList.toggle('mk', S.me.role === 'admin'); if (S.me.role === 'admin' && window.LD_L) av.innerHTML = fxMark('#fff'); else av.textContent = String(S.me.Name || '؟').trim().charAt(0);
   buildTabs(keepTab);
 }
 /* نسخة من آخر بيانات على الجهاز: تظهر الواجهة فوراً ثم تُحدَّث في الخلفية */
@@ -1039,7 +1039,7 @@ VIEWS.profile = function (v) {
   var me = S.me, roleName = me.role === 'admin' ? 'الإدارة' : me.role === 'edu' ? 'مشرف بيان التعليمي' : me.role === 'sup' ? 'مشرف الحلقة' : 'معلم';
   var perms = me.role === 'admin' ? [] : (me.perms || []);
   v.innerHTML = '<div class="h"><h2>الملف الشخصي</h2></div><div class="pf">' +
-    '<div class="card pad pf-id"><div class="av' + (me.role === 'admin' ? ' mk' : '') + '">' + (me.role === 'admin' ? fxMark('#fff') : esc(String(me.Name || '؟').trim().charAt(0))) + '</div><b class="pf-n">' + esc(me.Name) + '</b>' + (String(me.Name || '').trim() === roleName ? '' : '<span class="pill n">' + roleName + '</span>') + (me.EntityName ? '<div class="muted" style="font-size:.88rem;margin-top:.35rem">' + esc(me.EntityName) + '</div>' : '') +
+    '<div class="card pad pf-id"><div class="av rl r-' + me.role + '">' + ({ admin: 'الإدارة', edu: 'مشرف تعليمي', sup: 'مشرف حلقة' }[me.role] || 'معلم') + '</div><b class="pf-n">' + esc(me.Name) + '</b>' + (me.EntityName ? '<div class="muted" style="font-size:.88rem;margin-top:.35rem">' + esc(me.EntityName) + '</div>' : '') +
     '<div class="pf-row"><span>البريد</span><b dir="ltr">' + esc(me.Email || '—') + '</b></div><div class="pf-row"><span>الجوال</span><b dir="ltr">' + esc(me.Phone || '—') + '</b></div>' +
     (perms.length ? '<div class="pf-perms"><span>الصلاحيات الممنوحة</span><div>' + perms.map(function (k) { return '<span class="pill">' + esc(pname(k)) + '</span>'; }).join('') + '</div></div>' : '') + '</div>' +
     '<div class="pf-side">' +
