@@ -368,6 +368,7 @@ function uploadView(k) {
     };
   };
 }
+VIEWS = VIEWS || {};
 PERMS.forEach(function (p) { VIEWS['f_' + p[0]] = UPLOADS[p[0]] ? uploadView(p[0]) : p[0] === 'rakaez' ? rakaezView : p[0] === 'review' ? function (v) { reviewView(v, true); } : soon(p[0]); });
 VIEWS.f_evid = function (v) { reviewView(v, false); };
 function reviewView(v, pendingOnly) {
@@ -433,7 +434,7 @@ function save(action, row, msg) { return api(action, { row: row }).then(function
 function del(action, id, what) { confirmBox('حذف ' + what + '؟ لا يمكن التراجع.', function () { return api(action, { id: id }).then(function () { toast('تم الحذف'); return load(true); }); }); }
 
 /* ============ الواجهات ============ */
-var VIEWS = {};
+var VIEWS = VIEWS || {};
 
 VIEWS.ov = function (v) {
   var d = S.d, role = S.me.role, from30 = daysAgo(30);
