@@ -531,3 +531,18 @@
   var map={'#curriculum':'t-curr','#media':'t-media','#training':'t-train','#tahajji':'t-tah','#resources':'t-res'};
   window.addEventListener('hashchange',function(){var t=document.getElementById(map[location.hash]);if(t){t.click();var p=document.querySelector('.tabs');p&&p.scrollIntoView({behavior:'smooth',block:'start'})}});
 })();
+/* زر مسابقة فرسان بيان (أزرق) في شريط التنقل — الشعار يُقرأ من إعدادات المسابقة */
+(function(){try{
+  var cta=document.querySelector('.nav-cta');if(!cta||document.querySelector('.fursan-cta'))return;
+  var API='https://script.google.com/macros/s/AKfycbwc8IeasAV_8CEhJXm-8qLUrhooXOKDV9DBhbrRRabn5IagkL2OmCiUYHU8m3hGWmK9aA/exec';
+  var st=document.createElement('style');
+  st.textContent='.fursan-cta{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .95rem .42rem .55rem;border-radius:999px;color:#fff!important;text-decoration:none;font-weight:700;font-size:.9rem;background:linear-gradient(135deg,#2A7BEF,#1F5FD1 55%,#1E3F8F);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(31,95,209,.8);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.fursan-cta:hover{transform:translateY(-1px) scale(1.03)}.fursan-cta .fx{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.fursan-cta .fx img{width:100%;height:100%;object-fit:contain}.fursan-cta .fx svg{width:17px;height:17px}@media (max-width:560px){.fursan-cta .btn-label{display:none}.fursan-cta{padding:.35rem}}';
+  document.head.appendChild(st);
+  var ic='<svg viewBox="0 0 24 24" fill="none" stroke="#1F5FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+  var a=document.createElement('a');a.className='fursan-cta';a.href='fursan.html';a.title='مسابقة فرسان بيان';
+  var lg='';try{lg=localStorage.getItem('fx_logo')||''}catch(e){}
+  function paint(l){a.innerHTML='<span class="fx">'+(l?'<img src="'+l.replace(/"/g,'')+'" alt="">':ic)+'</span><span class="btn-label">فرسان بيان</span>'}
+  paint(lg);cta.insertBefore(a,cta.firstChild);
+  var K='fx_cfg_t';var t=0;try{t=+localStorage.getItem(K)||0}catch(e){}
+  if(Date.now()-t>36e5)fetch(API+'?action=cfg').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;try{localStorage.setItem('fx_logo',j.logo||'');localStorage.setItem(K,String(Date.now()))}catch(e){}if((j.logo||'')!==lg)paint(j.logo||'')}).catch(function(){});
+}catch(e){}})();
