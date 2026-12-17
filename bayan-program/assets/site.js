@@ -546,3 +546,29 @@
   var K='fx_cfg_t';var t=0;try{t=+localStorage.getItem(K)||0}catch(e){}
   if(Date.now()-t>36e5)fetch(API+'?action=cfg').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;try{localStorage.setItem('fx_logo',j.logo||'');localStorage.setItem(K,String(Date.now()))}catch(e){}if((j.logo||'')!==lg)paint(j.logo||'')}).catch(function(){});
 }catch(e){}})();
+/* زر الوضع الليلي: يتبع إعداد الجهاز أول مرة، ثم يتذكّر اختيار المستخدم */
+(function(){try{
+  var KEY='bayan-theme',H=document.documentElement;
+  function saved(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function sys(){return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+  function isDark(){return H.getAttribute('data-theme')==='dark'}
+  function apply(d,anim){
+    if(anim){H.classList.add('theme-anim');clearTimeout(apply.t);apply.t=setTimeout(function(){H.classList.remove('theme-anim')},450)}
+    if(d)H.setAttribute('data-theme','dark');else H.removeAttribute('data-theme');
+    var m=document.querySelector('meta[name="theme-color"]');if(m){m.dataset.l=m.dataset.l||m.content;m.content=d?'#0E1729':m.dataset.l}
+    document.querySelectorAll('.theme-tg').forEach(function(b){b.setAttribute('aria-pressed',String(d));b.title=d?'الوضع النهاري':'الوضع الليلي';b.setAttribute('aria-label',b.title)});
+    try{window.dispatchEvent(new CustomEvent('bayan-theme',{detail:{dark:d}}))}catch(e){}
+  }
+  var s=saved();apply(s?s==='dark':sys(),false);
+  if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');var on=function(e){if(!saved())apply(e.matches,true)};mq.addEventListener?mq.addEventListener('change',on):mq.addListener&&mq.addListener(on)}
+  window.addEventListener('storage',function(e){if(e.key===KEY)apply(e.newValue?e.newValue==='dark':sys(),true)});
+  var ICON='<svg class="tg-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>'+
+    '<svg class="tg-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9z"/></svg>';
+  window.bayanThemeButton=function(extra){
+    var b=document.createElement('button');b.type='button';b.className='theme-tg'+(extra?' '+extra:'');b.innerHTML=ICON;
+    b.addEventListener('click',function(){var d=!isDark();try{localStorage.setItem(KEY,d?'dark':'light')}catch(e){}apply(d,true)});
+    apply(isDark(),false);return b;
+  };
+  var cta=document.querySelector('.nav-cta');
+  if(cta&&!cta.querySelector('.theme-tg')){var b=window.bayanThemeButton();cta.insertBefore(b,cta.firstChild);apply(isDark(),false)}
+}catch(e){}})();
