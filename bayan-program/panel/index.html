@@ -123,7 +123,7 @@ select.st option{background:#fff;color:var(--ink)}
 .mt{margin-bottom:1rem}.mq{border-top:1px solid var(--line);padding:.7rem 0;display:grid;gap:.45rem}.mq.open b{color:var(--navy)}.mq input[type=text]{max-width:420px}
 .top .role.edu{background:#1F5FD1}
 .drop{display:grid;justify-items:center;gap:.35rem;width:100%;box-sizing:border-box;border:2px dashed rgba(66,117,132,.35);border-radius:16px;padding:1.4rem 1rem;text-align:center;background:var(--teal-soft);cursor:pointer;transition:border-color .2s,background .2s}.drop:hover,.drop.on{border-color:var(--teal);background:#e3f3f4}
-.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:.6rem;font-size:.9rem;font-weight:700;color:var(--navy)}
+.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:.6rem;font-size:.9rem;font-weight:700;color:var(--navy)}@media (max-width:720px){.top{flex-wrap:wrap;gap:.5rem;padding:.5rem .6rem}.who{flex-wrap:wrap;justify-content:flex-end;gap:.4rem;min-width:0}.who .adm-only{display:none!important}}@media (max-width:420px){#whoName{display:none}}
 .tabs{display:flex;gap:.3rem;overflow:auto;padding:.35rem;margin:1rem auto .4rem;width:min(1180px,100% - 1rem);border-radius:18px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{border:0;background:none;padding:.5rem .95rem;border-radius:12px;font-weight:700;color:#2a3d61;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:.4rem;transition:background .25s,color .25s,transform .45s var(--spring)}
@@ -204,7 +204,7 @@ main{padding:1rem 0 3rem}
 .st-معتمدة{background:var(--green-soft);color:var(--green)}
 .rqinfo{display:grid;grid-template-columns:130px 1fr;gap:.35rem .8rem;font-size:.9rem;margin:0 0 1rem}
 .rqinfo dt{color:var(--muted);font-weight:700}.rqinfo dd{margin:0;white-space:pre-line;color:var(--ink,#1B2740)}
-.rqacts{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1rem;padding:.8rem;border-radius:16px;background:#F6F8FB}
+.mbox.rq-box{width:min(940px,100%)}.rq-sum{display:flex;flex-wrap:wrap;gap:.4rem .6rem;margin:0 0 .9rem}.rq-sum span{background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:.3rem .65rem;font-size:.84rem;color:var(--muted)}.rq-sum b{color:var(--navy)}.rq-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:.75rem}.rq-sec{border:1px solid var(--line);border-radius:16px;padding:.8rem .9rem;background:#fff}.rq-sec.full{margin-bottom:.75rem}.rq-sec h4{margin:0 0 .6rem;font-size:.9rem;color:var(--teal);display:flex;align-items:center;gap:.4rem}.rq-sec h4::before{content:"";width:4px;height:14px;border-radius:4px;background:var(--teal)}.rq-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .9rem}.rq-f{min-width:0}.rq-f.wide{grid-column:1/-1}.rq-f span{display:block;font-size:.76rem;color:var(--muted);margin-bottom:.1rem}.rq-f b{display:block;font-size:.9rem;color:var(--navy);font-weight:700;overflow-wrap:anywhere;white-space:pre-line}.rq-sec.full .rq-f b{font-weight:500;line-height:1.7}.rq-t{margin:0;padding:0;list-style:none;display:grid;gap:.4rem;counter-reset:t}.rq-t li{display:flex;justify-content:space-between;gap:.6rem;align-items:center;background:#F6F8FB;border-radius:10px;padding:.4rem .6rem;font-size:.88rem;counter-increment:t}.rq-t li b{color:var(--navy)}.rq-t li b::before{content:counter(t) ". ";color:var(--teal)}.rq-t li span{color:var(--muted);font-size:.84rem}.rq-lnk{color:var(--teal);font-weight:700}.rq-sec.note p{margin:0;white-space:pre-line;line-height:1.7}@media (max-width:720px){.rq-cols,.rq-g{grid-template-columns:1fr}}.rqacts{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1rem;padding:.8rem;border-radius:16px;background:#F6F8FB}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
 .tl li{border-inline-start:3px solid var(--teal-soft);padding:.1rem .8rem .1rem 0;padding-inline-start:.8rem}
 .tl .m{font-size:.78rem;color:var(--muted)}
@@ -598,11 +598,25 @@ VIEWS.reqs = function (v) {
 
 function rqOpen(r) {
   if (!r) return;
-  var info = [['رقم الطلب', r.Ref], ['التاريخ', r.Time], ['المسار', r.Track === 'new' ? 'أول مرة (الطلب المختصر)' : 'مشاركة سابقة (الطلب الكامل)'], ['نوع الجهة', r.Kind], ['الجمعية', r.Assoc], ['المدينة / الحي', [r.City, r.Hood].filter(Boolean).join(' — ')],
-    [r.Track === 'new' ? 'المسؤول' : 'المشرف العام', r.Contact], ['الجوال', r.Phone], ['البريد', r.Email], [r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون', r.Teachers]];
-  if (r.Extra) Object.keys(r.Extra).forEach(function (k) { info.push([k, r.Extra[k]]); });
-  info.push(['ملاحظات الجهة', r.Notes]);
-  var dl = '<dl class="rqinfo">' + info.filter(function (x) { return x[1]; }).map(function (x) { var val = /^https?:\/\//.test(x[1]) ? '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">فتح الرابط</a>' : esc(x[1]); return '<dt>' + x[0] + '</dt><dd>' + val + '</dd>'; }).join('') + '</dl>';
+  var X = Object.assign({}, r.Extra || {}), take = function (k) { var v = X[k]; delete X[k]; return v; };
+  var ph = function (v) { return v ? '<span dir="ltr">' + esc(v) + '</span>' : ''; };
+  var lnk = function (v) { return /^https?:\/\//.test(v || '') ? '<a class="rq-lnk" href="' + esc(v) + '" target="_blank" rel="noopener">فتح الموقع على الخريطة ↗</a>' : esc(v); };
+  var mosque = take('اسم المسجد / الجامع'), site = take('رابط الموقع'), fol = take('المشرف المتابع'), folP = take('جوال المشرف المتابع'),
+    per = take('فترة العمل'), days = take('أيام الدراسة'), exp = take('عدد الطلاب المتوقع'), agr = take('اتفاقية الالتزام'), ack = take('الإقرارات');
+  var sec = function (t, items, cls) { items = items.filter(function (x) { return x[1]; }); if (!items.length) return '';
+    return '<section class="rq-sec' + (cls ? ' ' + cls : '') + '"><h4>' + t + '</h4><div class="rq-g">' + items.map(function (x) { return '<div class="rq-f' + (x[2] ? ' wide' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></section>'; };
+  var tch = String(r.Teachers || '').split(/\s*[،\n]\s*/).filter(Boolean).map(function (t) { var m = t.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return '<li><b>' + esc(m ? m[1] : t) + '</b>' + (m ? '<span dir="ltr">' + esc(m[2]) + '</span>' : '') + '</li>'; }).join('');
+  var rest = Object.keys(X).filter(function (k) { return X[k]; }).map(function (k) { return [esc(k), esc(X[k]), String(X[k]).length > 40]; });
+  var dl = '<div class="rq-sum"><span>رقم الطلب <b dir="ltr">' + esc(r.Ref) + '</b></span><span>' + esc(r.Time || '') + '</span><span>' + (r.Track === 'new' ? 'أول مشاركة' : 'مشاركة سابقة') + '</span></div>' +
+    '<div class="rq-cols">' +
+    sec('الجهة', [['نوع الجهة', esc(r.Kind)], ['الجمعية', esc(r.Assoc)], ['اسم المسجد / الجامع', esc(mosque)], ['المدينة', esc(r.City)], ['الحي', esc(r.Hood)], ['الموقع', lnk(site)]]) +
+    sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact)], ['الجوال', ph(r.Phone)], ['المشرف المتابع', esc(fol)], ['جوال المشرف المتابع', ph(folP)], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1]]) +
+    sec('الدراسة', [['فترة العمل', esc(per)], ['أيام الدراسة', esc(days)], ['الطلاب المتوقعون', esc(exp)], ['عدد المرشحين', esc(r.TCount)]]) +
+    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + '</h4><ol class="rq-t">' + tch + '</ol></section>' : '') +
+    '</div>' +
+    sec('الالتزام والإقرارات', [['اتفاقية الالتزام', esc(agr), 1], ['الإقرارات', esc(ack), 1]], 'full') +
+    (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
+    (r.Notes ? '<section class="rq-sec full note"><h4>ملاحظات الجهة</h4><p>' + esc(r.Notes) + '</p></section>' : '');
   var approved = r.Status === 'معتمدة';
   var acts = '<div class="rqacts">' + (r.Phone ? '<button type="button" class="btn green sm" data-a="wa">مراسلة واتساب</button>' : '') + '<button type="button" class="btn teal sm" data-a="note">+ ملاحظة متابعة</button>' +
     (approved ? '<span class="pill g" style="align-self:center">معتمدة' + (r.EntityID && E(r.EntityID).Name ? ': ' + esc(E(r.EntityID).Name) : '') + '</span>' :
@@ -610,6 +624,7 @@ function rqOpen(r) {
   var tl = '<h4 style="margin:.2rem 0 .6rem;color:var(--navy)">سجل المتابعة</h4>' + (r.Log && r.Log.length ? '<ul class="tl">' + r.Log.map(function (l) {
     return '<li><div class="m">' + esc(l.At) + ' · ' + esc(l.ByName) + ' · ' + esc(l.Type) + '</div>' + (l.Outcome ? '<div class="o">' + esc(l.Outcome) + '</div>' : '') + (l.Note ? '<div style="white-space:pre-line">' + esc(l.Note) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">لا توجد متابعة بعد.</p>');
   var f = modal(r.Entity, '<div style="margin:-.5rem 0 .8rem">' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">مضى 3 أيام دون متابعة</span>' : '') + '</div>' + acts + dl + tl, null);
+  $('.mbox', $('#modal')).classList.add('rq-box');
   var w = $('[data-a=wa]', f); if (w) w.onclick = function () { rqWa(r); };
   $('[data-a=note]', f).onclick = function () { rqNote(r); };
   var st = $('[data-a=st]', f); if (st) st.onchange = function () { st.disabled = true; api('reqStatus', { ref: r.Ref, status: st.value }).then(function () { return rqAfter(r.Ref, 'تم تغيير الحالة'); }).catch(function (e) { toast(e.message, true); st.disabled = false; }); };
