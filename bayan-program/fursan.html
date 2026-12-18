@@ -61,7 +61,7 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 @media (max-width:560px){.theme-tg{width:36px;height:36px}}
 @media print{.theme-tg{display:none!important}}
 @media (max-width:1060px){html[data-theme="dark"] .links a{color:#DCE4EF}}
-.hero .badge.logo{width:auto;height:auto;padding:12px 18px;border-radius:26px;background:#fff!important}.hero .badge.logo img{width:190px;height:auto;padding:0;display:block}@media (max-width:640px){.hero .badge.logo{align-self:center}.hero .badge.logo img{width:160px}}.top .btn{white-space:nowrap}@media (max-width:480px){.top{gap:.45rem}.top .btn{padding:.5rem .85rem;font-size:.82rem}}/* تحميل لوحة الصدارة */.ldm{font-weight:700;color:var(--blue)}.ldm .dots{display:inline-flex;gap:4px;margin-inline-start:.45rem;vertical-align:middle}.ldm .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:skd 1s ease-in-out infinite}.ldm .dots i:nth-child(2){animation-delay:.15s}.ldm .dots i:nth-child(3){animation-delay:.3s}.syncp{display:flex;align-items:center;justify-content:center;gap:.45rem;width:max-content;margin:0 auto .8rem;padding:.3rem .85rem;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--blue);background:rgba(66,117,132,.1);transition:opacity .5s}.syncp[hidden]{display:none}.syncp.fade{opacity:0}.syncp i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:skd 1s ease-in-out infinite}.syncp i:nth-child(2){animation-delay:.15s}.syncp i:nth-child(3){animation-delay:.3s}@keyframes skd{50%{opacity:.25;transform:translateY(-2px)}}.syncp.warn{color:#BA4B3E;background:rgba(186,75,62,.1)}html[data-theme="dark"] .syncp{background:rgba(127,195,206,.12)}html[data-theme="dark"] .syncp.warn{color:#EE968A;background:rgba(238,150,138,.12)}@media (prefers-reduced-motion:reduce){.ldm .dots i,.syncp i{animation:none}}</style>
+.hero .badge.logo{width:auto;height:auto;padding:12px 18px;border-radius:26px;background:#fff!important}.hero .badge.logo img{width:190px;height:auto;padding:0;display:block}@media (max-width:640px){.hero .badge.logo{align-self:center}.hero .badge.logo img{width:160px}}.top .btn{white-space:nowrap}@media (max-width:480px){.top{gap:.45rem}.top .btn{padding:.5rem .85rem;font-size:.82rem}}/* تحميل لوحة الصدارة: شريط يمتلئ وعبارات تتبدل */.ldm b{display:block;color:var(--blue);font-weight:700;transition:opacity .3s}.ldm b.out{opacity:0}.ldbar{width:min(340px,80%);height:8px;margin:1rem auto 0;border-radius:999px;background:rgba(66,117,132,.14);overflow:hidden}.ldbar i{display:block;height:100%;width:4%;border-radius:inherit;background:linear-gradient(270deg,#5A93A0,#427584 55%,#1E355E);transition:width .45s ease}html[data-theme="dark"] .ldbar{background:rgba(127,195,206,.14)}html[data-theme="dark"] .ldbar i{background:linear-gradient(270deg,#7FC3CE,#427584)}.syncp{display:flex;align-items:center;justify-content:center;gap:.45rem;width:max-content;margin:0 auto .8rem;padding:.3rem .85rem;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--blue);background:rgba(66,117,132,.1);transition:opacity .5s}.syncp[hidden]{display:none}.syncp.fade{opacity:0}.syncp i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:skd 1s ease-in-out infinite}.syncp i:nth-child(2){animation-delay:.15s}.syncp i:nth-child(3){animation-delay:.3s}@keyframes skd{50%{opacity:.25;transform:translateY(-2px)}}.syncp.warn{color:#BA4B3E;background:rgba(186,75,62,.1)}html[data-theme="dark"] .syncp{background:rgba(127,195,206,.12)}html[data-theme="dark"] .syncp.warn{color:#EE968A;background:rgba(238,150,138,.12)}@media (prefers-reduced-motion:reduce){.syncp i{animation:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -73,7 +73,7 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
   </section>
   <div id="sw"></div>
   <div class="syncp" id="sync" hidden role="status"></div>
-  <main id="board" aria-busy="true"><div class="empty ldm" role="status">جاري التحميل<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div></main>
+  <main id="board" aria-busy="true"><div class="empty ldm" role="status"><b id="ldt">جاري جلب البيانات</b><div class="ldbar" aria-hidden="true"><i id="ldp"></i></div></div></main>
   <section class="note"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#427584" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <div><b>رفع ملفات المسابقة</b><p>الشواهد والصور والمقاطع والتقارير تُرفع من لوحة مشرف الحلقة والمعلم عبر قائمة «الاستمارات»، وتُحتسب درجتها بعد اعتمادها.</p></div><a class="btn blue" href="panel/">الدخول إلى اللوحة</a></section>
   <footer>برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</footer>
@@ -105,11 +105,16 @@ function apply(j){D=j;if(tab==='T'&&!D.pubT)tab='E';if(tab==='E'&&!D.pubE&&D.pub
   if(j.name){document.getElementById('ttl').textContent=j.name;document.title=j.name+' | برنامج بيان'}
   if(j.logo)document.getElementById('badge').innerHTML='<img src="'+esc(j.logo)+'" alt="شعار المسابقة">';
   document.getElementById('board').removeAttribute('aria-busy');draw()}
+var ldP=4,ldI=0,ldMsgs=['جاري جلب البيانات','جاري تحديث الدرجات','جاري ترتيب لوحة الصدارة','لحظات وتظهر النتائج'],
+  ldT=setInterval(function(){var b=document.getElementById('ldp');if(!b)return ldStop();ldP+=(92-ldP)*.07;b.style.width=ldP+'%'},250),
+  ldM=setInterval(function(){var t=document.getElementById('ldt');if(!t)return ldStop();t.classList.add('out');setTimeout(function(){ldI=(ldI+1)%ldMsgs.length;t.textContent=ldMsgs[ldI];t.classList.remove('out')},300)},1800);
+function ldStop(){clearInterval(ldT);clearInterval(ldM)}
+function ldDone(cb){var b=document.getElementById('ldp');ldStop();if(!b)return cb();b.style.width='100%';setTimeout(cb,420)}
 var C=cget(),shown=false;
-if(C&&C.pubE){C.pubT=false;apply(C);shown=true;sync('busy')}
+if(C&&C.pubE){C.pubT=false;ldStop();apply(C);shown=true;sync('busy')}
 fetch(API+'?action=board').then(function(r){return r.json()}).then(function(j){
-  if(!j.ok)throw 0;apply(j);cput(j);if(shown)sync('ok');
-}).catch(function(){if(shown){sync('err');return}document.getElementById('board').innerHTML='<div class="empty">تعذّر تحميل لوحة الصدارة حالياً، يُرجى المحاولة لاحقاً.</div>'});
+  if(!j.ok)throw 0;cput(j);if(shown){apply(j);sync('ok')}else ldDone(function(){apply(j)});
+}).catch(function(){if(shown){sync('err');return}ldStop();document.getElementById('board').innerHTML='<div class="empty">تعذّر تحميل لوحة الصدارة حالياً، يُرجى المحاولة لاحقاً.</div>'});
 })();
 </script>
 <script>
