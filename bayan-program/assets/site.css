@@ -914,3 +914,4 @@ html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data
 /* سور التهجي غير المتوفرة */
 .sura.soon{opacity:.55}.sura em{display:block;font-style:normal;font-size:.68rem;font-weight:500;color:var(--muted);margin-top:.15rem}
 
+.sura:not(.soon){justify-content:center;text-align:center}
