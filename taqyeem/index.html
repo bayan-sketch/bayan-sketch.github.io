@@ -193,6 +193,19 @@ section.block > .pager{margin:0;padding:18px 24px 24px;border-top:1px solid var(
 .rep-sign{margin-top:18px}
 .sig-box.miss{border-color:var(--red)!important;border-style:solid!important;background:#FDF3F2!important}
 .tab.lock{opacity:.55}
+/* ---------- مراجعة التقييم قبل التوقيع ---------- */
+#revBody.rep{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px}
+.rev-note{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.7}
+.rev-note b{color:var(--navy)}
+#revBody table{width:100%}
+@media (max-width:640px){
+  #revBody.rep{padding:12px 10px;font-size:10pt}
+  #revBody .rep-hd{flex-wrap:wrap;gap:10px}
+  #revBody .rep-hd .dt{margin-inline-start:0;text-align:right}
+  #revBody .rep-info{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #revBody .rep-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #revBody .rep-kpi b{font-size:14pt}
+}
 
 /* ---------- الإرسال والتقرير ---------- */
 .grid>.f.f-sup{grid-column:1 / -1}
@@ -369,6 +382,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
  <symbol id="i-org" viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></symbol>
  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+ <symbol id="i-rev" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h6"/><path d="M9 11h6M9 15h3"/><path d="m14.5 19 2 2 4-4.5"/></symbol>
  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 4-4"/></symbol>
@@ -408,6 +422,15 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
     <div class="block-b">
       <div class="f"><label for="pos">الإيجابيات</label><textarea id="pos" data-k="positives" rows="3"></textarea></div>
       <div class="f" style="margin-top:14px"><label for="rec">التوصيات</label><textarea id="rec" data-k="recommendations" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- مراجعة التقييم والتواقيع: يُطّلع على التقييم كاملاً قبل التوقيع -->
+  <section class="block c-b" id="revSec">
+    <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-rev"/></svg></div><h2>مراجعة التقييم والتوقيع<small>التقييم كما سيظهر في التقرير</small></h2></div>
+    <div class="block-b">
+      <p class="rev-note">يُعرض هنا التقييم كاملاً كما سيظهر في التقرير، ليطّلع عليه <b>المعلم والمشرفون قبل التوقيع</b>. وأي تعديل في التقييم بعد التوقيع يمسح التواقيع، فيلزم التوقيع من جديد.</p>
+      <div class="rep" id="revBody"></div>
     </div>
     <div class="block-b fin-b">
       <h3 class="sig-t">التواقيع</h3>
@@ -723,6 +746,7 @@ function compute(){
 
 function update(){
   markReq();
+  if(typeof sigGuard==="function") sigGuard();
   const R=compute();
   document.querySelectorAll("[data-sc]").forEach(el=>{
     const P=R.parts[el.dataset.sc]; const item=el.closest(".item");
@@ -816,7 +840,7 @@ $("#bSave").onclick=async()=>{
   if(!infoGate()) return;
   if(R.unfilled){ window._ms=true; markMiss(); toast("البنود غير مكتملة");
     const it=document.querySelector(".item.miss"), pn=it&&it.closest(".pane"); if(pn){ showPane(pn.dataset.pane,true); setTimeout(()=>it.scrollIntoView({block:"center",behavior:"smooth"}),300); } return; }
-  if(sigMissing().length){ window._sg=true; markMiss(); toast("التواقيع غير مكتملة"); showPane("d",true);
+  if(sigMissing().length){ window._sg=true; markMiss(); toast("التواقيع غير مكتملة"); showPane("rev",true);
     const el=document.querySelector(".sig-box.miss"); if(el) setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300); return; }
   await finishEval();
 };
@@ -928,6 +952,12 @@ async function retryReport(){
   if(!j||!j.ok){ FIN.step(1,"fail"); $("#finT").textContent="تعذّر إرسال التقرير"; FIN.msg(j&&j.error==="old"?"مضى وقت طويل على الإرسال؛ يُتواصل مع إدارة بيان.":"تعذّر الإرسال الآن؛ تُعاد المحاولة بعد قليل.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
   FIN.step(1,"done"); FIN.bar(100); FIN.ok(); S.reportOk=true; persist(); await sleep(1100); FIN.close(); refreshSent(); toast("تم إرسال التقرير ✓",4000);
 }
+function cfp(){ try{ const p=payload(compute()); delete p.submittedAt; delete p.sigs; delete p.code; delete p.info.date; delete p.info.halaqaSup; return JSON.stringify(p); }catch(e){ return ""; } }
+function sigGuard(){
+  const has=S.sig||S.sig2||S.sig3; if(!has){ if(S.sigFp) delete S.sigFp; return; }
+  if(!S.sigFp){ S.sigFp=cfp(); return; }
+  if(S.sigFp!==cfp() && window._sigReset){ window._sigReset(); toast("تغيّر التقييم بعد التوقيع؛ يلزم التوقيع من جديد",5000); }
+}
 function fp(){ try{ const p=payload(compute()); delete p.submittedAt; return JSON.stringify(p); }catch(e){ return "x"+Math.random(); } }
 function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
 function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#saveHint"), rr=$("#repRetry"); if(p) p.hidden=!ok; if(b) b.hidden=ok; if(h) h.hidden=ok; if(rr) rr.hidden=!(ok&&S.reportOk===false); }
@@ -935,7 +965,9 @@ function refreshSent(){ const ok=isSent(), p=$("#pdfBox"), b=$("#bSave"), h=$("#
 /* ---------- تقرير PDF ---------- */
 const GCOL={"ممتاز":"#2F7A5B","جيد جداً":"#457C8A","جيد":"#24385F","مقبول":"#A8603F","دون المستوى":"#C05648"};
 const rf=n=>String(Math.round(n*10)/10), rp=n=>n==null?"—":(Math.round(n*1000)/10)+"%";
-function buildReport(){
+function buildReport(){ $("#rep").innerHTML=repHTML(true); }
+function renderReview(){ const el=$("#revBody"); if(el) el.innerHTML=repHTML(false); }
+function repHTML(withSigs){
   const R=compute(), P=payload(R);
   const info=INFO.filter(f=>f[0]!=="halaqaSup").map(([k,l])=>[lab(k),S.info[k]]).filter(x=>String(x[1]??"").trim());
   info.unshift([evalRole(),S.info.halaqaSup||""]);
@@ -946,7 +978,7 @@ function buildReport(){
   const doms=DOMAINS.map(d=>{const D=R.dom[d.k]||{s:0,m:0}; return `<tr><td>${d.n}</td><td class="n">${esc(d.title)}</td><td><b>${rf(D.s)}</b></td><td>${rf(D.m)}</td><td>${D.m?rp(D.s/D.m):"—"}</td></tr>`;}).join("");
   const items=P.items.filter(it=>!/^15\.\d/.test(String(it.no))).map(it=>`<tr><td>${it.no}</td><td class="n">${esc(it.item)}${it.evidence?`<div class="rep-ev">الدليل: ${esc(it.evidence)}</div>`:""}</td><td class="lv">${esc(it.level||"لم يُعبّأ")}</td><td>${it.score==null?"—":`${rf(it.score)} / ${rf(it.max)}`}</td></tr>`).join("");
   const stu=S.sample.filter(s=>s.g||String(s.name||"").trim());
-  $("#rep").innerHTML=`
+  return `
   <div class="rep-hd"><img src="assets/logo.png" alt="بيان"><span class="sep"></span><div><h1>تقرير تقويم أداء ${ROLE().t}</h1><p>الزيارة ${esc(S.info.visitNo||"")} · الفصل الدراسي ${esc(S.info.term||"")}</p></div>
     <div class="dt">${esc(S.info.date||"")} هـ<br>${g} م</div></div>
   <h3>بيانات الزيارة</h3>
@@ -961,12 +993,12 @@ function buildReport(){
   ${R.unfilled?`<div class="rep-warn">بقي ${R.unfilled} بنود لم تُعبّأ، وحُسبت صفراً.</div>`:""}
   ${S.positives&&S.positives.trim()?`<h3>الإيجابيات</h3><div class="rep-notes">${esc(S.positives.trim())}</div>`:""}
   ${S.recommendations&&S.recommendations.trim()?`<h3>التوصيات</h3><div class="rep-notes">${esc(S.recommendations.trim())}</div>`:""}
-  <div class="rep-sign">
+  ${withSigs?`<div class="rep-sign">
     <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع ${evalRole()}<br><b style="color:var(--ink)">${esc(S.info.halaqaSup||"")}</b></div>
     ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع ${ROLE().edu}<br><b style="color:var(--ink)">${esc(S.info.eduSup||"")}</b></div>`}
     <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${ROLE().t}<br><b style="color:var(--ink)">${esc(S.info.teacher||"")}</b></div>
   </div>
-  <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
+  <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`:""}`;
 }
 /* ---------- لوحات التوقيع ---------- */
 (function(){
@@ -975,9 +1007,9 @@ function buildReport(){
     const pt=e=>{const r=P.cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
     P.cv.addEventListener("pointerdown",e=>{ if(!P.ctx) size(P); P.drawing=true; P.last=pt(e); P.cv.setPointerCapture(e.pointerId); P.ctx.beginPath(); P.ctx.arc(P.last.x,P.last.y,1.1,0,7); P.ctx.fillStyle="#24385F"; P.ctx.fill(); P.dirty=true; P.box.classList.add("has"); e.preventDefault(); });
     P.cv.addEventListener("pointermove",e=>{ if(!P.drawing) return; const p=pt(e); P.ctx.beginPath(); P.ctx.moveTo(P.last.x,P.last.y); P.ctx.lineTo(p.x,p.y); P.ctx.stroke(); P.last=p; e.preventDefault(); });
-    const end=()=>{ if(!P.drawing) return; P.drawing=false; if(P.dirty){S[P.key]=P.cv.toDataURL("image/png"); persist(); who(); refreshSent();} };
+    const end=()=>{ if(!P.drawing) return; P.drawing=false; if(P.dirty){S[P.key]=P.cv.toDataURL("image/png"); S.sigFp=cfp(); persist(); who(); refreshSent(); renderTabStatus(compute());} };
     ["pointerup","pointercancel","pointerleave"].forEach(ev=>P.cv.addEventListener(ev,end));
-    el.querySelector(".sig-clr").onclick=()=>{ S[P.key]=""; persist(); if(P.ctx) P.ctx.clearRect(0,0,P.cv.width,P.cv.height); P.box.classList.remove("has"); P.dirty=false; who(); refreshSent(); };
+    el.querySelector(".sig-clr").onclick=()=>{ S[P.key]=""; if(!S.sig&&!S.sig2&&!S.sig3) delete S.sigFp; persist(); if(P.ctx) P.ctx.clearRect(0,0,P.cv.width,P.cv.height); P.box.classList.remove("has"); P.dirty=false; who(); refreshSent(); renderTabStatus(compute()); };
     return P;
   });
   function size(P){const r=P.cv.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return;
@@ -987,9 +1019,10 @@ function buildReport(){
     P.box.classList.toggle("has",!!S[P.key]);}
   function who(){ markMiss(); pads.forEach(P=>{ const n=P.key==="sig"?(S.info.halaqaSup||evalRole()):P.key==="sig2"?(S.info.eduSup||ROLE().edu):(S.info.teacher||ROLE().t); P.el.querySelector(".sig-who").textContent=S[P.key]?`وقّعه: ${n}`:""; }); }
   const all=()=>{pads.forEach(size); who();};
-  window.addEventListener("resize",()=>{ if(CUR==="d") all(); });
-  window._sigInit=()=>{ if(CUR==="d") all(); };
+  window.addEventListener("resize",()=>{ if(CUR==="rev") all(); });
+  window._sigInit=()=>{ if(CUR==="rev") all(); };
   window._sigWho=who;
+  window._sigReset=()=>{ pads.forEach(P=>{ S[P.key]=""; if(P.ctx) P.ctx.clearRect(0,0,P.cv.width,P.cv.height); P.box.classList.remove("has"); P.dirty=false; }); delete S.sigFp; persist(); who(); };
 })();
 
 const TABS=[
@@ -998,6 +1031,7 @@ const TABS=[
   {k:"b",l:"ب",t:"جودة التدريس والبيئة الصفية",c:"var(--teal)"},
   {k:"c",l:"ج",t:"التخطيط والمتابعة",c:"#B06A4C"},
   {k:"d",l:"د",t:"نواتج التعلّم",c:"var(--red)"},
+  {k:"rev",l:"✓",t:"المراجعة والتوقيع",c:"var(--navy)"},
 ];
 let CUR="info";
 function renderTabs(){
@@ -1017,6 +1051,7 @@ function renderTabStatus(R){
   set("info", need?`بقي ${need.toLocaleString("ar-SA")} حقول أساسية`:"مكتملة ✓", !need);
   DOMAINS.forEach(d=>{const D=R.dom[d.k]||{u:0};
     set(d.k, D.u?`بقي ${D.u.toLocaleString("ar-SA")} بنود`:"مكتمل ✓", !D.u);});
+  const sm=sigMissing().length; set("rev", sm?`بقي ${sm.toLocaleString("ar-SA")} تواقيع`:"اكتملت التواقيع ✓", !sm);
 }
 function addPagers(){
   document.querySelectorAll(".pager").forEach(p=>p.remove());
@@ -1035,7 +1070,7 @@ function showPane(k,scroll){
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));
   const tb=document.querySelector(`.tab[data-tab="${k}"]`); if(tb&&scroll){const c=tb.parentElement; if(c.scrollWidth>c.clientWidth){const a=tb.getBoundingClientRect(),r=c.getBoundingClientRect(); c.scrollBy({left:(a.left+a.width/2)-(r.left+r.width/2),behavior:"smooth"});}}
   try{history.replaceState(null,"","#"+k);}catch(e){}
-  if(k==="d"&&window._sigInit) setTimeout(window._sigInit,30);
+  if(k==="rev"){ renderReview(); if(window._sigInit) setTimeout(window._sigInit,30); }
   if(scroll){ const pane=document.querySelector(`.pane[data-pane="${k}"]`), tb=document.querySelector(".tabs"); if(pane){ const off=matchMedia("(max-width:900px)").matches? tb.offsetHeight+8 : 18; const y=Math.max(0, pane.getBoundingClientRect().top+scrollY-off); if(Math.abs(scrollY-y)>4) scrollTo({top:y,behavior:"smooth"}); } }
 }
 document.addEventListener("click",e=>{
@@ -1045,7 +1080,7 @@ document.addEventListener("click",e=>{
 });
 
 function boot(){
-  renderInfo(); renderDomains(); const nt=$("#notes"), pd=document.querySelector('.pane[data-pane="d"]'); if(nt&&pd){pd.after(nt); nt.classList.add("pane"); nt.dataset.pane="d";} renderTabs(); addPagers();
+  renderInfo(); renderDomains(); const nt=$("#notes"), pd=document.querySelector('.pane[data-pane="d"]'); if(nt&&pd){pd.after(nt); nt.classList.add("pane"); nt.dataset.pane="d";} const rv=$("#revSec"); if(rv){ rv.classList.add("pane"); rv.dataset.pane="rev"; } renderTabs(); addPagers();
   $("#pos").value=S.positives||""; $("#rec").value=S.recommendations||"";
   relabel(); update(); const h=(location.hash||"").slice(1)||CUR; showPane(missingInfo().length?"info":h); refreshSent();
   if(S.info.supType===SUP_T.b && latinD(S.info.code).length>=4) checkCode();
