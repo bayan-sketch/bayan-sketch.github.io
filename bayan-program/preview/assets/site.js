@@ -209,7 +209,7 @@ function dupBlock(k, el, form) {
     const id = b.dataset.video;
     openModal(`<h3 id="mTitle" class="sr">المقطع التعريفي لبرنامج بيـان</h3>
       <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="المقطع التعريفي لبرنامج بيان" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <div class="acts" style="justify-content:center;margin:.8rem 0 .2rem"><a class="btn brick sm" href="https://www.youtube.com/watch?v=${id}" ${EXT}><svg class="ico"><use href="assets/icons.svg#i-yt"/></svg>افتح على يوتيوب</a></div>`, true);
+      <div class="acts" style="justify-content:center;margin:.8rem 0 .2rem"><a class="btn brick sm" href="https://www.youtube.com/watch?v=${id}" ${EXT}><svg class="ico"><use href="assets/icons.svg#i-yt"/></svg>المشاهدة على يوتيوب</a></div>`, true);
   }));
 
   /* detail modals (content from the presentation) */
@@ -244,7 +244,7 @@ function dupBlock(k, el, form) {
     const STEP = 12; let g = '', limit = STEP;
     [...new Set(data.map(r => r.h))].sort((a, b) => a.localeCompare(b, 'ar')).forEach(h => { const o = document.createElement('option'); o.value = o.textContent = h; ph.appendChild(o); });
     const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    pg.innerHTML = data.map((r, i) => `<div class="pc ${r.g}" data-i="${i}"><span class="pi"><svg class="ico"><use href="#${r.n.startsWith('مدرسة') || r.n.startsWith('دار') ? 'i-school' : 'i-quran'}"/></svg></span><span class="pt"><b>${esc(r.n)}</b><small>حي ${esc(r.h)}<i>${r.g === 'f' ? 'بنات' : 'بنين'}</i></small></span><a class="map" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer" aria-label="موقع ${esc(r.n)} على الخرائط" title="الموقع على الخرائط"><svg class="ico"><use href="assets/icons.svg#i-pin"/></svg></a></div>`).join('');
+    pg.innerHTML = data.map((r, i) => `<div class="pc ${r.g}" data-i="${i}"><span class="pi"><svg class="ico"><use href="assets/icons.svg#${r.n.startsWith('مدرسة') || r.n.startsWith('دار') ? 'i-school' : 'i-quran'}"/></svg></span><span class="pt"><b>${esc(r.n)}</b><small>حي ${esc(r.h)}<i>${r.g === 'f' ? 'بنات' : 'بنين'}</i></small></span><a class="map" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer" aria-label="موقع ${esc(r.n)} على الخرائط" title="الموقع على الخرائط"><svg class="ico"><use href="assets/icons.svg#i-pin"/></svg></a></div>`).join('');
     const cards = $$('.pc', pg);
     const nz = s => s.replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
     const apply = () => {
@@ -262,7 +262,7 @@ function dupBlock(k, el, form) {
       data.forEach((r, i) => {
         if (!r.c) return;
         const icon = L.divIcon({ className: '', html: `<span class="mk ${r.g}"></span>`, iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
-        const m = L.marker(r.c, { icon, title: r.n, keyboard: true }).bindPopup(`<b>${esc(r.n)}</b><small>حي ${esc(r.h)} · ${r.g === 'f' ? 'بنات' : 'بنين'}</small><br><a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">افتح في خرائط Google</a>`);
+        const m = L.marker(r.c, { icon, title: r.n, keyboard: true }).bindPopup(`<b>${esc(r.n)}</b><small>حي ${esc(r.h)} · ${r.g === 'f' ? 'بنات' : 'بنين'}</small><br><a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">الموقع في خرائط Google</a>`);
         m.addTo(map); markers[i] = m;
       });
       bounds = L.latLngBounds(data.filter(r => r.c).map(r => r.c));

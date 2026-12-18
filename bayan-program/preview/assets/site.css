@@ -770,16 +770,73 @@ html.rv-on .rv:not(.in){opacity:0;transform:translateY(28px)}
   .m-extra .mx-theme .theme-tg{width:30px;height:30px}.m-extra .mx-theme .theme-tg svg{width:16px;height:16px}
   html[data-theme="dark"] .m-extra .mx{color:#DCE4EF}
 }
-/* روابط سريعة أسفل الصفحة */
-.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .5rem;margin:1.6rem 0 .4rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.12)}
-.flinks a{color:rgba(255,255,255,.82);text-decoration:none;font-size:.9rem;padding:.35rem .8rem;border-radius:999px;transition:background .25s,color .25s}
-.flinks a:hover{background:rgba(255,255,255,.1);color:#fff}
 /* شارة المعاينة */
-.pv-badge{position:fixed;inset-inline-start:14px;bottom:14px;z-index:90;display:flex;align-items:center;gap:.55rem;padding:.45rem .5rem .45rem .9rem;border-radius:999px;
-  background:#1E355E;color:#fff;font-size:.8rem;box-shadow:0 12px 30px -12px rgba(15,30,60,.6);border:1px solid rgba(255,255,255,.14)}
-.pv-badge b{color:#F2C98A}.pv-badge span{opacity:.8}
-.pv-badge a{color:#1E355E;background:#fff;border-radius:999px;padding:.25rem .7rem;text-decoration:none;font-weight:700}
-@media (max-width:560px){.pv-badge span{display:none}}
+.pv-badge{position:fixed;inset-inline-start:12px;bottom:12px;z-index:90;display:flex;align-items:center;gap:.4rem;padding:.3rem .35rem .3rem .75rem;border-radius:999px;
+  background:#1E355E;color:#fff;font-size:.74rem;box-shadow:0 10px 24px -12px rgba(15,30,60,.6);border:1px solid rgba(255,255,255,.14);opacity:.92}
+.pv-badge b{color:#F2C98A}.pv-badge span{display:none}
+.pv-badge a{color:#1E355E;background:#fff;border-radius:999px;padding:.15rem .6rem;text-decoration:none;font-weight:700}
 
 /* شعار بيان داخل بطاقة التواصل في الوضع الليلي */
 html[data-theme="dark"] .cbox .word{background:#E9EEF6!important}
+
+/* ===== إصلاحات التدقيق ===== */
+/* تذييل الصفحات الداخلية كان خارج حدود المحتوى */
+footer.slim .copy{margin-inline:auto}
+@media (max-width:640px){footer.slim .copy{flex-direction:column;align-items:center;text-align:center;gap:.5rem}}
+/* بطاقات البنات في دليل الجهات كانت تظهر عمودية بسبب تعارض اسم الفئة */
+.pc.f{flex-direction:row;gap:.8rem}
+.pc.f>span{font-weight:inherit;color:inherit;font-size:inherit}
+.pmore{display:flex;justify-content:center;margin-top:1.6rem}
+.pmore .btn{min-width:200px;justify-content:center}
+/* شبكات متوازنة بلا بطاقات يتيمة */
+@media (min-width:900px){
+  .grid.explore,.grid:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}
+  .grid.g2:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
+  .grid.meth{grid-template-columns:repeat(2,1fr)}
+  .grid.books:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,190px));justify-content:center}
+}
+@media (min-width:1180px){.grid.meth{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:600px) and (max-width:899px){.grid.explore,.grid:has(>:nth-child(6):last-child),.grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}}
+/* بطاقات التواصل: صفوف متحاذية */
+.cbox h3{min-height:40px}
+/* مؤشر التمرير لا يلامس شريط الأرقام */
+.hero .scroll-cue{bottom:76px}
+/* الجوال: بطاقات أقسام أصغر وأسهل تصفحاً */
+@media (max-width:560px){
+  .grid.explore .card{display:grid;grid-template-columns:48px 1fr;column-gap:.9rem;align-items:center;text-align:start;padding:1rem 1.1rem}
+  .grid.explore .card .dia{grid-row:1/3;margin:0}
+  .grid.explore .card h3{margin:0;grid-column:2}
+  .grid.explore .card p{grid-column:2;margin:.15rem 0 0;font-size:.9rem;line-height:1.7}
+  .grid.explore .card .more{display:none}
+  .grid.explore{gap:.7rem}
+}
+/* أقسام الصفحة الرئيسية الجديدة */
+.hl-levels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;position:relative}
+.hl-levels::before{content:"";position:absolute;top:44px;inset-inline:12%;height:2px;background:linear-gradient(90deg,var(--brick),var(--terra),var(--teal),var(--navy));opacity:.35}
+.hl-levels a{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;height:100%;padding:1.1rem .9rem 1.3rem;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-1);color:inherit;text-decoration:none;transition:transform .4s var(--ease),box-shadow .4s}
+.hl-levels a:hover{transform:translateY(-5px);box-shadow:var(--shadow-2)}
+.hl-levels .dia{--s:58px;margin-bottom:.4rem}
+.hl-levels .dia b{position:relative;font-family:var(--f-head);font-size:1.35rem}
+.hl-levels small{color:var(--muted);font-size:.82rem}
+.hl-levels strong{font-family:var(--f-head);color:var(--navy);font-size:1.08rem;line-height:1.5}
+.hl-levels em{font-style:normal;font-size:.8rem;color:var(--teal);background:var(--teal-soft);padding:.15rem .7rem;border-radius:999px;margin-top:.35rem}
+.hl-link{display:flex;justify-content:center;margin-top:1.8rem}
+.hl-link .btn svg{transform:none}
+.hl-partners .marquee{margin-top:1.8rem}
+@media (max-width:860px){.hl-levels{grid-template-columns:repeat(2,1fr)}.hl-levels::before{display:none}}
+@media (max-width:420px){.hl-levels{gap:.6rem}.hl-levels a{padding:.9rem .5rem 1rem}.hl-levels strong{font-size:.95rem}}
+@media (max-width:760px){.sec ol.steps-line{grid-template-columns:1fr;gap:.55rem}.sec ol.steps-line li:last-child{grid-column:auto}.sec ol.steps-line li{display:grid;grid-template-columns:34px 1fr;column-gap:.8rem;text-align:start;padding:.8rem 1rem;align-items:center}.sec ol.steps-line li i{grid-row:1/3;margin:0}.sec ol.steps-line li small{grid-column:2}}
+:where(html[data-theme="dark"]) .hl-levels strong{color:var(--d-hi)}
+:where(html[data-theme="dark"]) .hl-levels em{color:var(--d-teal);background:rgba(127,195,206,.12)}
+:where(html[data-theme="dark"]) .hl-levels a{background:var(--card);border-color:rgba(255,255,255,.08)}
+
+.hl-sec+.sec,.sec+.hl-sec:not([style]){padding-top:clamp(12px,3vw,40px)}
+@media (max-width:560px){
+  .grid:not(.time) > .card:has(> .dia:first-child):not(.feature){display:grid;grid-template-columns:48px 1fr;column-gap:.9rem;row-gap:.1rem;align-items:center;text-align:start;padding:1rem 1.1rem}
+  .grid:not(.time) > .card:has(> .dia:first-child):not(.feature) > .dia{grid-row:1/4;margin:0;align-self:center}
+  .grid:not(.time) > .card:has(> .dia:first-child):not(.feature) > :not(.dia){grid-column:2;margin-block:0}
+  .grid:not(.time) > .card:has(> .dia:first-child):not(.feature) > p{font-size:.9rem;line-height:1.7}
+  .grid:has(> .card > .dia:first-child){gap:.7rem}
+}
+:where(html[data-theme="dark"]) .hl-levels .dia:not(.teal):not(.terra):not(.brick)::before{background:#2D4A7A}
+:where(html[data-theme="dark"]) .steps-line li:nth-child(1) i,:where(html[data-theme="dark"]) .steps-line li:nth-child(5) i{background:#2D4A7A}
