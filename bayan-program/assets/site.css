@@ -889,3 +889,6 @@ footer .copy{display:flex;flex-direction:column;align-items:center;justify-conte
 footer.ftmin{padding-top:2rem!important;padding-bottom:0!important}
 footer.ftmin .bgm{display:none}
 footer.ftmin .copy{border-top:0!important;margin-top:0!important;padding-top:0!important}
+/* الشريط العلوي: لا خلفية عند تمرير الماوس على الأقسام، تبقى للقسم المختار فقط */
+.links a:not(.active):hover,.lg .links a:not(.active):hover,.links .ddt:not(.active):hover,
+html[data-theme="dark"] .links a:not(.active):hover,html[data-theme="dark"] .lg .links a:not(.active):hover,html[data-theme="dark"] .links .ddt:not(.active):hover{background:transparent!important;box-shadow:none!important}
