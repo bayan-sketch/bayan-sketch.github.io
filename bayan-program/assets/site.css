@@ -895,3 +895,7 @@ html[data-theme="dark"] .links a:not(.active):hover,html[data-theme="dark"] .lg 
 /* الشعار في الشريط العلوي بالوضع الليلي بحجم النهاري نفسه */
 html[data-theme="dark"] .nav .word{width:110px}
 @media (max-width:640px){html[data-theme="dark"] .nav .word{width:95px}}
+/* بطاقة جمعية غراس: المحتوى في منتصف البطاقة */
+.org-main{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.org-main img,.org-main .license{margin-inline:auto}
+.org-main .license{margin-top:1.2rem!important}
