@@ -850,5 +850,13 @@ html:not([data-theme="dark"]) .nav .theme-tg{--tg:#fff;background:linear-gradien
   .hero-bg .m2,.hero-bg .m3{display:none!important}
   .hero .hero-copy{padding-top:150px}
 }
-/* الكمبيوتر: واجهة محاذاة لليمين، والوصف في سطر واحد */
-@media (min-width:901px){.hero .lead{max-width:none;white-space:nowrap}}
+/* الكمبيوتر: واجهة في منتصف الصفحة، وزخرفة أخفت */
+@media (min-width:641px){
+  .hero .hero-grid{display:flex!important;justify-content:center!important}
+  .hero .hero-copy{width:100%;max-width:760px;margin-inline:auto!important;text-align:center}
+  .hero .hero-copy .stagger{display:flex;flex-direction:column;align-items:center}
+  .hero .hero-word{margin-inline:auto;-webkit-mask-position:center;mask-position:center}
+  .hero .lead{max-width:44ch!important;margin-inline:auto}
+  .hero .actions{justify-content:center}
+  .hero-bg .m1{opacity:.3!important}.hero-bg .m2{opacity:.18!important}
+}
