@@ -273,6 +273,19 @@ html[data-theme="dark"] .att-help b{color:var(--d-hi)}
 /* شعار فرسان بيان على خلفية بيضاء في الوضعين */
 html[data-theme="dark"] .fx-hero img{background:#fff}
 .rk-n{margin:0 0 .9rem;color:var(--navy);text-align:center}html[data-theme="dark"] .rk-n{color:var(--d-hi)}
+/* الأسماء في سطر واحد في كل الجداول والقوائم */
+.tbl td{white-space:nowrap}.tbl td div,.tbl td p,.tbl td .wrap-ok{white-space:normal}
+.tbl td>b,.tbl td.nm b,.arow .n,.tbl td.hn,.fx-t b,.pf-n{white-space:nowrap}
+.arow .n{overflow:hidden;text-overflow:ellipsis}
+/* سجل الحضور: 7 أيام تظهر كاملة على الجوال */
+.tbl.hist{width:100%;table-layout:auto}
+.tbl.hist th,.tbl.hist td{padding:.55rem .25rem}
+.tbl.hist td.hn{max-width:9.5rem;overflow:hidden;text-overflow:ellipsis;padding-inline-start:.6rem}
+@media (max-width:520px){.tbl.hist th{font-size:.78rem}.tbl.hist th .mo{display:none}.tbl.hist th,.tbl.hist td{padding:.5rem .15rem}.tbl.hist td.hn{max-width:8.5rem;font-size:.88rem}}
+.tbl td .acts{flex-wrap:nowrap}
+.arow select.st{max-width:48%}
+.att>*{min-width:0}
+@media (max-width:520px){select.st{width:100px;padding:.4rem .4rem}.arow{padding:.5rem .6rem;gap:.45rem}}
 </style>
 </head>
 <body>
@@ -1150,7 +1163,7 @@ VIEWS.att = function (v) {
   v.innerHTML = '<div class="h"><h2>تحضير الطلاب</h2><div class="filters">' + (S.d.halaqat.length > 1 ? halPicker('hp', hid) : '') + '<input type="date" id="dt" max="' + today() + '" value="' + date + '"></div></div>' +
     '<div class="card pad"><div class="h" style="margin-bottom:.5rem"><button class="btn ghost sm" id="all">الكل أتقن</button><div class="sumrow" id="sum"></div><span class="sp"></span><button class="btn green" id="sv">حفظ التحضير</button></div>' +
     '<div class="att-help"><div><b>أتقن / لم يتقن</b><span>حاضر، مع تقييم إتقانه لدرس اليوم</span></div><div><b>انصرف</b><span>حاضر وانصرف قبل نهاية الحلقة</span></div><div><b>غائب / غائب بعذر</b><span>لم يحضر</span></div></div><div class="att" id="list"></div></div>' +
-    '<div class="card pad" style="margin-top:1rem"><h3 style="margin:0 0 .6rem;color:var(--navy);font-size:1rem">آخر 10 أيام</h3><div class="scroll" id="hist"></div><div class="leg">' + ATT2.map(function (x) { return '<span><i class="dot c-' + x[1] + '"></i>' + x[0] + '</span>'; }).join('') + '</div></div>';
+    '<div class="card pad" style="margin-top:1rem"><h3 style="margin:0 0 .6rem;color:var(--navy);font-size:1rem">آخر 7 أيام دراسية</h3><div class="scroll" id="hist"></div><div class="leg">' + ATT2.map(function (x) { return '<span><i class="dot c-' + x[1] + '"></i>' + x[0] + '</span>'; }).join('') + '</div></div>';
   function paint(sid) {
     var sel = $('select[data-s="' + sid + '"]', v), m = marks[sid], lv = $('[data-lv="' + sid + '"]', v);
     sel.value = m ? m.s : ''; sel.className = 'st' + (m ? ' c-' + (ACLS[m.s] || '') : '');
@@ -1171,7 +1184,7 @@ VIEWS.att = function (v) {
     var L = studentsOf(hid).filter(function (s) { return s.Status !== 'منسحب'; });
     $('#list').innerHTML = !L.length ? '<p class="empty">لا يوجد طلاب في الحلقة. أضفهم من تبويب «الطلاب».</p>' : L.map(function (s) {
       var cur = marks[s.StudentID] && marks[s.StudentID].s, old = cur && !ATT2.some(function (x) { return x[0] === cur; });
-      return '<div class="arow"><span class="n">' + esc(s.Name) + '</span><span data-lv="' + s.StudentID + '"></span><select class="st" data-s="' + s.StudentID + '" aria-label="حالة ' + esc(s.Name) + '"><option value="">— الحالة —</option>' + ATT2.map(function (x) { return '<option value="' + x[0] + '">' + x[0] + '</option>'; }).join('') + (old ? '<option value="' + esc(cur) + '">' + esc(cur) + '</option>' : '') + '</select></div>';
+      return '<div class="arow"><span class="n">' + esc(s.Name) + '</span><span data-lv="' + s.StudentID + '"></span><select class="st" data-s="' + s.StudentID + '" aria-label="حالة ' + esc(s.Name) + '"><option value="">الحالة</option>' + ATT2.map(function (x) { return '<option value="' + x[0] + '">' + x[0] + '</option>'; }).join('') + (old ? '<option value="' + esc(cur) + '">' + esc(cur) + '</option>' : '') + '</select></div>';
     }).join('');
     $$('select.st', v).forEach(function (sel) {
       var sid = sel.dataset.s; paint(sid);
@@ -1181,10 +1194,10 @@ VIEWS.att = function (v) {
   }
   function sum() { var c = {}; ATT2.forEach(function (x) { c[x[0]] = 0; }); Object.keys(marks).forEach(function (k) { if (c[marks[k].s] != null) c[marks[k].s]++; }); $('#sum').innerHTML = ATT2.map(function (x) { return '<span class="pill c-' + x[1] + '">' + x[0] + ' ' + c[x[0]] + '</span>'; }).join(''); }
   function hist() {
-    var L = studentsOf(hid), days = []; for (var i = 0; i < 10; i++) days.push(daysAgo(i));
-    var A = attOf(hid, days[9]);
-    $('#hist').innerHTML = '<table class="tbl"><thead><tr><th>الطالب</th>' + days.map(function (d) { return '<th style="text-align:center">' + d.slice(8) + '/' + d.slice(5, 7) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      L.map(function (s) { return '<tr><td>' + esc(s.Name) + '</td>' + days.map(function (d) { var a = A.find(function (x) { return x.StudentID === s.StudentID && x.Date === d; }); return '<td style="text-align:center">' + (a ? '<i class="dot c-' + (ACLS[a.Status] || '') + '" title="' + esc(a.Status + (a.Lesson ? ' — ' + a.Lesson : '')) + '"></i>' : '<span class="muted">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+    var L = studentsOf(hid), days = []; for (var i = 0; days.length < 7 && i < 30; i++) { var dd = daysAgo(i), w = new Date(dUTC(dd)).getUTCDay(); if (w !== 5 && w !== 6) days.push(dd); }
+    var A = attOf(hid, days[days.length - 1]);
+    $('#hist').innerHTML = '<table class="tbl hist"><thead><tr><th>الطالب</th>' + days.map(function (d) { return '<th style="text-align:center">' + +d.slice(8) + '<span class="mo">/' + d.slice(5, 7) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+      L.map(function (s) { return '<tr><td class="hn" title="' + esc(s.Name) + '">' + esc(s.Name) + '</td>' + days.map(function (d) { var a = A.find(function (x) { return x.StudentID === s.StudentID && x.Date === d; }); return '<td style="text-align:center">' + (a ? '<i class="dot c-' + (ACLS[a.Status] || '') + '" title="' + esc(a.Status + (a.Lesson ? ' — ' + a.Lesson : '')) + '"></i>' : '<span class="muted">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
   $('#all').onclick = function () { $$('select.st', v).forEach(function (sel) { marks[sel.dataset.s] = { s: 'أتقن' }; paint(sel.dataset.s); }); sum(); };
   $('#sv').onclick = function () {
