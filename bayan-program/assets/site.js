@@ -142,12 +142,12 @@
   const TAH = {'الفاتحة':'1AA5yQTxWE1eQV8kaHV9Jrrdf2MHr_cW5','الإخلاص':'1HD3NOETZlzp8GSAy6e8PV4VaFTqxUNb4','التكاثر':'16BjNdKozlxHb8dpqqElICyiepwwuVQEO','القارعة':'1tNlwfQ2Iy-Qgb0zcJh_x9xqvfw-sSDHf','العاديات':'1CsitELHoSjtOBTTVJv6a1jCcqf0niiyz','الزلزلة':'1k3yorsMYlZJxZ8fCpUs3M2UT1TJJGSNE','البينة':'1vMfRUVl-GW5WPPgTk10m0w8afkkBY7Zn','القدر':'1WP91yYYUpgc3enacAMNY9xioT5LLvaKJ','العلق':'1kLIJhSldcmVEEKSyuGwUmMAt8QNADbth','التين':'1xumkPFf0eYzR6Mi0-MwdKvbaDFcO9PWd','الشرح':'1wVi0Wvw1xjsI8MV70zf4zaw3fjhX2mzk'};
   const grid = $('#suras');
   if (grid) {
-  grid.innerHTML = SURAS.map((s, i) => `<button type="button" class="sura${i === 0 ? ' first' : ''}${TAH[s] ? '' : ' soon'}" data-sura="${i}" data-norm="${s}"><small>${SURA_NO[i]}</small>${s}${TAH[s] ? '' : '<em>قريباً ...</em>'}</button>`).join('');
+  grid.innerHTML = SURAS.map((s, i) => `<button type="button" class="sura${i === 0 ? ' first' : ''}${TAH[s] ? '' : ' soon'}" data-sura="${i}" data-norm="${s}">${s}${TAH[s] ? '' : '<em>قريباً ...</em>'}</button>`).join('');
   const norm = s => s.replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^ال/, '').trim();
   const q = $('#suraQ'), cnt = $('#suraN'), empty = $('#suraEmpty');
   q.addEventListener('input', () => {
     const v = norm(q.value); let n = 0;
-    $$('.sura', grid).forEach(b => { const ok = !v || norm(b.dataset.norm).includes(v) || b.querySelector('small').textContent === q.value.trim(); b.hidden = !ok; if (ok) n++; });
+    $$('.sura', grid).forEach(b => { const ok = !v || norm(b.dataset.norm).includes(v); b.hidden = !ok; if (ok) n++; });
     cnt.textContent = n + ' سورة'; empty.hidden = n > 0;
   });
   grid.addEventListener('click', e => {
