@@ -844,3 +844,9 @@ html:not([data-theme="dark"]) .nav .theme-tg{--tg:#fff;background:linear-gradien
 @media (max-width:640px){.strip.st2 .inner{grid-template-columns:repeat(3,1fr)!important;gap:8px}.strip.st2 .c{padding:.9rem .3rem .8rem}.strip.st2 .c .dia{--s:44px}.strip.st2 .c b{font-size:1.6rem}.strip.st2 .c span{font-size:.72rem}.strip.st2 .c.hl b{font-size:2.1rem}.strip.st2 .c.hl>div>span{font-size:.85rem}.strip.st2 .c.hl b span{font-size:inherit}}
 .ctaband{flex-direction:column;justify-content:center;text-align:center}
 .ctaband>div{display:flex;flex-direction:column;align-items:center}
+/* الجوال: زخرفة كبيرة باهتة في أعلى المنتصف، نصفها ظاهر خلف الشريط */
+@media (max-width:640px){
+  .hero-bg .m1{width:430px!important;inset-inline-end:auto!important;inset-inline-start:auto!important;left:50%!important;top:-150px!important;translate:-50% 0!important;opacity:.5!important}
+  .hero-bg .m2,.hero-bg .m3{display:none!important}
+  .hero .hero-copy{padding-top:150px}
+}
