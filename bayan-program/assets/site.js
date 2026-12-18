@@ -110,7 +110,7 @@
   $$('.draw path:not(.ro-line):not(.ro-fill)').forEach(p => { try { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); } catch (e) {} });
 
   /* tabs */
-  const tabs = $$('.tab');
+  const tabs = $$('.tab[role=tab]');
   const select = (t, focus) => {
     tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
     if (focus) t.focus();
