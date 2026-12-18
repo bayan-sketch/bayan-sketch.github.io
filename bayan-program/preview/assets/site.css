@@ -846,3 +846,16 @@ footer.slim .copy{margin-inline:auto}
   .links:has(.dd:hover) .dd:not(:hover) .chev{transform:none}
   .dd .ddt:focus:not(:focus-visible){outline:none}
 }
+/* الوضع الليلي: عناصر فوق الخلفية الكحلية تبقى بألوانها الأصلية (كانت تختفي) */
+html[data-theme="dark"] .cbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .cline{border-bottom:1px solid rgba(255,255,255,.1)}
+html[data-theme="dark"] .cline:last-of-type{border:0}
+html[data-theme="dark"] .cline .ci{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .eyebrow{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+html[data-theme="dark"] .hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+html[data-theme="dark"] .scroll-cue{border:2px solid rgba(255,255,255,.4)}
+html[data-theme="dark"] footer .copy{border-top-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] footer.slim .copy{border:0}
+html[data-theme="dark"] .btn.light{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 60%,rgba(255,255,255,.14))}
+html[data-theme="dark"] .vc{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22)}
