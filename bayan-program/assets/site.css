@@ -902,3 +902,7 @@ html[data-theme="dark"] .nav .word{width:110px}
 
 /* تبويبات المحتويات في الجوال: صف واحد، الأيقونة فوق الاسم */
 @media (max-width:700px){.tabs{display:grid!important;grid-template-columns:repeat(5,1fr);gap:.2rem;padding:.35rem;overflow:visible!important}.tabs .tab{flex-direction:column;justify-content:flex-start;gap:.25rem;padding:.5rem .15rem!important;font-size:.7rem!important;line-height:1.25;text-align:center;min-width:0;white-space:normal}.tabs .tab .ico{width:20px;height:20px}}
+
+/* بطاقتا مسار التسجيل: أيقونة وعنوان في المنتصف */
+.tracks .trk{align-items:center;justify-content:center;text-align:center}
+.steps-line{grid-template-columns:repeat(3,1fr)}@media (max-width:820px){.steps-line{grid-template-columns:1fr}.steps-line li:last-child{grid-column:auto}}

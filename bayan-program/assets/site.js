@@ -403,7 +403,7 @@
         const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'failed');
-        store.del(); jf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#jdone').hidden = false;
+        store.del(); jf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#nextStep').hidden = true; $('#jdone').hidden = false;
         $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       } catch (x) {
         err.innerHTML = 'تعذّر إرسال الطلب، يمكن المحاولة بعد قليل أو التقديم عبر <a href="' + jf.dataset.fallback + '" target="_blank" rel="noopener noreferrer">نموذج Google</a>.'; err.hidden = false;
@@ -485,7 +485,7 @@
         const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) }); const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'failed');
         try { localStorage.removeItem(QKEY); } catch (x) {}
-        qf.hidden = true; $('#refNo').textContent = j.ref || '';
+        qf.hidden = true; $('#refNo').textContent = j.ref || ''; $('#nextStep').hidden = false;
         $('#jdone').hidden = false; $('#jdone').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       } catch (x) {
         qerr.innerHTML = 'تعذّر الإرسال، يمكن المحاولة بعد قليل أو التواصل عبر <a href="https://wa.me/966559550064" target="_blank" rel="noopener noreferrer">واتساب البرنامج</a>.'; qerr.hidden = false;
