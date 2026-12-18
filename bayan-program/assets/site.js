@@ -587,3 +587,6 @@
     });
   });
 }catch(e){}})();
+
+/* خلفية الفيديو: إيقافها عند توفير البيانات */
+(function(){var v=document.querySelector('.hero-bg .hv');if(!v)return;var c=navigator.connection;if((c&&c.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();v.preload='none';}})();
