@@ -480,7 +480,7 @@ function buildTabs(keep) {
   $$('#tabs .tab').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.dataset.t; store('bp_tab_' + S.me.role, S.tab); $$('#tabs .tab').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); render(); }); });
   render();
 }
-function render() { var v = $('#view'); var f = VIEWS[S.tab]; v.innerHTML = ''; if (f) f(v); buildForms(); }
+function render() { var v = $('#view'); var f = VIEWS[S.tab]; v.innerHTML = ''; /* كل صفحة تُرسم في حاوية خاصة بها؛ عند الانتقال تُفصل الحاوية القديمة فلا يظهر ردّ متأخر من صفحة سابقة فوق الصفحة الحالية */ var c = document.createElement('div'); c.className = 'vw'; v.appendChild(c); if (f) f(c); buildForms(); }
 
 /* تحميل الأقسام: رمز صغير يسري فيه الضوء + عبارات تتبدّل + صفوف مؤقتة بشكل المحتوى */
 function skelInto(box, msgs, kind) {
