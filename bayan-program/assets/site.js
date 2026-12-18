@@ -582,4 +582,11 @@
 }catch(e){}})();
 
 /* خلفية الفيديو: إيقافها عند توفير البيانات */
-(function(){var v=document.querySelector('.hero-bg .hv');if(!v)return;var c=navigator.connection;if((c&&c.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();v.preload='none';}})();
+(function(){var v=document.querySelector('.hero-bg .hv');if(!v)return;var c=navigator.connection;
+var off=(c&&c.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* نسخة بمقاس الشاشة: طولية للجوال، 3:4 للآيباد، عرضية للكمبيوتر */
+var cur='';function pick(){var bx=v.parentElement.getBoundingClientRect(),r=(bx.width||innerWidth)/(bx.height||innerHeight),k=r<.66?'p':(r<1.2?'t':'');if(k===cur&&v.dataset.set)return;cur=k;v.dataset.set=1;
+var b='assets/hero-bg'+(k?'-'+k:'');v.poster=b+'.jpg?v=3';if(off){v.removeAttribute('src');return}v.src=b+'.mp4?v=3';v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})}
+if(off){v.removeAttribute('autoplay');v.pause();v.preload='none';}
+v.querySelectorAll('source').forEach(function(s){s.remove()});pick();
+var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(pick,300)});})();

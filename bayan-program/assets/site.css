@@ -872,3 +872,4 @@ html:not([data-theme="dark"]) .nav .theme-tg{--tg:#fff;background:linear-gradien
 .cbox h3 .word{width:118px!important;height:auto}
 .cbox h3 img{height:38px!important;width:auto!important}
 .cbox .acts{margin-top:0}
+@media (max-width:1100px){.hero-bg .hv{filter:saturate(.85);transform:none}}
