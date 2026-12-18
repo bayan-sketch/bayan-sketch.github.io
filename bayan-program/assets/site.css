@@ -786,3 +786,5 @@ html[data-theme="dark"] footer .copy{border-top-color:rgba(255,255,255,.12)}
 html[data-theme="dark"] footer.slim .copy{border:0}
 html[data-theme="dark"] .btn.light{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 60%,rgba(255,255,255,.14))}
 html[data-theme="dark"] .vc{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22)}
+/* الشعار الملوّن المعتمد في الوضع النهاري (الليلي يبقى أبيض) */
+html:not([data-theme="dark"]) .nav .word{-webkit-mask:none!important;mask:none!important;background:url(bayan-logo-color.webp) center/74.7% auto no-repeat!important}

@@ -49,6 +49,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
 /* shell */
 .top{position:sticky;top:.6rem;z-index:20;margin:.6rem auto 0;width:min(1180px,100% - 1rem);border-radius:22px;display:flex;align-items:center;gap:.8rem;padding:.55rem .7rem .55rem 1rem}
 .logo{display:block;height:30px;width:70px;background:var(--navy);-webkit-mask:url("../assets/bayan-word.png") center/contain no-repeat;mask:url("../assets/bayan-word.png") center/contain no-repeat;flex:none}
+html:not([data-theme="dark"]) .logo{-webkit-mask:none;mask:none;background:url("../assets/bayan-logo-color.webp") center/74.7% auto no-repeat}
 .top .role{font-size:.78rem;font-weight:700;color:#fff;background:var(--teal);padding:.12rem .6rem;border-radius:999px}
 .top .role.admin{background:var(--navy)}.top .role.sup{background:var(--terra)}
 .fmenu{position:relative}.fpop{position:absolute;top:calc(100% + .45rem);inset-inline-start:0;min-width:240px;border-radius:16px;padding:.35rem;z-index:40;display:flex;flex-direction:column}
