@@ -248,7 +248,7 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 @media (max-width:560px){.theme-tg{width:36px;height:36px}}
 @media print{.theme-tg{display:none!important}}
 @media (max-width:1060px){html[data-theme="dark"] .links a{color:#DCE4EF}}
-</style>
+.rq-dup{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.75rem 1rem;margin-bottom:.9rem;border-radius:14px;background:rgba(186,75,62,.08);border:1px solid rgba(186,75,62,.25);color:var(--ink)}.rq-dup b{color:#BA4B3E}.rq-dup .sp{flex:1}html[data-theme="dark"] .rq-dup{background:rgba(238,150,138,.1);border-color:rgba(238,150,138,.3)}html[data-theme="dark"] .rq-dup b{color:#EE968A}</style>
 </head>
 <body>
 <div class="loading" id="loading"><div class="ld-box" role="status" aria-live="polite"><svg class="ld-svg" id="ldSvg" viewBox="-10 -10 497 200" role="img" aria-label="برنامج بيان"></svg><div class="ld-lt"><span class="ld-msg">جارٍ التحميل</span><span class="ld-dts"><i></i><i></i><i></i></span></div><div class="ld-bar"><i></i></div></div></div>
@@ -425,7 +425,7 @@ function applyData(j, keepTab) {
 function cacheKey() { return String(S.token || '').slice(-24); }
 function cacheGet() { var c = store('bp_cache'); return c && c.k === cacheKey() && c.d && c.d.me ? c.d : null; }
 function cachePut(j) { try { localStorage.setItem('bp_cache', JSON.stringify({ k: cacheKey(), at: Date.now(), d: j })); } catch (e) { try { localStorage.removeItem('bp_cache'); } catch (x) {} } }
-function cacheClear() { store('bp_cache', null); }
+function cacheClear() { store('bp_cache', null); store('bp_rq', null); RQ.list = null; }
 var DIRTY = false;
 document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#view,#modal')) DIRTY = true; }, true);
 document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#view,#modal')) DIRTY = true; }, true);
@@ -717,23 +717,35 @@ function rqMsg(r) {
   if (r.Track === 'new') return 'السلام عليكم ورحمة الله وبركاته\nحياكم الله' + (first ? ' أ. ' + first : '') + '، نشكر لكم تسجيل «' + r.Entity + '» في برنامج بيان لتعليم القراءة.\n\nالخطوة المتبقية الآن: تسجيل المعلمين المرشحين في برنامج «ركائز» لتأهيل معلمي بيان:\nhttps://bayan-sketch.github.io/rakaez/#reg\n\nيُفضّل ترشيح أكثر من معلمَين اثنين، ولا يوجد حد أعلى، والبرنامج مجاني لجميع من يسجل من جهتكم.\n\nإدارة برنامج بيان';
   return 'السلام عليكم ورحمة الله وبركاته\nحياكم الله' + (first ? ' أ. ' + first : '') + '، وصلنا طلب «' + r.Entity + '» للانضمام إلى برنامج بيان (رقم الطلب ' + r.Ref + ')، شكراً لكم.\nنراجع الطلب ونوافيكم بالتفاصيل قريباً بإذن الله.\n\nإدارة برنامج بيان';
 }
-function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; return RQ.list; }); }
+function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; try { store('bp_rq', { k: cacheKey(), d: RQ.list }); } catch (e) {} return RQ.list; }); }
+function rqCached() { var c = store('bp_rq'); return c && c.k === cacheKey() && Array.isArray(c.d) ? c.d : null; }
+/* الطلبات المكررة: نفس اسم الجهة ونفس رقم الجوال؛ الأقدم هو الأصل */
+function rqNorm(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? rqNorm(r.Entity) + '|' + ph : ''; }
+var RQ_HIDE = 'مكرر — أُخفي من القائمة، نسخة من الطلب ', RQ_SHOW = 'أُعيد إظهار الطلب المكرر';
+function rqHidden(r) { var L = r.Log || []; for (var i = 0; i < L.length; i++) { var n = String(L[i].Note || ''); if (n.indexOf(RQ_HIDE) === 0) return true; if (n.indexOf(RQ_SHOW) === 0) return false; } return false; }
+function rqDups(L) { var g = {}, m = {}; L.slice().sort(function (a, b) { return String(a.Time).localeCompare(String(b.Time)); }).forEach(function (r) { var k = rqDupKey(r); if (!k) return; if (g[k]) m[r.Ref] = g[k]; else g[k] = r; }); return m; }
 function rqFind(ref) { return (RQ.list || []).find(function (r) { return r.Ref === ref; }); }
 function rqAfter(ref, msg) { toast(msg || 'تم الحفظ'); return rqLoad().then(function () { if (S.tab === 'reqs') render(); setTimeout(function () { var r = rqFind(ref); if (r) rqOpen(r); }, 30); }); }
 
 VIEWS.reqs = function (v) {
   v.innerHTML = '<div class="h"><h2>طلبات الانضمام</h2><input class="search" type="text" placeholder="بحث باسم الجهة أو الحي أو المسؤول…" id="q" value="' + esc(RQ.q) + '"><select id="tr" style="width:auto"><option value="">كل المسارات</option><option value="new">أول مرة (مختصر)</option><option value="old">مشاركة سابقة (كامل)</option></select><span class="sp"></span><button class="btn ghost sm rfb" id="rf"><svg class="rfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث</span></button></div><div id="chips"></div><div class="card" id="list"></div>';
+  var fromCache = false;
+  if (!RQ.list) { var cq = rqCached(); if (cq) { RQ.list = cq; fromCache = true; } }
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
   function draw() {
-    var L = RQ.list || [];
+    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), L = ALL.filter(function (r) { return !rqHidden(r); }), nd = L.filter(function (r) { return DUP[r.Ref]; }).length;
+    if (RQ.st === '__hid') L = hid;
     var cnt = {}; RQ_ST.forEach(function (s) { cnt[s] = 0; }); L.forEach(function (r) { cnt[r.Status] = (cnt[r.Status] || 0) + 1; });
     var stale = L.filter(rqStale).length;
     $('#chips').innerHTML = '<div class="rqchips">' + [['', 'الكل', L.length]].concat(RQ_ST.map(function (s) { return [s, s, cnt[s]]; })).map(function (c) { return '<button class="rqchip' + (RQ.st === c[0] ? ' on' : '') + '" data-s="' + c[0] + '"><b>' + c[2] + '</b>' + c[1] + '</button>'; }).join('') +
-      (stale ? '<button class="rqchip warn' + (RQ.st === '__stale' ? ' on' : '') + '" data-s="__stale"><b>' + stale + '</b>تحتاج متابعة</button>' : '') + '</div>';
+      (stale ? '<button class="rqchip warn' + (RQ.st === '__stale' ? ' on' : '') + '" data-s="__stale"><b>' + stale + '</b>تحتاج متابعة</button>' : '') +
+      (nd ? '<button class="rqchip warn' + (RQ.st === '__dup' ? ' on' : '') + '" data-s="__dup"><b>' + nd + '</b>مكررة</button>' : '') +
+      (hid.length ? '<button class="rqchip' + (RQ.st === '__hid' ? ' on' : '') + '" data-s="__hid"><b>' + hid.length + '</b>مكررة مخفية</button>' : '') + '</div>';
     $$('.rqchip', v).forEach(function (b) { b.onclick = function () { RQ.st = b.dataset.s; draw(); }; });
     var q = RQ.q.trim(), F = L.filter(function (r) {
-      if (RQ.st === '__stale' ? !rqStale(r) : (RQ.st && r.Status !== RQ.st)) return false;
+      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? !DUP[r.Ref] : RQ.st === '__hid' ? false : (RQ.st && r.Status !== RQ.st)) return false;
       if (RQ.tr && r.Track !== RQ.tr) return false;
       return !q || [r.Entity, r.Hood, r.City, r.Contact, r.Assoc, r.Ref].join(' ').indexOf(q) > -1;
     });
@@ -743,7 +755,7 @@ VIEWS.reqs = function (v) {
         return '<tr class="rqrow" data-r="' + esc(r.Ref) + '"><td><b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span></td>' +
           '<td>' + (r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>') + '</td>' +
           '<td class="muted">' + esc(String(r.Time).slice(0, 10)) + '</td><td>' + esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span></td><td>' + esc(r.TCount || '0') + '</td>' +
-          '<td>' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">تحتاج متابعة</span>' : '') + '</td>' +
+          '<td>' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">تحتاج متابعة</span>' : '') + (DUP[r.Ref] ? ' <span class="pill b" title="نسخة من الطلب ' + esc(DUP[r.Ref].Ref) + '">مكرر</span><span class="sub">نسخة من ' + esc(DUP[r.Ref].Ref) + '</span>' : '') + '</td>' +
           '<td><div class="rqlast">' + (l ? esc((l.Outcome ? l.Outcome + (l.Note ? ' — ' : '') : '') + (l.Note || '')) + '<span class="sub">' + esc(l.At.slice(0, 10)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-r]', v).forEach(function (t) { t.onclick = function () { rqOpen(rqFind(t.dataset.r)); }; });
@@ -751,9 +763,21 @@ VIEWS.reqs = function (v) {
   $('#q').oninput = function () { RQ.q = this.value; draw(); };
   $('#tr').onchange = function () { RQ.tr = this.value; draw(); };
   $('#rf').onclick = function () { var b = this; rfBusy(b); skelInto($('#list'), ['جارٍ تحديث الطلبات', 'جلب آخر المستجدات', 'لحظات وتظهر']); rqLoad().then(function () { draw(); skelReveal($('#list')); rfDone(b, true); }, function (e) { rfDone(b, false); throw e; }).catch(function (e) { toast(e.message, true); }); };
-  if (RQ.list) draw(); else rqLoad().then(function () { if (S.tab === 'reqs') { draw(); skelReveal($('#list')); } }).catch(function (e) { $('#list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
+  if (fromCache) { draw(); syncShow('on'); rqLoad().then(function () { if (S.tab === 'reqs' && document.body.contains(v)) draw(); syncShow('ok'); }).catch(function () { syncShow('bad'); }); }
+  else if (RQ.list) draw(); else rqLoad().then(function () { if (S.tab === 'reqs') { draw(); skelReveal($('#list')); } }).catch(function (e) { $('#list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
 };
 
+function rqDupBox(r, f) {
+  var o = rqDups(RQ.list || [])[r.Ref], h = rqHidden(r); if (!o && !h) return;
+  var d = document.createElement('div'); d.className = 'rq-dup';
+  d.innerHTML = '<b>طلب مكرر</b><span>' + (o ? 'نسخة من الطلب <bdi>' + esc(o.Ref) + '</bdi> بنفس اسم الجهة ورقم الجوال، وصل بتاريخ ' + esc(String(o.Time).slice(0, 10)) + '.' : 'هذا الطلب مخفي من القائمة لأنه مكرر.') + '</span><span class="sp"></span>' +
+    (o ? '<button type="button" class="btn ghost sm" data-d="o">عرض الطلب الأصلي</button>' : '') +
+    (h ? '<button type="button" class="btn ghost sm" data-d="s">إعادة إظهاره</button>' : '<button type="button" class="btn sm" data-d="h">إخفاء من القائمة</button>');
+  f.insertBefore(d, f.children[1] || null);
+  var b = $('[data-d=o]', d); if (b) b.onclick = function () { rqOpen(o); };
+  b = $('[data-d=h]', d); if (b) b.onclick = function () { var b = this; b.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_HIDE + o.Ref }).then(function () { var x = $('[data-x]', $('#modal')); if (x) x.click(); return rqAfter(null, 'أُخفي الطلب المكرر'); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); };
+  b = $('[data-d=s]', d); if (b) b.onclick = function () { var b = this; b.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_SHOW }).then(function () { return rqAfter(r.Ref, 'أُعيد إظهار الطلب'); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); };
+}
 function rqOpen(r) {
   if (!r) return;
   var X = Object.assign({}, r.Extra || {}), take = function (k) { var v = X[k]; delete X[k]; return v; };
@@ -784,6 +808,7 @@ function rqOpen(r) {
     return '<li><div class="m">' + esc(l.At) + ' · ' + esc(l.ByName) + ' · ' + esc(l.Type) + '</div>' + (l.Outcome ? '<div class="o">' + esc(l.Outcome) + '</div>' : '') + (l.Note ? '<div style="white-space:pre-line">' + esc(l.Note) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">لا توجد متابعة بعد.</p>');
   var f = modal(r.Entity, '<div style="margin:-.5rem 0 .8rem">' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">مضى 3 أيام دون متابعة</span>' : '') + '</div>' + acts + dl + tl, null);
   $('.mbox', $('#modal')).classList.add('rq-box');
+  rqDupBox(r, f);
   var w = $('[data-a=wa]', f); if (w) w.onclick = function () { rqWa(r); };
   $('[data-a=note]', f).onclick = function () { rqNote(r); };
   var st = $('[data-a=st]', f); if (st) st.onchange = function () { st.disabled = true; api('reqStatus', { ref: r.Ref, status: st.value }).then(function () { return rqAfter(r.Ref, 'تم تغيير الحالة'); }).catch(function (e) { toast(e.message, true); st.disabled = false; }); };
