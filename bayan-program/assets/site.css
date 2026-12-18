@@ -827,3 +827,13 @@ html:not([data-theme="dark"]) .nav .theme-tg{--tg:#fff;background:linear-gradien
   .hero .actions .btn{flex-direction:column;gap:.35rem;padding:.75rem .3rem .7rem;font-size:.8rem;line-height:1.3;white-space:nowrap;border-radius:20px;min-width:0;justify-content:center;text-align:center}
   .hero .actions .btn .ico{width:1.35rem;height:1.35rem;margin:0}
 }
+/* الجوال: واجهة متوسّطة، وزخرفة أخفت */
+@media (max-width:640px){
+  .hero .hero-copy{text-align:center}
+  .hero .hero-copy .stagger{display:flex;flex-direction:column;align-items:center}
+  .hero .hero-word{margin-inline:auto;-webkit-mask-position:center;mask-position:center;width:min(360px,72vw)}
+  .hero .lead{margin-inline:auto}
+  .hero .actions{width:100%}
+  .hero-bg .m1{opacity:.13!important}
+  .hero-bg .m2,.hero-bg .m3{opacity:.12!important}
+}
