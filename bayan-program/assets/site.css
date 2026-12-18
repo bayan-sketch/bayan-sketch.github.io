@@ -789,3 +789,15 @@ html[data-theme="dark"] .vc{background:linear-gradient(160deg,rgba(255,255,255,.
 /* الشعار الملوّن المعتمد في الوضع النهاري (الليلي يبقى أبيض) */
 html:not([data-theme="dark"]) .nav .word{-webkit-mask:none!important;mask:none!important;background:url(bayan-logo-color.webp) center/contain no-repeat!important;width:100px;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.5))}
 @media (max-width:640px){html:not([data-theme="dark"]) .nav .word{width:86px}}
+/* الجوال: أقسام مدمجة وبطاقات تواصل مختصرة */
+@media (max-width:640px){
+  .explore.grid{grid-template-columns:1fr 1fr!important;gap:.75rem}
+  .explore .card{align-items:center;justify-content:center;text-align:center;padding:1.1rem .6rem;gap:.55rem;min-height:0}
+  .explore .card p,.explore .more{display:none}
+  .explore .card h3{font-size:1rem;margin:0}
+  .explore .card .dia{margin:0}
+  .contacts .cline{display:none}
+  .contacts .cbox{padding:1.1rem 1rem}
+  .contacts .cbox h3{margin-bottom:.8rem}
+  .contacts .acts{margin-top:0}
+}
