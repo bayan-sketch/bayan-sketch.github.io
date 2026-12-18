@@ -892,3 +892,6 @@ footer.ftmin .copy{border-top:0!important;margin-top:0!important;padding-top:0!i
 /* الشريط العلوي: لا خلفية عند تمرير الماوس على الأقسام، تبقى للقسم المختار فقط */
 .links a:not(.active):hover,.lg .links a:not(.active):hover,.links .ddt:not(.active):hover,
 html[data-theme="dark"] .links a:not(.active):hover,html[data-theme="dark"] .lg .links a:not(.active):hover,html[data-theme="dark"] .links .ddt:not(.active):hover{background:transparent!important;box-shadow:none!important}
+/* الشعار في الشريط العلوي بالوضع الليلي بحجم النهاري نفسه */
+html[data-theme="dark"] .nav .word{width:110px}
+@media (max-width:640px){html[data-theme="dark"] .nav .word{width:95px}}
