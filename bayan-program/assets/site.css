@@ -914,5 +914,3 @@ html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data
 /* سور التهجي غير المتوفرة */
 .sura.soon{opacity:.55}.sura em{display:block;font-style:normal;font-size:.68rem;font-weight:500;color:var(--muted);margin-top:.15rem}
 
-/* تغطية زر «فتح في نافذة جديدة» الذي يضعه Google Drive أعلى المقطع */
-.vframe.drv{position:relative}.vframe.drv .drv-cover{position:absolute;top:0;right:0;width:64px;height:64px;z-index:2;background:#000;border-bottom-left-radius:14px}
