@@ -272,6 +272,7 @@ html[data-theme="dark"] .att-help b{color:var(--d-hi)}
 .tbl td.nw{white-space:nowrap}
 /* شعار فرسان بيان على خلفية بيضاء في الوضعين */
 html[data-theme="dark"] .fx-hero img{background:#fff}
+.rk-n{margin:0 0 .9rem;color:var(--navy);text-align:center}html[data-theme="dark"] .rk-n{color:var(--d-hi)}
 </style>
 </head>
 <body>
@@ -630,13 +631,14 @@ function rakaezView(v) {
     if (!c) { v.innerHTML = '<div class="h"><h2>شهادة ركائز</h2></div><div class="card pad empty" style="padding:2.5rem 1rem"><b style="color:var(--navy)">لا توجد شهادة مسجّلة بهذا البريد أو الجوال</b><p class="muted" style="margin:.4rem 0 0">يُطابَق البريد والجوال المسجّلان في اللوحة مع سجل اعتماد شهادات ركائز. عند وجود اختلاف يُرجى التواصل مع إدارة بيان.</p></div>'; return; }
     var active = /نشط/.test(c.Status), days = Math.max(0, +c.Days || 0), total = c.Years ? c.Years * 365 : 1095, pctv = Math.min(100, Math.round(days / total * 100));
     var end = c.Days !== '' ? new Date(Date.now() + days * 864e5).toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+    var endNum = c.Days !== '' ? new Date(Date.now() + days * 864e5).toLocaleDateString('en-GB') : '';
     var row = function (k, x) { return '<div class="ri"><span>' + k + '</span><b>' + esc(x || '—') + '</b></div>'; };
     v.innerHTML = '<div class="h"><h2>شهادة ركائز</h2>' + (c.Url ? '<span class="sp"></span><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(c.Url) + '">عرض الشهادة</a>' : '') + '</div>' +
       '<div class="rk"><div class="card pad rk-c"><div class="ring" style="--p:' + pctv + '"><div><b id="cd">' + days + '</b><span>يوماً متبقياً</span></div></div>' +
       '<div class="cdn" id="cdn"></div><p class="muted" style="margin:.4rem 0 0;font-size:.85rem">تنتهي صلاحية الاعتماد في ' + esc(end) + '</p>' +
       '<span class="pill ' + (active ? 'g' : 'b') + '" style="margin-top:.6rem;font-size:.9rem">' + esc(String(c.Status).replace(/[✔️✓]/g, '').trim() || '—') + '</span></div>' +
-      '<div class="card pad"><h3 style="margin:0 0 .8rem;color:var(--navy)">' + esc(c.Name) + '</h3><div class="rgrid">' + row('رقم الاعتماد', c.No) + row('حالة الاعتماد', String(c.Status).replace(/[✔️✓]/g, '').trim()) + row('تاريخ الإصدار', c.Issued) + row('مدة الاعتماد', c.Duration) + row('بداية البرنامج', c.Start) + row('نهاية البرنامج', c.End) + row('التقدير', c.Grade) + row('رقم الدورة', c.Course) + '</div>' +
-      '<p class="muted" style="font-size:.82rem;margin:.9rem 0 0">' + (active ? 'الاعتماد نشط، وتُحتسب به درجة بند ركائز في مسابقة فرسان بيان.' : 'الاعتماد غير نشط حالياً، ولا تُحتسب به درجة البند.') + '</p></div></div>';
+      '<div class="card pad"><h3 class="rk-n">' + esc(c.Name) + '</h3><div class="rgrid">' + row('حالة الاعتماد', String(c.Status).replace(/[✔️✓]/g, '').trim()) + row('رقم الاعتماد', c.No) + row('تاريخ الإصدار', c.Issued) + row('تاريخ النهاية', endNum) + row('التقدير', c.Grade) + row('رقم البرنامج', c.Course) + '</div>' +
+      '</div></div>';
     var target = Date.now() + days * 864e5;
     (function tick() { if (!$('#cdn')) return; var ms = Math.max(0, target - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3);
       $('#cdn').innerHTML = [[d, 'يوم'], [h, 'ساعة'], [m, 'دقيقة'], [sc, 'ثانية']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join(''); setTimeout(tick, 1000); })();
