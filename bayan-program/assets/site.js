@@ -379,10 +379,19 @@
 
     // geolocation
     $('#geoBtn').addEventListener('click', () => {
-      if (!navigator.geolocation) return;
-      const b = $('#geoBtn'); b.disabled = true;
-      navigator.geolocation.getCurrentPosition(p => { jf.elements.map.value = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; b.disabled = false; save(); },
-        () => { b.disabled = false; err.textContent = 'تعذّر تحديد الموقع — يمكن لصق رابط خرائط Google بدلاً من ذلك'; err.hidden = false; }, { enableHighAccuracy: true, timeout: 10000 });
+      const b = $('#geoBtn'), st = $('#geoSt');
+      const show = (h, warn) => { st.innerHTML = h; st.classList.toggle('warn', !!warn); st.hidden = false; };
+      if (!navigator.geolocation) { show('المتصفح لا يدعم تحديد الموقع، يمكن لصق رابط خرائط Google.', 1); return; }
+      b.disabled = true; show('جارٍ تحديد الموقع…');
+      jf.elements.map.addEventListener('input', () => { st.hidden = true; }, { once: true });
+      navigator.geolocation.getCurrentPosition(p => {
+        const u = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
+        jf.elements.map.value = u; b.disabled = false; save();
+        const acc = Math.round(p.coords.accuracy || 0), link = `<a href="${u}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة</a>`;
+        if (acc > 100) show(`الموقع تقريبي (بفارق نحو ${acc} متر)، ولصق رابط من خرائط Google أدق. ${link}`, 1);
+        else show(`تم تحديد الموقع (بدقة نحو ${acc} متر). ${link}`);
+      }, () => { b.disabled = false; show('تعذّر تحديد الموقع، يمكن لصق رابط خرائط Google بدلاً من ذلك.', 1); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
 
     const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
