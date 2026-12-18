@@ -70,13 +70,18 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 .pv-badge b{color:#F2C98A}.pv-badge span{display:none}
 .pv-badge a{color:#1E355E;background:#fff;border-radius:999px;padding:.15rem .6rem;text-decoration:none;font-weight:700}
 
+.hero .badge.logo{width:auto;height:auto;padding:12px 18px;border-radius:26px;background:#fff!important}
+.hero .badge.logo img{width:190px;height:auto;padding:0;display:block}
+@media (max-width:640px){.hero .badge.logo{align-self:center}.hero .badge.logo img{width:160px}}
+.top .btn{white-space:nowrap}
+@media (max-width:480px){.top{gap:.45rem}.top .btn{padding:.5rem .85rem;font-size:.82rem}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top"><a href="index.html" aria-label="الصفحة الرئيسية"><span class="logo" role="img" aria-label="بيان"></span></a><span class="sp"></span><a class="btn ghost" href="index.html">الموقع الرسمي</a><a class="btn blue" href="../panel/">دخول اللوحة</a></header>
   <section class="hero">
-    <div class="badge" id="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#427584" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+    <div class="badge logo" id="badge"><img src="assets/fursan-logo.webp" width="260" height="186" alt="شعار مسابقة فرسان بيان للتميّز"></div>
     <div><small>برنامج بيان لتعليم القراءة</small><h1 id="ttl">مسابقة فرسان بيان للتميّز</h1><p>منافسة بين الجهات المطبّقة لبرنامج بيان ومعلميها، تُحتسب درجاتها من الالتزام ببنود المسابقة، وتتحدّث لوحة الصدارة تلقائياً.</p>
       <div class="acts"><a class="btn white" href="../panel/">دخول مشرفي الحلقات والمعلمين</a></div></div>
   </section>
