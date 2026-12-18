@@ -139,9 +139,10 @@
   /* tahajji grid + search */
   const SURAS = ['الفاتحة','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
   const SURA_NO = [1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
+  const TAH = {'الفاتحة':'1AA5yQTxWE1eQV8kaHV9Jrrdf2MHr_cW5','الإخلاص':'1HD3NOETZlzp8GSAy6e8PV4VaFTqxUNb4','التكاثر':'16BjNdKozlxHb8dpqqElICyiepwwuVQEO','القارعة':'1tNlwfQ2Iy-Qgb0zcJh_x9xqvfw-sSDHf','العاديات':'1CsitELHoSjtOBTTVJv6a1jCcqf0niiyz','الزلزلة':'1k3yorsMYlZJxZ8fCpUs3M2UT1TJJGSNE','البينة':'1vMfRUVl-GW5WPPgTk10m0w8afkkBY7Zn','القدر':'1WP91yYYUpgc3enacAMNY9xioT5LLvaKJ','العلق':'1kLIJhSldcmVEEKSyuGwUmMAt8QNADbth','التين':'1xumkPFf0eYzR6Mi0-MwdKvbaDFcO9PWd','الشرح':'1wVi0Wvw1xjsI8MV70zf4zaw3fjhX2mzk'};
   const grid = $('#suras');
   if (grid) {
-  grid.innerHTML = SURAS.map((s, i) => `<button type="button" class="sura${i === 0 ? ' first' : ''}" data-sura="${i}" data-norm="${s}"><small>${SURA_NO[i]}</small>${s}</button>`).join('');
+  grid.innerHTML = SURAS.map((s, i) => `<button type="button" class="sura${i === 0 ? ' first' : ''}${TAH[s] ? '' : ' soon'}" data-sura="${i}" data-norm="${s}"><small>${SURA_NO[i]}</small>${s}${TAH[s] ? '' : '<em>قريباً ...</em>'}</button>`).join('');
   const norm = s => s.replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^ال/, '').trim();
   const q = $('#suraQ'), cnt = $('#suraN'), empty = $('#suraEmpty');
   q.addEventListener('input', () => {
@@ -152,10 +153,13 @@
   grid.addEventListener('click', e => {
     const b = e.target.closest('.sura'); if (!b) return;
     const i = +b.dataset.sura;
-    openModal(`<span class="dia terra" style="--s:64px"><svg class="ico"><use href="#i-head"/></svg></span>
-      <h3 id="mTitle">تسجيل تهجي سورة ${SURAS[i]}</h3>
-      <p>${i === 0 ? 'سورة الفاتحة' : 'من سور جزء عمّ'} — رقم السورة في المصحف: ${SURA_NO[i]}. لكل سورة من السور الـ 38 تسجيل تهجٍّ مستقل محفوظ في مجلد التهجي على Google Drive.</p>
-      <div class="acts"><a class="btn terra" href="https://drive.google.com/drive/folders/1_q4KVPBtTyzGSUFzHEEoYG_1rLvush53?usp=sharing" ${EXT}><svg class="ico"><use href="#i-folder"/></svg>مجلد التهجي</a><button class="btn ghost" type="button" data-close>إغلاق</button></div>`);
+    const id = TAH[SURAS[i]];
+    if (!id) { openModal(`<span class="dia terra" style="--s:64px"><svg class="ico"><use href="#i-head"/></svg></span>
+      <h3 id="mTitle">سورة ${SURAS[i]}</h3><p>قريباً ...</p>
+      <div class="acts"><button class="btn ghost" type="button" data-close>إغلاق</button></div>`); return; }
+    openModal(`<h3 id="mTitle" style="text-align:center;margin:0 0 .8rem">تهجي سورة ${SURAS[i]}</h3>
+      <div class="vframe"><iframe src="https://drive.google.com/file/d/${id}/preview" title="تهجي سورة ${SURAS[i]}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
+      <div class="acts" style="justify-content:center;margin:.8rem 0 .2rem"><a class="btn terra sm" href="https://drive.google.com/file/d/${id}/view" ${EXT}><svg class="ico"><use href="#i-folder"/></svg>الفتح في Google Drive</a></div>`, true);
   });
   }
 

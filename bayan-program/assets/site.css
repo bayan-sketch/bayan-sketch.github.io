@@ -910,3 +910,6 @@ html[data-theme="dark"] .nav .word{width:110px}
 
 /* شريط التنقل في الوضع الليلي: كحلي الهوية بلا شفافية */
 html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data-theme="dark"] .nav.scrolled .bar.lg,:where(html[data-theme="dark"]) .nav.scrolled .bar.lg{background:linear-gradient(135deg,#2D4670,#1E355E)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* سور التهجي غير المتوفرة */
+.sura.soon{opacity:.55}.sura em{display:block;font-style:normal;font-size:.68rem;font-weight:500;color:var(--muted);margin-top:.15rem}
