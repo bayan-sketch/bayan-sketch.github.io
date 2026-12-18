@@ -840,3 +840,9 @@ footer.slim .copy{margin-inline:auto}
 }
 :where(html[data-theme="dark"]) .hl-levels .dia:not(.teal):not(.terra):not(.brick)::before{background:#2D4A7A}
 :where(html[data-theme="dark"]) .steps-line li:nth-child(1) i,:where(html[data-theme="dark"]) .steps-line li:nth-child(5) i{background:#2D4A7A}
+/* قوائم الشريط: قائمة واحدة فقط مفتوحة في كل مرة */
+@media (min-width:1061px){
+  .links:has(.dd:hover) .dd:not(:hover) .ddm{opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);pointer-events:none}
+  .links:has(.dd:hover) .dd:not(:hover) .chev{transform:none}
+  .dd .ddt:focus:not(:focus-visible){outline:none}
+}

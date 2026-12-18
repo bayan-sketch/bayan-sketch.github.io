@@ -607,3 +607,17 @@ function dupBlock(k, el, form) {
   if(!('IntersectionObserver' in window))document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});
   window.addEventListener('beforeprint',function(){document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')})});
 }catch(e){}})();
+/* المعاينة: عند المرور على قائمة تُغلق القائمة المفتوحة الأخرى */
+(function(){try{
+  if(!matchMedia('(hover:hover) and (min-width:1061px)').matches)return;
+  var dds=[].slice.call(document.querySelectorAll('.links .dd'));
+  dds.forEach(function(d){
+    d.addEventListener('mouseenter',function(){
+      dds.forEach(function(o){if(o!==d){o.classList.remove('open');var b=o.querySelector('.ddt');b&&b.setAttribute('aria-expanded','false');if(o.contains(document.activeElement))document.activeElement.blur()}});
+    });
+    d.addEventListener('mouseleave',function(){
+      if(d.classList.contains('open')){d.classList.remove('open');var b=d.querySelector('.ddt');b&&b.setAttribute('aria-expanded','false')}
+      if(d.contains(document.activeElement)&&!document.activeElement.matches(':focus-visible'))document.activeElement.blur();
+    });
+  });
+}catch(e){}})();
