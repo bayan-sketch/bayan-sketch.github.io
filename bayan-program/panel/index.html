@@ -418,7 +418,7 @@ function api(action, p) {
   if (!API_URL) return Promise.reject(new Error('لم يُربط خادم اللوحات بعد. تواصل مع إدارة بيان.'));
   var body = Object.assign({ action: action, token: S.token }, p || {});
   return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j.ok) { if (/انتهت الجلسة|موقوف/.test(j.error || '')) { store('bp_cache', null); S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} setTimeout(showLogin, 50); } throw new Error(j.error || 'تعذّر الطلب'); }
+    if (!j.ok) { if (/انتهت الجلسة|موقوف/.test(j.error || '')) { cacheClear(); S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} setTimeout(showLogin, 50); } throw new Error(j.error || 'تعذّر الطلب'); }
     return j;
   }, function () { throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); });
 }
@@ -460,9 +460,11 @@ function applyData(j, keepTab) {
 }
 /* نسخة من آخر بيانات على الجهاز: تظهر الواجهة فوراً ثم تُحدَّث في الخلفية */
 function cacheKey() { return String(S.token || '').slice(-24); }
-function cacheGet() { var c = store('bp_cache'); return c && c.k === cacheKey() && c.d && c.d.me ? c.d : null; }
-function cachePut(j) { try { localStorage.setItem('bp_cache', JSON.stringify({ k: cacheKey(), at: Date.now(), d: j })); } catch (e) { try { localStorage.removeItem('bp_cache'); } catch (x) {} } }
-function cacheClear() { store('bp_cache', null); store('bp_rq', null); RQ.list = null; }
+/* نسخة البيانات المحفوظة على الجهاز: في الجهاز المحفوظ تبقى (7 أيام كحد أعلى)، وفي غيره تُمسح بإغلاق المتصفح */
+function cacheBox() { try { return localStorage.getItem('bp_tok') ? localStorage : sessionStorage; } catch (e) { return null; } }
+function cacheGet() { try { var b = cacheBox(), c = b && JSON.parse(b.getItem('bp_cache') || 'null'); return c && c.k === cacheKey() && c.d && c.d.me && Date.now() - (c.at || 0) < 7 * 864e5 ? c.d : null; } catch (e) { return null; } }
+function cachePut(j) { var b = cacheBox(); if (!b) return; try { b.setItem('bp_cache', JSON.stringify({ k: cacheKey(), at: Date.now(), d: j })); (b === localStorage ? sessionStorage : localStorage).removeItem('bp_cache'); } catch (e) { try { b.removeItem('bp_cache'); } catch (x) {} } }
+function cacheClear() { [localStorage, sessionStorage].forEach(function (b) { try { b.removeItem('bp_cache'); b.removeItem('bp_rq'); } catch (e) {} }); RQ.list = null; }
 var DIRTY = false;
 document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#view,#modal')) DIRTY = true; }, true);
 document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#view,#modal')) DIRTY = true; }, true);
@@ -757,8 +759,8 @@ function rqMsg(r) {
   if (r.Track === 'new') return 'السلام عليكم ورحمة الله وبركاته\nحياكم الله' + (first ? ' أ. ' + first : '') + '، نشكر لكم تسجيل «' + r.Entity + '» في برنامج بيان لتعليم القراءة.\n\nالخطوة المتبقية الآن: تسجيل المعلمين المرشحين في برنامج «ركائز» لتأهيل معلمي بيان:\nhttps://bayan-sketch.github.io/rakaez/#reg\n\nيُفضّل ترشيح أكثر من معلمَين اثنين، ولا يوجد حد أعلى، والبرنامج مجاني لجميع من يسجل من جهتكم.\n\nإدارة برنامج بيان';
   return 'السلام عليكم ورحمة الله وبركاته\nحياكم الله' + (first ? ' أ. ' + first : '') + '، وصلنا طلب «' + r.Entity + '» للانضمام إلى برنامج بيان (رقم الطلب ' + r.Ref + ')، شكراً لكم.\nنراجع الطلب ونوافيكم بالتفاصيل قريباً بإذن الله.\n\nإدارة برنامج بيان';
 }
-function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; try { store('bp_rq', { k: cacheKey(), d: RQ.list }); } catch (e) {} return RQ.list; }); }
-function rqCached() { var c = store('bp_rq'); return c && c.k === cacheKey() && Array.isArray(c.d) ? c.d : null; }
+function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; try { var cb = cacheBox(); if (cb) cb.setItem('bp_rq', JSON.stringify({ k: cacheKey(), d: RQ.list })); } catch (e) {} return RQ.list; }); }
+function rqCached() { var c = null; try { var cb = cacheBox(); c = cb && JSON.parse(cb.getItem('bp_rq') || 'null'); } catch (e) {} return c && c.k === cacheKey() && Array.isArray(c.d) ? c.d : null; }
 /* الطلبات المكررة: نفس اسم الجهة ونفس رقم الجوال؛ الأقدم هو الأصل */
 function rqNorm(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
 function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? rqNorm(r.Entity) + '|' + ph : ''; }
