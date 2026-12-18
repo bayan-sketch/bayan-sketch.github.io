@@ -158,7 +158,7 @@
       <h3 id="mTitle">سورة ${SURAS[i]}</h3><p>قريباً ...</p>
       <div class="acts"><button class="btn ghost" type="button" data-close>إغلاق</button></div>`); return; }
     openModal(`<h3 id="mTitle" style="text-align:center;margin:0 0 .8rem">تهجي سورة ${SURAS[i]}</h3>
-      <div class="vframe"><iframe src="https://drive.google.com/file/d/${id}/preview" title="تهجي سورة ${SURAS[i]}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`, true);
+      <div class="vframe drv"><i class="drv-cover" aria-hidden="true"></i><iframe src="https://drive.google.com/file/d/${id}/preview" title="تهجي سورة ${SURAS[i]}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`, true);
   });
   }
 
