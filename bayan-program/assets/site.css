@@ -751,3 +751,38 @@ html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::a
 @media (max-width:560px){.theme-tg{width:36px;height:36px}}
 @media print{.theme-tg{display:none!important}}
 @media (max-width:1060px){html[data-theme="dark"] .links a{color:#DCE4EF}}
+
+/* ===== إصلاحات (ديسمبر 2026) ===== */
+/* تذييل الصفحات الداخلية كان خارج حدود المحتوى */
+footer.slim .copy{margin-inline:auto}
+@media (max-width:640px){footer.slim .copy{flex-direction:column;align-items:center;text-align:center;gap:.5rem}}
+/* بطاقات البنات في دليل الجهات كانت تظهر عمودية بسبب تعارض اسم الفئة */
+.pc.f{flex-direction:row;gap:.8rem}
+.pc.f>span{font-weight:inherit;color:inherit;font-size:inherit}
+.pmore{display:flex;justify-content:center;margin-top:1.6rem}
+/* بطاقات التواصل: صفوف متحاذية */
+.cbox h3{min-height:40px}
+/* مؤشر التمرير لا يلامس شريط الأرقام */
+.hero .scroll-cue{bottom:76px}
+/* زر واتساب بألوان الهوية */
+.btn.wa{--bg:var(--teal)}
+/* قوائم الشريط: قائمة واحدة فقط مفتوحة في كل مرة */
+@media (min-width:1061px){
+  .links:has(.dd:hover) .dd:not(:hover) .ddm{opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);pointer-events:none}
+  .links:has(.dd:hover) .dd:not(:hover) .chev{transform:none}
+  .dd .ddt:focus:not(:focus-visible){outline:none}
+}
+/* الوضع الليلي: عناصر فوق الخلفية الكحلية تبقى ظاهرة */
+html[data-theme="dark"] .cbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .cline{border-bottom:1px solid rgba(255,255,255,.1)}
+html[data-theme="dark"] .cline:last-of-type{border:0}
+html[data-theme="dark"] .cline .ci{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .cbox .word{background:#E9EEF6!important}
+html[data-theme="dark"] .eyebrow{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+html[data-theme="dark"] .hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+html[data-theme="dark"] .scroll-cue{border:2px solid rgba(255,255,255,.4)}
+html[data-theme="dark"] footer .copy{border-top-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] footer.slim .copy{border:0}
+html[data-theme="dark"] .btn.light{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 60%,rgba(255,255,255,.14))}
+html[data-theme="dark"] .vc{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22)}

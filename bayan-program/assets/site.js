@@ -194,7 +194,7 @@
     const id = b.dataset.video;
     openModal(`<h3 id="mTitle" class="sr">المقطع التعريفي لبرنامج بيـان</h3>
       <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="المقطع التعريفي لبرنامج بيان" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <div class="acts" style="justify-content:center;margin:.8rem 0 .2rem"><a class="btn brick sm" href="https://www.youtube.com/watch?v=${id}" ${EXT}><svg class="ico"><use href="#i-yt"/></svg>افتح على يوتيوب</a></div>`, true);
+      <div class="acts" style="justify-content:center;margin:.8rem 0 .2rem"><a class="btn brick sm" href="https://www.youtube.com/watch?v=${id}" ${EXT}><svg class="ico"><use href="#i-yt"/></svg>المشاهدة على يوتيوب</a></div>`, true);
   }));
 
   /* detail modals (content from the presentation) */
@@ -247,7 +247,7 @@
       data.forEach((r, i) => {
         if (!r.c) return;
         const icon = L.divIcon({ className: '', html: `<span class="mk ${r.g}"></span>`, iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
-        const m = L.marker(r.c, { icon, title: r.n, keyboard: true }).bindPopup(`<b>${esc(r.n)}</b><small>حي ${esc(r.h)} · ${r.g === 'f' ? 'بنات' : 'بنين'}</small><br><a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">افتح في خرائط Google</a>`);
+        const m = L.marker(r.c, { icon, title: r.n, keyboard: true }).bindPopup(`<b>${esc(r.n)}</b><small>حي ${esc(r.h)} · ${r.g === 'f' ? 'بنات' : 'بنين'}</small><br><a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">الموقع في خرائط Google</a>`);
         m.addTo(map); markers[i] = m;
       });
       bounds = L.latLngBounds(data.filter(r => r.c).map(r => r.c));
@@ -536,9 +536,9 @@
   var cta=document.querySelector('.nav-cta');if(!cta||document.querySelector('.fursan-cta'))return;
   var API='https://script.google.com/macros/s/AKfycbwc8IeasAV_8CEhJXm-8qLUrhooXOKDV9DBhbrRRabn5IagkL2OmCiUYHU8m3hGWmK9aA/exec';
   var st=document.createElement('style');
-  st.textContent='.fursan-cta{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .95rem .42rem .55rem;border-radius:999px;color:#fff!important;text-decoration:none;font-weight:700;font-size:.9rem;background:linear-gradient(135deg,#2A7BEF,#1F5FD1 55%,#1E3F8F);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(31,95,209,.8);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.fursan-cta:hover{transform:translateY(-1px) scale(1.03)}.fursan-cta .fx{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.fursan-cta .fx img{width:100%;height:100%;object-fit:contain}.fursan-cta .fx svg{width:17px;height:17px}@media (max-width:560px){.fursan-cta .btn-label{display:none}.fursan-cta{padding:.35rem}}';
+  st.textContent='.fursan-cta{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .95rem .42rem .55rem;border-radius:999px;color:#fff!important;text-decoration:none;font-weight:700;font-size:.9rem;background:linear-gradient(135deg,#5A93A0,#427584 45%,#1E355E);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(30,53,94,.55);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.fursan-cta:hover{transform:translateY(-1px) scale(1.03)}.fursan-cta .fx{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.fursan-cta .fx img{width:100%;height:100%;object-fit:contain}.fursan-cta .fx svg{width:17px;height:17px}@media (max-width:560px){.fursan-cta .btn-label{display:none}.fursan-cta{padding:.35rem}}';
   document.head.appendChild(st);
-  var ic='<svg viewBox="0 0 24 24" fill="none" stroke="#1F5FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+  var ic='<svg viewBox="0 0 24 24" fill="none" stroke="#427584" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
   var a=document.createElement('a');a.className='fursan-cta';a.href='fursan.html';a.title='مسابقة فرسان بيان';
   var lg='';try{lg=localStorage.getItem('fx_logo')||''}catch(e){}
   function paint(l){a.innerHTML='<span class="fx">'+(l?'<img src="'+l.replace(/"/g,'')+'" alt="">':ic)+'</span><span class="btn-label">فرسان بيان</span>'}
@@ -571,4 +571,19 @@
   };
   var cta=document.querySelector('.nav-cta');
   if(cta&&!cta.querySelector('.theme-tg')){var b=window.bayanThemeButton();cta.insertBefore(b,cta.firstChild);apply(isDark(),false)}
+}catch(e){}})();
+
+/* قوائم الشريط: عند المرور على قائمة تُغلق القائمة المفتوحة الأخرى */
+(function(){try{
+  if(!matchMedia('(hover:hover) and (min-width:1061px)').matches)return;
+  var dds=[].slice.call(document.querySelectorAll('.links .dd'));
+  dds.forEach(function(d){
+    d.addEventListener('mouseenter',function(){
+      dds.forEach(function(o){if(o!==d){o.classList.remove('open');var b=o.querySelector('.ddt');b&&b.setAttribute('aria-expanded','false');if(o.contains(document.activeElement))document.activeElement.blur()}});
+    });
+    d.addEventListener('mouseleave',function(){
+      if(d.classList.contains('open')){d.classList.remove('open');var b=d.querySelector('.ddt');b&&b.setAttribute('aria-expanded','false')}
+      if(d.contains(document.activeElement)&&!document.activeElement.matches(':focus-visible'))document.activeElement.blur();
+    });
+  });
 }catch(e){}})();
