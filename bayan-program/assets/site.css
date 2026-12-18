@@ -801,3 +801,6 @@ html:not([data-theme="dark"]) .nav .word{-webkit-mask:none!important;mask:none!i
   .contacts .cbox h3{margin-bottom:.8rem}
   .contacts .acts{margin-top:0}
 }
+/* الشريط العلوي أبيض في الوضع النهاري ليتضح الشعار */
+html:not([data-theme="dark"]) .nav .bar.lg,html:not([data-theme="dark"]) .nav.scrolled .bar.lg{background:linear-gradient(135deg,rgba(255,255,255,.93),rgba(255,255,255,.84) 55%,rgba(255,255,255,.9))!important}
+html:not([data-theme="dark"]) .nav .login-cta{box-shadow:inset 0 0 0 1.5px rgba(30,53,94,.28),0 4px 10px -6px rgba(15,30,60,.3)!important}
