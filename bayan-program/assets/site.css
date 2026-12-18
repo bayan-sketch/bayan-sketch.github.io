@@ -867,3 +867,9 @@ html:not([data-theme="dark"]) .nav .theme-tg{--tg:#fff;background:linear-gradien
 .hero-bg .hv-veil{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,37,68,.74) 0%,rgba(20,37,68,.86) 60%,rgba(20,37,68,.93) 100%),linear-gradient(180deg,rgba(30,53,94,.35),rgba(30,53,94,0) 30%,rgba(20,37,68,.6))}
 @media (prefers-reduced-motion:reduce){.hero-bg .hv{display:none}.hero-bg.has-v{background:url(hero-bg.jpg) center/cover}}
 @media (max-width:640px){.hero:has(.has-v) .hero-copy{padding-top:0}}
+/* بطاقات التواصل: الشعاران بحجم واحد، وبالأزرار فقط في كل الشاشات */
+.contacts .cline,.cbox .cline{display:none!important}
+.cbox h3{margin-bottom:1rem}
+.cbox h3 .word{width:118px!important;height:auto}
+.cbox h3 img{height:38px!important;width:auto!important}
+.cbox .acts{margin-top:0}
