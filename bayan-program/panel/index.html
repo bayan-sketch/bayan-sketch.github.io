@@ -1364,9 +1364,28 @@ VIEWS.reps = function (v) {
   var d = S.d;
   v.innerHTML = '<div class="h no-print"><h2>التقارير الشهرية للطلاب</h2><span class="sp"></span><button class="btn terra" id="add">+ إصدار تقرير</button></div>' +
     '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من نتائج التحضير والإتقان، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p><div class="card no-print" id="list"></div><div id="sheet"></div>';
-  var L = d.reports.slice().sort(function (a, b) { return a.Month < b.Month ? 1 : -1; }), up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; });
-  $('#list').innerHTML = !L.length ? '<p class="empty">لم تُصدر تقارير بعد. اختر «إصدار تقرير» ثم الحلقة والشهر.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>الشهر</th><th>الحلقة</th><th>المعلم</th><th>الجهة</th><th>الرفع</th><th></th></tr></thead><tbody>' +
-    L.map(function (r) { var h = H(r.HalaqaID), done = up.some(function (x) { return (x.Note || '').indexOf(r.ReportID) > -1; }); return '<tr><td><b>' + esc(monthName(r.Month)) + '</b></td><td>' + esc(h.Name) + '</td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td><td>' + (done ? '<span class="pill g">مرفوع</span>' : '<span class="pill a">لم يُرفع</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-v="' + r.ReportID + '">عرض وتحميل</button><button class="btn ghost sm" data-e="' + r.ReportID + '">تحديث</button><button class="btn ghost sm" data-d="' + r.ReportID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
+  var adm = S.me.role === 'admin', up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; }), fm = '', fe = '';
+  if (adm) {
+    var months = d.reports.map(function (r) { return r.Month; }).concat([prevMonth()]).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse(); fm = months[0];
+    var bar = document.createElement('div'); bar.className = 'filters no-print'; bar.style.margin = '0 0 .8rem';
+    bar.innerHTML = '<select id="rfm" aria-label="الشهر"><option value="">كل الشهور</option>' + months.map(function (m) { return '<option value="' + m + '"' + (m === fm ? ' selected' : '') + '>' + esc(monthName(m)) + '</option>'; }).join('') + '</select><select id="rfe" aria-label="الجهة"><option value="">كل الجهات</option>' + d.entities.map(function (e) { return '<option value="' + e.EntityID + '">' + esc(e.Name) + '</option>'; }).join('') + '</select>';
+    $('#list').parentNode.insertBefore(bar, $('#list'));
+    var miss = document.createElement('div'); miss.id = 'rmiss'; miss.className = 'no-print'; $('#list').parentNode.insertBefore(miss, $('#list').nextSibling);
+    $('#rfm').onchange = function () { fm = this.value; drawList(); }; $('#rfe').onchange = function () { fe = this.value; drawList(); };
+  }
+  function drawList() {
+    var L = d.reports.filter(function (r) { return (!fm || r.Month === fm) && (!fe || H(r.HalaqaID).EntityID === fe); }).sort(function (a, b) { return a.Month < b.Month ? 1 : -1; });
+    $('#list').innerHTML = !L.length ? (adm ? '<p class="empty">لا توجد تقارير لهذا الاختيار.</p>' : '<p class="empty">لم تُصدر تقارير بعد. اختر «إصدار تقرير» ثم الحلقة والشهر.</p>') : '<div class="scroll"><table class="tbl"><thead><tr><th>الشهر</th><th>الحلقة</th><th>المعلم</th><th>الجهة</th><th>الرفع</th><th></th></tr></thead><tbody>' +
+      L.map(function (r) { var h = H(r.HalaqaID), done = up.some(function (x) { return (x.Note || '').indexOf(r.ReportID) > -1; }); return '<tr><td><b>' + esc(monthName(r.Month)) + '</b></td><td>' + esc(h.Name) + '</td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td><td>' + (done ? '<span class="pill g">مرفوع</span>' : '<span class="pill a">لم يُرفع</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-v="' + r.ReportID + '">عرض وتحميل</button><button class="btn ghost sm" data-e="' + r.ReportID + '">تحديث</button><button class="btn ghost sm" data-d="' + r.ReportID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
+    $$('[data-v]', v).forEach(function (b) { b.onclick = function () { view(d.reports.find(function (r) { return r.ReportID === b.dataset.v; })); }; });
+    $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(d.reports.find(function (r) { return r.ReportID === b.dataset.e; })); }; });
+    $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delReport', b.dataset.d, 'هذا التقرير'); }; });
+    if (!adm) return;
+    var mh = fm ? d.halaqat.filter(function (h) { return (!fe || h.EntityID === fe) && !d.reports.some(function (r) { return r.HalaqaID === h.HalaqaID && r.Month === fm; }); }) : [];
+    $('#rmiss').innerHTML = !fm ? '' : '<div class="card pad" style="margin-top:1rem"><h3 style="margin:0 0 .6rem;color:var(--navy);font-size:1rem">لم يصدر تقريرها بعد — ' + esc(monthName(fm)) + ' <span class="pill ' + (mh.length ? 'a' : 'g') + '">' + mh.length + '</span></h3>' +
+      (!mh.length ? '<p class="muted" style="margin:0">صدرت تقارير جميع الحلقات لهذا الشهر.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>الحلقة</th><th>الجهة</th><th>المعلم</th><th>المشرف</th></tr></thead><tbody>' +
+      mh.map(function (h) { var e = E(h.EntityID); return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(e.Name || '—') + '</td><td>' + esc(U(h.TeacherID).Name || '—') + '</td><td>' + esc(U(e.SupervisorID).Name || '—') + '</td></tr>'; }).join('') + '</tbody></table></div>') + '</div>';
+  }
   function form(r) {
     r = r || {}; var data = null; try { data = r.Data ? JSON.parse(r.Data) : null; } catch (e) {}
     if (!d.halaqat.length) return toast('لا توجد حلقات', true);
@@ -1412,9 +1431,7 @@ VIEWS.reps = function (v) {
     if (canUp) $('#upr').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ الرفع…'; makePdf(halDoc(r)).then(function (pdf) { return api('upload', { kind: 'up_reports', name: repName(r), mime: 'application/pdf', note: 'تقرير ' + monthName(r.Month) + ' — ' + (H(r.HalaqaID).Name || '') + ' [' + r.ReportID + ']', data: b64(pdf.output('datauristring')) }); }).then(function () { toast('رُفع التقرير إلى نافذة التقارير الدورية'); return load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; b.textContent = 'رفع إلى التقارير الدورية'; }); };
   }
 
-  $$('[data-v]', v).forEach(function (b) { b.onclick = function () { view(d.reports.find(function (r) { return r.ReportID === b.dataset.v; })); }; });
-  $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(d.reports.find(function (r) { return r.ReportID === b.dataset.e; })); }; });
-  $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delReport', b.dataset.d, 'هذا التقرير'); }; });
+  drawList();
   $('#add').onclick = function () { form(); };
 };
 /* تذكير المشرف الشهري برفع التقارير */
