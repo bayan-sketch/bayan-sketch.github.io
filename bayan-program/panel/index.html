@@ -627,9 +627,9 @@ function evRows(L, review) {
   }).join('') + '</tbody></table></div>';
 }
 function evWire(v) {
-  $$('[data-ok]', v).forEach(function (b) { b.onclick = function () { b.disabled = true; api('evReview', { id: b.dataset.ok, status: 'معتمد' }).then(function () { toast('اعتُمد'); return load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); }; });
-  $$('[data-no]', v).forEach(function (b) { b.onclick = function () { modal('إعادة للتعديل', field('Reason', 'سبب الإعادة', 'textarea', '', { req: 1, full: 1 }), function (f) { return api('evReview', { id: b.dataset.no, status: 'يحتاج تعديل', reason: formObj(f).Reason }).then(function () { toast('أُعيد للتعديل'); return load(true); }); }, 'إرسال'); }; });
-  $$('[data-del]', v).forEach(function (b) { b.onclick = function () { confirmBox('حذف هذا الملف؟', function () { return api('evDelete', { id: b.dataset.del }).then(function () { toast('تم الحذف'); return load(true); }); }); }; });
+  $$('[data-ok]', v).forEach(function (b) { b.onclick = function () { b.disabled = true; api('evReview', { id: b.dataset.ok, status: 'معتمد' }).then(function () { toast('اعتُمد'); load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); }; });
+  $$('[data-no]', v).forEach(function (b) { b.onclick = function () { modal('إعادة للتعديل', field('Reason', 'سبب الإعادة', 'textarea', '', { req: 1, full: 1 }), function (f) { return api('evReview', { id: b.dataset.no, status: 'يحتاج تعديل', reason: formObj(f).Reason }).then(function () { toast('أُعيد للتعديل'); load(true); }); }, 'إرسال'); }; });
+  $$('[data-del]', v).forEach(function (b) { b.onclick = function () { confirmBox('حذف هذا الملف؟', function () { return api('evDelete', { id: b.dataset.del }).then(function () { toast('تم الحذف'); load(true); }); }); }; });
 }
 function uploadView(k) {
   return function (v) {
@@ -646,7 +646,7 @@ function uploadView(k) {
       var big = files.find(function (f) { return f.size > 25 * 1048576; }); if (big) return toast('الملف «' + big.name + '» أكبر من 25 ميجابايت', true);
       var i = 0, note = $('#note').value.trim();
       (function next() {
-        if (i >= files.length) { toast('تم الرفع'); return load(true); }
+        if (i >= files.length) { toast('تم الرفع'); load(true); }
         var f = files[i]; $('#prog').textContent = 'جارٍ رفع «' + f.name + '» (' + (i + 1) + ' من ' + files.length + ')…';
         var r = new FileReader();
         r.onload = function () { api('upload', { kind: k, name: f.name, mime: f.type || 'application/octet-stream', note: note, data: String(r.result).split(',')[1] }).then(function () { i++; next(); }).catch(function (e) { $('#prog').textContent = ''; toast(e.message, true); }); };
@@ -689,7 +689,7 @@ function rakaezView(v) {
 function permsForm(u) {
   var cur = (u.Perms || '').split(',').filter(Boolean);
   modal('صلاحيات ' + u.Name, '<p class="muted" style="margin:-.4rem 0 .8rem;font-size:.88rem">تظهر الصلاحيات المختارة له في قائمة «الاستمارات» أعلى لوحته.</p><div class="perms">' + PERMS.map(function (p) { return '<label><input type="checkbox" name="p_' + p[0] + '"' + (cur.indexOf(p[0]) > -1 ? ' checked' : '') + '> ' + esc(p[1]) + '</label>'; }).join('') + '</div>',
-    function (f) { var L = PERMS.filter(function (p) { return $('[name=p_' + p[0] + ']', f).checked; }).map(function (p) { return p[0]; }); return api('setPerms', { id: u.UserID, perms: L }).then(function () { toast('حُفظت الصلاحيات'); return load(true); }); });
+    function (f) { var L = PERMS.filter(function (p) { return $('[name=p_' + p[0] + ']', f).checked; }).map(function (p) { return p[0]; }); return api('setPerms', { id: u.UserID, perms: L }).then(function () { toast('حُفظت الصلاحيات'); load(true); }); });
 }
 
 /* ============ النوافذ والنماذج ============ */
@@ -719,8 +719,8 @@ function field(k, label, type, val, o) {
   return '<label class="' + cls + '"><span>' + label + star + '</span>' + inp + '</label>';
 }
 function formObj(f) { var o = {}; $$('[name]', f).forEach(function (i) { o[i.name] = i.value; }); return o; }
-function save(action, row, msg) { return api(action, { row: row }).then(function () { toast(msg || 'تم الحفظ'); return load(true); }); }
-function del(action, id, what) { confirmBox('حذف ' + what + '؟ لا يمكن التراجع.', function () { return api(action, { id: id }).then(function () { toast('تم الحذف'); return load(true); }); }); }
+function save(action, row, msg) { return api(action, { row: row }).then(function () { toast(msg || 'تم الحفظ'); load(true); }); }
+function del(action, id, what) { confirmBox('حذف ' + what + '؟ لا يمكن التراجع.', function () { return api(action, { id: id }).then(function () { toast('تم الحذف'); load(true); }); }); }
 
 /* ============ الواجهات ============ */
 var VIEWS = VIEWS || {};
@@ -769,7 +769,7 @@ field('Status', 'الحالة', 'select', '', { options: opts(['نشطة', 'مت
       function (f) { return save('saveEntity', Object.assign({ EntityID: e.EntityID || '' }, formObj(f))); });
   }
   $('#q').oninput = draw; $('#add').onclick = function () { form(); }; draw();
-  $('#fold').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ التجهيز…'; api('folders').then(function (j) { toast('جُهّزت مجلدات ' + j.count + ' جهة'); return load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; b.textContent = 'مجلدات Drive'; }); };
+  $('#fold').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ التجهيز…'; api('folders').then(function (j) { toast('جُهّزت مجلدات ' + j.count + ' جهة'); load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; b.textContent = 'مجلدات Drive'; }); };
 };
 
 
@@ -914,7 +914,7 @@ function rqApprove(r) {
     function (f) {
       var o = formObj(f);
       return api('reqApprove', { ref: r.Ref, welcome: $('[name=welcome]', f).checked, entity: { Name: o.eName, Kind: o.eKind, Assoc: o.eAssoc, City: o.eCity, Hood: o.eHood }, sup: { Name: o.sName, Email: o.sEmail, Phone: o.sPhone } })
-        .then(function () { return load(true); }).then(function () { return rqAfter(r.Ref, 'اعتُمدت الجهة وأُضيف المشرف'); });
+        .then(function () { load(true); }).then(function () { return rqAfter(r.Ref, 'اعتُمدت الجهة وأُضيف المشرف'); });
     }, 'اعتماد الجهة');
 }
 
@@ -959,7 +959,7 @@ VIEWS.users = function (v) {
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(U(b.dataset.e)); }; });
     $$('[data-p]', v).forEach(function (b) { b.onclick = function () { permsForm(U(b.dataset.p)); }; });
     $$('[data-s]', v).forEach(function (b) { b.onclick = function () { var u = U(b.dataset.s); api('userStatus', { id: u.UserID, status: u.Status === 'موقوف' ? 'نشط' : 'موقوف' }).then(function () { toast('تم'); load(true); }).catch(function (e) { toast(e.message, true); }); }; });
-    $$('[data-t]', v).forEach(function (b) { b.onclick = function () { confirmBox('إلغاء كل الأجهزة الموثوقة لـ ' + U(b.dataset.t).Name + '؟ سيُطلب منه رمز الدخول من جديد.', function () { return api('resetTrust', { id: b.dataset.t }).then(function () { toast('تم الإلغاء'); return load(true); }); }); }; });
+    $$('[data-t]', v).forEach(function (b) { b.onclick = function () { confirmBox('إلغاء كل الأجهزة الموثوقة لـ ' + U(b.dataset.t).Name + '؟ سيُطلب منه رمز الدخول من جديد.', function () { return api('resetTrust', { id: b.dataset.t }).then(function () { toast('تم الإلغاء'); load(true); }); }); }; });
     $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delUser', b.dataset.d, 'المستخدم «' + U(b.dataset.d).Name + '»'); }; });
   }
   function form(u) {
@@ -1171,7 +1171,7 @@ VIEWS.profile = function (v) {
   $('#pf1').onsubmit = function (ev) {
     ev.preventDefault(); var f = this, o = formObj(f); err(f); if (!o.Name.trim()) return err(f, 'الاسم مطلوب');
     var b = $('[type=submit]', f); b.disabled = true;
-    api('saveProfile', { row: { Name: o.Name, Phone: o.Phone } }).then(function () { toast('حُفظت البيانات'); return load(true); }).catch(function (e) { err(f, e.message); }).then(function () { b.disabled = false; });
+    api('saveProfile', { row: { Name: o.Name, Phone: o.Phone } }).then(function () { toast('حُفظت البيانات'); load(true); }).catch(function (e) { err(f, e.message); }).then(function () { b.disabled = false; });
   };
   var stage = 1;
   $('#pf2').onsubmit = function (ev) {
@@ -1183,14 +1183,14 @@ VIEWS.profile = function (v) {
     } else {
       var code = $('[name=Code]', f).value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, ''); if (code.length !== 6) return err(f, 'الرمز من 6 أرقام');
       b.disabled = true;
-      api('emailVerify', { code: code }).then(function () { toast('تم تغيير البريد'); return load(true); }).catch(function (e) { err(f, e.message); b.disabled = false; });
+      api('emailVerify', { code: code }).then(function () { toast('تم تغيير البريد'); load(true); }).catch(function (e) { err(f, e.message); b.disabled = false; });
     }
   };
   function sigView() {
     var cur = sigImg(me.UserID);
     $('#pfsb').innerHTML = cur ? '<div class="sgv">' + cur + '</div><div class="acts" style="margin-top:.7rem"><button class="btn ghost" type="button" id="sgn">رسم توقيع جديد</button><button class="btn ghost" type="button" id="sgx">حذف التوقيع</button></div>'
       : '<div class="sig-box" id="sgp"><canvas aria-label="مربع التوقيع"></canvas><span class="sig-ph">التوقيع هنا</span></div><div class="acts" style="margin-top:.7rem"><button class="btn" type="button" id="sgs">حفظ التوقيع</button><button class="link" type="button" id="sgc">مسح</button></div>';
-    if (cur) { $('#sgn').onclick = function () { S.d.sigs = Object.assign({}, S.d.sigs); delete S.d.sigs[me.UserID]; sigView(); }; $('#sgx').onclick = function () { confirmBox('حذف التوقيع المحفوظ؟', function () { return api('saveSig', { sig: '' }).then(function () { toast('حُذف التوقيع'); return load(true); }); }); }; return; }
+    if (cur) { $('#sgn').onclick = function () { S.d.sigs = Object.assign({}, S.d.sigs); delete S.d.sigs[me.UserID]; sigView(); }; $('#sgx').onclick = function () { confirmBox('حذف التوقيع المحفوظ؟', function () { return api('saveSig', { sig: '' }).then(function () { toast('حُذف التوقيع'); load(true); }); }); }; return; }
     var box = $('#sgp'), c = $('canvas', box), ctx, strokes = [], cur2 = null;
     function fit() { var r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; ctx = c.getContext('2d'); ctx.scale(d, d); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1E355E'; }
     function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -1206,7 +1206,7 @@ VIEWS.profile = function (v) {
       var path = strokes.map(function (st) { return st.map(function (p, i) { return (i ? 'L' : 'M') + Math.round((p[0] - x0) * k + ox) + ' ' + Math.round((p[1] - y0) * k + oy); }).join(''); }).join('');
       if (path.length > 8400) return toast('التوقيع طويل، يُرسم بشكل أبسط', true);
       var b = this; b.disabled = true;
-      api('saveSig', { sig: path }).then(function () { toast('حُفظ التوقيع'); return load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; });
+      api('saveSig', { sig: path }).then(function () { toast('حُفظ التوقيع'); load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; });
     };
   }
   sigView();
@@ -1264,7 +1264,7 @@ VIEWS.att = function (v) {
     var n = Object.keys(marks).length; if (!n) return toast('اختر حالة الطلاب أولاً', true);
     var bad = Object.keys(marks).find(function (k) { return marks[k].s === 'انصرف' && !marks[k].lesson; }); if (bad) return toast('أكمل بيانات الانصراف', true);
     var miss = $$('select.st', v).length - n, b = this; b.disabled = true;
-    api('saveAttend', { halaqaId: hid, date: date, marks: marks }).then(function () { toast('حُفظ التحضير' + (miss > 0 ? ' — بقي ' + miss + ' بلا حالة' : '')); return load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    api('saveAttend', { halaqaId: hid, date: date, marks: marks }).then(function () { toast('حُفظ التحضير' + (miss > 0 ? ' — بقي ' + miss + ' بلا حالة' : '')); load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
   };
   if ($('#hp')) $('#hp').onchange = function () { hid = this.value; store('bp_h', hid); load_(); };
   $('#dt').onchange = function () { date = this.value || today(); load_(); };
@@ -1428,7 +1428,7 @@ VIEWS.reps = function (v) {
         toast('حُمّل ملف التقرير، ويُرفق في المحادثة');
       }).catch(function (e) { if (w) w.close(); toast(e.message, true); }).then(done);
     }; });
-    if (canUp) $('#upr').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ الرفع…'; makePdf(halDoc(r)).then(function (pdf) { return api('upload', { kind: 'up_reports', name: repName(r), mime: 'application/pdf', note: 'تقرير ' + monthName(r.Month) + ' — ' + (H(r.HalaqaID).Name || '') + ' [' + r.ReportID + ']', data: b64(pdf.output('datauristring')) }); }).then(function () { toast('رُفع التقرير إلى نافذة التقارير الدورية'); return load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; b.textContent = 'رفع إلى التقارير الدورية'; }); };
+    if (canUp) $('#upr').onclick = function () { var b = this; b.disabled = true; b.textContent = 'جارٍ الرفع…'; makePdf(halDoc(r)).then(function (pdf) { return api('upload', { kind: 'up_reports', name: repName(r), mime: 'application/pdf', note: 'تقرير ' + monthName(r.Month) + ' — ' + (H(r.HalaqaID).Name || '') + ' [' + r.ReportID + ']', data: b64(pdf.output('datauristring')) }); }).then(function () { toast('رُفع التقرير إلى نافذة التقارير الدورية'); load(true); }).catch(function (e) { toast(e.message, true); b.disabled = false; b.textContent = 'رفع إلى التقارير الدورية'; }); };
   }
 
   drawList();
@@ -1681,7 +1681,7 @@ function qEdit(v, q) {
     var bad = !t ? 'عنوان اللقاء مطلوب' : Q.some(function (x) { return !x.t.trim(); }) ? 'يوجد سؤال بلا نص' : Q.some(function (x) { return x.type === 'mc' && x.o.filter(function (o) { return o.trim(); }).length < 2; }) ? 'سؤال الاختيار يحتاج خيارين على الأقل' : '';
     if (bad) { er.textContent = bad; er.hidden = false; return; }
     var b = this; b.disabled = true;
-    api('saveQuiz', { row: { QuizID: q.QuizID || '', Title: t, Zoom: $('[name=Zoom]', v).value.trim(), Audience: $('[name=Audience]', v).value, Status: $('[name=Status]', v).value, Questions: Q } }).then(function () { toast('حُفظ اللقاء'); return load(true); }).catch(function (e) { er.textContent = e.message; er.hidden = false; b.disabled = false; });
+    api('saveQuiz', { row: { QuizID: q.QuizID || '', Title: t, Zoom: $('[name=Zoom]', v).value.trim(), Audience: $('[name=Audience]', v).value, Status: $('[name=Status]', v).value, Questions: Q } }).then(function () { toast('حُفظ اللقاء'); load(true); }).catch(function (e) { er.textContent = e.message; er.hidden = false; b.disabled = false; });
   };
   draw();
 }
