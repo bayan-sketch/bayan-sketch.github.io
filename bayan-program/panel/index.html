@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* الوضع الليلي: يُطبَّق قبل رسم الصفحة لتجنّب الوميض */(function(){try{var t=localStorage.getItem('bayan-theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark')}catch(e){}})();</script>
-<title>لوحات بيان</title>
+<title>لوحة التحكم · بيان</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1E355E">
 <style>
@@ -26,6 +26,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn{--b:var(--navy);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:.92rem;color:#fff;
  background:radial-gradient(120% 90% at 50% -20%,rgba(255,255,255,.4),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--b) 80%,#fff),var(--b) 55%,color-mix(in srgb,var(--b) 92%,#000));box-shadow:var(--rimd),0 8px 18px -10px color-mix(in srgb,var(--b) 85%,transparent);transition:transform .45s var(--spring);white-space:nowrap;text-decoration:none}
 .btn:active{transform:scale(.94)}
+.ljoin{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:.55rem;font-size:.82rem;color:var(--muted)}.ljoin .btn{width:100%;text-decoration:none}
+#lform h1{margin-bottom:1.3rem}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn.terra{--b:var(--terra)}.btn.teal{--b:var(--teal)}.btn.brick{--b:var(--brick)}.btn.green{--b:var(--green)}
 .btn.ghost{color:var(--navy);background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:var(--rim),inset 0 0 0 1px var(--line),0 6px 14px -10px rgba(15,30,60,.3)}
@@ -362,8 +364,7 @@ html[data-theme="dark"] .fx-hero img{background:#fff}
 <section class="login" id="login" hidden>
   <form class="lbox glass" id="lform" novalidate>
     <span class="logo" style="height:46px;width:110px;margin:0 auto .4rem" role="img" aria-label="بيان"></span>
-    <h1>لوحات بيان</h1>
-    <p id="lsub">الدخول للإدارة والمشرفين والمعلمين</p>
+    <h1>لوحة التحكم</h1>
     <div id="step1">
       <label class="fld"><span>البريد الإلكتروني</span><input type="email" id="lemail" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>
       <button class="btn" style="width:100%" id="lbtn" type="submit">متابعة</button>
@@ -377,6 +378,7 @@ html[data-theme="dark"] .fx-hero img{background:#fff}
     </div>
     <p class="err" id="lerr" hidden></p>
     <p class="muted" style="font-size:.8rem;margin:1.2rem 0 0">الحسابات تضيفها إدارة برنامج بيان. <a href="../">العودة إلى الموقع</a></p>
+    <div class="ljoin"><span>جهة ترغب بتطبيق برنامج بيان؟</span><a class="btn terra" href="../join.html#apply">طلب الانضمام إلى بيان</a></div>
   </form>
 </section>
 
@@ -1132,7 +1134,7 @@ VIEWS.profile = function (v) {
     '<form class="card pad" id="pf1" novalidate><h3 class="pf-h">البيانات الشخصية</h3><div class="fgrid">' + field('Name', 'الاسم الكامل', 'text', me.Name, { req: 1, full: 1 }) + field('Phone', 'رقم الجوال', 'tel', me.Phone || '', { dir: 'ltr', full: 1 }) + '</div><p class="err" hidden></p><button class="btn" type="submit">حفظ البيانات</button></form>' +
     '<form class="card pad" id="pf2" novalidate><h3 class="pf-h">البريد الإلكتروني</h3><p class="muted" style="font-size:.86rem;margin:-.3rem 0 .8rem">البريد هو وسيلة الدخول، ويصل رمز تحقق إلى البريد الجديد لتأكيده قبل اعتماده.</p>' + field('Email', 'البريد الجديد', 'email', '', { dir: 'ltr', full: 1 }) +
     '<label class="fld" id="pfc" hidden><span>رمز التحقق المرسل إلى البريد الجديد</span><input type="text" name="Code" class="code" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••"></label><p class="err" hidden></p><button class="btn" type="submit" id="pf2b">إرسال رمز التحقق</button></form>' +
-    '<div class="card pad"><h3 class="pf-h">الدخول والأمان</h3><p class="muted" style="font-size:.88rem;margin:0 0 .9rem;line-height:1.8">الدخول إلى لوحات بيان برمز يصل إلى البريد في كل مرة، فلا توجد كلمة مرور تُحفظ أو تُنسى أو تُسرق. ويبقى الدخول محفوظاً 7 أيام على الجهاز الذي اختير فيه ذلك.</p><button class="btn ghost" id="pf3" type="button">الخروج من جميع الأجهزة</button></div>' +
+    '<div class="card pad"><h3 class="pf-h">الدخول والأمان</h3><p class="muted" style="font-size:.88rem;margin:0 0 .9rem;line-height:1.8">الدخول إلى لوحة التحكم برمز يصل إلى البريد في كل مرة، فلا توجد كلمة مرور تُحفظ أو تُنسى أو تُسرق. ويبقى الدخول محفوظاً 7 أيام على الجهاز الذي اختير فيه ذلك.</p><button class="btn ghost" id="pf3" type="button">الخروج من جميع الأجهزة</button></div>' +
     '</div></div>';
   function err(f, m) { var e = $('.err', f); e.textContent = m || ''; e.hidden = !m; }
   $('#pf1').onsubmit = function (ev) {
@@ -1581,7 +1583,7 @@ VIEWS.f_cycle = function (v) { VIEWS.fursan(v); };
 
 /* ============ البدء ============ */
 S.token = store('bp_tok') || (function () { try { return sessionStorage.getItem('bp_tok') || ''; } catch (e) { return ''; } })();
-if (!API_URL) { showLogin(); lerr('لوحات بيان قيد التجهيز، وستُفعَّل قريباً.'); $('#lbtn').disabled = true; }
+if (!API_URL) { showLogin(); lerr('لوحة التحكم قيد التجهيز، وستُفعَّل قريباً.'); $('#lbtn').disabled = true; }
 else if (S.token) load(false, true).then(function () { if (!S.d) showLogin(); });
 else showLogin();
 })();
