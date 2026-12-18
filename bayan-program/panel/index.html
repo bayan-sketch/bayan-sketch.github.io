@@ -1362,7 +1362,7 @@ function repName(r) { var h = H(r.HalaqaID); return fileSafe('التقرير ا�
 function prevMonth() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).slice(0, 7); }
 VIEWS.reps = function (v) {
   var d = S.d;
-  v.innerHTML = '<div class="h no-print"><h2>التقارير الشهرية للطلاب</h2><span class="sp"></span><button class="btn terra" id="add">+ إصدار تقرير</button></div>' +
+  v.innerHTML = '<div class="h no-print"><h2>التقارير الشهرية للطلاب</h2><span class="sp"></span>' + (S.me.role === 'sup' ? '<button class="btn terra" id="add">+ إصدار تقرير</button>' : '') + '</div>' +
     '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من نتائج التحضير والإتقان، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p><div class="card no-print" id="list"></div><div id="sheet"></div>';
   var adm = S.me.role === 'admin', up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; }), fm = '', fe = '';
   if (adm) {
@@ -1376,7 +1376,7 @@ VIEWS.reps = function (v) {
   function drawList() {
     var L = d.reports.filter(function (r) { return (!fm || r.Month === fm) && (!fe || H(r.HalaqaID).EntityID === fe); }).sort(function (a, b) { return a.Month < b.Month ? 1 : -1; });
     $('#list').innerHTML = !L.length ? (adm ? '<p class="empty">لا توجد تقارير لهذا الاختيار.</p>' : '<p class="empty">لم تُصدر تقارير بعد. اختر «إصدار تقرير» ثم الحلقة والشهر.</p>') : '<div class="scroll"><table class="tbl"><thead><tr><th>الشهر</th><th>الحلقة</th><th>المعلم</th><th>الجهة</th><th>الرفع</th><th></th></tr></thead><tbody>' +
-      L.map(function (r) { var h = H(r.HalaqaID), done = up.some(function (x) { return (x.Note || '').indexOf(r.ReportID) > -1; }); return '<tr><td><b>' + esc(monthName(r.Month)) + '</b></td><td>' + esc(h.Name) + '</td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td><td>' + (done ? '<span class="pill g">مرفوع</span>' : '<span class="pill a">لم يُرفع</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-v="' + r.ReportID + '">عرض وتحميل</button><button class="btn ghost sm" data-e="' + r.ReportID + '">تحديث</button><button class="btn ghost sm" data-d="' + r.ReportID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
+      L.map(function (r) { var h = H(r.HalaqaID), done = up.some(function (x) { return (x.Note || '').indexOf(r.ReportID) > -1; }); return '<tr><td><b>' + esc(monthName(r.Month)) + '</b></td><td>' + esc(h.Name) + '</td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td><td>' + (done ? '<span class="pill g">مرفوع</span>' : '<span class="pill a">لم يُرفع</span>') + '</td><td><div class="acts"><button class="btn ghost sm" data-v="' + r.ReportID + '">عرض وتحميل</button>' + (S.me.role === 'sup' ? '<button class="btn ghost sm" data-e="' + r.ReportID + '">تحديث</button>' : '') + '<button class="btn ghost sm" data-d="' + r.ReportID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
     $$('[data-v]', v).forEach(function (b) { b.onclick = function () { view(d.reports.find(function (r) { return r.ReportID === b.dataset.v; })); }; });
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(d.reports.find(function (r) { return r.ReportID === b.dataset.e; })); }; });
     $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delReport', b.dataset.d, 'هذا التقرير'); }; });
@@ -1432,7 +1432,7 @@ VIEWS.reps = function (v) {
   }
 
   drawList();
-  $('#add').onclick = function () { form(); };
+  if ($('#add')) $('#add').onclick = function () { form(); };
 };
 /* تذكير المشرف الشهري برفع التقارير */
 var _ov = VIEWS.ov;
