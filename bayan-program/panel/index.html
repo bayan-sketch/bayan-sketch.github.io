@@ -1427,7 +1427,7 @@ function sitePreview() {
 }
 
 /* ============ فرسان بيان ============ */
-var FD = null, FX_LOGO = '../assets/fursan-logo.webp';
+var FD = null, FX_LOGO = '../assets/fursan-logo.webp?v=2';
 function fLoad() { return api('fursan').then(function (j) { FD = j; return j; }); }
 function fCell(r, max) { if (!r || r.v == null) return '<span class="muted">—</span>'; return '<span class="fx-v"><b' + (r.m ? ' class="man" title="إدخال يدوي"' : '') + '>' + r.v + '</b><small>/' + max + '</small></span>'; }
 VIEWS.fursan = function (v) {
