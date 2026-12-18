@@ -885,3 +885,7 @@ footer .copy{display:flex;flex-direction:column;align-items:center;justify-conte
 @media (max-width:1100px){.grid.meth{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.grid.meth{grid-template-columns:1fr}}
 .meth .card:not(.hl):nth-child(3n+2) .mn{background:var(--navy)}.meth .card:not(.hl):nth-child(3n) .mn{background:var(--teal)}.meth .card:not(.hl):nth-child(3n+1) .mn{background:var(--terra)}
+/* التذييل المختصر (كل الصفحات عدا التواصل) */
+footer.ftmin{padding-top:2rem!important;padding-bottom:0!important}
+footer.ftmin .bgm{display:none}
+footer.ftmin .copy{border-top:0!important;margin-top:0!important;padding-top:0!important}
