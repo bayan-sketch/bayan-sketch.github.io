@@ -379,7 +379,14 @@ html[data-theme="dark"] .fx-hero img{background:#fff}
   /* إخفاء الشاشة عند الجاهزية */
   window.ldHide = function () {
     if (!on) { root.hidden = true; return; } on = false; timers.forEach(clearTimeout); rafs.forEach(cancelAnimationFrame);
-    bar.style.width = '100%'; root.classList.add('out'); setTimeout(function () { root.hidden = true; root.classList.remove('out'); }, 350);
+    bar.style.width = '100%'; root.classList.add('out'); setTimeout(function () { root.hidden = true; root.classList.remove('out'); msg.textContent = 'جارٍ التحميل'; }, 350);
+  };
+  /* إظهار الشاشة من جديد بعد الدخول مع عبارات متتابعة */
+  window.ldShow = function (msgs) {
+    if (on && !root.hidden) return; on = true; timers = []; rafs = []; root.classList.remove('out'); root.hidden = false;
+    pr = 4; bar.style.width = pr + '%'; T(step, 250);
+    var k = 0; msgs = msgs || ['جارٍ التحميل']; msg.textContent = msgs[0];
+    var rot = function () { if (k < msgs.length - 1) { msg.textContent = msgs[++k]; T(rot, 1600); } }; T(rot, 1300);
   };
 })();
 </script>
@@ -466,18 +473,25 @@ $('#lform').addEventListener('submit', function (ev) {
 });
 function verify() {
   var code = $('#lcode').value.replace(/\D/g, ''); if (code.length !== 6) return lerr('الرمز من 6 أرقام');
-  var b = $('#vbtn'); b.disabled = true;
+  var b = $('#vbtn'), bt = b.textContent; b.disabled = true; b.textContent = 'جارٍ التحقق…'; if (window.ldShow) ldShow(LD_MSGS);
   api('verify', { challenge: CH, code: code, remember: $('#lrem').checked }).then(function (j) {
     if (j.trust) { var t = (store('bp_trust') || []).filter(function (x) { return x.split('.')[0] !== j.trust.split('.')[0]; }); t.push(j.trust); store('bp_trust', t.slice(-5)); }
     enter(j, $('#lrem').checked);
-  }).catch(function (e) { lerr(e.message); }).then(function () { b.disabled = false; });
+  }).catch(function (e) { ldHide(); lerr(e.message); }).then(function () { b.disabled = false; b.textContent = bt; });
 }
 $('#lcode').addEventListener('input', function () { this.value = this.value.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) verify(); });
 $('#lresend').addEventListener('click', function () { api('resend', { challenge: CH }).then(function () { toast('أُرسل رمز جديد'); }).catch(function (e) { lerr(e.message); }); });
 $('#lback').addEventListener('click', function () { $('#step1').hidden = false; $('#step2').hidden = true; lerr(''); });
 $('#logout').addEventListener('click', function () { cacheClear(); S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} showLogin(); });
 
-function enter(j, keep) { S.token = j.token; if (keep === false) { store('bp_tok', null); try { sessionStorage.setItem('bp_tok', j.token); } catch (e) {} } else store('bp_tok', j.token); load(); }
+var LD_MSGS = ['جارٍ التحقق من الدخول', 'جارٍ تجهيز لوحتك', 'تحميل الحلقات والطلاب', 'لحظات وتظهر اللوحة'];
+function enter(j, keep) {
+  S.token = j.token; if (keep === false) { store('bp_tok', null); try { sessionStorage.setItem('bp_tok', j.token); } catch (e) {} } else store('bp_tok', j.token);
+  if (window.ldShow) ldShow(LD_MSGS.slice(1));
+  /* الخادم يُرجع البيانات مع الدخول؛ وإن لم تصل تُجلب كالمعتاد */
+  if (j.data && j.data.me) { var d = Object.assign({ ok: true }, j.data); try { cachePut(d); } catch (e) {} setTimeout(function () { applyData(d, false); }, 60); return; }
+  load();
+}
 function applyData(j, keepTab) {
   S.d = j; S.me = j.me;
   $('#login').hidden = true; ldHide(); $('#app').hidden = false;
