@@ -929,3 +929,14 @@ html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data
 /* ترقيم الكتب في منتصف الغلاف أعلاه (الكتب فقط) */
 .grid.books.seven .cover .badge{inset-inline-start:50%;left:50%;right:auto;transform:translateX(-50%)}
 .pc[role=link]{cursor:pointer}
+
+/* صفحة المستويات: أغلفة الكتب داخل بطاقة المستوى */
+.lvl .box h3{margin:.45rem 0 .9rem}
+.lvbooks{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem}
+.lvb{width:92px;text-align:center;font-size:.85rem;font-weight:600;color:var(--ink);transition:transform .35s var(--spring,ease)}
+.lvb:hover{transform:translateY(-3px)}
+.lvb img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 10px 18px -10px rgba(20,33,58,.55);margin-bottom:.35rem}
+.lvplan{display:inline-flex;gap:.4rem;align-items:center}
+html[data-theme="dark"] .tag.navy{background:rgba(143,194,207,.14);color:#cfe0ee}
+@media (max-width:640px){.lvb{width:calc((100% - 1.6rem)/3)}}
+@media (min-width:900px){.lvb{width:120px}}
