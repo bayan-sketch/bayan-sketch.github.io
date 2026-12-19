@@ -154,6 +154,8 @@
     const b = e.target.closest('.sura'); if (!b) return;
     const i = +b.dataset.sura;
     const id = TAH[SURAS[i]];
+    // في الجوالات: مشغّل Drive المضمّن لا يعمل جيداً، فيُفتح المقطع في Drive مباشرة
+    if (id && /iPhone|iPod|Android.+Mobile|Mobile.+Android/i.test(navigator.userAgent)) { window.open(`https://drive.google.com/file/d/${id}/view`, '_blank', 'noopener'); return; }
     if (!id) { openModal(`<span class="dia terra" style="--s:64px"><svg class="ico"><use href="#i-head"/></svg></span>
       <h3 id="mTitle">سورة ${SURAS[i]}</h3><p>قريباً ...</p>
       <div class="acts"><button class="btn ghost" type="button" data-close>إغلاق</button></div>`); return; }
