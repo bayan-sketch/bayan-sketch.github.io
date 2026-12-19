@@ -314,6 +314,14 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .ni .ic.done{background:var(--warm-bg);color:#B5684A}.ni .ic.approved{background:var(--teal-bg);color:var(--color-secondary)}
 .ni .ic.assigned{background:#E8ECF3;color:var(--color-primary)}.ni .ic.rename{background:var(--soft);color:var(--muted)}.ni .ic.reqedit{background:#E8ECF3;color:var(--color-primary)}.ni .ic.dup{background:var(--warm-bg);color:#B5684A}.ni .ic.updated{background:#E8ECF3;color:var(--color-primary)}.ni .ic.activated{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.newuser{background:var(--teal-bg);color:var(--color-secondary)}.ni .ic.cancelled{background:var(--alert-bg);color:var(--color-accent-alert)}
 .ni time{display:block;font-size:12px;color:var(--muted)}
+.np h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.np-clr{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background-color .2s,color .2s}
+.np-clr:hover{background:var(--alert-bg);color:var(--color-accent-alert)}.np-clr svg{width:14px;height:14px}
+.ni{position:relative}.ni-b{flex:1;min-width:0}
+.ni-x{flex:none;align-self:flex-start;width:26px;height:26px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .15s,background-color .2s,color .2s}
+.ni-x svg{width:15px;height:15px}.ni:hover .ni-x,.ni-x:focus-visible{opacity:1}.ni-x:hover{background:var(--alert-bg);color:var(--color-accent-alert)}
+.ni.gone{animation:fade .2s reverse both}
+@media(hover:none){.ni-x{opacity:.7}}
 .badge.req{background:#E8ECF3;color:var(--color-primary)}.badge.req::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-primary)}
 .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px 20px}
 .req-c{border:1px solid var(--line);border-inline-start:4px solid var(--color-primary);border-radius:12px;padding:14px 16px;display:grid;gap:8px;background:#fff;animation:enter .35s var(--ease) both}
@@ -880,6 +888,8 @@ const Demo = (() => {
       else { const e = db.users.find(z=>z.UserID===b.userId && z.Email!==ADMIN_EMAIL); if (!e) throw new Error("اختر الموظف"); if (e.UserID===t.UserID) throw new Error("المهمة مسندة لهذا الموظف أصلاً");
         t.UserID=e.UserID; t.UserName=e.Name; t.Log=[]; A._log(t,{by:"a",k,x}); t.ReqState=""; note(e.UserID,"assigned","مهمة جديدة من إدارة بيان: «"+t.Title+"»",t.TaskID); }
       save(); return { task:t }; },
+    noteDelete(b){ const u = me(b.token), to = u.Email===ADMIN_EMAIL ? "ADMIN" : u.UserID, ids = b.all ? null : [].concat(b.ids||[]); const n0 = db.notes.length;
+      db.notes = db.notes.filter(x => !(x.To===to && (b.all || ids.indexOf(x.NoteID)>=0))); save(); return { deleted:n0-db.notes.length }; },
     markRead(b){ const u = me(b.token), to = u.Email===ADMIN_EMAIL ? "ADMIN" : u.UserID; let n=0; db.notes.forEach(x=>{ if(x.To===to && !x.Read){ x.Read=true; n++; } }); save(); return { read:n }; },
     updateTask(b){ const u = me(b.token), inp = input(b), t = editable(u, b.taskId); overlap(u.UserID, inp, t.TaskID); Object.assign(t, inp); save(); return { task:t }; },
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID), notes:notesFor(u.UserID), msgUnread:A._msgs().filter(m=>m.UserID===u.UserID && m.By==="a" && !m.Read).length }; },
@@ -1427,10 +1437,12 @@ function setNotes(list, first){
   if (!first && fresh.length) toast(fresh.length === 1 ? fresh[0].Message : "لديك " + fresh.length + " إشعارات جديدة");
   if (!$("#notifPanel").hidden) renderNotes();
 }
+function updBell(){ const un = (S.notes || []).filter(n => !n.Read).length, dot = $("#bellDot"); dot.hidden = !un; dot.textContent = un > 9 ? "9+" : un; }
 function renderNotes(){
   const l = S.notes || [];
-  $("#notifPanel").innerHTML = '<h3>الإشعارات</h3>' + (l.length ? l.map(n =>
-    '<div class="ni' + (n.Read ? '' : ' new') + '"><span class="ic ' + esc(n.Type) + '"><i data-lucide="' + (NICON[n.Type] || "bell") + '"></i></span><div><div>' + esc(n.Message) + '</div><time>' + ago(n.CreatedAt) + '</time></div></div>').join("")
+  $("#notifPanel").innerHTML = '<h3>الإشعارات' + (l.length ? '<button class="np-clr" data-nclear><i data-lucide="trash-2"></i>مسح الكل</button>' : '') + '</h3>' + (l.length ? l.map(n =>
+    '<div class="ni' + (n.Read ? '' : ' new') + '"><span class="ic ' + esc(n.Type) + '"><i data-lucide="' + (NICON[n.Type] || "bell") + '"></i></span><div class="ni-b"><div>' + esc(n.Message) + '</div><time>' + ago(n.CreatedAt) + '</time></div>' +
+    '<button class="ni-x" data-ndel="' + esc(n.NoteID) + '" aria-label="مسح الإشعار" title="مسح"><i data-lucide="x"></i></button></div>').join("")
     : '<div class="empty"><i data-lucide="bell"></i><div>لا إشعارات</div></div>');
   icons();
 }
@@ -1830,6 +1842,12 @@ document.addEventListener("click", e => {
   if (t.dataset.editreq) return openEditReq(t.dataset.editreq);
   if (t.hasAttribute("data-assign")) return openAssign(t.dataset.assign);
   if (t.id === "bellBtn") return toggleNotes();
+  if (t.dataset.ndel) { const id = t.dataset.ndel, row = t.closest(".ni"); if (row) row.classList.add("gone");
+    S.notes = (S.notes || []).filter(n => n.NoteID !== id); setTimeout(() => { renderNotes(); updBell(); }, 180);
+    call("noteDelete", { ids: [id] }).catch(er => { toast(er.message, true); load(); }); return; }
+  if (t.hasAttribute("data-nclear")) {
+    confirmBox({ title: "مسح كل الإشعارات؟", icon: "bell-off", ok: "مسح الكل", text: "تُمسح من الجرس فقط، ولا تتأثر المهام أو الإنجازات أو المحادثات." })
+      .then(ok => { if (!ok) return; S.notes = []; renderNotes(); updBell(); call("noteDelete", { all: true }).then(() => toast("مُسحت الإشعارات")).catch(er => { toast(er.message, true); load(); }); }); return; }
   if (t.id === "msgBtn") { const np = $("#notifPanel"); if (np) np.hidden = true; return S.admin ? openInbox() : openMsg(null); }
   if (t.dataset.msgu) return openMsg(t.dataset.msgu, t.dataset.from === "inbox");
   if (t.hasAttribute("data-inbox")) return openInbox();
