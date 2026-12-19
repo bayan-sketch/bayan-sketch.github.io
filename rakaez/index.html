@@ -383,6 +383,42 @@ svg.chart .dotp{opacity:0;animation:fadeIn .4s ease forwards}
 .cc-x small{display:block;font-size:12px;color:var(--soft)}.cc-x b{display:block;color:var(--navy);font-weight:500;font-size:14px;margin-top:3px}.cc-x i{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:1px}
 .cc{cursor:pointer}
 .cc.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(69,124,138,.25)}
+.cc{position:relative}
+.cc-left{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--soft)}
+.cc-left b{font-weight:500;color:var(--navy)}
+.cc.hot{border-color:var(--coral);box-shadow:0 10px 28px -14px rgba(192,86,72,.55)}
+.cc.hot .cc-left{color:var(--coral);font-weight:500;font-size:13.5px}
+.cc.hot .cc-left b{color:var(--coral);font-size:22px;line-height:1;font-weight:700}
+.cc-hot{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:6px;background:var(--coral);color:#fff;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:999px}
+.cc-hot i{width:7px;height:7px;border-radius:50%;background:#fff;animation:ccPulse 1.4s ease-in-out infinite}
+@keyframes ccPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+.cc-x .xl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cc-x em{font-style:normal;font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--sand);color:var(--muted);margin-top:1px;white-space:nowrap}
+.cc-x em.hot{background:var(--coral-l);color:var(--coral);font-weight:500}
+/* توسيط محتوى بطاقات الدفعات */
+#cohorts .cc{text-align:center}
+#cohorts .cc-h{flex-direction:column;justify-content:center;align-items:center}
+#cohorts .cc-d{flex-direction:column;align-items:center;gap:6px}
+#cohorts .cc-d svg{margin-top:0}
+#cohorts .cc-left,#cohorts .cc-x .xl{justify-content:center}
+#cohorts .cc-go{justify-content:center}
+#cohorts .cc-hot{position:static;margin:0 auto 10px;width:max-content}
+#cohorts .cc.hot{padding-top:14px}
+@media(max-width:700px){
+  #cohorts .cc{padding:14px 16px 12px;border-radius:16px;width:100%;max-width:290px;margin-inline:auto}
+  #cohorts .cc-h{flex-direction:row;gap:10px;margin-bottom:10px}
+  #cohorts .cc-h h3{font-size:18px}
+  #cohorts .cc-hot{margin-bottom:8px}
+  #cohorts .cc-d{flex-direction:row;justify-content:center;flex-wrap:wrap;padding:10px 0;gap:4px 8px}
+  #cohorts .cc-d>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 8px}
+  #cohorts .cc-d small{margin-top:0}
+  #cohorts .cc-d>svg{display:none}
+  #cohorts .cc-left{width:100%;margin-top:4px}
+  #cohorts .cc-x{padding-top:8px}
+  #cohorts .cc-x small{display:inline}
+  #cohorts .cc-x b{display:inline;margin-inline-start:6px}
+  #cohorts .cc-go{margin-top:8px}
+}
 .cc-go{margin-top:12px;font-size:13px;color:var(--teal);display:flex;align-items:center;gap:6px;font-weight:500}
 .cc-go svg{transition:transform .3s}.cc:hover .cc-go svg{transform:translateX(-4px)}
 .cpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1124,7 +1160,7 @@ stages:[
  {n:"5",g:"بْ",t:"السكون",d:"11 يومًا",goal:"قراءة كلمات وجمل بالسكون",r:[["السكون","11 يومًا","كلمات ثانيها ساكن، وتدريبات، وجمل؛ واللام القمرية في اليوم الأخير"]]},
  {n:"6",g:"بّ",t:"الشدات",d:"28 يومًا",goal:"قراءة كلمات وجمل بالشدة، ثم الخاتمة بالتلاوة",r:[["الشدة مع الحركات","19 يومًا","مع الفتح والكسر والضم، واللام الشمسية"],["الشدة مع التنوين","9 أيام","3 أيام لكل قاعدة: تحضيري، كلمات، جمل"],["المشدد الموقوف عليه","","مع الهمس والقلقلة، وبغنة حركتين"],["الخاتمة: التلاوة","","تطبيق القواعد كلها على التلاوة"]]}],
 board:[["المراجعة","مراجعة ما سبق من حروف أو قواعد"],["القاعدة","عرض القاعدة الجديدة على الحروف"],["القاعدة بمثال","تطبيقها على كلمات بالتدرج"],["لعبة الوصل","تركيب الكلمات من مقاطعها تفاعليًا"]],
-cohorts:[{n:35,live:1,st:"التسجيل مفتوح",train:"18 – 21 رجب",g:"27 – 30 ديسمبر",exam:"الخميس 15 رجب (24 ديسمبر)"},{n:36,live:1,st:"التسجيل مفتوح",train:"2 – 5 شعبان",g:"10 – 13 يناير",exam:"الخميس 29 رجب (7 يناير)"},{n:37,live:1,st:"التسجيل مفتوح",train:"9 – 12 شعبان",g:"17 – 20 يناير",exam:"الخميس 6 شعبان (14 يناير)"}],
+cohorts:[{n:35,live:1,st:"التسجيل مفتوح",train:"18 – 21 رجب",g:"27 – 30 ديسمبر",exam:"الخميس 15 رجب (24 ديسمبر)",sd:"2026-12-27",ed:"2026-12-24"},{n:36,live:1,st:"التسجيل مفتوح",train:"2 – 5 شعبان",g:"10 – 13 يناير",exam:"الخميس 29 رجب (7 يناير)",sd:"2027-01-10",ed:"2027-01-07"},{n:37,live:1,st:"التسجيل مفتوح",train:"9 – 12 شعبان",g:"17 – 20 يناير",exam:"الخميس 6 شعبان (14 يناير)",sd:"2027-01-17",ed:"2027-01-14"}],
 faq:[["هل البرنامج حضوري أم عن بُعد؟","الأصل أن يُنفَّذ البرنامج عن بُعد، وتُقام بعض الدفعات حضوريًا ويُعلن عن ذلك مع موعدها."],["ماذا لو لم أجتز الاختبار النهائي؟","تُتاح لك فرصة واحدة لإعادة الاختبار خلال أسبوع من الاختبار النهائي. وإن لم تجتزها يمكنك إعادة البرنامج مع دفعة لاحقة، أو طلب اختبار برسوم 100 ريال عبر متجر غراس."],["هل تُدرَّس تحفة الأطفال في البرنامج؟","لا، يحفظها المتدرب ذاتيًا، وهي شرط للاجتياز (10 درجات ضمن الاختبار الشفوي)."],["كم مدة صلاحية الشهادة؟","سنة واحدة للاعتماد الأول، ثم 3 سنوات عند التجديد بشهادة ممارسة من الجهة المشغّلة."]],
 };
 
@@ -1165,9 +1201,12 @@ $$("#stages button").forEach(b=>b.onclick=()=>stage(+b.dataset.i));stage(2);
 $("#board").innerHTML=D.board.map(([t,p],k)=>`<div class="sq rv" style="--d:${k}"><span class="n num">${k+1}</span><div><h4>${t}</h4><p>${p}</p></div></div>`).join("");
 
 /* ===== join ===== */
-$("#cohorts").innerHTML=D.cohorts.map((c,k)=>`<div class="cc rv${c.live?" on":""}" data-n="${c.n}" role="button" tabindex="0" style="--d:${k}"><div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
-<div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small></div></div>
-<div class="cc-x"><small>الاختبار القبلي</small><b>${c.exam.split(" (")[0]}</b><i>${(c.exam.split(" (")[1]||"").replace(")","")}</i></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م</span></p>`;
+const daysTo=iso=>{const t=new Date(new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"})+"T00:00:00"),d=new Date(iso+"T00:00:00");return Math.round((d-t)/864e5)};
+const leftProg=n=>n<=0?"يبدأ اليوم":n===1?"يبدأ غدًا":n===2?"باقٍ يومان فقط":n<=10?`باقٍ <b class="num">${n}</b> أيام فقط`:`باقٍ <b class="num">${n}</b> يومًا على البداية`;
+const leftExam=n=>n===0?"اليوم":n===1?"غدًا":n===2?"بعد يومين":n<=10?`بعد <span class="num">${n}</span> أيام`:`بعد <span class="num">${n}</span> يومًا`;
+$("#cohorts").innerHTML=D.cohorts.map((c,k)=>{const dp=c.sd?daysTo(c.sd):null,de=c.ed?daysTo(c.ed):null,hot=dp!==null&&dp>=0&&dp<=10;return `<div class="cc rv${c.live?" on":""}${hot?" hot":""}" data-n="${c.n}" role="button" tabindex="0" style="--d:${k}">${hot?`<span class="cc-hot"><i></i>قرُب الموعد</span>`:""}<div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
+<div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small>${dp!==null&&dp>=0?`<span class="cc-left">${leftProg(dp)}</span>`:""}</div></div>
+<div class="cc-x"><small>الاختبار القبلي</small><b>${c.exam.split(" (")[0]}</b><div class="xl"><i>${(c.exam.split(" (")[1]||"").replace(")","")}</i>${de!==null&&de>=0?`<em class="${de<=10?"hot":""}">${leftExam(de)}</em>`:""}</div></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`}).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م</span></p>`;
 $("#faq").innerHTML=D.faq.map(([q,a])=>`<div class="qa"><button>${q}<span class="pm">${ic("i-plus")}</span></button><div class="a"><div><p>${a}</p></div></div></div>`).join("");
 $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList.contains("open");$$(".qa").forEach(x=>x.classList.remove("open"));if(!o)q.classList.add("open")});
 
