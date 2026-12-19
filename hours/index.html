@@ -944,6 +944,11 @@ function cyclePicker(list, withAll){
     list.map(c => '<option value="' + c + '"' + (c === k ? " selected" : "") + '>' + cycleName(c) + (c === CUR() ? " (الحالية)" : "") + '</option>').join("");
   return '<div class="cycle-pick"><span class="rng"><i data-lucide="calendar-range"></i>' + (k === "all" ? "جميع الفترات" : cycleRange(k)) + '</span><select id="cycleSel" aria-label="الدورة الشهرية">' + opts + '</select></div>';
 }
+function durHTML(m){ const hh = Math.floor(m / 60), mm = m % 60; return (hh || !mm ? hh + '<small>س</small>' : '') + (mm ? (hh ? ' ' : '') + mm + '<small>د</small>' : ''); }
+function statDur(cls, icon, h, label){
+  const m = Math.round(Number(h || 0) * 60);
+  return '<div class="card stat ' + cls + '"><div class="ic"><i data-lucide="' + icon + '"></i></div><div class="v" data-m="' + m + '">' + durHTML(m) + '</div><div class="l">' + label + '</div></div>';
+}
 function stat(cls, icon, v, unit, label){
   return '<div class="card stat ' + cls + '"><div class="ic"><i data-lucide="' + icon + '"></i></div><div class="v" data-v="' + v + '">' + fmtH(v) + (unit ? '<small>' + unit + '</small>' : '') + '</div><div class="l">' + label + '</div></div>';
 }
@@ -1041,6 +1046,14 @@ function countUp(){
     };
     requestAnimationFrame(step);
   });
+  document.querySelectorAll("#main .stat .v[data-m]").forEach(el => {
+    const to = Number(el.dataset.m); if (!to) return;
+    let t0 = null; el.innerHTML = durHTML(0);
+    const step = ts => { if (!el.isConnected) return; if (t0 === null) t0 = ts + 120;
+      const k = Math.min(1, Math.max(0, (ts - t0) / 700)), e = 1 - Math.pow(1 - k, 3);
+      el.innerHTML = durHTML(k >= 1 ? to : Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
 }
 function render(fresh){
   const kept = {};
@@ -1067,7 +1080,7 @@ function viewTasks(){
   const reqs = S.tasks.filter(t => isReq(t) && t.ReqState !== RS_DECLINED).sort((a,b) => (a.Date || "9").localeCompare(b.Date || "9"));
   return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + DAYS[D.getDay()] + ' ' + D.getDate() + ' ' + MONTHS[D.getMonth()] + '</p></div></div>' +
     '<div class="stats">' +
-      stat("hero", "clock-check", sumH(ap), "ساعة", "ساعات معتمدة هذا الشهر") +
+      statDur("hero", "clock-check", sumH(ap), "ساعات معتمدة هذا الشهر") +
       stat("w", "hourglass", sumH(pe), "ساعة", "بانتظار التعميد") +
       stat("p", "list-checks", month.length, "", "إنجازات هذا الشهر") +
     '</div>' +
@@ -1234,9 +1247,9 @@ function adminHead(title, sub){
     '<div class="print-wrap"><select id="repMode" aria-label="نوع التقرير"><option value="sum">ملخص</option><option value="det"' + (S.repDetails ? ' selected' : '') + '>ملخص مع التفاصيل</option></select><button class="btn ghost sm" id="printBtn"><i data-lucide="printer"></i>طباعة التقرير</button></div>' +
     cyclePicker(cycleList(S.tasks), true) + '</div></div>' +
     '<div class="stats">' +
-      stat("hero", "clock-check", sumH(ap), "ساعة", "الساعات المعتمدة") +
-      stat("w", "hourglass", sumH(pe), "ساعة", "الساعات المعلقة") +
-      stat("t", "check-check", ap.length, "", "الإنجازات المعتمدة") +
+      statDur("hero", "clock-check", sumH(ap), "الساعات المعتمدة") +
+      stat("w", "hourglass", pe.length, "", "المهام المعلقة") +
+      stat("t", "check-check", ap.length, "", "المهام المعتمدة") +
       stat("p", "users", S.users.filter(isActive).length, "", "الموظفون النشطون") +
     '</div>';
 }
