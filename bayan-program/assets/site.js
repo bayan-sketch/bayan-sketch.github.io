@@ -162,8 +162,7 @@
     // في الجوالات: مشغّل Drive المضمّن لا يعمل جيداً، فيُفتح المقطع في Drive مباشرة
     if (id && /iPhone|iPod|Android.+Mobile|Mobile.+Android/i.test(navigator.userAgent)) { window.open(`https://drive.google.com/file/d/${id}/view`, '_blank', 'noopener'); return; }
     if (!id) { openModal(`<span class="dia terra" style="--s:64px"><svg class="ico"><use href="#i-head"/></svg></span>
-      <h3 id="mTitle">سورة ${SURAS[i]}</h3><p>قريباً ...</p>
-      <div class="acts"><button class="btn ghost" type="button" data-close>إغلاق</button></div>`); return; }
+      <h3 id="mTitle">سورة ${SURAS[i]}</h3><p>قريباً ...</p>`); return; }
     openModal(`<h3 id="mTitle" style="text-align:center;margin:0 0 .8rem">تهجي سورة ${SURAS[i]}</h3>
       <div class="vframe"><iframe src="https://drive.google.com/file/d/${id}/preview" title="تهجي سورة ${SURAS[i]}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`, true);
   });
@@ -230,7 +229,7 @@
     openModal(`<span class="${cls}" style="--s:64px"><svg class="ico"><use href="#i-layers"/></svg></span>
       <h3 id="mTitle">${t}</h3><p>${p}</p>
       ${list ? '<ul>' + list.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}
-      <div class="acts">${acts}<button class="btn ghost sm" type="button" data-close>إغلاق</button></div>`);
+      ${acts ? `<div class="acts">${acts}</div>` : ''}`);
   }));
   /* partners directory */
   const pd = $('#pdata');
