@@ -349,6 +349,34 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .chat-in .btn{width:46px;padding:0;flex:none}
 .chat-in .btn svg{transform:scaleX(-1)}
 .chat-err{padding:0 14px 10px;background:#fff}
+.bk-sts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.bk-st{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:var(--muted);transition:border-color .2s,background-color .2s,color .2s}
+.bk-st b{margin-inline-start:auto;font-size:20px;color:var(--color-primary);font-weight:600}
+.bk-st.on{border-color:var(--color-primary);background:var(--color-primary);color:#fff}.bk-st.on b{color:#fff}
+.bk-st svg{width:18px;height:18px}
+.bk-tools{display:flex;gap:8px;align-items:center;padding:14px 16px 0;flex-wrap:wrap}
+.bk-q{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--color-bg)}
+.bk-q svg{width:17px;height:17px;color:var(--muted)}.bk-q input{border:0;background:none;flex:1;height:42px;font:inherit;outline:none;min-width:0}
+.bk-tag,.bk-cat{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:inherit;font-size:13px;color:var(--muted);white-space:nowrap;transition:all .2s}
+.bk-tag svg,.bk-cat svg{width:15px;height:15px}
+.bk-tag.on{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.bk-cats{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.bk-cat{flex:none}
+.bk-cat b{font-weight:600;color:var(--cc,var(--color-primary));font-size:12px}
+.bk-cat svg{color:var(--cc,var(--muted))}
+.bk-cat.on{background:var(--cc,var(--color-primary));border-color:var(--cc,var(--color-primary));color:#fff}.bk-cat.on b,.bk-cat.on svg{color:#fff}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding:16px}
+.bk-c{display:flex;flex-direction:column;gap:9px;padding:14px 16px;border:1px solid var(--line);border-top:4px solid var(--cc);border-radius:14px;background:#fff;transition:box-shadow .2s,transform .2s}
+.bk-c:hover{box-shadow:0 6px 20px rgba(36,56,95,.08);transform:translateY(-2px)}
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bk-cl{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--cc);font-weight:600}.bk-cl svg{width:14px;height:14px}
+.bk-ed{width:30px;height:30px;color:var(--muted)}.bk-ed svg{width:16px;height:16px}
+.bk-c h3{margin:0;font-size:15px;line-height:1.6;color:var(--color-primary)}
+.bk-n{margin:0;font-size:13px;color:var(--muted);line-height:1.65;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bk-as{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-primary);background:#EEF2F8;border-radius:10px;padding:6px 10px}
+.bk-as.done{background:var(--teal-bg);color:#2F6370}.bk-as svg{width:15px;height:15px;flex:none}
+.bk-act{margin-top:auto;display:flex;gap:8px}.bk-act .btn{flex:1}
+@media(max-width:600px){.bk-sts{grid-template-columns:repeat(2,1fr)}.bk-grid{grid-template-columns:1fr;padding:12px}.bk-tools{padding:12px 12px 0}.bk-cats{padding:10px 12px}}
 .inbox{display:grid;max-height:min(64vh,560px);overflow:auto}
 .ib-r{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 20px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit;transition:background-color .2s}
 .ib-r:hover{background:var(--color-bg)}
@@ -852,7 +880,19 @@ const Demo = (() => {
     myTasks(b){ const u = me(b.token); return { tasks:db.tasks.filter(t=>t.UserID===u.UserID), notes:notesFor(u.UserID), msgUnread:A._msgs().filter(m=>m.UserID===u.UserID && m.By==="a" && !m.Read).length }; },
     deleteTask(b){ const u = me(b.token), t = editable(u, b.taskId);
       db.tasks = db.tasks.filter(x=>x!==t); save(); return { deleted:b.taskId }; },
-    adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); return { users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(x=>Object.assign(pub(x),{Status:x.Status||"",Reason:x.Reason||""})), tasks:db.tasks, notes:notesFor("ADMIN"), msgUnread:A._msgs().filter(m=>m.By==="e" && !m.Read).length }; },
+    _bank(){ if (!db.bank) db.bank = [["تعديل وثيقة بيان لتوائم التعديلات الجديدة","المنهج والكتب","عاجل","للنقاش","توحيد دروس التهيئة"],["إكمال حقيبة المدرب - خاتمة التلاوة","الحقائب والنماذج والتقييم","مهم","","جاري ..."],
+        ["ركائز 28 قبل بداية السنة بأسبوعين","ركائز والتدريب","عادي","",""],["البحث عن جهات أخرى في الميدان لعرض البرنامج عليها","الميدان والجهات والباقات","مهم","","لحظات الطفل - الجوهره - الموسى"],
+        ["التشييك على متجر الكتب","الإدارة والمتابعة","عادي","مستمرة","يوميا"],["تصوير مقطع فيديو لأثر بيان","التسويق والإعلام","عادي","",""],["مناقشة بديل المشرفة آسية","الفريق والإشراف","مهم","للنقاش",""]]
+        .map((x,i) => ({ BankID:"B"+i, Title:x[0], Category:x[1], Priority:x[2], Tags:x[3], Notes:x[4], Suggested:i===1?"نصير":"", LastTaskID:"", Closed:"", CreatedAt:nowS() })); return db.bank; },
+    bankSave(b){ admin(b.token); const t = String(b.title||"").trim(); if (t.length<2) throw new Error("أدخل عنوان المهمة");
+      const f = { Title:t, Notes:String(b.notes||""), Category:b.category||"", Priority:b.priority||"عادي", Tags:String(b.tags||""), Suggested:String(b.suggested||""), Closed:b.closed?"نعم":"" }; if (b.reset) f.LastTaskID = "";
+      if (b.id) { const x = A._bank().find(z=>z.BankID===b.id); if (!x) throw new Error("المهمة غير موجودة"); Object.assign(x,f); save(); return { item:x }; }
+      const x = Object.assign({ BankID:"B"+Date.now().toString(36), LastTaskID:"", CreatedAt:nowS() }, f); A._bank().unshift(x); save(); return { item:x }; },
+    bankDelete(b){ admin(b.token); db.bank = A._bank().filter(z=>z.BankID!==b.id); save(); return { deleted:b.id }; },
+    bankAssign(b){ admin(b.token); const x = A._bank().find(z=>z.BankID===b.id); if (!x) throw new Error("المهمة غير موجودة");
+      const cur = x.LastTaskID && db.tasks.find(t=>t.TaskID===x.LastTaskID); if (cur && cur.Status===REQUESTED) throw new Error("المهمة مسندة حالياً لـ "+cur.UserName);
+      const r = A.assignTask({ token:b.token, userId:b.userId, title:x.Title, notes:b.notes, due:b.due }); x.LastTaskID = r.task.TaskID; save(); return { item:x, task:r.task }; },
+    adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); A._bank(); return { bank:db.bank, users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(x=>Object.assign(pub(x),{Status:x.Status||"",Reason:x.Reason||""})), tasks:db.tasks, notes:notesFor("ADMIN"), msgUnread:A._msgs().filter(m=>m.By==="e" && !m.Read).length }; },
     approveTask(b){ return A.approveMany({ token:b.token, ids:[b.taskId] }); },
     approveMany(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); const s=now(), done=[];
       db.tasks.forEach(t=>{ if ((b.ids||[]).includes(t.TaskID) && t.Status===PENDING){ t.Status=APPROVED; t.ApprovedAt=s; done.push(t); } });
@@ -950,7 +990,7 @@ function logout(silent){
   show("auth"); if (!silent) toast("تم تسجيل الخروج");
 }
 function load(first){
-  const p = S.admin ? call("adminData").then(r => { S.users = r.users; S.tasks = r.tasks; setNotes(r.notes, first); setMsgUnread(r.msgUnread, first); })
+  const p = S.admin ? call("adminData").then(r => { S.users = r.users; S.tasks = r.tasks; S.bank = r.bank || []; setNotes(r.notes, first); setMsgUnread(r.msgUnread, first); })
                     : call("myTasks").then(r => { S.tasks = r.tasks; setNotes(r.notes, first); setMsgUnread(r.msgUnread, first); });
   if (first) S.animNext = true;
   if (first) $("#main").innerHTML = '<div class="card"><div class="ld sm"><img src="' + LOGO_SRC + '" alt="بيان"><div class="bar"></div><div class="tx">نجهّز بياناتك…</div></div></div>';
@@ -961,7 +1001,7 @@ function load(first){
 function renderTabs(){
   const pend = S.tasks.filter(t => t.Status === PENDING).length;
   const tabs = S.admin
-    ? [["approve","shield-check","التعميد", pend],["staff","users","الموظفون"]]
+    ? [["approve","shield-check","التعميد", pend],["bank","layout-list","بنك المهام"],["staff","users","الموظفون"]]
     : [["tasks","list-checks","إنجازاتي"],["profile","user-pen","ملفي"]];
   $("#tabs").innerHTML = tabs.map(t => '<button class="tab' + (S.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '"><i data-lucide="' + t[1] + '"></i>' + t[2] + (t[3] ? '<span class="n">' + t[3] + '</span>' : '') + '</button>').join("");
 }
@@ -986,7 +1026,7 @@ function render(fresh){
   const kept = {};
   if (!fresh) document.querySelectorAll("#main input[id], #main textarea[id]").forEach(i => kept[i.id] = i.value);
   renderTabs();
-  const v = S.admin ? (S.tab === "staff" ? viewStaff() : viewApprove()) : (S.tab === "profile" ? viewProfile() : viewTasks());
+  const v = S.admin ? (S.tab === "staff" ? viewStaff() : S.tab === "bank" ? viewBank() : viewApprove()) : (S.tab === "profile" ? viewProfile() : viewTasks());
   const anim = !!S.animNext; S.animNext = false;
   $("#main").innerHTML = '<div class="view' + (anim ? ' anim' : '') + '">' + v + '</div>';
   icons();
@@ -1062,6 +1102,110 @@ function viewProfile(){
 }
 
 /* ======================= لوحة الإدارة ======================= */
+/* ---------- بنك المهام ---------- */
+const BANK_CATS = [["المنهج والكتب","book-open","#457C8A"],["الحقائب والنماذج والتقييم","clipboard-check","#24385F"],["ركائز والتدريب","graduation-cap","#7A5BA6"],
+  ["الميدان والجهات والباقات","map-pin","#3E8E63"],["الفريق والإشراف","users","#B5684A"],["التسويق والإعلام","megaphone","#C05648"],["الإدارة والمتابعة","briefcase","#6B7A8F"]];
+const catOf = c => BANK_CATS.find(x => x[0] === c) || [c || "أخرى", "folder", "#6B7A8F"];
+const hasTag = (b, t) => String(b.Tags || "").split(",").indexOf(t) >= 0;
+function bankState(b){
+  const t = b.LastTaskID ? S.tasks.find(x => x.TaskID === b.LastTaskID) : null;
+  if (b.Closed === "نعم") return { k: "done", t };
+  if (t && isReq(t)) return { k: "assigned", t };
+  if (t && !hasTag(b, "مستمرة")) return { k: "done", t };
+  return { k: "open", t };
+}
+function bankCounts(){ const c = { open: 0, assigned: 0, done: 0, talk: 0 };
+  (S.bank || []).forEach(b => { c[bankState(b).k]++; if (hasTag(b, "للنقاش") && bankState(b).k !== "done") c.talk++; }); return c; }
+function viewBank(){
+  S.bf = S.bf || { st: "open", cat: "", q: "", tag: "" };
+  const f = S.bf, all = S.bank || [], cnt = bankCounts(), q = f.q.trim();
+  const pr = { "عاجل": 0, "مهم": 1, "عادي": 2 };
+  const list = all.filter(b => { const st = bankState(b).k;
+      return (f.st === "all" || st === f.st) && (!f.cat || b.Category === f.cat) && (!f.tag || hasTag(b, f.tag)) && (!q || (b.Title + " " + b.Notes + " " + b.Suggested).indexOf(q) >= 0); })
+    .sort((a, b) => (pr[a.Priority] ?? 2) - (pr[b.Priority] ?? 2) || BANK_CATS.findIndex(x => x[0] === a.Category) - BANK_CATS.findIndex(x => x[0] === b.Category));
+  const catN = c => all.filter(b => b.Category === c && (f.st === "all" || bankState(b).k === f.st)).length;
+  const stB = (k, ic, lab, n) => '<button class="bk-st' + (f.st === k ? ' on' : '') + '" data-bst="' + k + '"><i data-lucide="' + ic + '"></i>' + lab + (n != null ? '<b>' + n + '</b>' : '') + '</button>';
+  return '<div class="head"><div><h1>بنك المهام</h1><p>كل مهام البرنامج في مكان واحد، وزّعها على الفريق</p></div><div class="head-acts">' +
+      '<button class="btn" data-bedit=""><i data-lucide="plus"></i>مهمة جديدة</button>' +
+      '<button class="btn ghost sm" id="agendaBtn"><i data-lucide="printer"></i>جدول الاجتماع' + (cnt.talk ? ' (' + cnt.talk + ')' : '') + '</button></div></div>' +
+    '<div class="bk-sts">' + stB("open", "inbox", "في البنك", cnt.open) + stB("assigned", "user-check", "مسندة", cnt.assigned) + stB("done", "circle-check", "منجزة", cnt.done) + stB("all", "layers", "الكل", all.length) + '</div>' +
+    '<section class="card">' +
+      '<div class="bk-tools"><label class="bk-q"><i data-lucide="search"></i><input id="bankQ" type="search" placeholder="ابحث في المهام…" value="' + esc(f.q) + '"></label>' +
+        '<button class="bk-tag' + (f.tag === "للنقاش" ? ' on' : '') + '" data-btag="للنقاش"><i data-lucide="messages-square"></i>للنقاش</button>' +
+        '<button class="bk-tag' + (f.tag === "مستمرة" ? ' on' : '') + '" data-btag="مستمرة"><i data-lucide="repeat"></i>مستمرة</button></div>' +
+      '<div class="bk-cats"><button class="bk-cat' + (!f.cat ? ' on' : '') + '" data-bcat="">الكل</button>' +
+        BANK_CATS.map(c => '<button class="bk-cat' + (f.cat === c[0] ? ' on' : '') + '" data-bcat="' + esc(c[0]) + '" style="--cc:' + c[2] + '"><i data-lucide="' + c[1] + '"></i>' + esc(c[0]) + '<b>' + catN(c[0]) + '</b></button>').join("") + '</div>' +
+      (list.length ? '<div class="bk-grid">' + list.map(bankCard).join("") + '</div>'
+        : '<div class="empty"><i data-lucide="inbox"></i><div>' + (all.length ? 'لا مهام مطابقة' : 'البنك فارغ، أضف أول مهمة') + '</div></div>') +
+    '</section>';
+}
+function bankCard(b){
+  const c = catOf(b.Category), st = bankState(b), id = esc(b.BankID);
+  const chips = (b.Priority === "عاجل" ? '<span class="rchip alert"><i data-lucide="flame"></i>عاجل</span>' : b.Priority === "مهم" ? '<span class="rchip warm"><i data-lucide="star"></i>مهم</span>' : '') +
+    (hasTag(b, "للنقاش") ? '<span class="rchip"><i data-lucide="messages-square"></i>للنقاش</span>' : '') +
+    (hasTag(b, "مستمرة") ? '<span class="rchip teal"><i data-lucide="repeat"></i>مستمرة</span>' : '') +
+    (b.Suggested && st.k === "open" ? '<span class="rchip"><i data-lucide="user-round"></i>' + esc(b.Suggested) + '</span>' : '');
+  const status = st.k === "assigned" ? '<div class="bk-as"><i data-lucide="user-check"></i><span>مسندة لـ <b>' + esc(st.t.UserName) + '</b>' + (st.t.Date ? ' · ' + esc(arDate(st.t.Date)) : '') + (st.t.ReqState ? ' · ' + esc(st.t.ReqState) : '') + '</span></div>'
+    : st.k === "done" ? '<div class="bk-as done"><i data-lucide="circle-check"></i><span>' + (st.t && b.Closed !== "نعم" ? 'أنجزها <b>' + esc(st.t.UserName) + '</b>' + (st.t.Status === APPROVED ? ' · معتمدة' : ' · بانتظار التعميد') : 'أُغلقت') + '</span></div>'
+    : (st.t ? '<div class="bk-as"><i data-lucide="history"></i><span>آخر إنجاز: ' + esc(st.t.UserName) + '</span></div>' : '');
+  return '<article class="bk-c" style="--cc:' + c[2] + '"><div class="bk-top"><span class="bk-cl"><i data-lucide="' + c[1] + '"></i>' + esc(c[0]) + '</span>' +
+      '<button class="icon-btn bk-ed" data-bedit="' + id + '" aria-label="تعديل"><i data-lucide="pencil"></i></button></div>' +
+    '<h3>' + esc(b.Title) + '</h3>' + (b.Notes ? '<p class="bk-n">' + esc(b.Notes) + '</p>' : '') +
+    (chips ? '<div class="rchips">' + chips + '</div>' : '') + status +
+    '<div class="bk-act">' + (st.k === "assigned" ? '<button class="btn ghost sm" data-chat="' + esc(st.t.TaskID) + '"><i data-lucide="messages-square"></i>المحادثة</button>'
+      : st.k === "done" ? '<button class="btn ghost sm" data-breopen="' + id + '"><i data-lucide="rotate-ccw"></i>إعادة للبنك</button>'
+      : '<button class="btn teal sm" data-bassign="' + id + '"><i data-lucide="send"></i>إسناد</button>') + '</div></article>';
+}
+function openBankEdit(id){
+  const b = id ? (S.bank || []).find(x => x.BankID === id) : { Title: "", Notes: "", Category: S.bf && S.bf.cat || BANK_CATS[0][0], Priority: "عادي", Tags: "", Suggested: "" };
+  if (!b) return;
+  const st = id ? bankState(b) : { k: "open" };
+  $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
+    '<div class="sec-t"><h2><i data-lucide="' + (id ? 'pencil' : 'plus') + '"></i>' + (id ? 'تعديل مهمة' : 'مهمة جديدة') + '</h2><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    '<form id="bankForm" data-id="' + esc(id || "") + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      '<div class="field"><label for="bkTitle">المهمة</label><input id="bkTitle" maxlength="200" value="' + esc(b.Title) + '"></div>' +
+      '<div class="field"><label for="bkNotes">الملاحظات والمتابعة</label><textarea id="bkNotes" rows="3" maxlength="2000">' + esc(b.Notes) + '</textarea></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="bkCat">التصنيف</label><select id="bkCat">' + BANK_CATS.map(c => '<option' + (c[0] === b.Category ? ' selected' : '') + '>' + esc(c[0]) + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label for="bkPri">الأولوية</label><select id="bkPri">' + ["عاجل","مهم","عادي"].map(x => '<option' + (x === (b.Priority || "عادي") ? ' selected' : '') + '>' + x + '</option>').join("") + '</select></div></div>' +
+      '<div class="field"><label for="bkSug">المكلف المقترح <span class="muted">(اختياري)</span></label><input id="bkSug" maxlength="80" value="' + esc(b.Suggested) + '"></div>' +
+      '<div style="display:flex;gap:18px;flex-wrap:wrap"><label class="remember"><input type="checkbox" id="bkTalk"' + (hasTag(b, "للنقاش") ? ' checked' : '') + '><span>للنقاش في الاجتماع</span></label>' +
+      '<label class="remember"><input type="checkbox" id="bkCont"' + (hasTag(b, "مستمرة") ? ' checked' : '') + '><span>مهمة مستمرة</span></label>' +
+      (id && st.k !== "assigned" ? '<label class="remember"><input type="checkbox" id="bkClosed"' + (b.Closed === "نعم" ? ' checked' : '') + '><span>أُنجزت (إغلاق)</span></label>' : '') + '</div>' +
+      '<div class="err" id="bankErr" hidden></div>' +
+      '<div style="display:flex;gap:10px"><button class="btn teal" type="submit" style="flex:1"><i data-lucide="check"></i>حفظ</button>' +
+      (id ? '<button class="btn ghost danger" type="button" data-bdel="' + esc(id) + '"><i data-lucide="trash-2"></i>حذف</button>' : '<button class="btn ghost" type="button" data-close>إلغاء</button>') + '</div>' +
+    '</form></div></div>';
+  icons(); setTimeout(() => { const i = $("#bkTitle"); if (i && !id) i.focus(); }, 60);
+}
+function openBankAssign(id){
+  const b = (S.bank || []).find(x => x.BankID === id); if (!b) return;
+  const emps = sortAr(S.users.filter(isActive));
+  if (!emps.length) return toast("لا يوجد موظفون نشطون بعد", true);
+  const sug = emps.find(u => b.Suggested && (u.Name.indexOf(b.Suggested) >= 0 || b.Suggested.indexOf(u.Name.split(" ")[0]) >= 0));
+  $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
+    '<div class="sec-t"><div><h2><i data-lucide="send"></i>إسناد المهمة</h2><div class="muted" style="font-size:14px">' + esc(b.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    '<form id="bankAssignForm" data-id="' + esc(id) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      '<div class="field"><label for="baUser">الموظف</label><select id="baUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (sug && sug.UserID === u.UserID ? ' selected' : '') + '>' + esc(u.Name) + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label for="baDue">الموعد <span class="muted">(اختياري)</span></label><input id="baDue" type="date" min="' + todayStr() + '"></div>' +
+      '<div class="field"><label for="baNotes">تفاصيل للموظف</label><textarea id="baNotes" rows="4" maxlength="1000">' + esc(b.Notes) + '</textarea></div>' +
+      '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>تصله كمهمة مطلوبة مع إشعار وإيميل</div>' +
+      '<div class="err" id="baErr" hidden></div><div style="display:flex;gap:10px"><button class="btn teal" type="submit" style="flex:1"><i data-lucide="send"></i>إسناد</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
+    '</form></div></div>';
+  icons();
+}
+function buildAgenda(box){
+  const all = S.bank || [], talk = all.filter(b => hasTag(b, "للنقاش") && bankState(b).k !== "done");
+  const d = new Date(), printed = d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const row = (b, i) => { const st = bankState(b);
+    return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(b.Title) + (b.Notes ? '<div class="muted-s" style="white-space:pre-line">' + esc(b.Notes) + '</div>' : '') + '</td><td>' + esc(b.Category) + '</td><td>' +
+      (st.k === "assigned" ? 'مسندة: ' + esc(st.t.UserName) : st.k === "done" ? 'منجزة' : 'في البنك') + '</td><td style="width:22%"></td></tr>'; };
+  const open = all.filter(b => bankState(b).k !== "done");
+  box.innerHTML = '<div class="rep-head"><div><h1>جدول أعمال الاجتماع</h1><p>بنك مهام برنامج بيان</p><p class="muted-s">' + esc(printed) + '</p></div><img src="' + LOGO_SRC + '" alt="بيان"></div>' +
+    '<table><thead><tr><th>في البنك</th><th>مسندة</th><th>منجزة</th><th>للنقاش</th></tr></thead><tbody><tr class="tot"><td class="n">' + bankCounts().open + '</td><td class="n">' + bankCounts().assigned + '</td><td class="n">' + bankCounts().done + '</td><td class="n">' + talk.length + '</td></tr></tbody></table>' +
+    '<h2>نقاط النقاش</h2>' + (talk.length ? '<table><thead><tr><th>#</th><th>المهمة</th><th>التصنيف</th><th>الحالة</th><th>القرار</th></tr></thead><tbody>' + talk.map(row).join("") + '</tbody></table>' : '<p>لا توجد مهام موسومة للنقاش.</p>') +
+    '<h2>المهام المفتوحة حسب التصنيف</h2>' + BANK_CATS.map(c => { const l = open.filter(b => b.Category === c[0]); return l.length ? '<div class="det-emp"><h2 style="font-size:12pt">' + esc(c[0]) + ' (' + l.length + ')</h2><table><thead><tr><th>#</th><th>المهمة</th><th>التصنيف</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>' + l.map(row).join("") + '</tbody></table></div>' : ''; }).join("") +
+    '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · بنك المهام</div>';
+}
 function adminHead(title, sub){
   const cyc = S.tasks.filter(t => inCycle(t, S.cycle));
   const ap = cyc.filter(t => t.Status === APPROVED), pe = cyc.filter(t => t.Status === PENDING);
@@ -1388,7 +1532,7 @@ function checkMatch(k){
   return ok;
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
-document.addEventListener("input", e => { if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
+document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
 document.addEventListener("change", e => { if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
@@ -1450,7 +1594,8 @@ function buildEmpReport(uid){
     '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
   box.innerHTML = h;
 }
-window.addEventListener("beforeprint", () => { if (S.repEmp) buildEmpReport(S.repEmp); else buildReport(); });
+window.addEventListener("beforeprint", () => { if (S.repAgenda) { const bx = $("#printReport"); if (bx) buildAgenda(bx); } else if (S.repEmp) buildEmpReport(S.repEmp); else buildReport(); });
+window.addEventListener("afterprint", () => { S.repAgenda = false; });
 window.addEventListener("afterprint", () => { S.repEmp = null; });
 
 /* ---------- التحقق بخطوتين ---------- */
@@ -1606,6 +1751,18 @@ document.addEventListener("click", e => {
   if (t.dataset.tab) { S.tab = t.dataset.tab; S.animNext = true; render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (t.id === "logoutBtn") return logout();
   if (t.id === "printBtn") { S.repEmp = null; buildReport(); window.print(); return; }
+  if (t.id === "agendaBtn") { S.repAgenda = true; S.repEmp = null; const bx = $("#printReport"); if (bx) buildAgenda(bx); window.print(); setTimeout(() => { S.repAgenda = false; }, 1000); return; }
+  if (t.dataset.bst) { S.bf.st = t.dataset.bst; render(); return; }
+  if (t.dataset.bcat != null && t.classList.contains("bk-cat")) { S.bf.cat = t.dataset.bcat; render(); return; }
+  if (t.dataset.btag) { S.bf.tag = S.bf.tag === t.dataset.btag ? "" : t.dataset.btag; render(); return; }
+  if (t.dataset.bedit != null && t.hasAttribute("data-bedit")) return openBankEdit(t.dataset.bedit);
+  if (t.dataset.bassign) return openBankAssign(t.dataset.bassign);
+  if (t.dataset.breopen) { const b = S.bank.find(x => x.BankID === t.dataset.breopen); if (!b) return; busy(t, true);
+    call("bankSave", { id: b.BankID, title: b.Title, notes: b.Notes, category: b.Category, priority: b.Priority, tags: b.Tags, suggested: b.Suggested, closed: false, reset: true })
+      .then(r => { Object.assign(b, r.item); render(); toast("أُعيدت المهمة للبنك"); }).catch(er => { busy(t, false); toast(er.message, true); }); return; }
+  if (t.dataset.bdel) { const id = t.dataset.bdel, b = S.bank.find(x => x.BankID === id);
+    confirmBox({ title: "حذف المهمة من البنك؟", what: b ? b.Title : "", text: "ستُحذف من البنك نهائياً. المهام المسندة سابقاً للموظفين لا تتأثر." })
+      .then(ok => { if (!ok) return; call("bankDelete", { id }).then(() => { S.bank = S.bank.filter(x => x.BankID !== id); closeModal(); render(); toast("حُذفت المهمة"); }).catch(er => toast(er.message, true)); }); return; }
   if (t.dataset.printemp) { S.repEmp = t.dataset.printemp; buildEmpReport(S.repEmp); window.print(); return; }
   if (t.id === "forgotBtn" || t.id === "backLogin") {
     const toReset = t.id === "forgotBtn";
@@ -1768,6 +1925,23 @@ document.addEventListener("submit", e => {
       closeModal(); render();
       toast({ partial: "سُجّل الإنجاز الجزئي · بانتظار التعميد", ask: "أُرسل استفسارك للإدارة", postpone: "أُرسل طلب التأجيل للإدارة", decline: "أُرسل اعتذارك للإدارة" }[k]);
     }).catch(er => { busy(btn, false); showErr("#reqActErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
+  }
+  if (f.id === "bankForm") {
+    const id = f.dataset.id; showErr("#bankErr");
+    const title = $("#bkTitle").value.trim(); if (title.length < 2) { showErr("#bankErr", "أدخل عنوان المهمة"); $("#bkTitle").focus(); return; }
+    const tags = [$("#bkTalk").checked ? "للنقاش" : "", $("#bkCont").checked ? "مستمرة" : ""].filter(Boolean).join(",");
+    busy(btn, true);
+    call("bankSave", { id, title, notes: $("#bkNotes").value, category: $("#bkCat").value, priority: $("#bkPri").value, tags, suggested: $("#bkSug").value, closed: $("#bkClosed") ? $("#bkClosed").checked : false })
+      .then(r => { if (id) S.bank = S.bank.map(x => x.BankID === id ? r.item : x); else S.bank.unshift(r.item); closeModal(); render(); toast(id ? "حُفظت التعديلات" : "أُضيفت المهمة للبنك"); })
+      .catch(er => { busy(btn, false); showErr("#bankErr", er.message); });
+  }
+  if (f.id === "bankAssignForm") {
+    const id = f.dataset.id; showErr("#baErr");
+    if (!$("#baUser").value) { showErr("#baErr", "اختر الموظف"); $("#baUser").focus(); return; }
+    busy(btn, true);
+    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value })
+      .then(r => { S.bank = S.bank.map(x => x.BankID === id ? r.item : x); S.tasks.push(r.task); closeModal(); render(); toast("أُسندت المهمة · أُبلغ الموظف"); })
+      .catch(er => { busy(btn, false); showErr("#baErr", er.message); });
   }
   if (f.id === "msgForm") {
     const ta = $("#msgText"), txt = ta.value;
