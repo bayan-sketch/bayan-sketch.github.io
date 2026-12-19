@@ -928,4 +928,3 @@ html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data
 
 /* ترقيم الكتب في منتصف الغلاف أعلاه (الكتب فقط) */
 .grid.books.seven .cover .badge{inset-inline-start:50%;left:50%;right:auto;transform:translateX(-50%)}
-.grid.books.seven .cover .badge{top:.2rem;width:26px;height:26px;font-size:.72rem}
