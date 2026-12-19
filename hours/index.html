@@ -360,7 +360,10 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .bk-tag,.bk-cat{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:inherit;font-size:13px;color:var(--muted);white-space:nowrap;transition:all .2s}
 .bk-tag svg,.bk-cat svg{width:15px;height:15px}
 .bk-tag.on{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
-.bk-cats{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.bk-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.bk-cats .bk-cat{justify-content:center;padding:9px 10px;border-radius:12px}
+@media(max-width:900px){.bk-cats{grid-template-columns:repeat(2,1fr)}}
+.bk-catsel{display:none;width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:#fff;color:var(--color-primary)}
 .bk-cat{flex:none}
 .bk-cat b{font-weight:600;color:var(--cc,var(--color-primary));font-size:12px}
 .bk-cat svg{color:var(--cc,var(--muted))}
@@ -376,7 +379,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .bk-as{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-primary);background:#EEF2F8;border-radius:10px;padding:6px 10px}
 .bk-as.done{background:var(--teal-bg);color:#2F6370}.bk-as svg{width:15px;height:15px;flex:none}
 .bk-act{margin-top:auto;display:flex;gap:8px}.bk-act .btn{flex:1}
-@media(max-width:600px){.bk-sts{grid-template-columns:repeat(2,1fr)}.bk-grid{grid-template-columns:1fr;padding:12px}.bk-tools{padding:12px 12px 0}.bk-cats{padding:10px 12px}}
+@media(max-width:600px){.bk-cats{display:none}.bk-catsel{display:block}.bk-sts{grid-template-columns:repeat(2,1fr)}.bk-grid{grid-template-columns:1fr;padding:12px}.bk-tools{padding:12px 12px 0}.bk-cats{padding:10px 12px}}
 .inbox{display:grid;max-height:min(64vh,560px);overflow:auto}
 .ib-r{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 20px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit;transition:background-color .2s}
 .ib-r:hover{background:var(--color-bg)}
@@ -1132,7 +1135,8 @@ function viewBank(){
     '<section class="card">' +
       '<div class="bk-tools"><label class="bk-q"><i data-lucide="search"></i><input id="bankQ" type="search" placeholder="ابحث في المهام…" value="' + esc(f.q) + '"></label>' +
         '<button class="bk-tag' + (f.tag === "للنقاش" ? ' on' : '') + '" data-btag="للنقاش"><i data-lucide="messages-square"></i>للنقاش</button>' +
-        '<button class="bk-tag' + (f.tag === "مستمرة" ? ' on' : '') + '" data-btag="مستمرة"><i data-lucide="repeat"></i>مستمرة</button></div>' +
+        '<button class="bk-tag' + (f.tag === "مستمرة" ? ' on' : '') + '" data-btag="مستمرة"><i data-lucide="repeat"></i>مستمرة</button>' +
+        '<select class="bk-catsel" id="bankCat" aria-label="التصنيف"><option value="">التصنيف: الكل</option>' + BANK_CATS.map(c => '<option value="' + esc(c[0]) + '"' + (f.cat === c[0] ? ' selected' : '') + '>' + esc(c[0]) + ' (' + catN(c[0]) + ')</option>').join("") + '</select></div>' +
       '<div class="bk-cats"><button class="bk-cat' + (!f.cat ? ' on' : '') + '" data-bcat="">الكل</button>' +
         BANK_CATS.map(c => '<button class="bk-cat' + (f.cat === c[0] ? ' on' : '') + '" data-bcat="' + esc(c[0]) + '" style="--cc:' + c[2] + '"><i data-lucide="' + c[1] + '"></i>' + esc(c[0]) + '<b>' + catN(c[0]) + '</b></button>').join("") + '</div>' +
       (list.length ? '<div class="bk-grid">' + list.map(bankCard).join("") + '</div>'
@@ -1533,7 +1537,7 @@ function checkMatch(k){
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
-document.addEventListener("change", e => { if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
+document.addEventListener("change", e => { if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
 /* ---------- تقرير الدورة للطباعة (زر «طباعة التقرير» أو Ctrl+P) ---------- */
