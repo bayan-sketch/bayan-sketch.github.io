@@ -17,6 +17,11 @@
     menuBtn.setAttribute('aria-expanded', o);
   });
   $$('a', links).forEach(a => a.addEventListener('click', () => { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
+  /* إغلاق قائمة الجوال عند النقر خارجها أو الضغط على Esc أو التمرير */
+  const closeMenu = () => { if (links.classList.contains('open')) { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } };
+  document.addEventListener('click', e => { if (!links.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  let sy0 = null; addEventListener('scroll', () => { if (!links.classList.contains('open')) { sy0 = null; return; } if (sy0 === null) sy0 = scrollY; else if (Math.abs(scrollY - sy0) > 60) { closeMenu(); sy0 = null; } }, { passive: true });
 
   /* reveal on scroll */
   const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
