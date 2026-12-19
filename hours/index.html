@@ -243,6 +243,7 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:1.9;flex:none}
 .top .role{font-size:12px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:999px}
 .top .who{margin-inline-start:auto;display:flex;align-items:center;gap:10px;font-size:15px}
 .ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-warm);color:#3d1e12;font-weight:600}
+.ava.logo{background:#24385F;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.35)}.ava.logo img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.3)}
 .tabs{max-width:1240px;margin:auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
 .tab{position:relative;border:0;background:none;color:rgba(255,255,255,.7);padding:12px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:color .2s}
 .tab:hover{color:#fff}.tab.on{color:#fff}
@@ -984,7 +985,7 @@ function startApp(){
   S.cycle = CUR();
   $("#roleTag").textContent = admin ? "لوحة الإدارة" : "لوحة الموظف";
   $("#whoName").textContent = S.user.Name;
-  $("#whoAva").textContent = initial(S.user.Name);
+  setAva(S.user.Name);
   show("app");
   load(true);
 }
@@ -1002,6 +1003,11 @@ function load(first){
 }
 
 /* ======================= التبويبات ======================= */
+function setAva(name){
+  const a = $("#whoAva"), ic = document.querySelector('link[rel="apple-touch-icon"]');
+  if (S.admin && ic) { a.classList.add("logo"); a.innerHTML = '<img src="' + ic.href + '" alt="بيان">'; }
+  else { a.classList.remove("logo"); a.textContent = initial(name); }
+}
 function renderTabs(){
   const pend = S.tasks.filter(t => t.Status === PENDING).length;
   const tabs = S.admin
@@ -2004,7 +2010,7 @@ document.addEventListener("submit", e => {
     if (($("#pNew").value || $("#pNew2").value) && $("#pNew").value !== $("#pNew2").value) { checkMatch("prof"); showErr("#profErr", "كلمة المرور الجديدة غير متطابقة، أعد كتابتها"); $("#pNew2").focus(); return; }
     busy(btn, true);
     call("updateProfile", { name: $("#pName").value, phone: $("#pPhone").value, currentPassword: $("#pCur").value, newPassword: $("#pNew").value })
-      .then(r => { S.user = r.user; if (r.token) { S.token = r.token; store.set("bayan_token", r.token); saveTrust(r.trust); } $("#pCur").value = ""; $("#pNew").value = ""; $("#pNew2").value = ""; $("#whoName").textContent = r.user.Name; $("#whoAva").textContent = initial(r.user.Name); render(); toast("تم حفظ التعديلات"); })
+      .then(r => { S.user = r.user; if (r.token) { S.token = r.token; store.set("bayan_token", r.token); saveTrust(r.trust); } $("#pCur").value = ""; $("#pNew").value = ""; $("#pNew2").value = ""; $("#whoName").textContent = r.user.Name; setAva(r.user.Name); render(); toast("تم حفظ التعديلات"); })
       .catch(er => { busy(btn, false); showErr("#profErr", er.message); });
   }
 });
