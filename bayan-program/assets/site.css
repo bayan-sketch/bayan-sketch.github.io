@@ -925,3 +925,6 @@ html[data-theme="dark"] .nav .bar,html[data-theme="dark"] .nav .bar.lg,html[data
 
 /* «لتعليم القراءة» بجانب الشعار: أكبر قليلاً، بالمقاس نفسه في الوضعين */
 .nav .brand small,html[data-theme="dark"] .nav .brand small,html:not([data-theme="dark"]) .nav .brand small{font-size:.86rem!important;font-weight:600}
+
+/* ترقيم الكتب في منتصف الغلاف أعلاه (الكتب فقط) */
+.grid.books.seven .cover .badge{inset-inline-start:50%;left:50%;right:auto;transform:translateX(-50%)}
