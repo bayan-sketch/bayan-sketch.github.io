@@ -236,6 +236,8 @@
     const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     pg.innerHTML = data.map((r, i) => `<div class="pc ${r.g}" data-i="${i}"><span class="pi"><svg class="ico"><use href="#${r.n.startsWith('مدرسة') || r.n.startsWith('دار') ? 'i-school' : 'i-quran'}"/></svg></span><span class="pt"><b>${esc(r.n)}</b><small>حي ${esc(r.h)}<i>${r.g === 'f' ? 'بنات' : 'بنين'}</i></small></span><a class="map" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer" aria-label="موقع ${esc(r.n)} على الخرائط" title="الموقع على الخرائط"><svg class="ico"><use href="#i-pin"/></svg></a></div>`).join('');
     const cards = $$('.pc', pg);
+    pg.addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.pc'); if (!c) return; const u = data[+c.dataset.i].u; if (u) window.open(u, '_blank', 'noopener'); });
+    cards.forEach(c => { if (data[+c.dataset.i].u) { c.setAttribute('role', 'link'); c.tabIndex = 0; c.addEventListener('keydown', e => { if (e.key === 'Enter') c.click(); }); } });
     const nz = s => s.replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
     const apply = () => {
       const q = nz(pq.value.trim()), h = ph.value; let n = 0;
