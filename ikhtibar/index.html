@@ -1032,7 +1032,7 @@ function buildReport(){
   ${left?`<div class="rep-warn">بقي ${left} معايير لم تُقيَّم، وتظهر في الجدول بعلامة «—».</div>`:""}
   ${S.notes&&S.notes.trim()?`<h3>ملاحظات عامة</h3><div class="rep-notes">${esc(S.notes.trim())}</div>`:""}
   <div class="rep-sign">
-    <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار<br><b style="color:var(--ink)">${esc(S.info.supType||"")}${S.info.sup?`: ${esc(S.info.sup)}`:""}</b></div>
+    <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار<br><b style="color:var(--ink)">${esc(S.info.sup||"")}</b></div>
     ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع ${ROLE().s2}<br><b style="color:var(--ink)">${ROLE().s2}${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>`}
     <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${ROLE().t}<br><b style="color:var(--ink)">${ROLE().t}${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>
   </div>
