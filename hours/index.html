@@ -259,6 +259,11 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .cycle-pick .rng{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
 .stat{padding:18px 20px;position:relative;overflow:hidden}
+[data-sgo]{cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+[data-sgo]:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(36,56,95,.12)}
+[data-sgo]:active{transform:translateY(-1px) scale(.985)}
+[data-sgo]:focus-visible{outline:3px solid rgba(69,124,138,.35);outline-offset:2px}
+
 .stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
 .stat .v{font-size:34px;line-height:1;color:var(--color-primary);font-weight:500;font-variant-numeric:tabular-nums}
 .stat .v small{font-size:15px;color:var(--muted);margin-inline-start:4px}
@@ -1264,16 +1269,17 @@ function buildAgenda(box){
     '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · بنك المهام</div>';
 }
 function adminHead(title, sub){
-  const cyc = S.tasks.filter(t => inCycle(t, S.cycle));
+  const cyc = S.tasks.filter(t => inCycle(t, S.cycle) && (S.f.emp === "all" || t.UserID === S.f.emp));
   const ap = cyc.filter(t => t.Status === APPROVED), pe = cyc.filter(t => t.Status === PENDING);
+  const go = (h, k, tip) => h.replace('<div ', '<div data-sgo="' + k + '" role="button" tabindex="0" title="' + tip + '" ');
   return '<div class="head"><div><h1>' + title + '</h1><p>' + sub + '</p></div><div class="head-acts"><button class="btn" data-assign=""><i data-lucide="clipboard-list"></i>طلب مهمة</button>' +
     '<div class="print-wrap"><select id="repMode" aria-label="نوع التقرير"><option value="sum">ملخص</option><option value="det"' + (S.repDetails ? ' selected' : '') + '>ملخص مع التفاصيل</option></select><button class="btn ghost sm" id="printBtn"><i data-lucide="printer"></i>طباعة التقرير</button></div>' +
     cyclePicker(cycleList(S.tasks), true) + '</div></div>' +
     '<div class="stats">' +
-      statDur("hero", "clock-check", sumH(ap), "الساعات المعتمدة") +
-      stat("w", "hourglass", pe.length, "", "المهام المعلقة") +
-      stat("t", "check-check", ap.length, "", "المهام المعتمدة") +
-      stat("p", "users", S.users.filter(isActive).length, "", "الموظفون النشطون") +
+      go(statDur("hero", "clock-check", sumH(ap), "الساعات المعتمدة"), "rep", "طباعة تقرير الفترة") +
+      go(stat("w", "hourglass", pe.length, "", "المهام المعلقة"), "pending", "عرض المعلقة") +
+      go(stat("t", "check-check", ap.length, "", "المهام المعتمدة"), "approved", "عرض المعتمدة") +
+      go(stat("p", "users", S.users.filter(isActive).length, "", "الموظفون النشطون"), "staff", "صفحة الموظفين") +
     '</div>';
 }
 function taskRows(list, showEmp){
@@ -1674,6 +1680,15 @@ function buildEmpReport(uid){
     '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
   box.innerHTML = h;
 }
+function statGo(k){
+  if (k === "rep") { if (S.f.emp !== "all") { S.repEmp = S.f.emp; buildEmpReport(S.repEmp); } else { S.repEmp = null; buildReport(); } window.print(); return; }
+  if (k === "staff") { S.tab = "staff"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  S.tab = "approve"; S.f.status = k; render();
+  const sel = $("#fStatus"), sec = sel && sel.closest("section");
+  if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-sgo]"); if (c) statGo(c.dataset.sgo); });
+document.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest("[data-sgo]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); statGo(c.dataset.sgo); } });
 window.addEventListener("beforeprint", () => { if (S.repAgenda) { const bx = $("#printReport"); if (bx) buildAgenda(bx); } else if (S.repEmp) buildEmpReport(S.repEmp); else buildReport(); });
 window.addEventListener("afterprint", () => { S.repAgenda = false; });
 window.addEventListener("afterprint", () => { S.repEmp = null; });
