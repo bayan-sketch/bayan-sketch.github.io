@@ -390,6 +390,16 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .bk-as.done{background:var(--teal-bg);color:#2F6370}.bk-as svg{width:15px;height:15px;flex:none}
 .bk-act{margin-top:auto;display:flex;gap:8px}.bk-act .btn{flex:1}
 @media(max-width:600px){.bk-cats{display:none}.bk-catsel{display:block}.bk-sts{grid-template-columns:repeat(2,1fr)}.bk-grid{grid-template-columns:1fr;padding:12px}.bk-tools{padding:12px 12px 0}.bk-cats{padding:10px 12px}}
+.dn-sum{background:var(--teal-bg);border-radius:12px;padding:10px 14px;display:grid;gap:4px}
+.dn-h{display:flex;align-items:center;gap:6px;font-weight:600;color:#2F6370;font-size:14px}.dn-h svg{width:16px;height:16px}
+.dn-p{display:flex;gap:10px;font-size:13px;color:var(--muted)}.dn-p b{margin-inline-start:auto;color:var(--color-primary);font-weight:600}
+.dn-q{font-size:14px;color:var(--color-primary);font-weight:600}
+.dn-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dn-o{cursor:pointer}.dn-o input{position:absolute;opacity:0;pointer-events:none}
+.dn-o span{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:52px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font-size:13.5px;color:var(--muted);transition:all .2s}
+.dn-o span svg{width:17px;height:17px;flex:none}
+.dn-o input:checked+span{border-color:var(--color-secondary);background:var(--teal-bg);color:#2F6370;font-weight:600}
+.dn-o input:focus-visible+span{box-shadow:0 0 0 3px var(--teal-bg)}
 .inbox{display:grid;max-height:min(64vh,560px);overflow:auto}
 .ib-r{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 20px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit;transition:background-color .2s}
 .ib-r:hover{background:var(--color-bg)}
@@ -840,7 +850,9 @@ const Demo = (() => {
     completeTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
       if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة");
       if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة"); t.ReqState="";
-      const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, t.TaskID);
+      const parts = db.tasks.filter(x=>x.ParentID===t.TaskID); let inp; const c = Date.now();
+      if (b.noTime) { if (!parts.length) throw new Error("سجّل وقت الإنجاز"); inp = { Title:t.Title, Notes:String(b.notes||""), Date:todayStr(), Start:"", End:"", Hours:0 }; }
+      else { inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }); overlap(u.UserID, inp, t.TaskID); }
       Object.assign(t, inp, { Status:PENDING, CreatedAt:c, EditUntil:c+24*36e5 });
       note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     assignTask(b){ admin(b.token); const title = String(b.title||"").trim(), emp = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL);
@@ -1111,7 +1123,7 @@ function viewTasks(){
       '<section class="card"><div class="sec-t"><h2><i data-lucide="calendar-range"></i>سجل الإنجازات</h2><span class="muted" style="font-size:14px">' + countAch(list.length) + '</span></div>' +
         (list.length ? '<table class="tbl"><thead><tr><th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           list.map(t => '<tr data-id="' + esc(t.TaskID) + '"><td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
-            '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
+            '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : isClose(t) ? '<div class="t-note">إغلاق · الوقت في الأجزاء</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
             '<td class="c-tools">' + taskActions(t) + '</td></tr>').join("") +
           '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات بعد، ابدأ بتسجيل أول إنجاز</div></div>') +
       '</section>' +
@@ -1258,7 +1270,7 @@ function taskRows(list, showEmp){
     list.map(t => '<tr data-id="' + esc(t.TaskID) + '">' +
       (showEmp ? '<td data-l="الموظف"><span class="who-n">' + esc(t.UserName) + '</span></td>' : '') +
       '<td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
-      '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
+      '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : isClose(t) ? '<div class="t-note">إغلاق · الوقت في الأجزاء</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
       '<td class="c-act">' + (t.Status === PENDING ? '<button class="btn teal sm" data-ok="' + esc(t.TaskID) + '"><i data-lucide="check"></i>تعميد الإنجاز</button>' : '<span class="muted" style="font-size:12px">' + esc(t.ApprovedAt) + '</span>') +
         '<button class="icon-btn del adel" data-adel="' + esc(t.TaskID) + '" title="حذف الإنجاز" aria-label="حذف الإنجاز"><i data-lucide="trash-2"></i></button></td></tr>').join("") +
     '</tbody></table>';
@@ -1543,18 +1555,26 @@ function openReqAdm(id, k){
   reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title + ' · ' + t.UserName, f);
   setTimeout(() => { const i = $(k === "reassign" ? "#hUser" : "#hText"); if (i) i.focus(); }, 60);
 }
+const isClose = t => !t.Start && !Number(t.Hours) && S.tasks.some(x => x.ParentID === t.TaskID);
 function openDone(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  const ps = partsOf(t).sort((a, b) => (a.Date + a.Start).localeCompare(b.Date + b.Start)), ph = ps.reduce((a, x) => a + Number(x.Hours || 0), 0);
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
     '<div class="sec-t"><div><h2><i data-lucide="circle-check"></i>إنجاز المهمة</h2><div class="muted" style="font-size:14px">' + esc(t.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<form id="doneForm" data-id="' + esc(t.TaskID) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+      (ps.length ? '<div class="dn-sum"><div class="dn-h"><i data-lucide="circle-dot-dashed"></i>سجّلت سابقاً: ' + (ps.length === 1 ? 'جزء واحد' : ps.length === 2 ? 'جزءان' : ps.length + ' أجزاء') + ' · ' + dur(ph) + '</div>' +
+        ps.map(x => '<div class="dn-p"><span>' + esc(arDate(x.Date)) + '</span><span>' + (x.Start ? timeRange(x) : '') + '</span><b>' + dur(x.Hours) + '</b></div>').join("") + '</div>' +
+        '<div class="dn-q">هل اشتغلت عليها وقتاً إضافياً؟</div><div class="dn-opts">' +
+          '<label class="dn-o"><input type="radio" name="dMode" value="time"><span><i data-lucide="clock-plus"></i>نعم، أسجّل الوقت الأخير</span></label>' +
+          '<label class="dn-o"><input type="radio" name="dMode" value="none" checked><span><i data-lucide="circle-check-big"></i>لا، الوقت كله مسجّل</span></label></div>' : '') +
+      '<div id="dTimeBox" style="display:grid;gap:14px"' + (ps.length ? ' hidden' : '') + '>' +
       '<div class="field"><label for="dDate">تاريخ الإنجاز</label><input id="dDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' +
-      timeFields("d", "", "") +
+      timeFields("d", "", "") + '</div>' +
       '<div class="field"><label for="dNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="dNotes" maxlength="500">' + esc(t.Notes) + '</textarea></div>' +
       '<div class="err" id="doneErr" hidden></div>' +
       '<button class="btn teal" type="submit"><i data-lucide="send"></i>تسليم للإدارة</button>' +
     '</form></div></div>';
-  icons(); setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 60);
+  icons(); setTimeout(() => { const i = $("#dStart"); if (i && !ps.length) i.focus(); }, 60);
 }
 const PAIRS = { reg: ["rPw", "rPw2", "pwMatch", "#regErr"], prof: ["pNew", "pNew2", "pwMatch2", "#profErr"] };
 function checkMatch(k){
@@ -1569,7 +1589,7 @@ function checkMatch(k){
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
-document.addEventListener("change", e => { if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
+document.addEventListener("change", e => { if (e.target.name === "dMode") { const bx = $("#dTimeBox"); if (bx) bx.hidden = e.target.value !== "time"; if (e.target.value === "time") setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 30); return; } if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
 /* ---------- تقرير الدورة للطباعة (زر «طباعة التقرير» أو Ctrl+P) ---------- */
@@ -2024,7 +2044,8 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "doneForm") {
     showErr("#doneErr"); busy(btn, true);
-    call("completeTask", { taskId: f.dataset.id, date: $("#dDate").value, start: $("#dStart").value, end: $("#dEnd").value, notes: $("#dNotes").value })
+    const noTime = !!document.querySelector('input[name="dMode"][value="none"]:checked');
+    call("completeTask", { taskId: f.dataset.id, noTime, date: $("#dDate").value, start: $("#dStart").value, end: $("#dEnd").value, notes: $("#dNotes").value })
       .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); S.cycle = cycleKey(r.task.Date); closeModal(); render(); toast("سُلّم إنجازك · بانتظار التعميد");
         const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); showErr("#doneErr", er.message); });
