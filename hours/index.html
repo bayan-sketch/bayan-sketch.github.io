@@ -586,6 +586,23 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .profile .ro{display:flex;gap:10px;align-items:center;background:var(--soft);padding:12px 14px;border-radius:11px;color:var(--muted);font-size:15px}
 .divider{border:0;border-top:1px dashed var(--line);margin:6px 0}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.emp-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.emp-ch{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:inherit;color:inherit;transition:background .2s,border-color .2s,transform .15s}
+.emp-ch:hover{border-color:var(--color-secondary);transform:translateY(-1px)}
+.emp-ch .ava{width:28px;height:28px;font-size:12px}
+.emp-ch b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FBF1EC;color:#B5684A;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.emp-ch.on{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.emp-ch.on b{background:rgba(255,255,255,.2);color:#fff}
+.emp-ch.all{padding:6px 14px}
+.emp-sel{display:none;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;margin-bottom:14px;font:inherit}
+.emp-sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:linear-gradient(135deg,#F3F8F9,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.emp-sum .who{display:flex;align-items:center;gap:10px;font-size:17px;flex:1;min-width:160px}
+.emp-sum .who .ava{width:40px;height:40px;font-size:16px}
+.emp-sum .st{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}
+.emp-sum .st b{font-size:16px;color:var(--color-primary);white-space:nowrap}
+.emp-sum .acts{display:flex;gap:8px}
+@media (max-width:600px){.emp-strip{display:none}.emp-sel{display:block}.emp-sum{padding:12px 14px}.emp-sum .acts{width:100%}.emp-sum .acts .btn{flex:1}}
+
 .filters select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;cursor:pointer}
 .sum-bar{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .acts .mini{margin-inline-end:10px}
@@ -1275,6 +1292,22 @@ function taskRows(list, showEmp){
         '<button class="icon-btn del adel" data-adel="' + esc(t.TaskID) + '" title="حذف الإنجاز" aria-label="حذف الإنجاز"><i data-lucide="trash-2"></i></button></td></tr>').join("") +
     '</tbody></table>';
 }
+function empWaiting(uid){ return S.tasks.filter(t => t.UserID === uid && ((t.Status === PENDING && inCycle(t, S.cycle)) || (isReq(t) && reqNeeds(t)))).length; }
+function empFilterBar(emps){
+  const act = emps.filter(u => isActive(u) || S.f.emp === u.UserID);
+  const strip = '<div class="emp-strip"><button class="emp-ch all' + (S.f.emp === "all" ? " on" : "") + '" data-fe="all"><i data-lucide="users"></i>الكل</button>' +
+    act.map(u => { const n = empWaiting(u.UserID); return '<button class="emp-ch' + (S.f.emp === u.UserID ? " on" : "") + '" data-fe="' + esc(u.UserID) + '"><span class="ava">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + (n ? '<b>' + n + '</b>' : '') + '</button>'; }).join("") + '</div>';
+  const sel = '<select class="emp-sel" id="fEmp2" aria-label="الموظف"><option value="all">كل الموظفين</option>' + act.map(u => { const n = empWaiting(u.UserID); return '<option value="' + esc(u.UserID) + '"' + (S.f.emp === u.UserID ? " selected" : "") + '>' + esc(u.Name) + (n ? ' (' + n + ')' : '') + '</option>'; }).join("") + '</select>';
+  let sum = '';
+  const u = S.f.emp !== "all" && S.users.find(x => x.UserID === S.f.emp);
+  if (u) { const st = staffStats(u.UserID), open = S.tasks.filter(t => t.UserID === u.UserID && isReq(t)).length;
+    sum = '<div class="emp-sum"><div class="who"><span class="ava">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</div>' +
+      '<div class="st">ساعات معتمدة<b>' + durHTML(Math.round(st.ap * 60)) + '</b></div>' +
+      '<div class="st">بانتظار التعميد<b>' + durHTML(Math.round(st.pe * 60)) + '</b></div>' +
+      '<div class="st">مهام مطلوبة مفتوحة<b>' + open + '</b></div>' +
+      '<div class="acts"><button class="btn ghost sm" data-printemp="' + esc(u.UserID) + '"><i data-lucide="printer"></i>تقريره</button><button class="btn ghost sm" data-fe="all"><i data-lucide="x"></i>عرض الكل</button></div></div>'; }
+  return strip + sel + sum;
+}
 function viewApprove(){
   let list = S.tasks.filter(t => inCycle(t, S.cycle));
   if (S.f.emp !== "all") list = list.filter(t => t.UserID === S.f.emp);
@@ -1283,7 +1316,7 @@ function viewApprove(){
   const pend = list.filter(t => t.Status === PENDING);
   const reqs = S.tasks.filter(t => isReq(t) && (S.f.emp === "all" || t.UserID === S.f.emp)).sort((a,b) => reqNeeds(b) - reqNeeds(a) || (a.Date || "9").localeCompare(b.Date || "9"));
   const emps = S.users.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
-  return adminHead("التعميد", "اعتمد إنجازات الفريق بضغطة") +
+  return adminHead("التعميد", "اعتمد إنجازات الفريق بضغطة") + empFilterBar(emps) +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مهام مطلوبة لم تُنجز</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => { const id = esc(t.TaskID), pp = t.ReqState === RS_POSTPONE, dc = t.ReqState === RS_DECLINED, ak = !pp && !dc && lastAsk(t);
         const chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
@@ -1319,7 +1352,7 @@ function viewStaff(){
           '<td data-l="ساعات بانتظار التعميد" class="num c-st" style="color:#B5684A">' + fmtH(r.pe) + '</td>' +
           '<td data-l="عدد الإنجازات" class="num c-st">' + r.n + '</td>' +
           '<td class="c-tools"><div class="acts"><span class="mini" title="معتمدة / معلقة"><b style="width:' + (r.ap/tot*100) + '%"></b><s style="width:' + (r.pe/tot*100) + '%"></s></span>' +
-          '<button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
+          '<button class="btn ghost sm" data-fe="' + esc(r.u.UserID) + '" data-go="1"><i data-lucide="list-checks"></i>مهامه</button><button class="btn ghost sm" data-emp="' + esc(r.u.UserID) + '"><i data-lucide="settings-2"></i>إدارة</button></div></td></tr>'; }).join("") +
       '</tbody></table>' : '<div class="empty"><i data-lucide="users"></i><div>لا موظفين نشطين</div></div>') + '</section>' +
     (susp.length ? '<section class="card susp-card"><div class="sec-t"><h2><i data-lucide="user-x"></i>الحسابات الموقوفة</h2><span class="badge susp">' + susp.length + '</span></div>' +
       susp.map(u => '<div class="susp-row"><span class="who-n"><span class="ava" style="width:30px;height:30px;font-size:13px;background:#E3E8EF;color:var(--muted)">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</span>' +
@@ -1844,6 +1877,7 @@ document.addEventListener("click", e => {
   if (t.dataset.now) { const p = t.dataset.now; $("#" + p + "End").value = nowHM(); const d = $("#" + p + "Date"); if (d && !d.value) d.value = todayStr(); updDur(p); return; }
   if (t.dataset.ok) return approve([t.dataset.ok], t);
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
+  if (t.dataset.fe) { S.f.emp = t.dataset.fe; if (t.dataset.go) { S.tab = "approve"; S.f.status = "all"; } if ($("#modal")) closeModal(); render(); if (t.dataset.go) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (t.dataset.emp) return openEmp(t.dataset.emp);
   if (t.hasAttribute("data-tipok")) { store.set("bayan_mailtip_" + S.user.UserID, 1); const m = $("#mailTip"); if (m) { m.classList.add("bye"); setTimeout(() => m.remove(), 260); } return; }
   if (t.dataset.edit) return openEdit(t.dataset.edit);
@@ -1908,7 +1942,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); const np = $("#notifPanel"); if (np) np.hidden = true; } });
 document.addEventListener("change", e => {
   if (e.target.id === "cycleSel") { S.cycle = e.target.value; render(); }
-  if (e.target.id === "fEmp") { S.f.emp = e.target.value; render(); }
+  if (e.target.id === "fEmp" || e.target.id === "fEmp2") { S.f.emp = e.target.value; render(); }
   if (e.target.id === "fStatus") { S.f.status = e.target.value; render(); }
 });
 document.addEventListener("submit", e => {
