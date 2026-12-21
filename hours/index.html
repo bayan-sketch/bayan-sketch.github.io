@@ -339,6 +339,7 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .rchips{display:flex;flex-wrap:wrap;gap:6px}
 .rchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
 .rchip svg{width:14px;height:14px}
+.rchip.ok{background:#E8F5EE;color:#2E7D5B}.req-c.st-daily{border-inline-start-color:var(--color-secondary)}.req-c.st-daily.is-done{opacity:.85}
 .rchip.warm{background:var(--warm-bg);color:#B5684A}.rchip.alert{background:var(--alert-bg);color:var(--color-accent-alert)}.rchip.teal{background:var(--teal-bg);color:var(--color-secondary)}
 .cprev{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--color-bg);cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background-color .2s}
 .cprev:hover{border-color:var(--color-secondary);background:#fff}
@@ -673,6 +674,11 @@ function openChat(id){
   const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
   setTimeout(() => { const i = $("#chatText"); if (i && !matchMedia("(pointer:coarse)").matches) i.focus(); }, 80);
 }
+const DAILY = "يومية", isDaily = t => t.Repeat === DAILY;
+const doneToday = t => S.tasks.some(x => x.ParentID === t.TaskID && x.Date === todayStr());
+const workDay = () => { const d = new Date().getDay(); return d !== 5 && d !== 6; };
+function repeatField(p){ return '<div class="field"><label>التكرار</label><div class="dn-opts"><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="" checked><span><i data-lucide="circle-dot"></i>مرة واحدة</span></label><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="daily"><span><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span></label></div></div>'; }
+const repVal = p => { const r = document.querySelector('input[name="' + p + 'Rep"]:checked'); return r ? r.value : ""; };
 function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
 function partsChip(t){
   const ps = partsOf(t); if (!ps.length) return "";
@@ -863,8 +869,12 @@ const Demo = (() => {
     addTask(b){ const u = me(b.token), inp = input(b), c = Date.now(); overlap(u.UserID, inp, "");
       const t = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c + 24*36e5 }, inp);
       db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
+    dailyDone(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID || t.Repeat!=="يومية") throw new Error("المهمة غير متاحة");
+      const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, "");
+      const p = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c+24*36e5, ParentID:t.TaskID }, inp);
+      db.tasks.push(p); note("ADMIN","done","سجّل "+u.Name+" مهمته اليومية «"+t.Title+"» ("+dur(p.Hours)+") · بانتظار تعميدك",p.TaskID); save(); return { task:t, part:p }; },
     completeTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
-      if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة");
+      if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة"); if (t.Repeat==="يومية") throw new Error("هذه مهمة يومية، استخدم «إنجاز اليوم»");
       if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة"); t.ReqState="";
       const parts = db.tasks.filter(x=>x.ParentID===t.TaskID); let inp; const c = Date.now();
       if (b.noTime) { if (!parts.length) throw new Error("سجّل وقت الإنجاز"); inp = { Title:t.Title, Notes:String(b.notes||""), Date:todayStr(), Start:"", End:"", Hours:0 }; }
@@ -873,7 +883,7 @@ const Demo = (() => {
       note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     assignTask(b){ admin(b.token); const title = String(b.title||"").trim(), emp = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL);
       if (title.length<2) throw new Error("أدخل العنوان"); if (!emp) throw new Error("اختر الموظف");
-      const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.due||"", Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0 };
+      const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.repeat==="daily"?"":(b.due||""), Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0, Repeat:b.repeat==="daily"?"يومية":"" };
       db.tasks.push(t); note(emp.UserID,"assigned","مهمة جديدة من إدارة بيان: «"+title+"»"+(b.due?" · موعدها "+arD(b.due):""),t.TaskID); save(); return { task:t }; },
     editRequest(b){ admin(b.token); const t = db.tasks.find(x=>x.TaskID===b.taskId && x.Status===REQUESTED); if (!t) throw new Error("لا يمكن تعديل مهمة أُنجزت");
       const title=String(b.title||"").trim(); if (title.length<2) throw new Error("أدخل عنوان المهمة");
@@ -934,7 +944,7 @@ const Demo = (() => {
     bankDelete(b){ admin(b.token); db.bank = A._bank().filter(z=>z.BankID!==b.id); save(); return { deleted:b.id }; },
     bankAssign(b){ admin(b.token); const x = A._bank().find(z=>z.BankID===b.id); if (!x) throw new Error("المهمة غير موجودة");
       const cur = x.LastTaskID && db.tasks.find(t=>t.TaskID===x.LastTaskID); if (cur && cur.Status===REQUESTED) throw new Error("المهمة مسندة حالياً لـ "+cur.UserName);
-      const r = A.assignTask({ token:b.token, userId:b.userId, title:x.Title, notes:b.notes, due:b.due }); x.LastTaskID = r.task.TaskID; save(); return { item:x, task:r.task }; },
+      const r = A.assignTask({ token:b.token, userId:b.userId, title:x.Title, notes:b.notes, due:b.due, repeat:b.repeat }); x.LastTaskID = r.task.TaskID; save(); return { item:x, task:r.task }; },
     adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); A._bank(); return { bank:db.bank, users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(x=>Object.assign(pub(x),{Status:x.Status||"",Reason:x.Reason||""})), tasks:db.tasks, notes:notesFor("ADMIN"), msgUnread:A._msgs().filter(m=>m.By==="e" && !m.Read).length }; },
     approveTask(b){ return A.approveMany({ token:b.token, ids:[b.taskId] }); },
     approveMany(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); const s=now(), done=[];
@@ -1105,7 +1115,7 @@ function viewTasks(){
   const ap = month.filter(t => t.Status === APPROVED), pe = list.filter(t => t.Status === PENDING);
   const D = new Date(), DAYS = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   const first = (S.user.Name || "").split(" ")[0];
-  const reqs = S.tasks.filter(t => isReq(t) && t.ReqState !== RS_DECLINED).sort((a,b) => (a.Date || "9").localeCompare(b.Date || "9"));
+  const reqs = S.tasks.filter(t => isReq(t) && t.ReqState !== RS_DECLINED).sort((a,b) => isDaily(b) - isDaily(a) || (a.Date || "9").localeCompare(b.Date || "9"));
   return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + DAYS[D.getDay()] + ' ' + D.getDate() + ' ' + MONTHS[D.getMonth()] + '</p></div></div>' +
     '<div class="stats">' +
       statDur("hero", "clock-check", sumH(ap), "ساعات معتمدة هذا الشهر") +
@@ -1119,7 +1129,12 @@ function viewTasks(){
         'إن وجدتها هناك اضغط «ليست غير مرغوب فيها»، وأضف العنوان إلى جهات اتصالك حتى تصلك دائماً في البريد الوارد.</p></div>' +
         '<button class="btn sm" data-tipok><i data-lucide="check"></i>فهمت</button></div>') +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مطلوبة منك</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
-      reqs.map(t => { const pp = t.ReqState === RS_POSTPONE, chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
+      reqs.map(t => { if (isDaily(t)) { const dt = doneToday(t);
+          return '<div class="req-c st-daily' + (dt ? ' is-done' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
+          '<div class="rchips"><span class="rchip teal"><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أُنجزت اليوم</span>' : '') + '</div>' + chatPrev(t, false) +
+          '<div class="req-btns"><button class="btn ' + (dt ? 'ghost' : 'teal') + ' sm" data-daily="' + esc(t.TaskID) + '"><i data-lucide="' + (dt ? 'clock-plus' : 'circle-check') + '"></i>' + (dt ? 'وقت إضافي' : 'إنجاز اليوم') + '</button>' +
+          '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }
+        const pp = t.ReqState === RS_POSTPONE, chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
         return '<div class="req-c' + (pp ? ' st-postpone' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
         '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>' +
         (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, false) +
@@ -1248,7 +1263,7 @@ function openBankAssign(id){
     '<div class="sec-t"><div><h2><i data-lucide="send"></i>إسناد المهمة</h2><div class="muted" style="font-size:14px">' + esc(b.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<form id="bankAssignForm" data-id="' + esc(id) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
       '<div class="field"><label for="baUser">الموظف</label><select id="baUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (sug && sug.UserID === u.UserID ? ' selected' : '') + '>' + esc(u.Name) + '</option>').join("") + '</select></div>' +
-      '<div class="field"><label for="baDue">الموعد <span class="muted">(اختياري)</span></label><input id="baDue" type="date" min="' + todayStr() + '"></div>' +
+      repeatField("ba") + '<div class="field" id="baDueF"><label for="baDue">الموعد <span class="muted">(اختياري)</span></label><input id="baDue" type="date" min="' + todayStr() + '"></div>' +
       '<div class="field"><label for="baNotes">تفاصيل للموظف</label><textarea id="baNotes" rows="4" maxlength="1000">' + esc(b.Notes) + '</textarea></div>' +
       '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>تصله كمهمة مطلوبة مع إشعار وإيميل</div>' +
       '<div class="err" id="baErr" hidden></div><div style="display:flex;gap:10px"><button class="btn teal" type="submit" style="flex:1"><i data-lucide="send"></i>إسناد</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
@@ -1317,16 +1332,17 @@ function viewApprove(){
   return adminHead("التعميد", "اعتمد إنجازات الفريق بضغطة") + empFilterBar(emps) +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مهام مطلوبة لم تُنجز</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => { const id = esc(t.TaskID), pp = t.ReqState === RS_POSTPONE, dc = t.ReqState === RS_DECLINED, ak = !pp && !dc && lastAsk(t);
-        const chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
-          (ak ? '<span class="rchip teal"><i data-lucide="message-circle-question-mark"></i>استفسار بانتظار ردك</span>' : '') + partsChip(t);
+        const dl = isDaily(t), dt = dl && doneToday(t);
+        const chips = (dl ? '<span class="rchip teal"><i data-lucide="repeat"></i>يومية</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أنجزها اليوم</span>' : workDay() ? '<span class="rchip warm"><i data-lucide="clock-alert"></i>لم تُسجّل اليوم</span>' : '') : '') + (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
+          (ak ? '<span class="rchip teal"><i data-lucide="message-circle-question-mark"></i>استفسار بانتظار ردك</span>' : '') + (dl ? '' : partsChip(t));
         const stBtns = pp ? '<div class="req-btns"><button class="btn teal sm" data-radm="postponeOk" data-id="' + id + '"><i data-lucide="calendar-check"></i>موافقة</button><button class="btn ghost sm" data-radm="postponeNo" data-id="' + id + '"><i data-lucide="calendar-x"></i>رفض التأجيل</button></div>'
           : dc ? '<div class="req-btns"><button class="btn teal sm" data-radm="reassign" data-id="' + id + '"><i data-lucide="user-round-plus"></i>إسناد لآخر</button><button class="btn ghost sm" data-radm="return" data-id="' + id + '"><i data-lucide="undo-2"></i>إعادة له</button></div>' : '';
         return '<div class="req-c' + (pp ? ' st-postpone' : dc ? ' st-declined' : ak ? ' st-ask' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
-        '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="calendar-clock"></i>' + (t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
+        '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="' + (dl ? 'repeat' : 'calendar-clock') + '"></i>' + (dl ? 'الأحد – الخميس' : t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
         (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, true) + stBtns +
         '<div class="req-btns three"><button class="btn ghost sm" data-chat="' + id + '"><i data-lucide="message-circle-reply"></i>رسالة</button>' +
         '<button class="btn ghost sm" data-editreq="' + id + '"><i data-lucide="pencil"></i>تعديل</button>' +
-        '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="circle-x"></i>إلغاء</button></div></div>'; }).join("") +
+        '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="' + (dl ? 'circle-pause' : 'circle-x') + '"></i>' + (dl ? 'إيقاف' : 'إلغاء') + '</button></div></div>'; }).join("") +
     '</div></section>' : '') +
     '<section class="card"><div class="sec-t"><div class="filters"><i data-lucide="funnel" class="muted"></i>' +
       '<select id="fStatus" aria-label="الحالة">' + [["all","كل الحالات"],["pending","بانتظار التعميد"],["approved","معتمدة"]].map(o => '<option value="' + o[0] + '"' + (S.f.status === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div>' +
@@ -1420,7 +1436,7 @@ function openEmp(uid){
   S.modalEmp = uid; icons();
 }
 const arDate = d => { const p = String(d).split("-").map(Number); return p.length === 3 ? p[2] + " " + MONTHS[p[1]-1] : d; };
-const NICON = { ask:"message-circle-question-mark", reply:"message-circle-reply", postpone:"calendar-clock", postres:"calendar-check", declined:"hand", returned:"undo-2", partial:"circle-dot-dashed", reqedit:"pencil", dup:"copy", updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
+const NICON = { daily: "repeat", ask:"message-circle-question-mark", reply:"message-circle-reply", postpone:"calendar-clock", postres:"calendar-check", declined:"hand", returned:"undo-2", partial:"circle-dot-dashed", reqedit:"pencil", dup:"copy", updated:"user-pen", activated:"user-check", newuser:"user-plus", done:"circle-check", approved:"badge-check", assigned:"clipboard-list", rename:"user-pen", cancelled:"circle-x" };
 function ago(s){
   const d = new Date(String(s).replace(" ", "T")); if (isNaN(d)) return esc(s);
   const m = Math.floor((Date.now() - d) / 6e4);
@@ -1518,7 +1534,7 @@ function openAssign(uid){
       '<div class="field"><label for="aUser">الموظف</label><select id="aUser" required><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (u.UserID === uid ? " selected" : "") + '>' + esc(u.Name) + '</option>').join("") + '</select></div>' +
       '<div class="field"><label for="aTitle">المهمة</label><input id="aTitle" maxlength="150" required></div>' +
       '<div class="field"><label for="aNotes">تفاصيل <span class="muted">(اختياري)</span></label><textarea id="aNotes" maxlength="1000" rows="5"></textarea></div>' +
-      '<div class="field"><label for="aDue">الموعد <span class="muted">(اختياري)</span></label><input id="aDue" type="date" min="' + todayStr() + '"></div>' +
+      repeatField("a") + '<div class="field" id="aDueF"><label for="aDue">الموعد <span class="muted">(اختياري)</span></label><input id="aDue" type="date" min="' + todayStr() + '"></div>' +
       '<div class="err" id="assignErr" hidden></div>' +
       '<button class="btn" type="submit"><i data-lucide="send"></i>إرسال للموظف</button>' +
     '</form></div></div>';
@@ -1547,9 +1563,9 @@ function openMore(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
   const o = (k, ic, c, b, sm) => '<button class="act-o" data-ract="' + k + '" data-id="' + esc(id) + '"><span class="ai ' + c + '"><i data-lucide="' + ic + '"></i></span><span><b>' + b + '</b><small>' + sm + '</small></span></button>';
   reqModal('<i data-lucide="ellipsis"></i>إجراءات المهمة', t.Title, '<div class="act-list">' +
-    o("partial", "circle-dot-dashed", "teal", "إنجاز جزئي", "سجّل ما أنجزته اليوم وتبقى المهمة مفتوحة") +
+    (isDaily(t) ? '' : o("partial", "circle-dot-dashed", "teal", "إنجاز جزئي", "سجّل ما أنجزته اليوم وتبقى المهمة مفتوحة")) +
     o("chat", "message-circle-question-mark", "navy", "استفسار", "محادثة مع الإدارة حول تفاصيل المهمة") +
-    (t.ReqState === RS_POSTPONE ? '' : o("postpone", "calendar-clock", "warm", "طلب تأجيل", "اقترح موعداً جديداً مع ذكر السبب")) +
+    (t.ReqState === RS_POSTPONE || isDaily(t) ? '' : o("postpone", "calendar-clock", "warm", "طلب تأجيل", "اقترح موعداً جديداً مع ذكر السبب")) +
     o("decline", "hand", "alert", "اعتذار عن المهمة", "إذا تعذّر عليك تنفيذها، مع ذكر السبب") + '</div>');
 }
 function openReqAct(id, k){
@@ -1585,6 +1601,14 @@ function openReqAdm(id, k){
   reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title + ' · ' + t.UserName, f);
   setTimeout(() => { const i = $(k === "reassign" ? "#hUser" : "#hText"); if (i) i.focus(); }, 60);
 }
+function openDaily(id){
+  const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
+  reqModal('<i data-lucide="circle-check"></i>إنجاز اليوم', t.Title, '<form id="dailyForm" data-id="' + esc(id) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
+    '<div class="field"><label for="yDate">التاريخ</label><input id="yDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' + timeFields("y", "", "") +
+    '<div class="field"><label for="yNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="yNotes" maxlength="500" rows="2"></textarea></div>' +
+    '<div class="err" id="dailyErr" hidden></div><button class="btn teal" type="submit"><i data-lucide="send"></i>تسليم للإدارة</button></form>');
+  setTimeout(() => { const i = $("#yStart"); if (i) i.focus(); }, 60);
+}
 const isClose = t => !t.Start && !Number(t.Hours) && S.tasks.some(x => x.ParentID === t.TaskID);
 function openDone(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
@@ -1619,6 +1643,7 @@ function checkMatch(k){
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
+document.addEventListener("change", e => { if (e.target.name === "aRep" || e.target.name === "baRep") { const p = e.target.name === "aRep" ? "a" : "ba", fld = $("#" + p + "DueF"); if (fld) fld.hidden = e.target.value === "daily"; return; } });
 document.addEventListener("change", e => { if (e.target.name === "dMode") { const bx = $("#dTimeBox"); if (bx) bx.hidden = e.target.value !== "time"; if (e.target.value === "time") setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 30); return; } if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
@@ -1908,6 +1933,7 @@ document.addEventListener("click", e => {
     call("deleteUser", { userId: id, force: t.dataset.force === "1" }).then(() => { S.users = S.users.filter(x => x.UserID !== id); S.tasks = S.tasks.filter(x => x.UserID !== id); S.modalEmp = null; closeModal(); render(); toast("حُذف الحساب نهائياً"); })
       .catch(er => { busy(t, false); showErr("#delUserErr", er.message); }); return; }
   if (t.dataset.done) return openDone(t.dataset.done);
+  if (t.dataset.daily) return openDaily(t.dataset.daily);
   if (t.dataset.more) return openMore(t.dataset.more);
   if (t.dataset.ract) return t.dataset.ract === "chat" ? openChat(t.dataset.id) : openReqAct(t.dataset.id, t.dataset.ract);
   if (t.dataset.chat) return openChat(t.dataset.chat);
@@ -1926,10 +1952,10 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-inbox")) return openInbox();
   if (t.dataset.cancel) {
     if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.cancel);
-      confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء." })
+      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي." }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء." }))
         .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
     delete t.dataset.cf; const id = t.dataset.cancel; busy(t, true);
-    call("cancelRequest", { taskId: id }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast("أُلغيت المهمة"); })
+    const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة اليومية" : "أُلغيت المهمة"); })
       .catch(er => { busy(t, false); toast(er.message, true); });
     return;
   }
@@ -2004,7 +2030,7 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "assignForm") {
     showErr("#assignErr"); busy(btn, true);
-    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value })
+    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value, repeat: repVal("a") })
       .then(r => { S.tasks.push(r.task); closeModal(); render(); toast("أُرسلت المهمة إلى " + r.task.UserName); })
       .catch(er => { busy(btn, false); showErr("#assignErr", er.message); });
   }
@@ -2041,7 +2067,7 @@ document.addEventListener("submit", e => {
     const id = f.dataset.id; showErr("#baErr");
     if (!$("#baUser").value) { showErr("#baErr", "اختر الموظف"); $("#baUser").focus(); return; }
     busy(btn, true);
-    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value })
+    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value, repeat: repVal("ba") })
       .then(r => { S.bank = S.bank.map(x => x.BankID === id ? r.item : x); S.tasks.push(r.task); closeModal(); render(); toast("أُسندت المهمة · أُبلغ الموظف"); })
       .catch(er => { busy(btn, false); showErr("#baErr", er.message); });
   }
@@ -2081,6 +2107,12 @@ document.addEventListener("submit", e => {
       closeModal(); render();
       toast({ reply: "أُرسلت رسالتك للموظف", postponeOk: "تمت الموافقة على التأجيل", postponeNo: "رُفض طلب التأجيل", "return": "أُعيدت المهمة للموظف", reassign: "أُسندت المهمة · أُبلغ الموظف" }[k]);
     }).catch(er => { busy(btn, false); showErr("#reqAdmErr", er.message); if (/غير متاحة/.test(er.message)) load(); });
+  }
+  if (f.id === "dailyForm") {
+    showErr("#dailyErr"); busy(btn, true);
+    call("dailyDone", { taskId: f.dataset.id, date: $("#yDate").value, start: $("#yStart").value, end: $("#yEnd").value, notes: $("#yNotes").value })
+      .then(r => { if (r.part) S.tasks.push(r.part); closeModal(); render(); toast("سُجّلت مهمة اليوم · بانتظار التعميد"); })
+      .catch(er => { busy(btn, false); showErr("#dailyErr", er.message); });
   }
   if (f.id === "doneForm") {
     showErr("#doneErr"); busy(btn, true);
