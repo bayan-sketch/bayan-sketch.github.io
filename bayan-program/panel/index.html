@@ -240,6 +240,14 @@ main{padding:1rem 0 3rem}
 .osel{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}
 .osel button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .8rem;font-weight:700;font-size:.84rem;color:var(--navy);cursor:pointer}
 .osel button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.st-مغلقة{background:#ECEEF2;color:#6B7486}html[data-theme="dark"] .st-مغلقة{background:rgba(255,255,255,.08);color:#AEB7C6}
+.rq-ctx{display:grid;gap:.45rem;margin-bottom:.9rem}.rq-ctx:empty{display:none}
+.rq-ctx .cx{display:flex;flex-wrap:wrap;gap:.25rem .7rem;align-items:baseline;padding:.6rem .95rem;border-radius:12px;font-size:.88rem;line-height:1.8}
+.rq-ctx .cx b{font-weight:800}.rq-ctx .cx em{font-style:normal;color:var(--muted);font-size:.8rem}
+.rq-ctx .k{background:rgba(36,52,90,.07);border:1px solid rgba(36,52,90,.15)}.rq-ctx .k b{color:var(--navy)}
+.rq-ctx .w{background:var(--terra-soft);border:1px solid rgba(166,92,64,.2)}.rq-ctx .w b{color:#A65C40}
+.rq-ctx .g{background:var(--green-soft);border:1px solid rgba(46,139,87,.2)}.rq-ctx .g b{color:var(--green)}
+html[data-theme="dark"] .rq-ctx .k{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}html[data-theme="dark"] .rq-ctx .k b{color:var(--d-hi)}html[data-theme="dark"] .rq-ctx .w b{color:#E3B19E}
 .rqquick{display:flex;flex-wrap:wrap;gap:.3rem;margin:-.4rem 0 .9rem}.rqquick button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:.22rem .6rem;font-size:.78rem;color:var(--muted);cursor:pointer;font-family:inherit}.rqquick button:hover{color:var(--navy);border-color:var(--teal)}
 .rqd{align-items:center}
 .rqdue{display:block;margin-top:.15rem;font-size:.76rem;font-weight:700;color:var(--teal)}.rqdue.late{color:var(--brick)}
@@ -798,7 +806,7 @@ field('Status', 'الحالة', 'select', '', { options: opts(['نشطة', 'مت
 var RQ_ST = ['جديد', 'تم التواصل', 'بانتظار ركائز', 'معتمدة'];
 var RQ_OUT = ['لم ترد', 'ردّت وموافقة', 'ردّت وتعتذر', 'تحتاج متابعة لاحقاً'];
 var RQ = { list: null, st: '', tr: '', q: '' };
-function rqPill(st) { return '<span class="pill st-' + st.split(' ')[0] + '">' + esc(st) + '</span>'; }
+function rqPill(st) { return '<span class="pill st-' + String(st).split(' ')[0] + '">' + esc(st) + '</span>'; }
 function rqLast(r) { return r.Log && r.Log[0]; }
 var RQ_DUE = /\n?موعد المتابعة: (\d{4}-\d\d-\d\d)\s*$/;
 function rqDue(r) { var l = rqLast(r), m = l && String(l.Note || '').match(RQ_DUE); return m ? m[1] : ''; }
@@ -806,7 +814,7 @@ function rqNoteTxt(n) { return String(n || '').replace(RQ_DUE, ''); }
 function rqDay(d) { var t = today(), x = Math.round((new Date(d + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5), w = new Date(d + 'T12:00:00').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric' });
   return x === 0 ? 'اليوم' : x === 1 ? 'غداً' : x === -1 ? 'أمس' : w; }
 function rqAgo(at) { var d = String(at || '').slice(0, 10); if (!d) return ''; var x = Math.round((new Date(today() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5); return x <= 0 ? 'اليوم' : x === 1 ? 'أمس' : x === 2 ? 'قبل يومين' : x <= 10 ? 'قبل ' + x + ' أيام' : 'قبل ' + x + ' يوماً'; }
-function rqStale(r) { if (r.Status === 'معتمدة') return false; var due = rqDue(r); if (due) return due <= today(); if (r.Status !== 'تم التواصل') return false; var l = rqLast(r), at = l ? l.At : r.Time; return at && at.slice(0, 10) <= daysAgo(3); }
+function rqStale(r) { if (r.Status === 'معتمدة' || rqClosed(r)) return false; var due = rqDue(r); if (due) return due <= today(); if (r.Status !== 'تم التواصل') return false; var l = rqLast(r), at = l ? l.At : r.Time; return at && at.slice(0, 10) <= daysAgo(3); }
 function rqWaNum(p) { var d = String(p || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('05') === 0) d = '966' + d.slice(1); else if (d.length === 9 && d[0] === '5') d = '966' + d; return d; }
 function rqMsg(r) {
   var first = String(r.Contact || '').split(' ')[0];
@@ -817,10 +825,23 @@ function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests 
 function rqCached() { var c = null; try { var cb = cacheBox(); c = cb && JSON.parse(cb.getItem('bp_rq') || 'null'); } catch (e) {} return c && c.k === cacheKey() && Array.isArray(c.d) ? c.d : null; }
 /* الطلبات المكررة: نفس اسم الجهة ونفس رقم الجوال؛ الأقدم هو الأصل */
 function rqNorm(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
-function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? rqNorm(r.Entity) + '|' + ph : ''; }
+function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? (rqEnt(r.Entity) || rqNorm(r.Entity)) + '|' + ph : ''; }
 var RQ_HIDE = 'مكرر — أُخفي من القائمة، نسخة من الطلب ', RQ_SHOW = 'أُعيد إظهار الطلب المكرر';
 function rqHidden(r) { var L = r.Log || []; for (var i = 0; i < L.length; i++) { var n = String(L[i].Note || ''); if (n.indexOf(RQ_HIDE) === 0) return true; if (n.indexOf(RQ_SHOW) === 0) return false; } return false; }
 function rqDups(L) { var g = {}, m = {}; L.slice().sort(function (a, b) { return String(a.Time).localeCompare(String(b.Time)); }).forEach(function (r) { var k = rqDupKey(r); if (!k) return; if (g[k]) m[r.Ref] = g[k]; else g[k] = r; }); return m; }
+/* إغلاق الطلب: يُسجَّل في سجل المتابعة، والأحدث هو المعتمد */
+var RQ_CLOSE = 'أُغلق الطلب — السبب: ', RQ_OPEN = 'أُعيد فتح الطلب';
+var RQ_CR = ['اعتذرت الجهة عن المشاركة', 'لم ترد بعد عدة محاولات', 'لا تنطبق عليها الشروط'];
+function rqClosed(r) { if (r.Status === 'معتمدة') return ''; var L = r.Log || []; for (var i = 0; i < L.length; i++) { var n = String(L[i].Note || ''); if (n.indexOf(RQ_CLOSE) === 0) return n.slice(RQ_CLOSE.length).split('\n')[0]; if (n.indexOf(RQ_OPEN) === 0) return ''; } return ''; }
+function rqSt(r) { return rqClosed(r) ? 'مغلقة' : r.Status; }
+/* توحيد اسم الجهة: حذف الكلمات العامة حتى تتطابق «مجمع حلقات الحزم» و«مسجد الحزم» */
+var RQ_GEN = ['مجمع', 'مجمعات', 'حلقات', 'حلقه', 'تحفيظ', 'لتحفيظ', 'القران', 'قران', 'قراني', 'القراني', 'الكريم', 'مسجد', 'جامع', 'جمعيه', 'مدرسه', 'مدارس', 'دار', 'نسائيه', 'النسائيه', 'برنامج', 'بحي', 'حي', 'في', 'ب'];
+function rqEnt(t) { return rqNorm(t).replace(/[^\u0621-\u064A0-9 ]/g, ' ').split(' ').filter(Boolean).map(function (w) { return w.replace(/^(ال|بال|لل)(?=..)/, ''); }).filter(function (w) { return RQ_GEN.indexOf(w) < 0 && RQ_GEN.indexOf('ال' + w) < 0; }).join(' '); }
+function rqHood(t) { return rqNorm(t).replace(/^حي\s+/, '').replace(/^ال/, ''); }
+function rqLL(u) { var m = String(u || ''); try { m = decodeURIComponent(m); } catch (e) {} m = m.match(/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/); if (!m) return null; var a = +m[1], b = +m[2]; return a > 15 && a < 34 && b > 33 && b < 57 ? [a, b] : null; }
+function rqDist(a, b) { var R = 6371e3, t = Math.PI / 180, x = (b[0] - a[0]) * t, y = (b[1] - a[1]) * t, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(y / 2) * Math.sin(y / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+var RQ_PT = null;
+function rqPartners() { if (RQ_PT) return RQ_PT; RQ_PT = fetch('../partners.html', { cache: 'no-cache' }).then(function (x) { return x.text(); }).then(function (h) { var m = h.match(/<script[^>]*id="pdata"[^>]*>([\s\S]*?)<\/script>/); return m ? JSON.parse(m[1]) : []; }).catch(function () { RQ_PT = null; return []; }); return RQ_PT; }
 function rqFind(ref) { return (RQ.list || []).find(function (r) { return r.Ref === ref; }); }
 function rqAfter(ref, msg) { toast(msg || 'تم الحفظ'); return rqLoad().then(function () { if (S.tab === 'reqs') render(); setTimeout(function () { var r = rqFind(ref); if (r) rqOpen(r); }, 30); }); }
 
@@ -831,17 +852,18 @@ VIEWS.reqs = function (v) {
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
   function draw() {
-    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), L = ALL.filter(function (r) { return !rqHidden(r); }), nd = L.filter(function (r) { return DUP[r.Ref]; }).length;
-    if (RQ.st === '__hid') L = hid;
+    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), nd = L.filter(function (r) { return DUP[r.Ref]; }).length;
+    if (RQ.st === '__hid') L = hid; else if (RQ.st === 'مغلقة') L = cls;
     var cnt = {}; RQ_ST.forEach(function (s) { cnt[s] = 0; }); L.forEach(function (r) { cnt[r.Status] = (cnt[r.Status] || 0) + 1; });
     var stale = L.filter(rqStale).length;
     $('#chips').innerHTML = '<div class="rqchips">' + [['', 'الكل', L.length]].concat(RQ_ST.map(function (s) { return [s, s, cnt[s]]; })).map(function (c) { return '<button class="rqchip' + (RQ.st === c[0] ? ' on' : '') + '" data-s="' + c[0] + '"><b>' + c[2] + '</b>' + c[1] + '</button>'; }).join('') +
       (stale ? '<button class="rqchip warn' + (RQ.st === '__stale' ? ' on' : '') + '" data-s="__stale"><b>' + stale + '</b>حان وقت متابعتها</button>' : '') +
       (nd ? '<button class="rqchip warn' + (RQ.st === '__dup' ? ' on' : '') + '" data-s="__dup"><b>' + nd + '</b>مكررة</button>' : '') +
+      (cls.length ? '<button class="rqchip' + (RQ.st === 'مغلقة' ? ' on' : '') + '" data-s="مغلقة"><b>' + cls.length + '</b>مغلقة</button>' : '') +
       (hid.length ? '<button class="rqchip' + (RQ.st === '__hid' ? ' on' : '') + '" data-s="__hid"><b>' + hid.length + '</b>مكررة مخفية</button>' : '') + '</div>';
     $$('.rqchip', v).forEach(function (b) { b.onclick = function () { RQ.st = b.dataset.s; draw(); }; });
     var q = RQ.q.trim(), F = L.filter(function (r) {
-      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? !DUP[r.Ref] : RQ.st === '__hid' ? false : (RQ.st && r.Status !== RQ.st)) return false;
+      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? !DUP[r.Ref] : RQ.st === '__hid' || RQ.st === 'مغلقة' ? false : (RQ.st && r.Status !== RQ.st)) return false;
       if (RQ.tr && r.Track !== RQ.tr) return false;
       return !q || [r.Entity, r.Hood, r.City, r.Contact, r.Assoc, r.Ref].join(' ').indexOf(q) > -1;
     });
@@ -851,8 +873,8 @@ VIEWS.reqs = function (v) {
         return '<tr class="rqrow" data-r="' + esc(r.Ref) + '"><td><b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span></td>' +
           '<td>' + (r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>') + '</td>' +
           '<td class="muted">' + esc(String(r.Time).slice(0, 10)) + '</td><td>' + esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span></td><td>' + esc(r.TCount || '0') + '</td>' +
-          '<td>' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + (DUP[r.Ref] ? ' <span class="pill b" title="نسخة من الطلب ' + esc(DUP[r.Ref].Ref) + '">مكرر</span><span class="sub">نسخة من ' + esc(DUP[r.Ref].Ref) + '</span>' : '') + '</td>' +
-          '<td><div class="rqlast">' + (l ? esc((l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '<span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div></td></tr>';
+          '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + (DUP[r.Ref] ? ' <span class="pill b" title="نسخة من الطلب ' + esc(DUP[r.Ref].Ref) + '">مكرر</span><span class="sub">نسخة من ' + esc(DUP[r.Ref].Ref) + '</span>' : '') + '</td>' +
+          '<td><div class="rqlast">' + (l ? esc(String(l.Note || '').indexOf(RQ_CLOSE) === 0 ? 'أُغلق الطلب' : (l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '<span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-r]', v).forEach(function (t) { t.onclick = function () { rqOpen(rqFind(t.dataset.r)); }; });
   }
@@ -896,21 +918,57 @@ function rqOpen(r) {
     sec('الالتزام والإقرارات', [['اتفاقية الالتزام', lk(agr, 'عرض الاتفاقية الموقّعة'), 1], ['الإقرارات', lk(ack, 'عرض المرفق'), 1]], 'full') +
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
     (r.Notes ? '<section class="rq-sec full note"><h4>ملاحظات الجهة</h4><p>' + esc(r.Notes) + '</p></section>' : '');
-  var approved = r.Status === 'معتمدة';
+  var approved = r.Status === 'معتمدة', closed = rqClosed(r);
   var acts = '<div class="rqacts">' + (r.Phone ? '<button type="button" class="btn green sm" data-a="wa">مراسلة واتساب</button>' : '') + '<button type="button" class="btn teal sm" data-a="note">+ ملاحظة متابعة</button>' +
     (approved ? '<span class="pill g" style="align-self:center">معتمدة' + (r.EntityID && E(r.EntityID).Name ? ': ' + esc(E(r.EntityID).Name) : '') + '</span>' :
-      '<label style="display:flex;gap:.4rem;align-items:center;font-weight:700;color:var(--navy);font-size:.86rem">الحالة <select data-a="st" style="width:auto;padding:.35rem .6rem">' + opts(RQ_ST.slice(0, 3), r.Status) + '</select></label><button type="button" class="btn terra sm" data-a="ok">اعتماد الجهة</button>') + '</div>';
+      closed ? '<span class="sp"></span><button type="button" class="btn ghost sm" data-a="reopen">إعادة فتح الطلب</button>' :
+      '<label style="display:flex;gap:.4rem;align-items:center;font-weight:700;color:var(--navy);font-size:.86rem">الحالة <select data-a="st" style="width:auto;padding:.35rem .6rem">' + opts(RQ_ST.slice(0, 3), r.Status) + '</select></label><button type="button" class="btn terra sm" data-a="ok">اعتماد الجهة</button><button type="button" class="btn ghost sm" data-a="close">إغلاق الطلب</button>') + '</div>';
   var TLK = { 'واتساب': 'wa', 'حالة': 'st', 'اعتماد': 'ok', 'متابعة': 'nt' };
   var tl = '<h4 style="margin:.2rem 0 .6rem;color:var(--navy)">سجل المتابعة</h4>' + (rqDue(r) ? '<div class="rqnext' + (rqDue(r) <= today() ? ' late' : '') + '"><b>المتابعة القادمة</b><span>' + esc(rqDay(rqDue(r))) + ' · ' + esc(rqDue(r)) + '</span></div>' : '') + (r.Log && r.Log.length ? '<ul class="tl tl2">' + r.Log.map(function (l) {
     var due = (String(l.Note || '').match(RQ_DUE) || [])[1], nt = rqNoteTxt(l.Note);
     return '<li class="k-' + (TLK[l.Type] || 'nt') + '"><div class="m"><b>' + esc(l.Type) + '</b> · ' + esc(l.ByName) + ' · <span title="' + esc(l.At) + '">' + esc(rqAgo(l.At)) + '</span></div>' + (l.Outcome ? '<div class="o">' + esc(l.Outcome) + '</div>' : '') + (nt ? '<div style="white-space:pre-line">' + esc(nt) + '</div>' : '') + (due ? '<div class="tdue">موعد المتابعة: ' + esc(rqDay(due)) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">لا توجد متابعة بعد.</p>');
-  var f = modal(r.Entity, '<div style="margin:-.5rem 0 .8rem">' + rqPill(r.Status) + (rqStale(r) ? ' <span class="pill b">' + (rqDue(r) ? 'حان وقت المتابعة' : 'مضى 3 أيام دون متابعة') + '</span>' : '') + '</div>' + acts + dl + tl, null);
+  var f = modal(r.Entity, '<div style="margin:-.5rem 0 .8rem">' + rqPill(rqSt(r)) + (closed ? ' <span class="muted" style="font-size:.84rem">' + esc(closed) + '</span>' : '') + (rqStale(r) ? ' <span class="pill b">' + (rqDue(r) ? 'حان وقت المتابعة' : 'مضى 3 أيام دون متابعة') + '</span>' : '') + '</div>' + acts + dl + tl, null);
   $('.mbox', $('#modal')).classList.add('rq-box');
   rqDupBox(r, f);
+  rqCtxBox(r, f, site);
+  var cb = $('[data-a=close]', f); if (cb) cb.onclick = function () { rqClose(r); };
+  var ob = $('[data-a=reopen]', f); if (ob) ob.onclick = function () { ob.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_OPEN }).then(function () { return rqAfter(r.Ref, 'أُعيد فتح الطلب'); }).catch(function (e) { toast(e.message, true); ob.disabled = false; }); };
   var w = $('[data-a=wa]', f); if (w) w.onclick = function () { rqWa(r); };
   $('[data-a=note]', f).onclick = function () { rqNote(r); };
   var st = $('[data-a=st]', f); if (st) st.onchange = function () { st.disabled = true; api('reqStatus', { ref: r.Ref, status: st.value }).then(function () { return rqAfter(r.Ref, 'تم تغيير الحالة'); }).catch(function (e) { toast(e.message, true); st.disabled = false; }); };
   var ok = $('[data-a=ok]', f); if (ok) ok.onclick = function () { rqApprove(r); };
+}
+
+function rqClose(r) {
+  var f = modal('إغلاق طلب «' + r.Entity + '»', '<p class="muted" style="margin:-.4rem 0 .8rem">يُنقل الطلب إلى «مغلقة»، ويمكن إعادة فتحه لاحقاً.</p><div class="fld"><span>السبب</span><div class="osel">' + RQ_CR.map(function (o) { return '<button type="button" data-c="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><input type="hidden" name="why" value=""></div>' + field('note', 'ملاحظة', 'textarea', '', { full: 1, rows: 2 }),
+    function (f) { var o = formObj(f), why = o.why || o.note.trim(); if (!why) return Promise.reject(new Error('اختر سبب الإغلاق أو اكتبه'));
+      return api('reqNote', { ref: r.Ref, outcome: '', note: RQ_CLOSE + why + (o.why && o.note.trim() ? '\n' + o.note.trim() : '') }).then(function () { RQ.st = ''; return rqAfter(null, 'أُغلق الطلب'); }); }, 'إغلاق الطلب');
+  $$('[data-c]', f).forEach(function (b) { b.onclick = function () { var on = !b.classList.contains('on'); $$('[data-c]', f).forEach(function (x) { x.classList.remove('on'); }); if (on) b.classList.add('on'); $('[name=why]', f).value = on ? b.dataset.c : ''; }; });
+}
+/* سياق الطلب: هل الجهة سبقت في بيان؟ وهل في حيّها أو قربها جهة لبيان؟ */
+function rqCtxBox(r, f, site) {
+  var d = document.createElement('div'); d.className = 'rq-ctx'; d.innerHTML = '<span class="muted">جارٍ فحص الجهات القريبة…</span>';
+  f.insertBefore(d, f.children[1] || null);
+  var ph = rqWaNum(r.Phone).slice(-9), key = rqEnt(r.Entity), hood = rqHood(r.Hood), ll = rqLL(site), ents = (S.d && S.d.entities) || [], users = (S.d && S.d.users) || [];
+  var known = null;
+  if (ph.length === 9) { var u = users.find(function (x) { return x.EntityID && rqWaNum(x.Phone).slice(-9) === ph; }); if (u && E(u.EntityID).Name) known = { n: E(u.EntityID).Name, by: 'رقم الجوال نفسه لمشرف الجهة' }; }
+  if (!known && key) { var e = ents.find(function (x) { return rqEnt(x.Name) === key; }); if (e) known = { n: e.Name, by: 'اسم مطابق بعد التوحيد، تحقق منه' }; }
+  rqPartners().then(function (P) {
+    if (!document.body.contains(d)) return;
+    if (!known && key) { var p = P.find(function (x) { return rqEnt(x.n) === key; }); if (p) known = { n: p.n, by: 'اسم مطابق بعد التوحيد، تحقق منه' }; }
+    var near = [], seen = {};
+    if (ll) P.forEach(function (x) { if (x.c) { var m = rqDist(ll, x.c); if (m <= 2000) near.push({ n: x.n, h: x.h, m: m }); } });
+    near.sort(function (a, b) { return a.m - b.m; }); near = near.slice(0, 4); near.forEach(function (x) { seen[rqEnt(x.n)] = 1; });
+    var same = [];
+    if (hood) { P.forEach(function (x) { if (rqHood(x.h) === hood && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); } }); ents.forEach(function (x) { if (rqHood(x.Hood) === hood && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
+    if (known) { var kk = rqEnt(known.n); near = near.filter(function (x) { return rqEnt(x.n) !== kk; }); same = same.filter(function (n) { return rqEnt(n) !== kk; }); }
+    var h = '';
+    if (known) h += '<div class="cx k"><b>جهة سابقة في بيان</b><span>' + esc(known.n) + ' <em>(' + esc(known.by) + ')</em></span></div>';
+    if (near.length) h += '<div class="cx w"><b>جهات لبيان قريبة</b><span>' + near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ') + '</span></div>';
+    if (same.length) h += '<div class="cx w"><b>في حي ' + esc(r.Hood) + '</b><span>' + same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '') + '</span></div>';
+    if (!h && hood) h = '<div class="cx g"><b>لا توجد جهة لبيان في حي ' + esc(r.Hood) + '</b>' + (ll ? '<span>ولا ضمن 2 كم من موقعها</span>' : '') + '</div>';
+    if (h) d.innerHTML = h; else d.remove();
+  });
 }
 
 function rqWa(r) {
