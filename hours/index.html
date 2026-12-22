@@ -439,6 +439,14 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .dn-p{display:flex;gap:10px;font-size:13px;color:var(--muted)}.dn-p b{margin-inline-start:auto;color:var(--color-primary);font-weight:600}
 .dn-q{font-size:14px;color:var(--color-primary);font-weight:600}
 .dn-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dn-opts.rep3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:600px){.dn-opts.rep3{grid-template-columns:1fr 1fr}.dn-opts.rep3 .dn-o:last-child{grid-column:1/-1}}
+.day-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;animation:enter .25s var(--ease) both}
+.day-chips[hidden]{display:none}
+.day-c{cursor:pointer}.day-c input{position:absolute;opacity:0;pointer-events:none}
+.day-c span{display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--muted);transition:all .15s}
+.day-c input:checked+span{background:var(--color-secondary);border-color:var(--color-secondary);color:#fff;font-weight:600}
+.day-c input:focus-visible+span{box-shadow:0 0 0 3px var(--teal-bg)}
 .dn-o{cursor:pointer}.dn-o input{position:absolute;opacity:0;pointer-events:none}
 .dn-o span{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:52px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font-size:13.5px;color:var(--muted);transition:all .2s}
 .dn-o span svg{width:17px;height:17px;flex:none}
@@ -716,12 +724,21 @@ function openChat(id){
 }
 function mailOpt(id, on){ return '<label class="mail-opt"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="mail"></i>إرسال بريد للموظف</label>'; }
 const mailOn = id => { const c = document.getElementById(id); return !!(c && c.checked); };
-const DAILY = "يومية", isDaily = t => t.Repeat === DAILY, isSelf = t => t.Repeat === "ذاتية";
+const DAILY = "يومية", isSelf = t => t.Repeat === "ذاتية";
+const DAYS_P = "أيام:", DAY_S = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+const isDaily = t => t.Repeat === DAILY || String(t.Repeat || "").indexOf(DAYS_P) === 0;
+const daysOf = t => t.Repeat === DAILY ? [0, 1, 2, 3, 4] : String(t.Repeat || "").slice(DAYS_P.length).split(",").filter(x => x !== "").map(Number);
+const recLbl = t => t.Repeat === DAILY ? "الأحد – الخميس" : "كل " + daysOf(t).map(d => DAY_S[d]).join(" و");
+const recChip = t => t.Repeat === DAILY ? "يومية" : "متكررة";
 const PROG = '<span class="rchip prog"><i class="pdot"></i>قيد الإنجاز</span>';
 const doneToday = t => S.tasks.some(x => x.ParentID === t.TaskID && x.Date === todayStr());
-const workDay = () => { const d = new Date().getDay(); return d !== 5 && d !== 6; };
-function repeatField(p){ return '<div class="field"><label>التكرار</label><div class="dn-opts"><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="" checked><span><i data-lucide="circle-dot"></i>مرة واحدة</span></label><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="daily"><span><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span></label></div></div>'; }
+const workDay = t => daysOf(t).indexOf(new Date().getDay()) >= 0;
+function repeatField(p){ return '<div class="field"><label>التكرار</label><div class="dn-opts rep3"><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="" checked><span><i data-lucide="circle-dot"></i>مرة واحدة</span></label>' +
+  '<label class="dn-o"><input type="radio" name="' + p + 'Rep" value="daily"><span><i data-lucide="repeat"></i>يومية · أحد – خميس</span></label>' +
+  '<label class="dn-o"><input type="radio" name="' + p + 'Rep" value="days"><span><i data-lucide="calendar-days"></i>أيام محددة</span></label></div>' +
+  '<div class="day-chips" id="' + p + 'Days" hidden>' + DAY_S.map((d, i) => '<label class="day-c"><input type="checkbox" name="' + p + 'Day" value="' + i + '"><span>' + d + '</span></label>').join("") + '</div></div>'; }
 const repVal = p => { const r = document.querySelector('input[name="' + p + 'Rep"]:checked'); return r ? r.value : ""; };
+const repDays = p => [...document.querySelectorAll('input[name="' + p + 'Day"]:checked')].map(x => Number(x.value));
 function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
 function partsChip(t){
   const ps = partsOf(t); if (!ps.length) return "";
@@ -917,12 +934,12 @@ const Demo = (() => {
         db.tasks.push(tp, p); note("ADMIN","partial","بدأ "+u.Name+" مهمة «"+tp.Title+"» وسجّل أول جلسة ("+dur(p.Hours)+") · بانتظار تعميدك",p.TaskID); save(); return { task:p, template:tp }; }
       const t = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c + 24*36e5 }, inp);
       db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
-    dailyDone(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID || t.Repeat!=="يومية") throw new Error("المهمة غير متاحة");
+    dailyDone(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID || !isDaily(t)) throw new Error("المهمة غير متاحة");
       const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, "");
       const p = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c+24*36e5, ParentID:t.TaskID }, inp);
       db.tasks.push(p); note("ADMIN","done","سجّل "+u.Name+" مهمته اليومية «"+t.Title+"» ("+dur(p.Hours)+") · بانتظار تعميدك",p.TaskID); save(); return { task:t, part:p }; },
     completeTask(b){ const u = me(b.token), t = db.tasks.find(x=>x.TaskID===b.taskId);
-      if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة"); if (t.Repeat==="يومية") throw new Error("هذه مهمة يومية، استخدم «إنجاز اليوم»");
+      if (!t || t.UserID!==u.UserID || t.Status!==REQUESTED) throw new Error("المهمة غير متاحة"); if (isDaily(t)) throw new Error("هذه مهمة يومية، استخدم «إنجاز اليوم»");
       if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة"); t.ReqState="";
       const parts = db.tasks.filter(x=>x.ParentID===t.TaskID); let inp; const c = Date.now();
       if (b.noTime) { if (!parts.length) throw new Error("سجّل وقت الإنجاز"); inp = { Title:t.Title, Notes:String(b.notes||""), Date:todayStr(), Start:"", End:"", Hours:0 }; }
@@ -931,7 +948,7 @@ const Demo = (() => {
       note("ADMIN","done","أنجز "+u.Name+(t.Repeat==="ذاتية"?" مهمته «":" المهمة المطلوبة «")+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     assignTask(b){ admin(b.token); const title = String(b.title||"").trim(), emp = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL);
       if (title.length<2) throw new Error("أدخل العنوان"); if (!emp) throw new Error("اختر الموظف");
-      const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.repeat==="daily"?"":(b.due||""), Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0, Repeat:b.repeat==="daily"?"يومية":"" };
+      const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.repeat==="daily"||b.repeat==="days"?"":(b.due||""), Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0, Repeat:b.repeat==="daily"?"يومية":b.repeat==="days"?(()=>{ const ds=[...new Set((b.days||[]).map(Number))].sort(); if(!ds.length) throw new Error("اختر يوماً واحداً على الأقل"); return ds.join()==="0,1,2,3,4"?"يومية":"أيام:"+ds.join(","); })():"" };
       db.tasks.push(t); note(emp.UserID,"assigned","مهمة جديدة من إدارة بيان: «"+title+"»"+(b.due?" · موعدها "+arD(b.due):""),t.TaskID); save(); return { task:t }; },
     editRequest(b){ admin(b.token); const t = db.tasks.find(x=>x.TaskID===b.taskId && x.Status===REQUESTED); if (!t) throw new Error("لا يمكن تعديل مهمة أُنجزت");
       const title=String(b.title||"").trim(); if (title.length<2) throw new Error("أدخل عنوان المهمة");
@@ -992,7 +1009,7 @@ const Demo = (() => {
     bankDelete(b){ admin(b.token); db.bank = A._bank().filter(z=>z.BankID!==b.id); save(); return { deleted:b.id }; },
     bankAssign(b){ admin(b.token); const x = A._bank().find(z=>z.BankID===b.id); if (!x) throw new Error("المهمة غير موجودة");
       const cur = x.LastTaskID && db.tasks.find(t=>t.TaskID===x.LastTaskID); if (cur && cur.Status===REQUESTED) throw new Error("المهمة مسندة حالياً لـ "+cur.UserName);
-      const r = A.assignTask({ token:b.token, userId:b.userId, title:x.Title, notes:b.notes, due:b.due, repeat:b.repeat }); x.LastTaskID = r.task.TaskID; save(); return { item:x, task:r.task }; },
+      const r = A.assignTask({ token:b.token, userId:b.userId, title:x.Title, notes:b.notes, due:b.due, repeat:b.repeat, days:b.days }); x.LastTaskID = r.task.TaskID; save(); return { item:x, task:r.task }; },
     adminData(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); A._bank(); return { bank:db.bank, users:db.users.filter(x=>x.Email!==ADMIN_EMAIL).map(x=>Object.assign(pub(x),{Status:x.Status||"",Reason:x.Reason||""})), tasks:db.tasks, notes:notesFor("ADMIN"), msgUnread:A._msgs().filter(m=>m.By==="e" && !m.Read).length }; },
     approveTask(b){ return A.approveMany({ token:b.token, ids:[b.taskId] }); },
     approveMany(b){ const u = me(b.token); if (u.Email!==ADMIN_EMAIL) throw new Error("صلاحية الإدارة مطلوبة"); const s=now(), done=[];
@@ -1191,7 +1208,7 @@ function viewTasks(){
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مطلوبة منك</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => { if (isDaily(t)) { const dt = doneToday(t);
           return '<div class="req-c st-daily' + (dt ? ' is-done' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
-          '<div class="rchips"><span class="rchip teal"><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أُنجزت اليوم</span>' : '') + '</div>' + chatPrev(t, false) +
+          '<div class="rchips"><span class="rchip teal"><i data-lucide="repeat"></i>' + recChip(t) + ' · ' + recLbl(t) + '</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أُنجزت اليوم</span>' : '') + '</div>' + chatPrev(t, false) +
           '<div class="req-btns"><button class="btn ' + (dt ? 'ghost' : 'teal') + ' sm" data-daily="' + esc(t.TaskID) + '"><i data-lucide="' + (dt ? 'clock-plus' : 'circle-check') + '"></i>' + (dt ? 'وقت إضافي' : 'إنجاز اليوم') + '</button>' +
           '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }
         return openCard(t); }).join("") +
@@ -1430,12 +1447,12 @@ function viewApprove(){
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مهام مطلوبة لم تُنجز</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
       reqs.map(t => { const id = esc(t.TaskID), pp = t.ReqState === RS_POSTPONE, dc = t.ReqState === RS_DECLINED, ak = !pp && !dc && lastAsk(t);
         const dl = isDaily(t), dt = dl && doneToday(t);
-        const chips = (dl ? '<span class="rchip teal"><i data-lucide="repeat"></i>يومية</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أنجزها اليوم</span>' : workDay() ? '<span class="rchip warm"><i data-lucide="clock-alert"></i>لم تُسجّل اليوم</span>' : '') : '') + (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
+        const chips = (dl ? '<span class="rchip teal"><i data-lucide="repeat"></i>' + recChip(t) + '</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أنجزها اليوم</span>' : workDay(t) ? '<span class="rchip warm"><i data-lucide="clock-alert"></i>لم تُسجّل اليوم</span>' : '') : '') + (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلب تأجيل</span>' : '') + (dc ? '<span class="rchip alert"><i data-lucide="hand"></i>اعتذر الموظف</span>' : '') +
           (ak ? '<span class="rchip teal"><i data-lucide="message-circle-question-mark"></i>استفسار بانتظار ردك</span>' : '') + (dl ? '' : partsChip(t));
         const stBtns = pp ? '<div class="req-btns"><button class="btn teal sm" data-radm="postponeOk" data-id="' + id + '"><i data-lucide="calendar-check"></i>موافقة</button><button class="btn ghost sm" data-radm="postponeNo" data-id="' + id + '"><i data-lucide="calendar-x"></i>رفض التأجيل</button></div>'
           : dc ? '<div class="req-btns"><button class="btn teal sm" data-radm="reassign" data-id="' + id + '"><i data-lucide="user-round-plus"></i>إسناد لآخر</button><button class="btn ghost sm" data-radm="return" data-id="' + id + '"><i data-lucide="undo-2"></i>إعادة له</button></div>' : '';
         return '<div class="req-c' + (pp ? ' st-postpone' : dc ? ' st-declined' : ak ? ' st-ask' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
-        '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="' + (dl ? 'repeat' : 'calendar-clock') + '"></i>' + (dl ? 'الأحد – الخميس' : t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
+        '<div class="meta"><span><i data-lucide="user-round"></i>' + esc(t.UserName) + '</span><span><i data-lucide="' + (dl ? 'repeat' : 'calendar-clock') + '"></i>' + (dl ? recLbl(t) : t.Date ? esc(arDate(t.Date)) : 'بدون موعد') + '</span></div>' +
         (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, true) + stBtns +
         '<div class="req-btns three"><button class="btn ghost sm" data-chat="' + id + '"><i data-lucide="message-circle-reply"></i>رسالة</button>' +
         '<button class="btn ghost sm" data-editreq="' + id + '"><i data-lucide="pencil"></i>تعديل</button>' +
@@ -1741,7 +1758,7 @@ function checkMatch(k){
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
 document.addEventListener("change", e => { if (e.target.id === "apMail") { S.apMail = e.target.checked; toast(S.apMail ? "سيصل الموظف بريد عند التعميد" : "التعميد بإشعار داخل الموقع فقط"); } });
-document.addEventListener("change", e => { if (e.target.name === "aRep" || e.target.name === "baRep") { const p = e.target.name === "aRep" ? "a" : "ba", fld = $("#" + p + "DueF"); if (fld) fld.hidden = e.target.value === "daily"; return; } });
+document.addEventListener("change", e => { if (e.target.name === "aRep" || e.target.name === "baRep") { const p = e.target.name === "aRep" ? "a" : "ba", fld = $("#" + p + "DueF"), dd = $("#" + p + "Days"); if (fld) fld.hidden = !!e.target.value; if (dd) dd.hidden = e.target.value !== "days"; return; } });
 document.addEventListener("change", e => { if (e.target.name === "dMode") { const bx = $("#dTimeBox"); if (bx) bx.hidden = e.target.value !== "time"; if (e.target.value === "time") setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 30); return; } if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
@@ -2076,10 +2093,10 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-inbox")) return openInbox();
   if (t.dataset.cancel) {
     if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.cancel);
-      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي.", mail: true }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء.", mail: true }))
+      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة المتكررة؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي.", mail: true }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء.", mail: true }))
         .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
     delete t.dataset.cf; const id = t.dataset.cancel; busy(t, true);
-    const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id, mail: !!S.cfmMail }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة اليومية" : "أُلغيت المهمة"); })
+    const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id, mail: !!S.cfmMail }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة المتكررة" : "أُلغيت المهمة"); })
       .catch(er => { busy(t, false); toast(er.message, true); });
     return;
   }
@@ -2155,7 +2172,8 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "assignForm") {
     showErr("#assignErr"); busy(btn, true);
-    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value, repeat: repVal("a"), mail: mailOn("mA") })
+    if (repVal("a") === "days" && !repDays("a").length) { busy(btn, false); showErr("#assignErr", "اختر يوماً واحداً على الأقل"); return; }
+    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value, repeat: repVal("a"), days: repDays("a"), mail: mailOn("mA") })
       .then(r => { S.tasks.push(r.task); closeModal(); render(); toast("أُرسلت المهمة إلى " + r.task.UserName); })
       .catch(er => { busy(btn, false); showErr("#assignErr", er.message); });
   }
@@ -2193,7 +2211,8 @@ document.addEventListener("submit", e => {
     const id = f.dataset.id; showErr("#baErr");
     if (!$("#baUser").value) { showErr("#baErr", "اختر الموظف"); $("#baUser").focus(); return; }
     busy(btn, true);
-    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value, repeat: repVal("ba"), mail: mailOn("mB") })
+    if (repVal("ba") === "days" && !repDays("ba").length) { busy(btn, false); showErr("#baErr", "اختر يوماً واحداً على الأقل"); return; }
+    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value, repeat: repVal("ba"), days: repDays("ba"), mail: mailOn("mB") })
       .then(r => { S.bank = S.bank.map(x => x.BankID === id ? r.item : x); S.tasks.push(r.task); closeModal(); render(); toast("أُسندت المهمة · أُبلغ الموظف"); })
       .catch(er => { busy(btn, false); showErr("#baErr", er.message); });
   }
