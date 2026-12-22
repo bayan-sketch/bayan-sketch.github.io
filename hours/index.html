@@ -286,6 +286,17 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tbody tr{transition:background-color .2s}
 .tbl tbody tr:hover{background:#FBFCFE}
+.tbl tr.g-row{cursor:pointer;background:#FBFCFE}
+.tbl tr.g-row .t-title{display:flex;align-items:center;gap:8px}
+.tbl tr.g-row .rchips{margin-top:6px}
+.g-tog{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--color-secondary);cursor:pointer;transition:transform .25s var(--ease)}
+.g-tog svg{width:16px;height:16px}
+.g-row.open .g-tog{transform:rotate(180deg)}
+.tbl tr.g-sub td{background:#F6F9FA;font-size:.95em}
+.tbl tr.g-sub td.c-main{border-inline-start:3px solid var(--color-secondary);padding-inline-start:34px}
+.tbl tr.g-sub .t-title{font-weight:500;color:var(--color-secondary)}
+.tbl tr.g-in{animation:gIn .28s var(--ease)}
+@keyframes gIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .tbl tr.flash{animation:flash 1.1s var(--ease)}
 @keyframes flash{0%{background:var(--teal-bg)}100%{background:transparent}}
 .tbl tr.out{animation:out .3s var(--ease) forwards}
@@ -570,6 +581,9 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
   .rep td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
   .rep tr.tot td{background:#E7F1F3;font-weight:700;font-size:12.5pt;border-top:2px solid #24385F;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rep .warn{background:#FBEFE9;border-inline-start:4px solid #D89478;padding:8px 12px;font-size:10.5pt;margin:6px 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep tr.g td{background:#F3F7F8}
+  .rep tr.sub td{font-size:9pt;color:#475569;padding-top:2px;padding-bottom:2px}
+  .rep tr.sub td:nth-child(3){padding-inline-start:18px}
   .rep .sys-note{margin-top:28px;padding-top:10px;border-top:1px solid #CBD5E1;font-size:10pt;color:#475569;text-align:center}
   .rep .foot{margin-top:18px;color:#94A3B8;font-size:9pt;text-align:center}
   .rep h2{font-size:14pt;color:#24385F;margin:22px 0 4px;page-break-after:avoid}
@@ -697,7 +711,8 @@ const repVal = p => { const r = document.querySelector('input[name="' + p + 'Rep
 function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
 function partsChip(t){
   const ps = partsOf(t); if (!ps.length) return "";
-  return '<span class="rchip teal"><i data-lucide="circle-dot-dashed"></i>أُنجز جزئياً ' + dur(ps.reduce((a, x) => a + Number(x.Hours || 0), 0)) + (ps.length > 1 ? ' على ' + ps.length + ' مرات' : '') + '</span>';
+  const last = ps.map(x => x.Date).sort().pop();
+  return '<span class="rchip teal"><i data-lucide="layers"></i>' + (ps.length > 1 ? ps.length + ' جلسات' : 'جلسة واحدة') + ' · ' + dur(ps.reduce((a, x) => a + Number(x.Hours || 0), 0)) + (last ? ' · آخرها ' + esc(arDate(last)) : '') + '</span>';
 }
 const lastAsk = t => { const l = t.Log || []; for (let i = l.length - 1; i >= 0; i--) { if (l[i].k === "ask") return true; if (l[i].by === "a") return false; } return false; };
 const reqNeeds = t => t.ReqState === RS_POSTPONE || t.ReqState === RS_DECLINED || lastAsk(t);
@@ -1168,9 +1183,9 @@ function viewTasks(){
         '</form></section>' +
       '<section class="card"><div class="sec-t"><h2><i data-lucide="calendar-range"></i>سجل الإنجازات</h2><span class="muted" style="font-size:14px">' + countAch(list.length) + '</span></div>' +
         (list.length ? '<table class="tbl"><thead><tr><th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
-          list.map(t => '<tr data-id="' + esc(t.TaskID) + '"><td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
+          grpRows(list, (t, gk) => '<tr data-id="' + esc(t.TaskID) + '"' + (gk ? ' class="g-sub" data-gk="' + esc(gk) + '"' + ((S.gopen || {})[gk] ? '' : ' hidden') : '') + '><td class="c-main"><div class="t-title">' + esc(gk ? (isClose(t) ? 'إغلاق المهمة' : 'جلسة ' + arDate(t.Date)) : t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
             '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : isClose(t) ? '<div class="t-note">إغلاق · الوقت في الأجزاء</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
-            '<td class="c-tools">' + taskActions(t) + '</td></tr>').join("") +
+            '<td class="c-tools">' + taskActions(t) + '</td></tr>', g => grpHead(g, '', false)) +
           '</tbody></table>' : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات بعد، ابدأ بتسجيل أول إنجاز</div></div>') +
       '</section>' +
     '</div>';
@@ -1312,14 +1327,52 @@ function adminHead(title, sub){
       go(stat("p", "users", S.users.filter(isActive).length, "", "الموظفون النشطون"), "staff", "صفحة الموظفين") +
     '</div>';
 }
+
+/* ---------- تجميع جلسات المهمة الواحدة (إنجاز جزئي + إغلاق) ---------- */
+const byId = id => S.tasks.find(x => x.TaskID === id);
+function grpKey(t){
+  if (t.ParentID) { const p = byId(t.ParentID); return p && !isDaily(p) ? t.ParentID : ""; }
+  return !isDaily(t) && S.tasks.some(x => x.ParentID === t.TaskID) ? t.TaskID : "";
+}
+function grouped(list){
+  const out = [], seen = {}, mem = {};
+  list.forEach(t => { const k = grpKey(t); if (k) (mem[k] = mem[k] || []).push(t); });
+  list.forEach(t => { const k = grpKey(t);
+    if (!k || mem[k].length < 2) { out.push({ t }); return; }
+    if (seen[k]) return; seen[k] = 1;
+    const items = mem[k].slice().sort((a, b) => (a.Date + (a.Start || "~")).localeCompare(b.Date + (b.Start || "~")));
+    const root = byId(k) || items[items.length - 1];
+    const other = S.admin && S.cycle !== "all" ? S.tasks.filter(x => !isReq(x) && grpKey(x) === k && !inCycle(x, S.cycle)).length : 0;
+    out.push({ k, root, items, done: !isReq(root), other }); });
+  return out;
+}
+const grpTitle = g => String(g.root.Title || "").replace(/\s*\(جزئي\)$/, "");
+const grpRange = g => { const a = g.items[0].Date, b = g.items[g.items.length - 1].Date; return a === b ? esc(a) : esc(a) + '<div class="t-note">إلى <span dir="ltr">' + esc(b) + '</span></div>'; };
+function grpHead(g, cols, admin){
+  const pend = g.items.filter(t => t.Status === PENDING), apN = g.items.length - pend.length;
+  const open = !!(S.gopen || {})[g.k];
+  return '<tr class="g-row' + (open ? ' open' : '') + '" data-gx="' + esc(g.k) + '">' + cols +
+    '<td class="c-main"><div class="t-title"><button class="g-tog" data-gx="' + esc(g.k) + '" aria-expanded="' + open + '" aria-label="عرض الجلسات"><i data-lucide="chevron-down"></i></button>' + esc(grpTitle(g)) + '</div>' +
+      '<div class="rchips"><span class="rchip teal"><i data-lucide="layers"></i>' + g.items.length + ' جلسات</span>' +
+      (g.done ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>مكتملة</span>' : '<span class="rchip warm"><i data-lucide="loader"></i>جارية</span>') +
+      (pend.length && apN ? '<span class="rchip">' + apN + ' من ' + g.items.length + ' مُعمّدة</span>' : '') +
+      (g.other ? '<span class="rchip" title="جلسات هذه المهمة في دورات أخرى تُحسب في دوراتها">+' + g.other + ' في دورة أخرى</span>' : '') + '</div></td>' +
+    '<td data-l="الفترة" class="num">' + grpRange(g) + '</td><td data-l="المدة" class="num"><b>' + dur(sumH(g.items)) + '</b></td>' +
+    '<td>' + (pend.length ? '<span class="badge pending">' + pend.length + ' بانتظار التعميد</span>' : badge(APPROVED)) + '</td>' +
+    '<td class="c-act">' + (admin && pend.length ? '<button class="btn teal sm" data-okg="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الجلسات (' + pend.length + ')</button>' : '') + '</td></tr>';
+}
+function grpRows(list, rowFn, head){
+  return grouped(list).map(x => x.t ? rowFn(x.t, "") : head(x) + x.items.map(t => rowFn(t, x.k)).join("")).join("");
+}
 function taskRows(list, showEmp){
-  return '<table class="tbl"><thead><tr>' + (showEmp ? '<th>الموظف</th>' : '') + '<th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
-    list.map(t => '<tr data-id="' + esc(t.TaskID) + '">' +
-      (showEmp ? '<td data-l="الموظف"><span class="who-n">' + esc(t.UserName) + '</span></td>' : '') +
-      '<td class="c-main"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
+  const row = (t, gk) => '<tr data-id="' + esc(t.TaskID) + '"' + (gk ? ' class="g-sub" data-gk="' + esc(gk) + '"' + ((S.gopen || {})[gk] ? '' : ' hidden') : '') + '>' +
+      (showEmp ? '<td data-l="الموظف"><span class="who-n">' + (gk ? '' : esc(t.UserName)) + '</span></td>' : '') +
+      '<td class="c-main"><div class="t-title">' + esc(gk ? (isClose(t) ? 'إغلاق المهمة' : 'جلسة ' + arDate(t.Date)) : t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') + '</td>' +
       '<td data-l="التاريخ" class="num">' + esc(t.Date) + (t.Start ? '<div class="t-note">' + timeRange(t) + '</div>' : isClose(t) ? '<div class="t-note">إغلاق · الوقت في الأجزاء</div>' : '') + '</td><td data-l="المدة" class="num">' + dur(t.Hours) + '</td><td>' + badge(t.Status) + '</td>' +
       '<td class="c-act">' + (t.Status === PENDING ? '<button class="btn teal sm" data-ok="' + esc(t.TaskID) + '"><i data-lucide="check"></i>تعميد الإنجاز</button>' : '<span class="muted" style="font-size:12px">' + esc(t.ApprovedAt) + '</span>') +
-        '<button class="icon-btn del adel" data-adel="' + esc(t.TaskID) + '" title="حذف الإنجاز" aria-label="حذف الإنجاز"><i data-lucide="trash-2"></i></button></td></tr>').join("") +
+        '<button class="icon-btn del adel" data-adel="' + esc(t.TaskID) + '" title="حذف الإنجاز" aria-label="حذف الإنجاز"><i data-lucide="trash-2"></i></button></td></tr>';
+  return '<table class="tbl"><thead><tr>' + (showEmp ? '<th>الموظف</th>' : '') + '<th>الإنجاز</th><th>التاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+    grpRows(list, row, g => grpHead(g, showEmp ? '<td data-l="الموظف"><span class="who-n">' + esc(g.root.UserName) + '</span></td>' : '', true)) +
     '</tbody></table>';
 }
 function empWaiting(uid){ return S.tasks.filter(t => t.UserID === uid && ((t.Status === PENDING && inCycle(t, S.cycle)) || (isReq(t) && reqNeeds(t)))).length; }
@@ -1665,6 +1718,23 @@ document.addEventListener("change", e => { if (e.target.name === "dMode") { cons
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("input", e => { const id = e.target.id; if (id === "rPw" || id === "rPw2") checkMatch("reg"); if (id === "pNew" || id === "pNew2") checkMatch("prof"); });
 /* ---------- تقرير الدورة للطباعة (زر «طباعة التقرير» أو Ctrl+P) ---------- */
+/* صفوف التقرير: المهمة متعددة الجلسات سطر واحد بمجموعها وتحته جلساتها بخط صغير */
+function repRows(list, cols){
+  let n = 0;
+  return grouped(list).map(x => {
+    const st = t => t.Status === APPROVED ? 'معتمدة' : 'معلّقة';
+    if (x.t) { const t = x.t; n++;
+      return '<tr>' + (cols.num ? '<td class="n">' + n + '</td>' : '') + '<td class="n">' + esc(cols.ar ? arDate(t.Date) : t.Date) + '</td><td>' + esc(t.Title) + '</td>' +
+        (cols.time ? '<td class="n">' + (t.Start ? timeRange(t) : '—') + '</td>' : '') + '<td class="n">' + dur(t.Hours) + '</td><td>' + st(t) + '</td></tr>'; }
+    n++; const g = x, pend = g.items.filter(t => t.Status === PENDING).length, a = g.items[0].Date, b = g.items[g.items.length - 1].Date;
+    const fd = d => esc(cols.ar ? arDate(d) : d);
+    return '<tr class="g">' + (cols.num ? '<td class="n">' + n + '</td>' : '') + '<td class="n">' + fd(a) + (a !== b ? ' – ' + fd(b) : '') + '</td>' +
+      '<td><b>' + esc(grpTitle(g)) + '</b> <span class="muted-s">· ' + g.items.length + ' جلسات' + (g.done ? '' : ' · جارية') + '</span></td>' +
+      (cols.time ? '<td class="n">—</td>' : '') + '<td class="n"><b>' + dur(sumH(g.items)) + '</b></td><td>' + (pend ? pend + ' معلّقة' : 'معتمدة') + '</td></tr>' +
+      g.items.map(t => '<tr class="sub">' + (cols.num ? '<td></td>' : '') + '<td class="n">' + fd(t.Date) + '</td><td>' + (isClose(t) ? 'إغلاق المهمة' : esc(t.Notes || 'جلسة')) + '</td>' +
+        (cols.time ? '<td class="n">' + (t.Start ? timeRange(t) : '—') + '</td>' : '') + '<td class="n">' + dur(t.Hours) + '</td><td>' + st(t) + '</td></tr>').join("");
+  }).join("");
+}
 function buildReport(){
   const box = $("#printReport"); if (!box || !S.admin) return;
   const key = S.cycle, list = S.tasks.filter(t => inCycle(t, key));
@@ -1689,7 +1759,7 @@ function buildReport(){
     h += '<div class="det"><h1 style="font-size:16pt;color:#24385F;margin:0 0 6px">تفاصيل الإنجازات لكل موظف</h1><p class="muted-s" style="margin:0 0 8px">' + esc(period) + '</p>' +
       (withTasks.length ? '' : '<p>لا توجد إنجازات مسجّلة في هذه الفترة.</p>') +
       withTasks.map(r => '<div class="det-emp"><h2>' + esc(r.u.Name) + ' — ' + dur(r.ap) + ' معتمدة</h2><table><thead><tr><th>التاريخ</th><th>الإنجاز</th><th>الوقت</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
-        r.l.slice().sort((a, b) => (a.Date + (a.Start || "")).localeCompare(b.Date + (b.Start || ""))).map(t => '<tr><td class="n">' + esc(t.Date) + '</td><td>' + esc(t.Title) + '</td><td class="n">' + (t.Start ? timeRange(t) : '—') + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'بانتظار التعميد') + '</td></tr>').join("") +
+        repRows(r.l.slice().sort((a, b) => (a.Date + (a.Start || "")).localeCompare(b.Date + (b.Start || ""))), { time: true }) +
         '</tbody></table></div>').join("") + '</div>';
   }
   h += '<div class="foot">برنامج بيان · جمعية غراس لتنمية الطفل · نظام رصد الساعات والإنجازات</div>';
@@ -1702,6 +1772,7 @@ function buildEmpReport(uid){
   const key = S.cycle;
   const l = S.tasks.filter(t => t.UserID === uid && inCycle(t, key) && (t.Status === APPROVED || t.Status === PENDING)).sort((a, b) => (a.Date + (a.Start || "")).localeCompare(b.Date + (b.Start || "")));
   const apL = l.filter(t => t.Status === APPROVED), peL = l.filter(t => t.Status === PENDING);
+  const G = grouped(l), gAp = G.filter(x => (x.t ? [x.t] : x.items).every(t => t.Status === APPROVED)).length;
   const ap = sumH(apL), pe = sumH(peL);
   const period = key === "all" ? "جميع الفترات" : cycleName(key) + " · من " + cycleRange(key).replace(" – ", " إلى ");
   const d = new Date(), printed = d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + " · " + fmt12(nowHM());
@@ -1710,12 +1781,12 @@ function buildEmpReport(uid){
     '<p>' + esc(period) + '</p><p class="muted-s">تاريخ الطباعة: ' + esc(printed) + '</p></div>' +
     '<img src="' + LOGO_SRC + '" alt="بيان"></div>' +
     '<table><thead><tr><th>الإنجازات المعتمدة</th><th>الساعات المعتمدة</th><th>بانتظار التعميد</th><th>إجمالي الإنجازات المسجّلة</th></tr></thead><tbody>' +
-    '<tr class="tot"><td class="n">' + apL.length + '</td><td class="n">' + (ap ? dur(ap) + ' <span class="muted-s">(' + fmtH(ap) + ' ساعة)</span>' : '0') + '</td><td class="n">' + (pe ? dur(pe) : '—') + '</td><td class="n">' + l.length + '</td></tr>' +
+    '<tr class="tot"><td class="n">' + gAp + '</td><td class="n">' + (ap ? dur(ap) + ' <span class="muted-s">(' + fmtH(ap) + ' ساعة)</span>' : '0') + '</td><td class="n">' + (pe ? dur(pe) : '—') + '</td><td class="n">' + G.length + '</td></tr>' +
     '</tbody></table>' +
     (pe ? '<div class="warn">يوجد ' + dur(pe) + ' بانتظار التعميد لم تُحتسب في الساعات المعتمدة.</div>' : '') +
     '<h2>تفاصيل الإنجازات</h2>' +
     (l.length ? '<table class="cmp"><colgroup><col style="width:7%"><col style="width:15%"><col><col style="width:13%"><col style="width:12%"></colgroup><thead><tr><th>#</th><th>التاريخ</th><th>الإنجاز</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>' +
-      l.map((t, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="n">' + esc(arDate(t.Date)) + '</td><td title="' + esc(t.Title) + '">' + esc(t.Title) + '</td><td class="n">' + dur(t.Hours) + '</td><td>' + (t.Status === APPROVED ? 'معتمدة' : 'معلّقة') + '</td></tr>').join("") +
+      repRows(l, { num: true, ar: true }) +
       '<tr class="tot"><td></td><td></td><td>إجمالي الساعات المعتمدة</td><td class="n">' + (ap ? dur(ap) : '0') + '</td><td></td></tr>' +
       '</tbody></table>' : '<p>لا توجد إنجازات مسجّلة لهذا الموظف في هذه الفترة.</p>') +
     '<div class="sys-note">تقرير صادر من نظام رصد ساعات بيان، والساعات المعتمدة فيه مُعمّدة من الإدارة إلكترونياً</div>' +
@@ -1730,6 +1801,10 @@ function statGo(k){
   if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
 document.addEventListener("click", e => { const c = e.target.closest("[data-sgo]"); if (c) statGo(c.dataset.sgo); });
+document.addEventListener("click", e => { if (e.target.closest("button:not(.g-tog), a, input, select")) return; const r = e.target.closest("[data-gx]"); if (!r) return;
+  const k = r.dataset.gx; S.gopen = S.gopen || {}; S.gopen[k] = !S.gopen[k];
+  document.querySelectorAll('tr.g-row[data-gx="' + k + '"]').forEach(x => { x.classList.toggle("open", S.gopen[k]); const b = x.querySelector(".g-tog"); if (b) b.setAttribute("aria-expanded", S.gopen[k]); });
+  document.querySelectorAll('tr.g-sub[data-gk="' + k + '"]').forEach(x => { x.hidden = !S.gopen[k]; if (S.gopen[k]) { x.classList.remove("g-in"); void x.offsetWidth; x.classList.add("g-in"); } }); });
 document.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest("[data-sgo]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); statGo(c.dataset.sgo); } });
 window.addEventListener("beforeprint", () => { if (S.repAgenda) { const bx = $("#printReport"); if (bx) buildAgenda(bx); } else if (S.repEmp) buildEmpReport(S.repEmp); else buildReport(); });
 window.addEventListener("afterprint", () => { S.repAgenda = false; });
@@ -1925,6 +2000,7 @@ document.addEventListener("click", e => {
   if (t.dataset.now) { const p = t.dataset.now; $("#" + p + "End").value = nowHM(); const d = $("#" + p + "Date"); if (d && !d.value) d.value = todayStr(); updDur(p); return; }
   if (t.dataset.ok) return approve([t.dataset.ok], t);
   if (t.id === "okAll") return approve(t.dataset.ids.split(","), t);
+  if (t.dataset.okg) return approve(t.dataset.okg.split(","), t);
   if (t.dataset.fe) { S.f.emp = t.dataset.fe; if (t.dataset.go) { S.tab = "approve"; S.f.status = "all"; } if ($("#modal")) closeModal(); render(); if (t.dataset.go) window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (t.dataset.emp) return openEmp(t.dataset.emp);
   if (t.hasAttribute("data-tipok")) { store.set("bayan_mailtip_" + S.user.UserID, 1); const m = $("#mailTip"); if (m) { m.classList.add("bye"); setTimeout(() => m.remove(), 260); } return; }
