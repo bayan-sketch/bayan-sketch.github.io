@@ -339,6 +339,20 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .rchips{display:flex;flex-wrap:wrap;gap:6px}
 .rchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
 .rchip svg{width:14px;height:14px}
+.mail-opt{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none;width:fit-content}
+.mail-opt input{position:absolute;opacity:0;pointer-events:none}
+.mail-opt .mo-box{width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff;transition:background .15s,border-color .15s}
+.mail-opt .mo-box svg{width:14px;height:14px;color:#fff;opacity:0;transition:opacity .15s}
+.mail-opt>svg{width:16px;height:16px}
+.mail-opt input:checked+.mo-box{background:var(--color-secondary);border-color:var(--color-secondary)}
+.mail-opt input:checked+.mo-box svg{opacity:1}
+.mail-opt input:checked~svg,.mail-opt:has(input:checked){color:var(--color-secondary)}
+.mail-opt input:focus-visible+.mo-box{box-shadow:0 0 0 3px var(--teal-bg)}
+.mail-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;border-radius:10px;color:var(--muted);cursor:pointer;flex:none;position:relative}
+.mail-ic input{position:absolute;opacity:0;pointer-events:none}
+.mail-ic svg{width:19px;height:19px}
+.mail-ic.ap{width:auto;gap:6px;padding:0 12px;border:1px solid var(--line);background:#fff;font-size:13px;min-height:42px;border-radius:12px}
+.mail-ic:has(input:checked){background:var(--teal-bg);color:var(--color-secondary)}
 .rchip.ok{background:#E8F5EE;color:#2E7D5B}.req-c.st-daily{border-inline-start-color:var(--color-secondary)}.req-c.st-daily.is-done{opacity:.85}
 .rchip.warm{background:var(--warm-bg);color:#B5684A}.rchip.alert{background:var(--alert-bg);color:var(--color-accent-alert)}.rchip.teal{background:var(--teal-bg);color:var(--color-secondary)}
 .cprev{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--color-bg);cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background-color .2s}
@@ -668,12 +682,14 @@ function openChat(id){
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true" style="overflow:hidden">' +
     '<div class="sec-t"><div style="min-width:0"><h2><i data-lucide="messages-square"></i>' + esc(t.Title) + '</h2><div class="muted" style="font-size:13px">' + (admin ? 'محادثة مع ' + esc(t.UserName) : 'محادثة مع إدارة بيان') + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="chatBox">' + chatBody(t, admin) + '</div>' +
-    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea><button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
+    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea>' + (admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mT"><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
     '</div></div>';
   icons();
   const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
   setTimeout(() => { const i = $("#chatText"); if (i && !matchMedia("(pointer:coarse)").matches) i.focus(); }, 80);
 }
+function mailOpt(id, on){ return '<label class="mail-opt"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="mail"></i>إبلاغ الموظف بالبريد أيضاً</label>'; }
+const mailOn = id => { const c = document.getElementById(id); return !!(c && c.checked); };
 const DAILY = "يومية", isDaily = t => t.Repeat === DAILY;
 const doneToday = t => S.tasks.some(x => x.ParentID === t.TaskID && x.Date === todayStr());
 const workDay = () => { const d = new Date().getDay(); return d !== 5 && d !== 6; };
@@ -1265,7 +1281,7 @@ function openBankAssign(id){
       '<div class="field"><label for="baUser">الموظف</label><select id="baUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '"' + (sug && sug.UserID === u.UserID ? ' selected' : '') + '>' + esc(u.Name) + '</option>').join("") + '</select></div>' +
       repeatField("ba") + '<div class="field" id="baDueF"><label for="baDue">الموعد <span class="muted">(اختياري)</span></label><input id="baDue" type="date" min="' + todayStr() + '"></div>' +
       '<div class="field"><label for="baNotes">تفاصيل للموظف</label><textarea id="baNotes" rows="4" maxlength="1000">' + esc(b.Notes) + '</textarea></div>' +
-      '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>تصله كمهمة مطلوبة مع إشعار وإيميل</div>' +
+      mailOpt("mB", true) +
       '<div class="err" id="baErr" hidden></div><div style="display:flex;gap:10px"><button class="btn teal" type="submit" style="flex:1"><i data-lucide="send"></i>إسناد</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
     '</form></div></div>';
   icons();
@@ -1345,6 +1361,7 @@ function viewApprove(){
         '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="' + (dl ? 'circle-pause' : 'circle-x') + '"></i>' + (dl ? 'إيقاف' : 'إلغاء') + '</button></div></div>'; }).join("") +
     '</div></section>' : '') +
     '<section class="card"><div class="sec-t"><div class="filters"><i data-lucide="funnel" class="muted"></i>' +
+      '<label class="mail-ic ap" title="إرسال بريد للموظف عند التعميد"><input type="checkbox" id="apMail"' + (S.apMail ? ' checked' : '') + '><i data-lucide="mail"></i>بريد عند التعميد</label>' +
       '<select id="fStatus" aria-label="الحالة">' + [["all","كل الحالات"],["pending","بانتظار التعميد"],["approved","معتمدة"]].map(o => '<option value="' + o[0] + '"' + (S.f.status === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div>' +
       (pend.length > 1 ? '<button class="btn teal sm" id="okAll" data-ids="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الكل (' + pend.length + ')</button>' : '') +
     '</div>' + (list.length ? taskRows(list, true) : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات مطابقة</div></div>') + '</section>';
@@ -1382,7 +1399,7 @@ function openEditUser(uid){
       '<div class="field"><label for="uName">الاسم</label><input id="uName" value="' + esc(u.Name) + '" required></div>' +
       '<div class="field"><label for="uEmail">البريد (يُستخدم للدخول)</label><input id="uEmail" type="email" dir="ltr" value="' + esc(u.Email) + '" required></div>' +
       '<div class="field"><label for="uPhone">الجوال</label><input id="uPhone" type="tel" dir="ltr" value="' + esc(u.Phone) + '" required></div>' +
-      '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>سيصل الموظف إشعار بالتحديث</div>' +
+      mailOpt("mU", false) +
       '<div class="err" id="editUserErr" hidden></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ</button><button class="btn ghost" type="button" data-back>رجوع</button></div>' +
     '</form>');
@@ -1466,7 +1483,7 @@ function openMsg(uid, fromInbox){
     '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="msgBox"><div class="chat-empty"><span class="spin" style="display:inline-block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--color-secondary);border-radius:50%;animation:spin .8s linear infinite"></span></div></div>' +
     (S.admin && !isActive(u) ? '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف، لن يتمكن من الرد</span></div>' : '') +
-    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
+    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mM"><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
     '</div></div>';
   icons();
   const pull = first => call("msgThread", { userId: uid || "" }).then(r => {
@@ -1535,7 +1552,7 @@ function openAssign(uid){
       '<div class="field"><label for="aTitle">المهمة</label><input id="aTitle" maxlength="150" required></div>' +
       '<div class="field"><label for="aNotes">تفاصيل <span class="muted">(اختياري)</span></label><textarea id="aNotes" maxlength="1000" rows="5"></textarea></div>' +
       repeatField("a") + '<div class="field" id="aDueF"><label for="aDue">الموعد <span class="muted">(اختياري)</span></label><input id="aDue" type="date" min="' + todayStr() + '"></div>' +
-      '<div class="err" id="assignErr" hidden></div>' +
+      mailOpt("mA", true) + '<div class="err" id="assignErr" hidden></div>' +
       '<button class="btn" type="submit"><i data-lucide="send"></i>إرسال للموظف</button>' +
     '</form></div></div>';
   icons(); setTimeout(() => { const i = uid ? $("#aTitle") : $("#aUser"); if (i) i.focus(); }, 60);
@@ -1548,7 +1565,7 @@ function openEditReq(id){
       '<div class="field"><label for="qTitle">المهمة</label><input id="qTitle" maxlength="150" value="' + esc(t.Title) + '" required></div>' +
       '<div class="field"><label for="qNotes">التفاصيل <span class="muted">(اختياري)</span></label><textarea id="qNotes" maxlength="1000" rows="5">' + esc(t.Notes) + '</textarea></div>' +
       '<div class="field"><label for="qDue">الموعد <span class="muted">(اختياري)</span></label><input id="qDue" type="date" value="' + esc(t.Date) + '"></div>' +
-      '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>سيصل الموظف إشعار وإيميل بالتعديل</div>' +
+      mailOpt("mQ", false) +
       '<div class="err" id="editReqErr" hidden></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ التعديل</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
     '</form></div></div>';
@@ -1596,7 +1613,7 @@ function openReqAdm(id, k){
   if (k === "reassign") { if (!emps.length) { toast("لا يوجد موظف آخر نشط", true); return; }
     f += '<div class="field"><label for="hUser">الموظف</label><select id="hUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '">' + esc(u.Name) + '</option>').join("") + '</select></div>'; }
   f += '<div class="field"><label for="hText">' + T[2] + '</label><textarea id="hText" maxlength="600" rows="3"></textarea></div>' +
-    '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="bell"></i>سيصل الموظف إشعار وإيميل</div>' +
+    mailOpt("mH", k === "reassign") +
     '<div class="err" id="reqAdmErr" hidden></div><div style="display:flex;gap:10px"><button class="btn' + (k === "postponeNo" ? '' : ' teal') + '" type="submit" style="flex:1"><i data-lucide="send"></i>' + T[4] + '</button><button class="btn ghost" type="button" data-close>إلغاء</button></div></form>';
   reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title + ' · ' + t.UserName, f);
   setTimeout(() => { const i = $(k === "reassign" ? "#hUser" : "#hText"); if (i) i.focus(); }, 60);
@@ -1643,6 +1660,7 @@ function checkMatch(k){
 }
 document.addEventListener("input", e => { if (e.target.id === "oCode") { e.target.value = e.target.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 6); } });
 document.addEventListener("input", e => { if (e.target.id === "bankQ") { S.bf.q = e.target.value; clearTimeout(S.bqT); S.bqT = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $("#bankQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 250); return; } if (e.target.id === "chatText" || e.target.id === "msgText") { const a = e.target; a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight + 2, 120) + "px"; } });
+document.addEventListener("change", e => { if (e.target.id === "apMail") { S.apMail = e.target.checked; toast(S.apMail ? "سيصل الموظف بريد عند التعميد" : "التعميد بإشعار داخل الموقع فقط"); } });
 document.addEventListener("change", e => { if (e.target.name === "aRep" || e.target.name === "baRep") { const p = e.target.name === "aRep" ? "a" : "ba", fld = $("#" + p + "DueF"); if (fld) fld.hidden = e.target.value === "daily"; return; } });
 document.addEventListener("change", e => { if (e.target.name === "dMode") { const bx = $("#dTimeBox"); if (bx) bx.hidden = e.target.value !== "time"; if (e.target.value === "time") setTimeout(() => { const i = $("#dStart"); if (i) i.focus(); }, 30); return; } if (e.target.id === "bankCat") { S.bf.cat = e.target.value; render(); return; } if (e.target.id === "repMode") S.repDetails = e.target.value === "det"; });
 document.addEventListener("change", e => { if (e.target.id === "delSure") { const b = document.querySelector("[data-delok]"); if (b) b.disabled = !e.target.checked; } });
@@ -1823,12 +1841,12 @@ function confirmBox(o){
       '<div class="cfm-ic"><i data-lucide="' + (o.icon || "trash-2") + '"></i></div>' +
       '<h3 id="cfmT">' + esc(o.title) + '</h3>' +
       (o.what ? '<div class="what">' + esc(o.what) + '</div>' : '') +
-      (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
+      (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (o.mail != null ? '<div style="display:flex;justify-content:center;margin-bottom:14px">' + mailOpt("mC", o.mail) + '</div>' : '') +
       '<div class="acts"><button class="btn dangerfill" data-cfm="1"><i data-lucide="' + (o.icon || "trash-2") + '"></i>' + esc(o.ok || "حذف") + '</button>' +
       '<button class="btn ghost" data-cfm="0">تراجع</button></div></div></div>';
     icons();
     const box = $("#cfm");
-    const done = v => { document.removeEventListener("keydown", key, true); box.classList.add("closing"); setTimeout(() => { root.innerHTML = ""; }, 190); res(v); };
+    const done = v => { S.cfmMail = mailOn("mC"); document.removeEventListener("keydown", key, true); box.classList.add("closing"); setTimeout(() => { root.innerHTML = ""; }, 190); res(v); };
     const key = e => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); done(false); } };
     document.addEventListener("keydown", key, true);
     box.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-cfm]"); if (b) done(b.dataset.cfm === "1"); else if (e.target === box) done(false); });
@@ -1844,7 +1862,7 @@ function closeModal(){
 /* ======================= الإجراءات ======================= */
 function approve(ids, btn){
   busy(btn, true);
-  call(ids.length > 1 ? "approveMany" : "approveTask", ids.length > 1 ? { ids } : { taskId: ids[0] }).then(r => {
+  call(ids.length > 1 ? "approveMany" : "approveTask", ids.length > 1 ? { ids, mail: !!S.apMail } : { taskId: ids[0], mail: !!S.apMail }).then(r => {
     const map = {}; r.tasks.forEach(t => map[t.TaskID] = t);
     S.tasks = S.tasks.map(t => map[t.TaskID] ? Object.assign(t, map[t.TaskID]) : t);
     toast(ids.length > 1 ? "تم تعميد " + r.tasks.length + " إنجازات" : "تم تعميد الإنجاز");
@@ -1952,10 +1970,10 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-inbox")) return openInbox();
   if (t.dataset.cancel) {
     if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.cancel);
-      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي." }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء." }))
+      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي.", mail: false }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء.", mail: false }))
         .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
     delete t.dataset.cf; const id = t.dataset.cancel; busy(t, true);
-    const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة اليومية" : "أُلغيت المهمة"); })
+    const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id, mail: !!S.cfmMail }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة اليومية" : "أُلغيت المهمة"); })
       .catch(er => { busy(t, false); toast(er.message, true); });
     return;
   }
@@ -2020,7 +2038,7 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "editUserForm") {
     showErr("#editUserErr"); busy(btn, true);
-    call("adminEditUser", { userId: f.dataset.id, name: $("#uName").value, email: $("#uEmail").value, phone: $("#uPhone").value })
+    call("adminEditUser", { userId: f.dataset.id, name: $("#uName").value, email: $("#uEmail").value, phone: $("#uPhone").value, mail: mailOn("mU") })
       .then(r => afterUser(r.user, "حُفظت بيانات الموظف")).catch(er => { busy(btn, false); showErr("#editUserErr", er.message); });
   }
   if (f.id === "suspendForm") {
@@ -2030,13 +2048,13 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "assignForm") {
     showErr("#assignErr"); busy(btn, true);
-    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value, repeat: repVal("a") })
+    call("assignTask", { userId: $("#aUser").value, title: $("#aTitle").value, notes: $("#aNotes").value, due: $("#aDue").value, repeat: repVal("a"), mail: mailOn("mA") })
       .then(r => { S.tasks.push(r.task); closeModal(); render(); toast("أُرسلت المهمة إلى " + r.task.UserName); })
       .catch(er => { busy(btn, false); showErr("#assignErr", er.message); });
   }
   if (f.id === "editReqForm") {
     showErr("#editReqErr"); busy(btn, true);
-    call("editRequest", { taskId: f.dataset.id, title: $("#qTitle").value, notes: $("#qNotes").value, due: $("#qDue").value })
+    call("editRequest", { taskId: f.dataset.id, title: $("#qTitle").value, notes: $("#qNotes").value, due: $("#qDue").value, mail: mailOn("mQ") })
       .then(r => { S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x); closeModal(); render(); toast("عُدّلت المهمة وأُبلغ الموظف"); })
       .catch(er => { busy(btn, false); showErr("#editReqErr", er.message); });
   }
@@ -2067,7 +2085,7 @@ document.addEventListener("submit", e => {
     const id = f.dataset.id; showErr("#baErr");
     if (!$("#baUser").value) { showErr("#baErr", "اختر الموظف"); $("#baUser").focus(); return; }
     busy(btn, true);
-    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value, repeat: repVal("ba") })
+    call("bankAssign", { id, userId: $("#baUser").value, due: $("#baDue").value, notes: $("#baNotes").value, repeat: repVal("ba"), mail: mailOn("mB") })
       .then(r => { S.bank = S.bank.map(x => x.BankID === id ? r.item : x); S.tasks.push(r.task); closeModal(); render(); toast("أُسندت المهمة · أُبلغ الموظف"); })
       .catch(er => { busy(btn, false); showErr("#baErr", er.message); });
   }
@@ -2076,7 +2094,7 @@ document.addEventListener("submit", e => {
     showErr("#msgErr");
     if (!txt.trim()) { ta.focus(); return; }
     busy(btn, true);
-    call("msgSend", { userId: f.dataset.u, text: txt }).then(r => {
+    call("msgSend", { userId: f.dataset.u, text: txt, mail: mailOn("mM") }).then(r => {
       busy(btn, false); ta.value = ""; ta.style.height = "";
       S.msgList = (S.msgList || []).concat([r.message]);
       const box = $("#msgBox"); if (box) { box.innerHTML = msgBubbles(S.msgList); icons(); box.scrollTop = box.scrollHeight; }
@@ -2088,7 +2106,7 @@ document.addEventListener("submit", e => {
     showErr("#chatErr");
     if (txt.trim().length < 2) { ta.focus(); return; }
     busy(btn, true);
-    call(S.admin ? "reqReply" : "reqAsk", { taskId: id, text: txt }).then(r => {
+    call(S.admin ? "reqReply" : "reqAsk", { taskId: id, text: txt, mail: mailOn("mT") }).then(r => {
       S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x);
       render(); busy(btn, false); ta.value = ""; ta.style.height = "";
       const box = $("#chatBox"); if (box) { box.innerHTML = chatBody(r.task, !!S.admin); icons(); box.scrollTop = box.scrollHeight; }
@@ -2102,7 +2120,7 @@ document.addEventListener("submit", e => {
     if (k === "reassign" && !$("#hUser").value) { showErr("#reqAdmErr", "اختر الموظف"); $("#hUser").focus(); return; }
     busy(btn, true);
     const act = { reply: "reqReply", postponeOk: "reqPostponeOk", postponeNo: "reqPostponeNo", "return": "reqReturn", reassign: "reqReassign" }[k];
-    call(act, { taskId: id, text: txt, userId: $("#hUser") ? $("#hUser").value : "" }).then(r => {
+    call(act, { taskId: id, text: txt, userId: $("#hUser") ? $("#hUser").value : "", mail: mailOn("mH") }).then(r => {
       S.tasks = S.tasks.map(x => x.TaskID === r.task.TaskID ? Object.assign(x, r.task) : x);
       closeModal(); render();
       toast({ reply: "أُرسلت رسالتك للموظف", postponeOk: "تمت الموافقة على التأجيل", postponeNo: "رُفض طلب التأجيل", "return": "أُعيدت المهمة للموظف", reassign: "أُسندت المهمة · أُبلغ الموظف" }[k]);
