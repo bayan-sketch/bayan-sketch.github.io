@@ -682,13 +682,13 @@ function openChat(id){
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true" style="overflow:hidden">' +
     '<div class="sec-t"><div style="min-width:0"><h2><i data-lucide="messages-square"></i>' + esc(t.Title) + '</h2><div class="muted" style="font-size:13px">' + (admin ? 'محادثة مع ' + esc(t.UserName) : 'محادثة مع إدارة بيان') + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="chatBox">' + chatBody(t, admin) + '</div>' +
-    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea>' + (admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mT" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
+    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea>' + (admin ? '<label class="mail-ic" title="إرسال بريد للموظف" aria-label="إرسال بريد للموظف"><input type="checkbox" id="mT" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
     '</div></div>';
   icons();
   const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
   setTimeout(() => { const i = $("#chatText"); if (i && !matchMedia("(pointer:coarse)").matches) i.focus(); }, 80);
 }
-function mailOpt(id, on){ return '<label class="mail-opt"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="mail"></i>إبلاغ الموظف بالبريد أيضاً</label>'; }
+function mailOpt(id, on){ return '<label class="mail-opt"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="mail"></i>إرسال بريد للموظف</label>'; }
 const mailOn = id => { const c = document.getElementById(id); return !!(c && c.checked); };
 const DAILY = "يومية", isDaily = t => t.Repeat === DAILY;
 const doneToday = t => S.tasks.some(x => x.ParentID === t.TaskID && x.Date === todayStr());
@@ -1483,7 +1483,7 @@ function openMsg(uid, fromInbox){
     '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="msgBox"><div class="chat-empty"><span class="spin" style="display:inline-block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--color-secondary);border-radius:50%;animation:spin .8s linear infinite"></span></div></div>' +
     (S.admin && !isActive(u) ? '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف، لن يتمكن من الرد</span></div>' : '') +
-    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mM" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
+    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.admin ? '<label class="mail-ic" title="إرسال بريد للموظف" aria-label="إرسال بريد للموظف"><input type="checkbox" id="mM" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
     '</div></div>';
   icons();
   const pull = first => call("msgThread", { userId: uid || "" }).then(r => {
