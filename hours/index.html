@@ -364,6 +364,19 @@ td.c-act{white-space:nowrap}td.c-act .adel{vertical-align:middle;margin-inline-s
 .mail-ic svg{width:19px;height:19px}
 .mail-ic.ap{width:auto;gap:6px;padding:0 12px;border:1px solid var(--line);background:#fff;font-size:13px;min-height:42px;border-radius:12px}
 .mail-ic:has(input:checked){background:var(--teal-bg);color:var(--color-secondary)}
+.rchip.prog{background:#FDF0E8;color:#B5684A;font-weight:600;position:relative;overflow:hidden}
+.rchip.prog .pdot{width:8px;height:8px;border-radius:50%;background:#E08A5E;display:inline-block;position:relative;flex:none}
+.rchip.prog .pdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #E08A5E;animation:pPing 1.6s cubic-bezier(.2,.6,.3,1) infinite}
+.rchip.prog::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-120%);animation:pShine 2.8s ease-in-out infinite}
+@keyframes pPing{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.6);opacity:0}}
+@keyframes pShine{0%,40%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.req-c.st-prog{border-inline-start-color:#E08A5E;animation:enter .35s var(--ease) both,pGlow 2.6s ease-in-out .4s infinite}
+@keyframes pGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,138,94,0)}50%{box-shadow:0 0 0 4px rgba(224,138,94,.14)}}
+.req-btns.three{grid-template-columns:1fr 1fr 1fr}
+.req-btns.ic{grid-template-columns:1fr 1fr auto}
+.g-acts{display:flex;gap:6px;justify-content:flex-end}
+.open-opt{margin-top:-2px}
+@media (prefers-reduced-motion:reduce){.rchip.prog .pdot::after,.rchip.prog::after,.req-c.st-prog{animation:none}}
 .rchip.ok{background:#E8F5EE;color:#2E7D5B}.req-c.st-daily{border-inline-start-color:var(--color-secondary)}.req-c.st-daily.is-done{opacity:.85}
 .rchip.warm{background:var(--warm-bg);color:#B5684A}.rchip.alert{background:var(--alert-bg);color:var(--color-accent-alert)}.rchip.teal{background:var(--teal-bg);color:var(--color-secondary)}
 .cprev{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--color-bg);cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background-color .2s}
@@ -703,7 +716,8 @@ function openChat(id){
 }
 function mailOpt(id, on){ return '<label class="mail-opt"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="mail"></i>إرسال بريد للموظف</label>'; }
 const mailOn = id => { const c = document.getElementById(id); return !!(c && c.checked); };
-const DAILY = "يومية", isDaily = t => t.Repeat === DAILY;
+const DAILY = "يومية", isDaily = t => t.Repeat === DAILY, isSelf = t => t.Repeat === "ذاتية";
+const PROG = '<span class="rchip prog"><i class="pdot"></i>قيد الإنجاز</span>';
 const doneToday = t => S.tasks.some(x => x.ParentID === t.TaskID && x.Date === todayStr());
 const workDay = () => { const d = new Date().getDay(); return d !== 5 && d !== 6; };
 function repeatField(p){ return '<div class="field"><label>التكرار</label><div class="dn-opts"><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="" checked><span><i data-lucide="circle-dot"></i>مرة واحدة</span></label><label class="dn-o"><input type="radio" name="' + p + 'Rep" value="daily"><span><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span></label></div></div>'; }
@@ -712,7 +726,7 @@ function partsOf(t){ return S.tasks.filter(x => x.ParentID === t.TaskID); }
 function partsChip(t){
   const ps = partsOf(t); if (!ps.length) return "";
   const last = ps.map(x => x.Date).sort().pop();
-  return '<span class="rchip teal"><i data-lucide="layers"></i>' + (ps.length > 1 ? ps.length + ' جلسات' : 'جلسة واحدة') + ' · ' + dur(ps.reduce((a, x) => a + Number(x.Hours || 0), 0)) + (last ? ' · آخرها ' + esc(arDate(last)) : '') + '</span>';
+  return '<span class="rchip teal"><i data-lucide="layers"></i>' + nSess(ps.length) + ' · ' + dur(ps.reduce((a, x) => a + Number(x.Hours || 0), 0)) + (last ? ' · آخرها ' + esc(arDate(last)) : '') + '</span>';
 }
 const lastAsk = t => { const l = t.Log || []; for (let i = l.length - 1; i >= 0; i--) { if (l[i].k === "ask") return true; if (l[i].by === "a") return false; } return false; };
 const reqNeeds = t => t.ReqState === RS_POSTPONE || t.ReqState === RS_DECLINED || lastAsk(t);
@@ -896,7 +910,11 @@ const Demo = (() => {
       if (b.newPassword){ if (b.newPassword.length<6) throw new Error("كلمة المرور 6 أحرف على الأقل"); if (b.currentPassword!==u.Password) throw new Error("كلمة المرور الحالية غير صحيحة"); u.Password=b.newPassword; }
       if (b.name.trim()!==u.Name && u.Email!==ADMIN_EMAIL) note("ADMIN","rename","تغيّر اسم «"+u.Name+"» إلى «"+b.name.trim()+"»");
       u.Name=b.name.trim(); u.Phone=phone; db.tasks.forEach(t=>{ if(t.UserID===u.UserID) t.UserName=u.Name; }); save(); return { user:pub(u) }; },
+    selfDelete(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID || t.Repeat!=="ذاتية") throw new Error("المهمة غير متاحة"); db.tasks = db.tasks.filter(x=>x!==t); save(); return { deleted:t.TaskID }; },
     addTask(b){ const u = me(b.token), inp = input(b), c = Date.now(); overlap(u.UserID, inp, "");
+      if (b.open) { const tp = { TaskID:"T"+c.toString(36)+"s", UserID:u.UserID, UserName:u.Name, Title:inp.Title, Notes:"", Date:"", Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0, Repeat:"ذاتية", Log:[] };
+        const p = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c+24*36e5, ParentID:tp.TaskID }, inp); p.Title = tp.Title+" (جزئي)";
+        db.tasks.push(tp, p); note("ADMIN","partial","بدأ "+u.Name+" مهمة «"+tp.Title+"» وسجّل أول جلسة ("+dur(p.Hours)+") · بانتظار تعميدك",p.TaskID); save(); return { task:p, template:tp }; }
       const t = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c + 24*36e5 }, inp);
       db.tasks.push(t); note("ADMIN","done","سجّل "+u.Name+" إنجازاً: «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     dailyDone(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID || t.Repeat!=="يومية") throw new Error("المهمة غير متاحة");
@@ -910,7 +928,7 @@ const Demo = (() => {
       if (b.noTime) { if (!parts.length) throw new Error("سجّل وقت الإنجاز"); inp = { Title:t.Title, Notes:String(b.notes||""), Date:todayStr(), Start:"", End:"", Hours:0 }; }
       else { inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }); overlap(u.UserID, inp, t.TaskID); }
       Object.assign(t, inp, { Status:PENDING, CreatedAt:c, EditUntil:c+24*36e5 });
-      note("ADMIN","done","أنجز "+u.Name+" المهمة المطلوبة «"+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
+      note("ADMIN","done","أنجز "+u.Name+(t.Repeat==="ذاتية"?" مهمته «":" المهمة المطلوبة «")+t.Title+"» ("+dur(t.Hours)+") · بانتظار تعميدك",t.TaskID); save(); return { task:t }; },
     assignTask(b){ admin(b.token); const title = String(b.title||"").trim(), emp = db.users.find(x=>x.UserID===b.userId && x.Email!==ADMIN_EMAIL);
       if (title.length<2) throw new Error("أدخل العنوان"); if (!emp) throw new Error("اختر الموظف");
       const t = { TaskID:"T"+Date.now().toString(36), UserID:emp.UserID, UserName:emp.Name, Title:title, Notes:(b.notes||"").trim(), Date:b.repeat==="daily"?"":(b.due||""), Hours:"", Status:REQUESTED, ApprovedAt:"", CreatedAt:"", EditUntil:0, Repeat:b.repeat==="daily"?"يومية":"" };
@@ -941,7 +959,7 @@ const Demo = (() => {
       else { A._log(t,{by:"e",k:"decline",x}); t.ReqState=RS_DECLINED; note("ADMIN","declined","اعتذر "+u.Name+" عن «"+t.Title+"»: "+x,t.TaskID); }
       save(); return { task:t }; },
     partialTask(b){ const u = me(b.token), t = A._req(b.taskId); if (t.UserID!==u.UserID) throw new Error("المهمة غير متاحة"); if (t.ReqState===RS_DECLINED) throw new Error("اعتذرت عن هذه المهمة");
-      if (String(b.notes||"").trim().length<2) throw new Error("اكتب توضيحاً لما أنجزته");
+      if (t.Repeat!=="ذاتية" && String(b.notes||"").trim().length<2) throw new Error("اكتب توضيحاً لما أنجزته");
       const inp = input({ title:t.Title, notes:b.notes, date:b.date, start:b.start, end:b.end }), c = Date.now(); overlap(u.UserID, inp, "");
       const p = Object.assign({ TaskID:"T"+c.toString(36), UserID:u.UserID, UserName:u.Name, Status:PENDING, ApprovedAt:"", CreatedAt:c, EditUntil:c+24*36e5, ParentID:t.TaskID }, inp); p.Title = t.Title+" (جزئي)";
       db.tasks.push(p); A._log(t,{by:"e",k:"partial",x:inp.Notes,h:inp.Hours,id:p.TaskID});
@@ -1138,6 +1156,17 @@ function render(fresh){
 }
 
 /* ======================= لوحة الموظف ======================= */
+/* بطاقة مهمة مفتوحة عند الموظف (مطلوبة من الإدارة أو ذاتية): + جلسة / ✓ إنهاء */
+function openCard(t){
+  const id = esc(t.TaskID), self = isSelf(t), ps = partsOf(t), going = self || ps.length, pp = t.ReqState === RS_POSTPONE;
+  const chips = (going ? PROG : '') + (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
+  return '<div class="req-c' + (going ? ' st-prog' : pp ? ' st-postpone' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
+    (self ? '' : '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>') +
+    (chips ? '<div class="rchips">' + chips + '</div>' : '') + (self ? '' : chatPrev(t, false)) +
+    '<div class="req-btns' + (self ? ' ic' : ' three') + '"><button class="btn ghost sm" data-ract="partial" data-id="' + id + '"><i data-lucide="plus"></i>جلسة</button>' +
+    '<button class="btn teal sm" data-done="' + id + '"><i data-lucide="circle-check"></i>' + (going ? 'إنهاء' : 'إنجاز') + '</button>' +
+    (self ? '<button class="icon-btn del" data-selfdel="' + id + '" title="حذف المهمة" aria-label="حذف المهمة"><i data-lucide="trash-2"></i></button>' : '<button class="btn ghost sm" data-more="' + id + '"><i data-lucide="ellipsis"></i>المزيد</button>') + '</div></div>';
+}
 function viewTasks(){
   // الموظف يرى كل إنجازاته، والإحصائيات للشهر الحالي (دورة 21–20 تُحسب في الخلفية دون عرضها)
   const list = S.tasks.filter(t => !isReq(t)).sort((a,b) => (b.Date + (b.Start || "") + b.TaskID).localeCompare(a.Date + (a.Start || "") + a.TaskID));
@@ -1145,7 +1174,8 @@ function viewTasks(){
   const ap = month.filter(t => t.Status === APPROVED), pe = list.filter(t => t.Status === PENDING);
   const D = new Date(), DAYS = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   const first = (S.user.Name || "").split(" ")[0];
-  const reqs = S.tasks.filter(t => isReq(t) && t.ReqState !== RS_DECLINED).sort((a,b) => isDaily(b) - isDaily(a) || (a.Date || "9").localeCompare(b.Date || "9"));
+  const reqs = S.tasks.filter(t => isReq(t) && !isSelf(t) && t.ReqState !== RS_DECLINED).sort((a,b) => isDaily(b) - isDaily(a) || (a.Date || "9").localeCompare(b.Date || "9"));
+  const selfs = S.tasks.filter(t => isReq(t) && isSelf(t));
   return '<div class="head"><div><h1>مرحباً، ' + esc(first) + '</h1><p>' + DAYS[D.getDay()] + ' ' + D.getDate() + ' ' + MONTHS[D.getMonth()] + '</p></div></div>' +
     '<div class="stats">' +
       statDur("hero", "clock-check", sumH(ap), "ساعات معتمدة هذا الشهر") +
@@ -1164,13 +1194,10 @@ function viewTasks(){
           '<div class="rchips"><span class="rchip teal"><i data-lucide="repeat"></i>يومية · الأحد – الخميس</span>' + (dt ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>أُنجزت اليوم</span>' : '') + '</div>' + chatPrev(t, false) +
           '<div class="req-btns"><button class="btn ' + (dt ? 'ghost' : 'teal') + ' sm" data-daily="' + esc(t.TaskID) + '"><i data-lucide="' + (dt ? 'clock-plus' : 'circle-check') + '"></i>' + (dt ? 'وقت إضافي' : 'إنجاز اليوم') + '</button>' +
           '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }
-        const pp = t.ReqState === RS_POSTPONE, chips = (pp ? '<span class="rchip warm"><i data-lucide="calendar-clock"></i>طلبت التأجيل · بانتظار رد الإدارة</span>' : '') + partsChip(t);
-        return '<div class="req-c' + (pp ? ' st-postpone' : '') + '"><div class="t-title">' + esc(t.Title) + '</div>' + (t.Notes ? '<div class="t-note">' + esc(t.Notes) + '</div>' : '') +
-        '<div class="meta">' + (t.Date ? '<span><i data-lucide="calendar-clock"></i>الموعد ' + esc(arDate(t.Date)) + '</span>' : '<span>بدون موعد</span>') + '</div>' +
-        (chips ? '<div class="rchips">' + chips + '</div>' : '') + chatPrev(t, false) +
-        '<div class="req-btns"><button class="btn teal sm" data-done="' + esc(t.TaskID) + '"><i data-lucide="circle-check"></i>إنجاز</button>' +
-        '<button class="btn ghost sm" data-more="' + esc(t.TaskID) + '"><i data-lucide="ellipsis"></i>المزيد</button></div></div>'; }).join("") +
+        return openCard(t); }).join("") +
     '</div></section>' : '') +
+    (selfs.length ? '<section class="card prog-sec" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="loader"></i>مهامك قيد الإنجاز</h2><span class="badge pending">' + selfs.length + '</span></div><div class="reqs">' +
+      selfs.map(openCard).join("") + '</div></section>' : '') +
     '<div class="emp-grid">' +
       '<section class="card new-task"><div class="sec-t"><h2><i data-lucide="plus"></i>إنجاز جديد</h2></div>' +
         '<form id="taskForm" novalidate>' +
@@ -1178,6 +1205,7 @@ function viewTasks(){
           '<div class="field"><label for="tNotes">ملاحظة <span class="muted">(اختياري)</span></label><textarea id="tNotes" maxlength="500"></textarea></div>' +
           '<div class="field"><label for="tDate">التاريخ</label><input id="tDate" type="date" required></div>' +
           timeFields("t", "", "") +
+          '<label class="mail-opt open-opt"><input type="checkbox" id="tOpen"><span class="mo-box"><i data-lucide="check"></i></span><i data-lucide="loader"></i>لم تنتهِ بعد، سأكملها على جلسات</label>' +
           '<button class="btn" type="submit"><i data-lucide="send"></i>نشر الإنجاز</button>' +
           '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="timer"></i>يمكنك تعديل الإنجاز أو حذفه خلال 24 ساعة من نشره</div>' +
         '</form></section>' +
@@ -1338,7 +1366,7 @@ function grouped(list){
   const out = [], seen = {}, mem = {};
   list.forEach(t => { const k = grpKey(t); if (k) (mem[k] = mem[k] || []).push(t); });
   list.forEach(t => { const k = grpKey(t);
-    if (!k || mem[k].length < 2) { out.push({ t }); return; }
+    if (!k || (mem[k].length < 2 && !(isReq(byId(k) || {}) ))) { out.push({ t }); return; }
     if (seen[k]) return; seen[k] = 1;
     const items = mem[k].slice().sort((a, b) => (a.Date + (a.Start || "~")).localeCompare(b.Date + (b.Start || "~")));
     const root = byId(k) || items[items.length - 1];
@@ -1346,6 +1374,7 @@ function grouped(list){
     out.push({ k, root, items, done: !isReq(root), other }); });
   return out;
 }
+const nSess = n => n === 1 ? 'جلسة واحدة' : n === 2 ? 'جلستان' : n + ' جلسات';
 const grpTitle = g => String(g.root.Title || "").replace(/\s*\(جزئي\)$/, "");
 const grpRange = g => { const a = g.items[0].Date, b = g.items[g.items.length - 1].Date; return a === b ? esc(a) : esc(a) + '<div class="t-note">إلى <span dir="ltr">' + esc(b) + '</span></div>'; };
 function grpHead(g, cols, admin){
@@ -1353,13 +1382,13 @@ function grpHead(g, cols, admin){
   const open = !!(S.gopen || {})[g.k];
   return '<tr class="g-row' + (open ? ' open' : '') + '" data-gx="' + esc(g.k) + '">' + cols +
     '<td class="c-main"><div class="t-title"><button class="g-tog" data-gx="' + esc(g.k) + '" aria-expanded="' + open + '" aria-label="عرض الجلسات"><i data-lucide="chevron-down"></i></button>' + esc(grpTitle(g)) + '</div>' +
-      '<div class="rchips"><span class="rchip teal"><i data-lucide="layers"></i>' + g.items.length + ' جلسات</span>' +
-      (g.done ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>مكتملة</span>' : '<span class="rchip warm"><i data-lucide="loader"></i>جارية</span>') +
+      '<div class="rchips"><span class="rchip teal"><i data-lucide="layers"></i>' + nSess(g.items.length) + '</span>' +
+      (g.done ? '<span class="rchip ok"><i data-lucide="circle-check-big"></i>منجزة</span>' : PROG) +
       (pend.length && apN ? '<span class="rchip">' + apN + ' من ' + g.items.length + ' مُعمّدة</span>' : '') +
       (g.other ? '<span class="rchip" title="جلسات هذه المهمة في دورات أخرى تُحسب في دوراتها">+' + g.other + ' في دورة أخرى</span>' : '') + '</div></td>' +
     '<td data-l="الفترة" class="num">' + grpRange(g) + '</td><td data-l="المدة" class="num"><b>' + dur(sumH(g.items)) + '</b></td>' +
     '<td>' + (pend.length ? '<span class="badge pending">' + pend.length + ' بانتظار التعميد</span>' : badge(APPROVED)) + '</td>' +
-    '<td class="c-act">' + (admin && pend.length ? '<button class="btn teal sm" data-okg="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الجلسات (' + pend.length + ')</button>' : '') + '</td></tr>';
+    '<td class="c-act">' + (!admin && !g.done ? '<div class="g-acts"><button class="btn ghost sm" data-ract="partial" data-id="' + esc(g.k) + '"><i data-lucide="plus"></i>جلسة</button><button class="btn teal sm" data-done="' + esc(g.k) + '"><i data-lucide="circle-check"></i>إنهاء</button></div>' : '') + (admin && pend.length ? '<button class="btn teal sm" data-okg="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الجلسات (' + pend.length + ')</button>' : '') + '</td></tr>';
 }
 function grpRows(list, rowFn, head){
   return grouped(list).map(x => x.t ? rowFn(x.t, "") : head(x) + x.items.map(t => rowFn(t, x.k)).join("")).join("");
@@ -1381,7 +1410,7 @@ function empFilterBar(emps){
   const sel = '<select class="emp-sel" id="fEmp2" aria-label="الموظف"><option value="all">كل الموظفين</option>' + act.map(u => { const n = empWaiting(u.UserID); return '<option value="' + esc(u.UserID) + '"' + (S.f.emp === u.UserID ? " selected" : "") + '>' + esc(u.Name) + (n ? ' (' + n + ')' : '') + '</option>'; }).join("") + '</select>';
   let sum = '';
   const u = S.f.emp !== "all" && S.users.find(x => x.UserID === S.f.emp);
-  if (u) { const st = staffStats(u.UserID), open = S.tasks.filter(t => t.UserID === u.UserID && isReq(t)).length;
+  if (u) { const st = staffStats(u.UserID), open = S.tasks.filter(t => t.UserID === u.UserID && isReq(t) && !isSelf(t)).length;
     sum = '<div class="emp-sum"><div class="who"><span class="ava">' + esc(initial(u.Name)) + '</span>' + esc(u.Name) + '</div>' +
       '<div class="st">ساعات معتمدة<b>' + durHTML(Math.round(st.ap * 60)) + '</b></div>' +
       '<div class="st">بانتظار التعميد<b>' + durHTML(Math.round(st.pe * 60)) + '</b></div>' +
@@ -1395,7 +1424,7 @@ function viewApprove(){
   if (S.f.status !== "all") list = list.filter(t => (S.f.status === "approved") === (t.Status === APPROVED));
   list.sort((a,b) => (a.Status === APPROVED) - (b.Status === APPROVED) || (b.Date + b.TaskID).localeCompare(a.Date + a.TaskID));
   const pend = list.filter(t => t.Status === PENDING);
-  const reqs = S.tasks.filter(t => isReq(t) && (S.f.emp === "all" || t.UserID === S.f.emp)).sort((a,b) => reqNeeds(b) - reqNeeds(a) || (a.Date || "9").localeCompare(b.Date || "9"));
+  const reqs = S.tasks.filter(t => isReq(t) && !isSelf(t) && (S.f.emp === "all" || t.UserID === S.f.emp)).sort((a,b) => reqNeeds(b) - reqNeeds(a) || (a.Date || "9").localeCompare(b.Date || "9"));
   const emps = S.users.slice().sort((a,b) => a.Name.localeCompare(b.Name, "ar"));
   return adminHead("التعميد", "اعتمد إنجازات الفريق بضغطة") + empFilterBar(emps) +
     (reqs.length ? '<section class="card" style="margin-bottom:18px"><div class="sec-t"><h2><i data-lucide="clipboard-list"></i>مهام مطلوبة لم تُنجز</h2><span class="badge req">' + reqs.length + '</span></div><div class="reqs">' +
@@ -1632,18 +1661,17 @@ function openMore(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
   const o = (k, ic, c, b, sm) => '<button class="act-o" data-ract="' + k + '" data-id="' + esc(id) + '"><span class="ai ' + c + '"><i data-lucide="' + ic + '"></i></span><span><b>' + b + '</b><small>' + sm + '</small></span></button>';
   reqModal('<i data-lucide="ellipsis"></i>إجراءات المهمة', t.Title, '<div class="act-list">' +
-    (isDaily(t) ? '' : o("partial", "circle-dot-dashed", "teal", "إنجاز جزئي", "سجّل ما أنجزته اليوم وتبقى المهمة مفتوحة")) +
     o("chat", "message-circle-question-mark", "navy", "استفسار", "محادثة مع الإدارة حول تفاصيل المهمة") +
     (t.ReqState === RS_POSTPONE || isDaily(t) ? '' : o("postpone", "calendar-clock", "warm", "طلب تأجيل", "اقترح موعداً جديداً مع ذكر السبب")) +
     o("decline", "hand", "alert", "اعتذار عن المهمة", "إذا تعذّر عليك تنفيذها، مع ذكر السبب") + '</div>');
 }
 function openReqAct(id, k){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
-  const T = { partial: ["circle-dot-dashed", "إنجاز جزئي"], ask: ["message-circle-question-mark", "استفسار"], postpone: ["calendar-clock", "طلب تأجيل"], decline: ["hand", "اعتذار عن المهمة"] }[k];
+  const T = { partial: ["plus", "جلسة جديدة"], ask: ["message-circle-question-mark", "استفسار"], postpone: ["calendar-clock", "طلب تأجيل"], decline: ["hand", "اعتذار عن المهمة"] }[k];
   let f = '<form id="reqActForm" data-id="' + esc(id) + '" data-k="' + k + '" novalidate style="display:grid;gap:14px;padding:20px">';
   if (k === "partial") f += '<div class="field"><label for="gDate">التاريخ</label><input id="gDate" type="date" max="' + todayStr() + '" value="' + todayStr() + '" required></div>' + timeFields("g", "", "") +
-    '<div class="field"><label for="gText">ماذا أنجزت في هذا الجزء؟</label><textarea id="gText" maxlength="500" rows="3" placeholder="مثال: أنهيت القسم الأول من الدليل"></textarea></div>' +
-    '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="info"></i>يُرسل للتعميد كإنجاز مستقل، وتبقى المهمة مفتوحة حتى تضغط «إنجاز»</div>';
+    '<div class="field"><label for="gText">ماذا أنجزت في هذه الجلسة؟' + (isSelf(t) ? ' <span class="muted">(اختياري)</span>' : '') + '</label><textarea id="gText" maxlength="500" rows="3" placeholder="مثال: أنهيت القسم الأول من الدليل"></textarea></div>' +
+    '<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><i data-lucide="info"></i>تُرسل الجلسة للتعميد، وتبقى المهمة قيد الإنجاز حتى تضغط «إنهاء»</div>';
   else if (k === "postpone") f += '<div class="field"><label for="gDate">الموعد المقترح <span class="muted">(اختياري)</span></label><input id="gDate" type="date" min="' + todayStr() + '"></div>' +
     '<div class="field"><label for="gText">سبب التأجيل</label><textarea id="gText" maxlength="600" rows="3"></textarea></div>';
   else f += '<div class="field"><label for="gText">' + (k === "ask" ? "استفسارك" : "سبب الاعتذار") + '</label><textarea id="gText" maxlength="600" rows="4"></textarea></div>' +
@@ -1683,7 +1711,7 @@ function openDone(id){
   const t = S.tasks.find(x => x.TaskID === id); if (!t) return;
   const ps = partsOf(t).sort((a, b) => (a.Date + a.Start).localeCompare(b.Date + b.Start)), ph = ps.reduce((a, x) => a + Number(x.Hours || 0), 0);
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true">' +
-    '<div class="sec-t"><div><h2><i data-lucide="circle-check"></i>إنجاز المهمة</h2><div class="muted" style="font-size:14px">' + esc(t.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
+    '<div class="sec-t"><div><h2><i data-lucide="circle-check"></i>' + (partsOf(t).length ? 'إنهاء المهمة' : 'إنجاز المهمة') + '</h2><div class="muted" style="font-size:14px">' + esc(t.Title) + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<form id="doneForm" data-id="' + esc(t.TaskID) + '" novalidate style="display:grid;gap:14px;padding:20px">' +
       (ps.length ? '<div class="dn-sum"><div class="dn-h"><i data-lucide="circle-dot-dashed"></i>سجّلت سابقاً: ' + (ps.length === 1 ? 'جزء واحد' : ps.length === 2 ? 'جزءان' : ps.length + ' أجزاء') + ' · ' + dur(ph) + '</div>' +
         ps.map(x => '<div class="dn-p"><span>' + esc(arDate(x.Date)) + '</span><span>' + (x.Start ? timeRange(x) : '') + '</span><b>' + dur(x.Hours) + '</b></div>').join("") + '</div>' +
@@ -1729,7 +1757,7 @@ function repRows(list, cols){
     n++; const g = x, pend = g.items.filter(t => t.Status === PENDING).length, a = g.items[0].Date, b = g.items[g.items.length - 1].Date;
     const fd = d => esc(cols.ar ? arDate(d) : d);
     return '<tr class="g">' + (cols.num ? '<td class="n">' + n + '</td>' : '') + '<td class="n">' + fd(a) + (a !== b ? ' – ' + fd(b) : '') + '</td>' +
-      '<td><b>' + esc(grpTitle(g)) + '</b> <span class="muted-s">· ' + g.items.length + ' جلسات' + (g.done ? '' : ' · جارية') + '</span></td>' +
+      '<td><b>' + esc(grpTitle(g)) + '</b> <span class="muted-s">· ' + nSess(g.items.length) + (g.done ? '' : ' · قيد الإنجاز') + '</span></td>' +
       (cols.time ? '<td class="n">—</td>' : '') + '<td class="n"><b>' + dur(sumH(g.items)) + '</b></td><td>' + (pend ? pend + ' معلّقة' : 'معتمدة') + '</td></tr>' +
       g.items.map(t => '<tr class="sub">' + (cols.num ? '<td></td>' : '') + '<td class="n">' + fd(t.Date) + '</td><td>' + (isClose(t) ? 'إغلاق المهمة' : esc(t.Notes || 'جلسة')) + '</td>' +
         (cols.time ? '<td class="n">' + (t.Start ? timeRange(t) : '—') + '</td>' : '') + '<td class="n">' + dur(t.Hours) + '</td><td>' + st(t) + '</td></tr>').join("");
@@ -2027,6 +2055,9 @@ document.addEventListener("click", e => {
       .catch(er => { busy(t, false); showErr("#delUserErr", er.message); }); return; }
   if (t.dataset.done) return openDone(t.dataset.done);
   if (t.dataset.daily) return openDaily(t.dataset.daily);
+  if (t.dataset.selfdel) { const id = t.dataset.selfdel, x = S.tasks.find(y => y.TaskID === id);
+    confirmBox({ title: "حذف المهمة؟", icon: "trash-2", ok: "حذف", what: x ? x.Title : "", text: "تُحذف المهمة من «قيد الإنجاز»، وتبقى جلساتها المسجّلة كإنجازات مستقلة." })
+      .then(ok => { if (!ok) return; call("selfDelete", { taskId: id }).then(() => { S.tasks = S.tasks.filter(y => y.TaskID !== id); render(); toast("حُذفت المهمة"); }).catch(er => toast(er.message, true)); }); return; }
   if (t.dataset.more) return openMore(t.dataset.more);
   if (t.dataset.ract) return t.dataset.ract === "chat" ? openChat(t.dataset.id) : openReqAct(t.dataset.id, t.dataset.ract);
   if (t.dataset.chat) return openChat(t.dataset.chat);
@@ -2087,8 +2118,9 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "taskForm") {
     busy(btn, true);
-    call("addTask", { title: $("#tTitle").value, notes: $("#tNotes").value, date: $("#tDate").value, start: $("#tStart").value, end: $("#tEnd").value })
-      .then(r => { S.tasks.push(r.task); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tStart").value = ""; $("#tEnd").value = ""; render(); updDur("t"); toast("نُشر إنجازك · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
+    const op = $("#tOpen") && $("#tOpen").checked;
+    call("addTask", { title: $("#tTitle").value, notes: $("#tNotes").value, date: $("#tDate").value, start: $("#tStart").value, end: $("#tEnd").value, open: op })
+      .then(r => { if (r.template) S.tasks.push(r.template); S.tasks.push(r.task); if (op) setTimeout(() => toast("بدأت المهمة · قيد الإنجاز، أضف جلساتها بزر «+ جلسة»"), 400); S.cycle = cycleKey(r.task.Date); $("#tTitle").value = ""; $("#tNotes").value = ""; $("#tStart").value = ""; $("#tEnd").value = ""; render(); updDur("t"); toast("نُشر إنجازك · بانتظار التعميد"); const tr = document.querySelector('tr[data-id="' + r.task.TaskID + '"]'); if (tr) tr.classList.add("flash"); })
       .catch(er => { busy(btn, false); toast(er.message, true); });
   }
   if (f.id === "otpForm") {
@@ -2136,7 +2168,8 @@ document.addEventListener("submit", e => {
   if (f.id === "reqActForm") {
     const k = f.dataset.k, id = f.dataset.id, txt = $("#gText").value;
     showErr("#reqActErr");
-    if (txt.trim().length < 2) { showErr("#reqActErr", k === "ask" ? "اكتب استفسارك" : k === "partial" ? "اكتب توضيحاً لما أنجزته" : "اكتب السبب"); $("#gText").focus(); return; }
+    const tt = S.tasks.find(x => x.TaskID === id);
+    if (txt.trim().length < 2 && !(k === "partial" && tt && isSelf(tt))) { showErr("#reqActErr", k === "ask" ? "اكتب استفسارك" : k === "partial" ? "اكتب توضيحاً لما أنجزته" : "اكتب السبب"); $("#gText").focus(); return; }
     busy(btn, true);
     const act = { partial: "partialTask", ask: "reqAsk", postpone: "reqPostpone", decline: "reqDecline" }[k];
     const body = k === "partial" ? { taskId: id, notes: txt, date: $("#gDate").value, start: $("#gStart").value, end: $("#gEnd").value } : { taskId: id, text: txt, date: $("#gDate") ? $("#gDate").value : "" };
