@@ -682,7 +682,7 @@ function openChat(id){
   $("#modalRoot").innerHTML = '<div class="modal" id="modal"><div class="card edit-card" role="dialog" aria-modal="true" style="overflow:hidden">' +
     '<div class="sec-t"><div style="min-width:0"><h2><i data-lucide="messages-square"></i>' + esc(t.Title) + '</h2><div class="muted" style="font-size:13px">' + (admin ? 'محادثة مع ' + esc(t.UserName) : 'محادثة مع إدارة بيان') + '</div></div><button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="chatBox">' + chatBody(t, admin) + '</div>' +
-    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea>' + (admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mT"><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
+    (open ? '<form id="chatForm" data-id="' + esc(id) + '" class="chat-in" novalidate><textarea id="chatText" rows="1" maxlength="600" placeholder="' + (admin ? "اكتب رسالتك…" : "اكتب استفسارك…") + '"></textarea>' + (admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mT" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="chatErr" hidden></div>' : '') +
     '</div></div>';
   icons();
   const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
@@ -1361,7 +1361,7 @@ function viewApprove(){
         '<button class="btn ghost sm danger" data-cancel="' + id + '"><i data-lucide="' + (dl ? 'circle-pause' : 'circle-x') + '"></i>' + (dl ? 'إيقاف' : 'إلغاء') + '</button></div></div>'; }).join("") +
     '</div></section>' : '') +
     '<section class="card"><div class="sec-t"><div class="filters"><i data-lucide="funnel" class="muted"></i>' +
-      '<label class="mail-ic ap" title="إرسال بريد للموظف عند التعميد"><input type="checkbox" id="apMail"' + (S.apMail ? ' checked' : '') + '><i data-lucide="mail"></i>بريد عند التعميد</label>' +
+      '<label class="mail-ic ap" title="إرسال بريد للموظف عند التعميد"><input type="checkbox" id="apMail"' + (S.apMail !== false ? ' checked' : '') + '><i data-lucide="mail"></i>بريد عند التعميد</label>' +
       '<select id="fStatus" aria-label="الحالة">' + [["all","كل الحالات"],["pending","بانتظار التعميد"],["approved","معتمدة"]].map(o => '<option value="' + o[0] + '"' + (S.f.status === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div>' +
       (pend.length > 1 ? '<button class="btn teal sm" id="okAll" data-ids="' + esc(pend.map(t => t.TaskID).join(",")) + '"><i data-lucide="check-check"></i>تعميد الكل (' + pend.length + ')</button>' : '') +
     '</div>' + (list.length ? taskRows(list, true) : '<div class="empty"><i data-lucide="inbox"></i><div>لا إنجازات مطابقة</div></div>') + '</section>';
@@ -1399,7 +1399,7 @@ function openEditUser(uid){
       '<div class="field"><label for="uName">الاسم</label><input id="uName" value="' + esc(u.Name) + '" required></div>' +
       '<div class="field"><label for="uEmail">البريد (يُستخدم للدخول)</label><input id="uEmail" type="email" dir="ltr" value="' + esc(u.Email) + '" required></div>' +
       '<div class="field"><label for="uPhone">الجوال</label><input id="uPhone" type="tel" dir="ltr" value="' + esc(u.Phone) + '" required></div>' +
-      mailOpt("mU", false) +
+      mailOpt("mU", true) +
       '<div class="err" id="editUserErr" hidden></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ</button><button class="btn ghost" type="button" data-back>رجوع</button></div>' +
     '</form>');
@@ -1483,7 +1483,7 @@ function openMsg(uid, fromInbox){
     '<button class="icon-btn" data-close aria-label="إغلاق" style="color:var(--muted)"><i data-lucide="x"></i></button></div>' +
     '<div class="chat" id="msgBox"><div class="chat-empty"><span class="spin" style="display:inline-block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--color-secondary);border-radius:50%;animation:spin .8s linear infinite"></span></div></div>' +
     (S.admin && !isActive(u) ? '<div class="susp-note"><i data-lucide="user-x"></i><span>الحساب موقوف، لن يتمكن من الرد</span></div>' : '') +
-    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mM"><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
+    '<form id="msgForm" data-u="' + esc(uid || "") + '" class="chat-in" novalidate><textarea id="msgText" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.admin ? '<label class="mail-ic" title="إرسال بريد للموظف أيضاً" aria-label="بريد أيضاً"><input type="checkbox" id="mM" checked><i data-lucide="mail"></i></label>' : '') + '<button class="btn teal" type="submit" aria-label="إرسال"><i data-lucide="send-horizontal"></i></button></form><div class="err chat-err" id="msgErr" hidden></div>' +
     '</div></div>';
   icons();
   const pull = first => call("msgThread", { userId: uid || "" }).then(r => {
@@ -1565,7 +1565,7 @@ function openEditReq(id){
       '<div class="field"><label for="qTitle">المهمة</label><input id="qTitle" maxlength="150" value="' + esc(t.Title) + '" required></div>' +
       '<div class="field"><label for="qNotes">التفاصيل <span class="muted">(اختياري)</span></label><textarea id="qNotes" maxlength="1000" rows="5">' + esc(t.Notes) + '</textarea></div>' +
       '<div class="field"><label for="qDue">الموعد <span class="muted">(اختياري)</span></label><input id="qDue" type="date" value="' + esc(t.Date) + '"></div>' +
-      mailOpt("mQ", false) +
+      mailOpt("mQ", true) +
       '<div class="err" id="editReqErr" hidden></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1"><i data-lucide="save"></i>حفظ التعديل</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>' +
     '</form></div></div>';
@@ -1613,7 +1613,7 @@ function openReqAdm(id, k){
   if (k === "reassign") { if (!emps.length) { toast("لا يوجد موظف آخر نشط", true); return; }
     f += '<div class="field"><label for="hUser">الموظف</label><select id="hUser"><option value="">اختر الموظف</option>' + emps.map(u => '<option value="' + esc(u.UserID) + '">' + esc(u.Name) + '</option>').join("") + '</select></div>'; }
   f += '<div class="field"><label for="hText">' + T[2] + '</label><textarea id="hText" maxlength="600" rows="3"></textarea></div>' +
-    mailOpt("mH", k === "reassign") +
+    mailOpt("mH", true) +
     '<div class="err" id="reqAdmErr" hidden></div><div style="display:flex;gap:10px"><button class="btn' + (k === "postponeNo" ? '' : ' teal') + '" type="submit" style="flex:1"><i data-lucide="send"></i>' + T[4] + '</button><button class="btn ghost" type="button" data-close>إلغاء</button></div></form>';
   reqModal('<i data-lucide="' + T[0] + '"></i>' + T[1], t.Title + ' · ' + t.UserName, f);
   setTimeout(() => { const i = $(k === "reassign" ? "#hUser" : "#hText"); if (i) i.focus(); }, 60);
@@ -1862,7 +1862,7 @@ function closeModal(){
 /* ======================= الإجراءات ======================= */
 function approve(ids, btn){
   busy(btn, true);
-  call(ids.length > 1 ? "approveMany" : "approveTask", ids.length > 1 ? { ids, mail: !!S.apMail } : { taskId: ids[0], mail: !!S.apMail }).then(r => {
+  call(ids.length > 1 ? "approveMany" : "approveTask", ids.length > 1 ? { ids, mail: S.apMail !== false } : { taskId: ids[0], mail: S.apMail !== false }).then(r => {
     const map = {}; r.tasks.forEach(t => map[t.TaskID] = t);
     S.tasks = S.tasks.map(t => map[t.TaskID] ? Object.assign(t, map[t.TaskID]) : t);
     toast(ids.length > 1 ? "تم تعميد " + r.tasks.length + " إنجازات" : "تم تعميد الإنجاز");
@@ -1970,7 +1970,7 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-inbox")) return openInbox();
   if (t.dataset.cancel) {
     if (!t.dataset.cf) { const x = S.tasks.find(k => k.TaskID === t.dataset.cancel);
-      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي.", mail: false }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء.", mail: false }))
+      (x && isDaily(x) ? confirmBox({ title: "إيقاف المهمة اليومية؟", icon: "circle-pause", ok: "إيقاف", what: x.Title + (x.UserName ? " — " + x.UserName : ""), text: "تُزال من قائمة الموظف وتتوقف تذكيراتها، وتبقى إنجازاتها المسجّلة كما هي.", mail: true }) : confirmBox({ title: "إلغاء المهمة؟", icon: "circle-x", ok: "إلغاء المهمة", what: x ? x.Title + (x.UserName ? " — " + x.UserName : "") : "", text: "ستُحذف المهمة من قائمة الموظف ويصله إشعار بالإلغاء.", mail: true }))
         .then(ok => { if (ok && t.isConnected) { t.dataset.cf = "1"; t.click(); } }); return; }
     delete t.dataset.cf; const id = t.dataset.cancel; busy(t, true);
     const wasD = S.tasks.some(x => x.TaskID === id && isDaily(x)); call("cancelRequest", { taskId: id, mail: !!S.cfmMail }).then(() => { S.tasks = S.tasks.filter(x => x.TaskID !== id); render(); toast(wasD ? "أُوقفت المهمة اليومية" : "أُلغيت المهمة"); })
