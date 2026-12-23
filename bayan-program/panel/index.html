@@ -626,7 +626,7 @@ var SK_REQ = ['جارٍ تحميل الطلبات', 'جلب طلبات الفص�
 var PERMS = [
   ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'كشف استلام المطبوعات', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
   ['rakaez', 'شهادة ركائز', 'عرض'], ['up_motiv', 'شواهد تحفيز الطلاب', 'رفع'], ['up_party', 'نماذج الحفل الختامي', 'رفع'], ['up_doc', 'توثيق البرنامج', 'رفع'], ['up_reports', 'التقارير الدورية لأولياء الأمور', 'رفع'],
-  ['quiz', 'الأسئلة والاختبارات', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة']
+  ['quiz', 'الأسئلة والاختبارات', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة'], ['rakaez_edit', 'محرر شهادات ركائز', 'إدارة']
 ];
 var UPLOADS = { up_motiv: { max: 10, hint: 'صور أو ملفات توضح آلية التحفيز' }, up_party: { max: 6, hint: 'مقطعا فيديو و4 صور كحد أعلى لكل مرحلة' }, up_doc: { max: 13, hint: '3 مقاطع فيديو و10 صور بجودة عالية' }, up_reports: { max: 3, hint: 'ملف PDF لكل فترة: الأولى، الثانية، الختامي' } };
 function can(k) { return S.me.role === 'admin' || (S.me.perms || []).indexOf(k) > -1; }
@@ -687,6 +687,7 @@ function uploadView(k) {
 }
 VIEWS = VIEWS || {};
 PERMS.forEach(function (p) { VIEWS['f_' + p[0]] = UPLOADS[p[0]] ? uploadView(p[0]) : p[0] === 'rakaez' ? rakaezView : p[0] === 'review' ? function (v) { reviewView(v, true); } : soon(p[0]); });
+VIEWS.f_rakaez_edit = function (v) { v.innerHTML = '<div class="card pad empty" style="padding:3rem 1rem">جارٍ فتح محرر الشهادات…</div>'; location.href = 'cert.html'; };
 VIEWS.f_evid = function (v) { reviewView(v, false); };
 function reviewView(v, pendingOnly) {
   var all = S.d.evidence || [], st = pendingOnly ? 'بانتظار الاعتماد' : '';
