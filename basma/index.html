@@ -67,7 +67,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 .done.in .burst{animation:gather .7s ease-in}.done.out .burst{animation:leave .9s ease-out}
 @keyframes gather{0%{transform:scale(1.7);opacity:0}70%{opacity:1}100%{transform:scale(1);opacity:0}}@keyframes leave{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
 #say{text-align:center;min-height:86px}#say h1{font-size:clamp(23px,3vw,30px)}#say p{color:#d6dbf5;margin-top:4px;max-width:44ch}
-#sim{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;color:#d6dbf5;margin-top:8px}#sim button{color:#fff;border:1.5px solid #ffffff45;font-size:14px}#sim button[aria-pressed=true]{background:#fff;color:#283370}
+#sim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:420px;text-align:center;font-size:14px;color:#d6dbf5;margin-top:8px}#sim span{grid-column:1/-1}#sim button{padding:6px 4px;white-space:nowrap;color:#fff;border:1.5px solid #ffffff45;font-size:14px}#sim button[aria-pressed=true]{background:#fff;color:#283370}
 #side{padding:clamp(24px,4vw,52px);align-self:center;width:100%;max-width:560px;margin:auto}
 #side h2{font-size:22px}#side h2+p{color:var(--soft)}
 .hist{display:grid;margin-top:20px}.hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--line)}.hist small{color:var(--soft);font-size:14px}.hist span:nth-child(2),.hist small+small{text-align:end}
@@ -86,7 +86,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
       <svg id="tick" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M18 54l22 22 44-50"/></svg><i id="beam"></i><i class="burst"></i>
     </button>
     <div id="say" role="status"><h1>هذه معاينة فقط</h1><p>لتجربة البصمة: زر المشاركة، ثم فتح الملف في المتصفح.</p></div>
-    <div id="sim" hidden>تجربة ببيانات مثال: <button data-s="in" aria-pressed="true">داخل النطاق</button><button data-s="out" aria-pressed="false">خارج النطاق</button><button id="tryCode">تفعيل جوال موظف</button></div>
+    <div id="sim" hidden><span>تجربة ببيانات مثال</span><button data-s="in" aria-pressed="true">داخل النطاق</button><button data-s="out" aria-pressed="false">خارج النطاق</button><button id="tryCode">تفعيل جوال</button></div>
   </section>
   <section id="side"></section>
 </main>
@@ -318,17 +318,6 @@ function seed(){S={bio:true,org:'جمعية غراس',start:'08:00',end:'15:00',
 if(demo)seed();side();tick();face('idle');
 if(tok&&!demo){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say('لحظة واحدة','نفتح حسابك');refresh()}else idle();
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
