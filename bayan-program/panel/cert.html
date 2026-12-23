@@ -360,7 +360,7 @@ function drawCert(canvas, tpl, data, k, opt) {
   var ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   var bg = tpl.background && imgOf(tpl.background.src);
   if (bg && bg.naturalWidth) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
-  else if (opt.editor) { ctx.fillStyle = '#F4F6FA'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#9AA7B8'; ctx.font = (30 * k) + 'px "DIN Next Arabic"'; ctx.textAlign = 'center'; ctx.fillText('ارفع صورة خلفية الشهادة من «الخلفية»', canvas.width / 2, canvas.height - 60 * k); }
+  else if (opt.editor) { ctx.fillStyle = '#F4F6FA'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#9AA7B8'; ctx.font = (30 * k) + 'px "DIN Next Arabic"'; ctx.textAlign = 'center'; ctx.fillText('ارفع صورة خلفية الشهادة من «الخلفية»', canvas.width / 2, 120 * k); }
   var info = { lay: {}, missing: [], unknown: [], fit: [] };
   (tpl.texts || []).forEach(function (t) {
     if (opt.skip === t.id) { info.lay[t.id] = layout(ctx, t, resolve(t, data, opt.known), k); return; }
