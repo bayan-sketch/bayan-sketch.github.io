@@ -825,7 +825,7 @@ $('#undo').onclick = doUndo; $('#redo').onclick = doRedo;
 function boot() {
   if (!token()) { $('#gateMsg').innerHTML = 'سجّل الدخول إلى لوحات بيان أولاً.<br><a class="btn" style="margin-top:.8rem" href="./">الذهاب إلى اللوحة</a>'; $('.spin').hidden = true; return; }
   api('certGet').then(function (j) {
-    S.cols = j.cols || []; S.rows = j.rows || [];
+    S.cols = (j.cols || []).filter(function (c) { return !/Merged Doc|Link to merged|Document Merge|جوال|تنبيه/.test(c); }); S.rows = j.rows || [];
     var parse = function (s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
     S.live = parse(j.live);
     var d = parse(j.draft) || clone(S.live) || defaultTpl(), def = defaultTpl();
