@@ -109,6 +109,21 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.7}
 .seg button.on{background:var(--card);color:var(--navy);box-shadow:0 2px 8px rgba(30,53,94,.1)}
 .app.issue .ed-only{display:none!important}.app:not(.issue) .is-only{display:none!important}
 .iss{overflow:auto;padding:1.2rem;min-height:0}.iss-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:1rem;align-items:start}
+.rg{max-width:1100px;margin:0 auto 1rem;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rg-h{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.7rem .9rem}
+.rg-t{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 .9rem;color:var(--navy)}
+.rg-t .ic{color:var(--teal)}.rg-t.on{border-color:var(--teal);background:var(--teal-soft)}
+.rg-t em{font-style:normal;min-width:26px;text-align:center;border-radius:999px;padding:.05rem .5rem;background:var(--bg);color:var(--muted);font-size:.85rem}
+.rg-t.hot{border-color:var(--terra)}.rg-t.hot .ic{color:var(--terra)}.rg-t.hot em{background:var(--terra);color:#fff}
+.rg-h .sp{flex:1}.rg-b{border-top:1px solid var(--line);padding:.8rem .9rem}
+.rg-f{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}.rg-f .inp{width:auto;flex:1;min-width:170px}
+.rg-f button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 .8rem;color:var(--muted)}.rg-f button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rg-l{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:.4rem}
+.rg-r{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
+.rg-r .i{flex:1;min-width:0}.rg-r .i b{display:block;font-weight:normal;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg-r .i div{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin-top:.2rem}
+.pill.t{background:var(--teal-soft);color:var(--teal)}.pill.r{background:#F6E3E0;color:var(--brick)}.pill.o{background:var(--terra);color:#fff}
+.inp.need{border-color:#E3AE55;background:var(--amber-soft)}
+@media (max-width:560px){.rg-r{flex-wrap:wrap}.rg-r .btn{width:100%}.rg-t{flex:1;justify-content:center}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.2rem}
 .card h2{margin:0 0 1rem;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.45rem}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem}.fg .full{grid-column:1/-1}
@@ -153,7 +168,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.7}
     <button class="btn ghost ed-only" id="pvBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lb">معاينة</span></button>
     <button class="btn terra ed-only" id="apBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span class="lb">اعتماد القالب</span></button>
   </header>
-  <div class="iss is-only" id="iss"></div>
+  <div class="iss is-only" id="iss"><section class="rg" id="rg" hidden></section><div id="issb"></div></div>
   <div class="body ed-only">
     <aside class="side" id="side">
       <section class="sec"><h3><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>الخلفية</h3>
@@ -899,10 +914,10 @@ $('#mEdit').onclick = function () { setMode('edit'); };
 function liveExtra() { var L = S.live; if (!L) return []; var o = []; L.texts.filter(function (t) { return t.type !== 'img'; }).concat([{ text: (L.email || {}).subject + ' ' + (L.email || {}).body }]).forEach(function (t) { var m; VAR_RE.lastIndex = 0; while ((m = VAR_RE.exec(t.text || ''))) { var n = m[1].replace(/\s+/g, ' ').trim(); if (S.cols.indexOf(n) < 0 && FLD.every(function (f) { return f[0] !== n; }) && n !== 'تاريخ الإصدار' && o.indexOf(n) < 0) o.push(n); } }); return o; }
 function fillVars(str, data) { return String(str || '').replace(VAR_RE, function (_, n) { var v = data[n.replace(/\s+/g, ' ').trim()]; return v == null ? '' : String(v).trim(); }); }
 function renderIssue() {
-  var box = $('#iss');
+  var box = $('#issb'); renderRegs();
   if (F.done) {
     box.innerHTML = '<div class="iss-in" style="grid-template-columns:1fr;max-width:620px"><div class="card okbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3 3 7-7"/></svg><h2 style="justify-content:center;margin:.6rem 0">أُرسلت شهادة ' + esc(F.done.name) + '</h2><p class="muted">رقم الاعتماد <b class="num">' + esc(F.done.num) + '</b> — أُرسلت إلى ' + esc(F.done.to) + ' مع نسخة إلى bayan@gheras.sa، وكُتبت بياناته في جدول ركائز.</p><div class="acts2" style="justify-content:center"><button class="btn" id="fNew">إصدار شهادة أخرى</button><button class="btn ghost" id="fDl">تنزيل الشهادة PDF</button></div></div></div>';
-    $('#fNew').onclick = function () { F.done = null; F.cur = null; renderIssue(); };
+    $('#fNew').onclick = function () { F.done = null; F.cur = null; renderIssue(); loadRegs(); };
     $('#fDl').onclick = function () { var b = this; b.disabled = true; certPdf(S.live, F.done.data).then(function (pdf) { pdf.save('شهادة ركائز - ' + F.done.name + '.pdf'); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; }); };
     return;
   }
@@ -910,19 +925,20 @@ function renderIssue() {
   var noLive = !S.live;
   var field = function (k, req, cls) {
     var v = d.data[k] || '', o = OPTS[k], id = 'f_' + FLD.findIndex(function (f) { return f[0] === k; });
-    var inp = o ? '<input class="inp" id="' + id + '" list="dl_' + id + '" value="' + esc(v) + '"><datalist id="dl_' + id + '">' + o.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'
-      : '<input class="inp" id="' + id + '" value="' + esc(v) + '"' + (k === 'البريد الإلكتروني' ? ' type="email" dir="ltr" autocomplete="off"' : k === 'رقم الجوال' ? ' inputmode="tel" dir="ltr"' : /البرنامج/.test(k) ? ' placeholder="مثال: 1448/04/22" dir="ltr"' : '') + '>';
+    var need = regKey(d) && !v ? ' need' : '';
+    var inp = o ? '<input class="inp' + need + '" id="' + id + '" list="dl_' + id + '" value="' + esc(v) + '"><datalist id="dl_' + id + '">' + o.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'
+      : '<input class="inp' + need + '" id="' + id + '" value="' + esc(v) + '"' + (k === 'البريد الإلكتروني' ? ' type="email" dir="ltr" autocomplete="off"' : k === 'رقم الجوال' ? ' inputmode="tel" dir="ltr"' : /البرنامج/.test(k) ? ' placeholder="مثال: 1448/04/22" dir="ltr"' : '') + '>';
     return '<label class="fld ' + cls + '"><span>' + esc(k) + (req ? ' <b class="req">*</b>' : '') + '</span>' + inp + '</label>';
   };
   var drafts = (S.drafts || []).map(function (x) { return '<div class="di"><b>' + esc(x.data['اسم المعلم'] || '—') + '</b><span class="muted" dir="ltr" style="text-align:right">' + esc(x.data['البريد الإلكتروني'] || '') + '</span><div class="r">' + (feeOf(x) === 'exempt' ? '<span class="pill g">معفى من الرسوم</span>' : x.paid ? '<span class="pill g">سدّد الرسوم</span>' : '<span class="pill a">بانتظار السداد</span>') + (x.staff ? '<span class="pill g" style="background:var(--teal-soft);color:var(--teal)">منسوب الجمعية</span>' : '') + '<span class="muted" style="font-size:.78rem">' + esc(String(x.at || '').slice(0, 10)) + '</span></div><div class="r"><button class="btn ghost sm" data-op="' + esc(x.id) + '">فتح</button><button class="btn ghost sm" data-dx="' + esc(x.id) + '">حذف</button></div></div>'; }).join('');
-  box.innerHTML = '<div class="iss-in"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>' + (d.id ? 'تعديل مسودة' : 'إصدار شهادة ركائز') + '</h2>' +
+  box.innerHTML = '<div class="iss-in"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>' + (d.id ? 'تعديل مسودة' : regKey(d) ? 'إكمال اعتماد الشهادة' : 'إصدار شهادة ركائز') + '</h2>' +
     (noLive ? '<div class="warn" style="margin-bottom:1rem">لا يوجد قالب معتمد بعد. يُصمَّم القالب ويُعتمد من «محرر القالب» قبل الإرسال، ويمكن حفظ المسودات الآن.</div>' : '') +
     '<div class="fg">' + FLD.map(function (f) { return field(f[0], f[1], f[2]); }).join('') + '</div>' +
     (ex.length ? '<h3 style="font-size:.95rem;color:var(--navy);margin:.6rem 0 .5rem">متغيرات إضافية (تظهر في الشهادة فقط)</h3><div class="fg">' + ex.map(function (n, i) { return '<label class="fld"><span>' + esc(n) + '</span><input class="inp" data-ex="' + esc(n) + '" value="' + esc((d.extra || {})[n] || '') + '"></label>'; }).join('') + '</div>' : '') +
     '<div id="fWarn"></div>' +
     '<label class="tgl" id="tgStaff"><input type="checkbox" id="fStaff"' + (d.staff ? ' checked' : '') + '><span><b>منسوب الجمعية</b><small id="fNum"></small></span></label>' +
     '<div class="fee" id="tgPaid"><label class="tgl"><input type="radio" name="fee" value="paid"' + (feeOf(d) === 'paid' ? ' checked' : '') + '><span><b>سدّد الرسوم</b></span></label><label class="tgl"><input type="radio" name="fee" value="exempt"' + (feeOf(d) === 'exempt' ? ' checked' : '') + '><span><b>معفى من الرسوم</b></span></label><label class="tgl"><input type="radio" name="fee" value=""' + (!feeOf(d) ? ' checked' : '') + '><span><b>لم يسدّد بعد</b></span></label></div><p class="muted" id="feeHint" style="margin:-.2rem 0 .4rem"></p>' +
-    '<div class="acts2"><button class="btn terra" id="fSend"' + (d.paid && !noLive ? '' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>إرسال الشهادة</button><button class="btn ghost" id="fSave"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7"/></svg>حفظ مسودة</button><button class="btn ghost" id="fPv"' + (noLive ? ' disabled' : '') + '><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة</button>' + (d.id ? '<button class="btn ghost" id="fClr">إدخال جديد</button>' : '') + '</div><p class="warn" id="fErr" hidden style="margin-top:.8rem"></p></div>' +
+    '<div class="acts2"><button class="btn terra" id="fSend"' + (d.paid && !noLive ? '' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>إرسال الشهادة</button><button class="btn ghost" id="fSave"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7"/></svg>حفظ مسودة</button><button class="btn ghost" id="fPv"' + (noLive ? ' disabled' : '') + '><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة</button>' + (d.id || regKey(d) ? '<button class="btn ghost" id="fClr">إدخال جديد</button>' : '') + '</div><p class="warn" id="fErr" hidden style="margin-top:.8rem"></p></div>' +
     '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>المسودات <span class="pill a" style="margin-inline-start:auto">' + (S.drafts || []).length + '</span></h2>' + (drafts ? '<div class="dl">' + drafts + '</div>' : '<p class="muted" style="margin:0">لا توجد مسودات.</p>') + '</div></div>';
   var upd = function () {
     $('#fNum').textContent = $('#fStaff').checked ? 'يأخذ أول رقم فاضي من R-0000 إلى R-0049' + (S.nums && S.nums.staff ? ' (التالي: ' + S.nums.staff + ')' : '') : 'غير منسوب: يأخذ أول رقم فاضي من R-0050' + (S.nums && S.nums.other ? ' (التالي: ' + S.nums.other + ')' : '');
@@ -933,10 +949,11 @@ function renderIssue() {
   };
   upd(); $('#fStaff').onchange = upd; $$('[name=fee]').forEach(function (r) { r.onchange = upd; }); $('#f_1').oninput = upd;
   $('#fSave').onclick = function () { var b = this; fErr(''); b.disabled = true; api('certDraft', { d: collect() }).then(function (j) { var i = S.drafts.findIndex(function (x) { return x.id === j.draft.id; }); if (i > -1) S.drafts[i] = j.draft; else S.drafts.unshift(j.draft); F.cur = j.draft; toast('حُفظت المسودة'); renderIssue(); }).catch(function (e) { fErr(e.message); b.disabled = false; }); };
-  $('#fPv').onclick = function () { var c = collect(); delete c.extra.__fee; var data = Object.assign({}, c.data, c.extra, { 'رقم الاعتماد': (c.staff ? S.nums.staff : S.nums.other) || 'R-0000', 'تاريخ الإصدار': todayStr() }); openIssuePv(data); };
+  $('#fPv').onclick = function () { var c = collect(), data = Object.assign({}, c.data, pubExtra(c.extra), { 'رقم الاعتماد': (c.staff ? S.nums.staff : S.nums.other) || 'R-0000', 'تاريخ الإصدار': todayStr() }); openIssuePv(data); };
   $('#fSend').onclick = sendCert;
+  F.touch = false; box.oninput = function (e) { F.touch = true; if (e.target.classList.contains('need')) e.target.classList.toggle('need', !e.target.value.trim()); };
   if ($('#fClr')) $('#fClr').onclick = function () { F.cur = null; renderIssue(); };
-  $$('[data-op]', box).forEach(function (b) { b.onclick = function () { F.cur = clone(S.drafts.find(function (x) { return x.id === b.dataset.op; })); renderIssue(); box.scrollTop = 0; }; });
+  $$('[data-op]', box).forEach(function (b) { b.onclick = function () { F.cur = clone(S.drafts.find(function (x) { return x.id === b.dataset.op; })); renderIssue(); $('#iss').scrollTop = 0; }; });
   $$('[data-dx]', box).forEach(function (b) { b.onclick = function () { confirmBox('حذف هذه المسودة؟', function () { return api('certDraftDel', { id: b.dataset.dx }).then(function () { S.drafts = S.drafts.filter(function (x) { return x.id !== b.dataset.dx; }); if (F.cur && F.cur.id === b.dataset.dx) F.cur = null; renderIssue(); }); }); }; });
 }
 /* حالة الرسوم: سدّد أو معفى (كلاهما يسمح بالإرسال) أو لم يسدّد */
@@ -946,7 +963,7 @@ function fErr(m) { var e = $('#fErr'); if (!e) return; e.textContent = m || ''; 
 function todayStr() { var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
 function collect() {
   var data = {}; FLD.forEach(function (f, i) { data[f[0]] = ($('#f_' + i).value || '').trim(); });
-  var extra = {}; $$('[data-ex]').forEach(function (e) { extra[e.dataset.ex] = e.value.trim(); }); extra.__fee = feeVal();
+  var extra = {}; $$('[data-ex]').forEach(function (e) { extra[e.dataset.ex] = e.value.trim(); }); extra.__fee = feeVal(); if (regKey(F.cur)) extra.__reg = regKey(F.cur);
   return { id: F.cur && F.cur.id, data: data, extra: extra, staff: $('#fStaff').checked, paid: !!feeVal() };
 }
 function openIssuePv(data) {
@@ -961,28 +978,89 @@ function sendCert() {
   if (!c.data['اسم المعلم']) return fErr('اكتب اسم المعلم');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.data['البريد الإلكتروني'])) return fErr('البريد الإلكتروني غير صحيح');
   if (!c.paid) return fErr('لا تُرسل الشهادة قبل سداد الرسوم أو اختيار «معفى من الرسوم»');
-  confirmBox('إرسال شهادة ركائز إلى ' + c.data['اسم المعلم'] + ' على ' + c.data['البريد الإلكتروني'] + '؟ تُكتب بياناته في جدول ركائز برقم اعتماد جديد.', function () {
+  var rk = c.extra.__reg || regFind(c), rr = rk && (S.regs || []).find(function (x) { return x.key === rk; });
+  var note = rr && regState(rr) !== 'ready' ? (regState(rr) === 'redo' ? 'تنبيه: تقديره في جدول التسجيل «إعادة». ' : 'تنبيه: لم يُرصد له تقدير في جدول التسجيل بعد. ') : '';
+  confirmBox(note + 'إرسال شهادة ركائز إلى ' + c.data['اسم المعلم'] + ' على ' + c.data['البريد الإلكتروني'] + '؟ تُكتب بياناته في جدول ركائز برقم اعتماد جديد.', function () {
     var b = $('#fSend'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
     return api('certIssue', { d: c }).then(function (j) {
-      var ex2 = Object.assign({}, c.extra); delete ex2.__fee; var data = Object.assign({}, j.row, ex2, { 'رقم الاعتماد': j.num });
+      var typed = {}; Object.keys(c.data).forEach(function (k) { if (c.data[k]) typed[k] = c.data[k]; });
+      var data = Object.assign({}, j.row, typed, pubExtra(c.extra), { 'رقم الاعتماد': j.num });
       S.drafts = S.drafts.filter(function (x) { return x.id !== c.id; });
-      return mailCert(j.num, data).then(function (m) { F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); },
-        function (e) { F.cur = null; renderIssue(); retryBox(j.num, data, e); });
+      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); },
+        function (e) { F.cur = null; renderIssue(); retryBox(j.num, data, e, rk); });
     }).catch(function (e) { b.disabled = false; b.textContent = 'إرسال الشهادة'; throw e; });
   });
 }
-function mailCert(num, data) {
+function mailCert(num, data, rk) {
   return certPdf(S.live, data).then(function (pdf) {
     var b64 = pdf.output('datauristring').split(',')[1], em = S.live.email || {};
-    return api('certMail', { num: num, subject: fillVars(em.subject, data), body: fillVars(em.body, data), pdf: b64, name: 'شهادة ركائز - ' + (data['اسم المعلم'] || '') + '.pdf' });
+    return api('certMail', { reg: rk ? { key: rk } : null, num: num, subject: fillVars(em.subject, data), body: fillVars(em.body, data), pdf: b64, name: 'شهادة ركائز - ' + (data['اسم المعلم'] || '') + '.pdf' });
   });
 }
-function retryBox(num, data, e) {
+function retryBox(num, data, e, rk) {
   modal('لم تُرسل الرسالة', '<p style="line-height:1.8">كُتبت بيانات المعلم في جدول ركائز برقم <b>' + esc(num) + '</b>، لكن البريد لم يُرسل: ' + esc(e.message) + '</p>', function () {
-    return mailCert(num, data).then(function (m) { F.done = { num: num, name: data['اسم المعلم'], to: m.to, data: data }; renderIssue(); });
+    return mailCert(num, data, rk).then(function (m) { F.done = { num: num, name: data['اسم المعلم'], to: m.to, data: data }; renderIssue(); });
   }, false, 'إعادة الإرسال');
 }
 function refreshNums() { api('certGet2').then(function (j) { S.nums = j.nums || S.nums; S.rows = j.rows || S.rows; }).catch(function () {}); }
+
+/* ---------------- شريط المسجلين في ركائز ---------------- */
+var RG = { tab: '', no: '', q: '', err: '' };
+/* مواعيد الدفعات المعلنة في صفحة ركائز؛ وتُقدَّم عليها تواريخ آخر شهادة صدرت لنفس البرنامج */
+var COH = { '35': ['1448/07/18', '1448/07/21'], '36': ['1448/08/02', '1448/08/05'], '37': ['1448/08/09', '1448/08/12'] };
+function regKey(d) { return (d && d.extra && d.extra.__reg) || ''; }
+function pubExtra(x) { var o = {}; Object.keys(x || {}).forEach(function (k) { if (k.slice(0, 2) !== '__') o[k] = x[k]; }); return o; }
+function regState(r) { return !r.grade ? 'new' : /عاد/.test(r.grade) ? 'redo' : 'ready'; }
+function regFind(c) { var e = c.data['البريد الإلكتروني'].toLowerCase(), n = c.data['رقم الدورة'], r = (S.regs || []).find(function (x) { return x.no === n && x.email.toLowerCase() === e; }); return r ? r.key : ''; }
+function regDates(no) {
+  var cnt = {}, best = ''; S.rows.forEach(function (r) { var a = r['بداية البرنامج'], b = r['نهاية البرنامج']; if (String(r['رقم الدورة']).trim() === no && /^14\d\d\//.test(a) && /^14\d\d\//.test(b)) { var k = a + '|' + b; cnt[k] = (cnt[k] || 0) + 1; if (!best || cnt[k] > cnt[best]) best = k; } });
+  return best ? best.split('|') : COH[no] || ['', ''];
+}
+function regForm(r) {
+  var dt = regDates(r.no), prev = S.rows.some(function (x) { return String(x['البريد الإلكتروني'] || '').trim().toLowerCase() === r.email.toLowerCase(); }), g = regState(r) === 'ready' ? r.grade.replace(/^جيد جدا$/, 'جيد جداً') : '';
+  return { data: { 'اسم المعلم': r.name, 'البريد الإلكتروني': r.email, 'رقم الجوال': r.phone, 'الحالة': prev ? 'تجديد' : 'أول مرة', 'مدة الاعتماد': prev ? '3 سنوات' : 'سنة واحدة', 'التقدير': g, 'رقم الدورة': r.no, 'بداية البرنامج': dt[0], 'نهاية البرنامج': dt[1], 'الجهة': r.ent, 'المدينة': r.city, 'الحي': '' }, extra: { __reg: r.key, __fee: r.fee }, staff: false, paid: !!r.fee };
+}
+function openForm(cur) {
+  var go = function () { F.done = null; F.cur = cur; RG.tab = ''; renderIssue(); $('#iss').scrollTop = 0; };
+  if (F.touch && !F.done) confirmBox('في الاستمارة بيانات لم تُحفظ. المتابعة بدون حفظها؟', function () { setTimeout(go, 0); }); else go();
+}
+function renderRegs() {
+  var el = $('#rg'); if (!S.regs) { el.hidden = !RG.err; el.innerHTML = RG.err ? '<div class="rg-h"><span class="muted">' + esc(RG.err) + '</span></div>' : ''; return; }
+  var L = { ready: [], fresh: [] }; S.regs.forEach(function (r) { L[regState(r) === 'ready' ? 'ready' : 'fresh'].push(r); });
+  var tab = function (k, t, ic) { return '<button type="button" class="rg-t' + (RG.tab === k ? ' on' : '') + (k === 'ready' && L.ready.length ? ' hot' : '') + '" data-rt="' + k + '" aria-expanded="' + (RG.tab === k) + '"><svg class="ic" viewBox="0 0 24 24">' + ic + '</svg>' + t + '<em>' + L[k].length + '</em></button>'; };
+  var h = '<div class="rg-h">' + tab('ready', 'جاهزون للاعتماد', '<circle cx="12" cy="9" r="6"/><path d="M9 14.5L8 22l4-2.5L16 22l-1-7.5"/><path d="M9.5 9l2 2 3-3.5"/>') + tab('fresh', 'مسجلون جدد', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M19 8v6M16 11h6"/>') +
+    '<span class="sp"></span><button type="button" class="btn ghost" id="rgMan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>إدخال يدوي كامل</button></div>';
+  if (RG.tab) {
+    var all = L[RG.tab], nos = all.map(function (r) { return r.no; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }).sort(); if (RG.no && nos.indexOf(RG.no) < 0) RG.no = '';
+    h += '<div class="rg-b">' + (all.length ? '<div class="rg-f"><input class="inp" id="rgQ" placeholder="بحث بالاسم أو الجوال أو البريد" aria-label="بحث" value="' + esc(RG.q) + '"><button type="button" data-rn="" class="' + (RG.no ? '' : 'on') + '">الكل</button>' + nos.map(function (n) { return '<button type="button" data-rn="' + esc(n) + '" class="' + (RG.no === n ? 'on' : '') + '">ركائز ' + esc(n) + '</button>'; }).join('') + '</div><div class="rg-l" id="rgL"></div>' : '<p class="muted" style="margin:0">' + (RG.tab === 'ready' ? 'لا يوجد من ينتظر الاعتماد.' : 'لا يوجد مسجلون.') + '</p>') + '</div>';
+  }
+  el.innerHTML = h; el.hidden = false;
+  $$('[data-rt]', el).forEach(function (b) { b.onclick = function () { RG.tab = RG.tab === b.dataset.rt ? '' : b.dataset.rt; RG.no = RG.q = ''; renderRegs(); }; });
+  $$('[data-rn]', el).forEach(function (b) { b.onclick = function () { RG.no = b.dataset.rn; renderRegs(); }; });
+  $('#rgMan').onclick = function () { openForm(null); };
+  if ($('#rgQ')) { $('#rgQ').oninput = function () { RG.q = this.value; rows(); }; rows(); }
+  function rows() {
+    var q = RG.q.trim().toLowerCase(), M = L[RG.tab].filter(function (r) { return (!RG.no || r.no === RG.no) && (!q || (r.name + ' ' + r.phone + ' ' + r.email).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    $('#rgL').innerHTML = M.map(function (r) {
+      var st = regState(r), dr = (S.drafts || []).some(function (x) { return regKey(x) === r.key; }), nw = r.at && Date.now() - new Date(r.at) < 864e5;
+      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button></div>';
+    }).join('') || '<p class="muted" style="margin:0">لا نتائج.</p>';
+    $$('[data-rk]', el).forEach(function (b) { b.onclick = function () { var dr = (S.drafts || []).find(function (x) { return regKey(x) === b.dataset.rk; }); openForm(dr ? clone(dr) : regForm(S.regs.find(function (x) { return x.key === b.dataset.rk; }))); }; });
+  }
+}
+/* يُحدَّث تلقائياً كل 45 ثانية دون المساس بالاستمارة المفتوحة */
+var rgBusy = false;
+function loadRegs() {
+  if (rgBusy) return; rgBusy = true;
+  api('certRegs').then(function (j) {
+    var old = S.regs, fresh = old ? j.regs.filter(function (r) { return !old.some(function (o) { return o.key === r.key; }); }) : [], same = old && JSON.stringify(old) === JSON.stringify(j.regs);
+    S.regs = j.regs; RG.err = ''; if (same) return;
+    var l = $('#rgL'), top = l ? l.scrollTop : 0, f = document.activeElement && document.activeElement.id === 'rgQ'; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top; if (f && $('#rgQ')) { var i = $('#rgQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    if (fresh.length) toast(fresh.length === 1 ? 'تسجيل جديد: ' + fresh[0].name : 'تسجيلات جديدة: ' + fresh.length);
+  }).catch(function (e) { if (!S.regs) { RG.err = 'تعذّر تحميل المسجلين: ' + e.message; renderRegs(); } }).then(function () { rgBusy = false; });
+}
+setInterval(function () { if (S.tpl && !document.hidden && $('#app').classList.contains('issue')) loadRegs(); }, 45000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.tpl && $('#app').classList.contains('issue')) loadRegs(); });
 
 /* ---------------- التشغيل ---------------- */
 function boot() {
@@ -1000,7 +1078,7 @@ function boot() {
     return tplReady(d);
   }).then(function () {
     $('#gate').hidden = true; $('#app').hidden = false; $('#undo').disabled = $('#redo').disabled = true;
-    setMode(location.hash === '#edit' ? 'edit' : 'issue');
+    setMode(location.hash === '#edit' ? 'edit' : 'issue'); loadRegs();
   }).catch(function (e) { $('#gateMsg').innerHTML = esc(e.message) + '<br><a class="btn" style="margin-top:.8rem" href="./">العودة إلى اللوحة</a>'; $('.spin').hidden = true; });
 }
 boot();
