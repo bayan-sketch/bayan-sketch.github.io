@@ -395,6 +395,11 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
 .mdlg-act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.mdlg-act:empty{display:none}
 .rep-retry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:10px 12px;border-radius:10px;background:var(--peach-t);color:#A8603F;font-size:13.5px}
 .rep-retry[hidden]{display:none}
+.last-rep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;border-radius:12px;background:var(--teal-t);color:var(--ink);font-size:14px;border:1px solid color-mix(in srgb,var(--teal) 25%,transparent)}
+.last-rep[hidden]{display:none}
+.last-rep b{color:var(--teal)}
+.last-rep span{flex:1;min-width:180px}
+.last-rep .x{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
 .fin-logo{position:relative;display:flex;justify-content:center;margin:2px 0 8px}
 .fin-img{position:relative;display:inline-block;overflow:hidden;border-radius:10px;animation:breathe 2.4s ease-in-out infinite}
 .fin-img img{display:block;height:58px;width:auto}
@@ -441,6 +446,7 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
 </nav>
 
 <main class="wrap">
+  <div class="last-rep" id="lastRep" hidden><span><b>✓</b> <span id="lastRepT">تقرير الاختبار السابق جاهز</span></span><button type="button" class="btn p" id="bLastPdf"><span>تحميل تقرير الاختبار السابق</span></button><button type="button" class="x" id="bLastX" aria-label="إخفاء">×</button></div>
   <!-- البيانات الأساسية -->
   <div class="pane" data-pane="info">
     <section class="block c-b">
@@ -971,6 +977,7 @@ async function finishTest(){
   FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); FIN.say("جارٍ حفظ التقرير"); await sleep(450);
   FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100); FIN.ok();
   S.sentFp=fp(); S.sentId=data.id; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
+  if(j.reportOk){ await sleep(500); autoNewTest(data, pdf); return; }
   await sleep(1200); FIN.close(); refreshSent();
   toast(`تم إنهاء الاختبار وإرسال نتائج ${data.students.length} طلاب ✓`,5000);
   setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
@@ -986,6 +993,38 @@ async function retryReport(){
   if(!j||!j.ok){ FIN.step(1,"fail"); $("#finT").textContent="تعذّر إرسال التقرير"; FIN.msg(j&&j.error==="old"?"مضى وقت طويل على الإرسال؛ يُتواصل مع إدارة بيان.":"تعذّر الإرسال الآن؛ تُعاد المحاولة بعد قليل.",true); FIN.act(`<button type="button" class="btn g" id="finClose"><span>إغلاق</span></button>`); $("#finClose").onclick=()=>FIN.close(); return; }
   FIN.step(1,"done"); FIN.bar(100); FIN.ok(); S.reportOk=true; persist(); await sleep(1100); FIN.close(); refreshSent(); toast("تم إرسال التقرير ✓",4000);
 }
+/* بعد نجاح الإرسال وحفظ التقرير: يبدأ اختبار جديد تلقائياً، وتبقى بيانات الزيارة ومؤدي الاختبار، ويُحفظ التقرير السابق للتحميل */
+const LAST_KEY = KEY + "-last-report";
+async function autoNewTest(data, pdf){
+  busy(false); FIN.msg("جارٍ فتح اختبار جديد…"); await sleep(1400);
+  try{ if(pdf) localStorage.setItem(LAST_KEY, JSON.stringify({pdf, name:reportFileName(), teacher:S.info.teacher||"", at:Date.now()})); }catch(e){ try{ localStorage.removeItem(LAST_KEY); }catch(_){} }
+  const keep={}; ["sup","supType","code","term","period","place","program","kind","halaqa"].forEach(k=>{ if(S.info[k]!=null) keep[k]=S.info[k]; });
+  const nx=blank(); Object.assign(nx.info, keep); if(S.codeOk) nx.codeOk=true; if(S.supCat) nx.supCat=S.supCat;
+  try{ sessionStorage.setItem("ikhtibar_sent", data.students.length+"|"+(S.info.teacher||"")); }catch(e){}
+  S=nx; persist();
+  try{ history.replaceState(null,"","#info"); }catch(e){}
+  location.reload();
+}
+function lastReport(){ try{ const r=JSON.parse(localStorage.getItem(LAST_KEY)||"null"); if(r && r.pdf && Date.now()-(r.at||0) < 24*3600*1000) return r; }catch(e){} return null; }
+function showLastReport(){
+  const r=lastReport(), box=$("#lastRep"); if(!box) return;
+  if(!r){ box.hidden=true; try{ localStorage.removeItem(LAST_KEY); }catch(e){} return; }
+  $("#lastRepT").textContent = r.teacher ? `تقرير الاختبار السابق (المعلم/ـة: ${r.teacher}) محفوظ لدى إدارة بيان، ويمكنك تحميله` : "تقرير الاختبار السابق محفوظ لدى إدارة بيان، ويمكنك تحميله";
+  box.hidden=false;
+}
+async function saveFile(dataUrl, name){
+  const bin=atob(dataUrl.split(",")[1]), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k);
+  const file=new File([u8],name,{type:"application/pdf"});
+  const touch=(navigator.maxTouchPoints||0)>0 && matchMedia("(pointer:coarse)").matches;
+  if(touch && navigator.canShare && navigator.share){
+    try{ if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); return; } }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  const url=URL.createObjectURL(file), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$("#bLastPdf").onclick=()=>{ const r=lastReport(); if(r) saveFile(r.pdf, r.name); else showLastReport(); };
+$("#bLastX").onclick=()=>{ try{ localStorage.removeItem(LAST_KEY); }catch(e){} $("#lastRep").hidden=true; };
 function fp(){ try{ const p=payload(); delete p.id; delete p.submittedAt; return JSON.stringify(p); }catch(e){ return "x"+Math.random(); } }
 function isSent(){ return !!S.sentFp && S.sentFp===fp(); }
 /* بصمة محتوى الاختبار عند التوقيع (بدون التواقيع والتاريخ واسم مشرف الحلقة)؛ أي تعديل بعدها يمسح التواقيع */
@@ -1096,7 +1135,7 @@ function boot(){
   if(S.info.supType===SUP_T.b && latinD(S.info.code).length>=4) checkCode();
   if(window._sigInit) setTimeout(window._sigInit,30);
 }
-load(); boot();
+load(); boot(); showLastReport();
 (function(){let t=null;try{t=sessionStorage.getItem("ikhtibar_sent");sessionStorage.removeItem("ikhtibar_sent");}catch(e){}
   if(t!==null){const [n,tc]=t.split("|"); toast(`تم إرسال نتائج ${n} طلاب${tc?` للمعلم/ـة «${tc}»`:""} بنجاح ✓ وبدأ اختبار جديد`,5000);}})();
 </script>
