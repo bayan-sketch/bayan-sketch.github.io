@@ -998,7 +998,7 @@ const LAST_KEY = KEY + "-last-report";
 async function autoNewTest(data, pdf){
   busy(false); FIN.msg("جارٍ فتح اختبار جديد…"); await sleep(1400);
   try{ if(pdf) localStorage.setItem(LAST_KEY, JSON.stringify({pdf, name:reportFileName(), teacher:S.info.teacher||"", at:Date.now()})); }catch(e){ try{ localStorage.removeItem(LAST_KEY); }catch(_){} }
-  const keep={}; ["sup","supType","code","term","period","place","program","kind","halaqa"].forEach(k=>{ if(S.info[k]!=null) keep[k]=S.info[k]; });
+  const keep={}; ["sup","supType","code","term","period","place","program","kind"].forEach(k=>{ if(S.info[k]!=null) keep[k]=S.info[k]; });
   const nx=blank(); Object.assign(nx.info, keep); if(S.codeOk) nx.codeOk=true; if(S.supCat) nx.supCat=S.supCat;
   try{ sessionStorage.setItem("ikhtibar_sent", data.students.length+"|"+(S.info.teacher||"")); }catch(e){}
   S=nx; persist();
