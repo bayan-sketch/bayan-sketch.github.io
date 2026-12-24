@@ -1165,14 +1165,14 @@ VIEWS.mine = function (v) {
     var hs = d.halaqat.filter(function (h) { return h.EntityID === e.EntityID; });
     return '<div class="card pad ent"><h3>' + esc(e.Name) + '</h3><div class="meta">' + esc([e.Kind, e.City, e.Hood, e.Assoc].filter(Boolean).join(' · ')) + '</div>' +
       (hs.length ? '<div class="scroll" style="margin-top:.6rem"><table class="tbl"><thead><tr><th>الحلقة</th><th>المعلم</th><th>الجوال</th><th>المستوى</th><th>الطلاب</th><th>الحضور (30 يوماً)</th><th>الزيارات</th></tr></thead><tbody>' +
-        hs.map(function (h) { var t = U(h.TeacherID), nv = d.visits.filter(function (x) { return x.HalaqaID === h.HalaqaID; }).length; return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(t.Name || '—') + '</td><td dir="ltr" style="text-align:end">' + (t.Phone ? '<a href="https://wa.me/966' + esc(t.Phone.slice(1)) + '" target="_blank" rel="noopener">' + esc(t.Phone) + '</a>' : '') + '</td><td class="muted">' + esc(h.Level) + '</td><td>' + studentsOf(h.HalaqaID).length + '</td><td>' + pct(rate(attOf(h.HalaqaID, daysAgo(30)))) + '</td><td><span class="pill ' + (nv >= 3 ? 'g' : nv ? 'a' : 'b') + '">' + nv + ' / 3</span></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">لا توجد حلقات في هذه الجهة.</p>') + '</div>';
+        hs.map(function (h) { var t = U(h.TeacherID), nv = d.visits.filter(function (x) { return x.HalaqaID === h.HalaqaID; }).length; return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(t.Name || '—') + '</td><td dir="ltr" style="text-align:end">' + (t.Phone ? '<a href="https://wa.me/966' + esc(t.Phone.slice(1)) + '" target="_blank" rel="noopener">' + esc(t.Phone) + '</a>' : '') + '</td><td class="muted">' + esc(h.Level) + '</td><td>' + studentsOf(h.HalaqaID).length + '</td><td>' + pct(rate(attOf(h.HalaqaID, daysAgo(30)))) + '</td><td><span class="pill ' + (nv >= 2 ? 'g' : nv ? 'a' : 'b') + '">' + nv + ' / 2</span></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">لا توجد حلقات في هذه الجهة.</p>') + '</div>';
   }).join('');
 };
 
 /* ---- الزيارات الإشرافية ---- */
 VIEWS.visits = function (v) {
   var d = S.d;
-  v.innerHTML = '<div class="h"><h2>الزيارات الإشرافية</h2><span class="pill">3 زيارات عن بُعد لكل حلقة</span><span class="sp"></span><button class="btn terra" id="add">+ زيارة جديدة</button></div><div class="card" id="list"></div>';
+  v.innerHTML = '<div class="h"><h2>الزيارات الإشرافية</h2><span class="pill">زيارتان عن بُعد لكل حلقة</span><span class="sp"></span><button class="btn terra" id="add">+ زيارة جديدة</button></div><div class="card" id="list"></div>';
   var L = d.visits.slice().sort(function (a, b) { return a.Date < b.Date ? 1 : -1; });
   $('#list').innerHTML = !L.length ? '<p class="empty">لا توجد زيارات مسجّلة بعد.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>التاريخ</th><th>الزيارة</th><th>الحلقة</th><th>المعلم</th><th>الجهة</th>' + (S.me.role === 'admin' ? '<th>المشرف</th>' : '') + '<th></th></tr></thead><tbody>' +
     L.map(function (x) { var h = H(x.HalaqaID); return '<tr><td>' + esc(x.Date) + '</td><td><span class="pill">' + ['الأولى', 'الثانية', 'الثالثة'][+x.No - 1] + '</span></td><td><b>' + esc(h.Name) + '</b></td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td>' + (S.me.role === 'admin' ? '<td>' + esc(U(x.SupervisorID).Name) + '</td>' : '') + '<td><div class="acts"><button class="btn ghost sm" data-e="' + x.VisitID + '">عرض / تعديل</button><button class="btn ghost sm" data-d="' + x.VisitID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
@@ -1180,14 +1180,14 @@ VIEWS.visits = function (v) {
     x = x || {}; var items = {}; try { items = JSON.parse(x.Items || '{}'); } catch (e) {}
     if (!d.halaqat.length) return toast('لا توجد حلقات', true);
     var html = '<div class="fgrid">' + field('HalaqaID', 'الحلقة', 'select', '', { req: 1, full: 1, options: opts(d.halaqat, x.HalaqaID, 'HalaqaID', function (h) { return h.Name + ' — ' + (U(h.TeacherID).Name || 'بلا معلم') + ' — ' + E(h.EntityID).Name; }, 'اختر…') }) +
-      field('No', 'رقم الزيارة', 'select', '', { req: 1, options: opts([{ v: '1', t: 'الأولى' }, { v: '2', t: 'الثانية' }, { v: '3', t: 'الثالثة' }], x.No, 'v', function (o) { return o.t; }, 'اختر…') }) + field('Date', 'التاريخ', 'date', x.Date || today(), { req: 1 }) + '</div>' +
+      field('No', 'رقم الزيارة', 'select', '', { req: 1, options: opts([{ v: '1', t: 'الأولى' }, { v: '2', t: 'الثانية' }].concat(x.No === '3' ? [{ v: '3', t: 'الثالثة' }] : []), x.No, 'v', function (o) { return o.t; }, 'اختر…') }) + field('Date', 'التاريخ', 'date', x.Date || today(), { req: 1 }) + '</div>' +
       '<div class="vitems">' + VITEMS.map(function (t, i) { return '<label><i>' + (i + 1) + '</i><b>' + t + '</b><input type="text" name="i' + i + '" value="' + esc(items[i] || '') + '"></label>'; }).join('') + '</div>' +
       field('Notes', 'ملاحظات وتوصيات المشرف', 'textarea', x.Notes, { full: 1 });
     var f = modal(x.VisitID ? 'زيارة إشرافية' : 'زيارة إشرافية جديدة', html, function (f) {
       var o = formObj(f), it = {}; VITEMS.forEach(function (t, i) { it[i] = o['i' + i]; });
       return save('saveVisit', { VisitID: x.VisitID || '', HalaqaID: o.HalaqaID, No: o.No, Date: o.Date, Items: it, Notes: o.Notes });
     });
-    $('[name=HalaqaID]', f).addEventListener('change', function () { var hid = this.value, n = d.visits.filter(function (y) { return y.HalaqaID === hid; }).length; if (!x.VisitID && n < 3) $('[name=No]', f).value = String(n + 1); if (!$('[name=i0]', f).value) $('[name=i0]', f).value = studentsOf(hid).length || ''; if (!$('[name=i1]', f).value) $('[name=i1]', f).value = H(hid).Level || ''; });
+    $('[name=HalaqaID]', f).addEventListener('change', function () { var hid = this.value, n = d.visits.filter(function (y) { return y.HalaqaID === hid; }).length; if (!x.VisitID && n < 2) $('[name=No]', f).value = String(n + 1); if (!$('[name=i0]', f).value) $('[name=i0]', f).value = studentsOf(hid).length || ''; if (!$('[name=i1]', f).value) $('[name=i1]', f).value = H(hid).Level || ''; });
   }
   $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(d.visits.find(function (x) { return x.VisitID === b.dataset.e; })); }; });
   $$('[data-d]', v).forEach(function (b) { b.onclick = function () { del('delVisit', b.dataset.d, 'هذه الزيارة'); }; });
