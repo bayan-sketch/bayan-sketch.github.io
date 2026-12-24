@@ -31,10 +31,15 @@ h1,h2,h3{line-height:1.3;margin:0;font-weight:500}p{margin:0}button,input,select
 button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:10px;padding:6px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--lateb);outline-offset:2px}
 .go{background:var(--bar);background:#078089;color:#fff}.alt{background:var(--pad)}.warn{color:var(--late)}.lv{color:light-dark(#078089,#4fd6de)}
+.w{display:inline-flex;align-items:center;gap:8px}.w b{font-weight:inherit;background:linear-gradient(90deg,currentColor 35%,#7df3fa 50%,currentColor 65%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 1.6s linear infinite}
+.w i{display:inline-flex;gap:4px}.w i::before,.w i::after,.w i u{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:hop .9s ease-in-out infinite}.w i u{animation-delay:.15s}.w i::after{animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}@keyframes shine{to{background-position:0 0}}
+button.wait:disabled{opacity:1;cursor:progress}#net{position:fixed;inset:0 0 auto;height:3px;z-index:8;overflow:hidden;pointer-events:none}#net::after{content:"";position:absolute;inset-block:0;width:35%;background:linear-gradient(90deg,transparent,#2fd3dc,transparent);animation:net 1.1s linear infinite}@keyframes net{from{left:-35%}to{left:100%}}
+.ferr{color:var(--late)}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}[hidden]{display:none!important}
 input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:16px}
-label{display:block}label small,.hint{color:var(--soft);font-size:14px}
+label{display:block}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:8px}label small,.hint{color:var(--soft);font-size:14px}
 form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .days{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.days legend{font-weight:500;padding:0;margin-bottom:6px}
 .days label{border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
@@ -135,7 +140,7 @@ textarea{width:100%;font:inherit;color:inherit;border:1.5px solid var(--line);bo
 #map{background:var(--pad);border-radius:16px;padding:20px;display:grid;gap:14px}
 </style>
 <div id="admin" hidden><header><div class="top"><span class="logos" id="logo2"></span><button id="lock"></button></div><nav id="nav"></nav></header><main id="view"></main></div>
-<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="net" hidden></div>
 
 <script>
 /* رابط الخادم (Apps Script). إذا تُرك فارغًا تعمل الصفحة ببيانات مثال. */
@@ -161,7 +166,7 @@ const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(36).padStart(2,'0')).join('');
 const demo=!API_URL,ls={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
 const dl=self===top?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}}:null;
-let S=null,staff={},months={},loaded={},tab='day',day=today(),month=today().slice(0,7),open=false,q='',busy=false,at=null,tok=ls.get('basma.t'),me=null,sim='in',st='idle',back,dir='in',ch='';
+let S=null,staff={},months={},loaded={},tab='day',day=today(),month=today().slice(0,7),open=false,q='',busy=false,at=null,tok=ls.get('basma.t'),me=null,sim='in',st='idle',back,dir='in',ch='',pend=0,last=null;
 
 /* ───── الحساب ───── */
 const shift=e=>({s:toM(e.start)??toM(S.start),e:toM(e.end)??toM(S.end)});
@@ -186,16 +191,19 @@ const lab=c=>c.k==='leave'?[stat(c)[0],'lv']:c.k==='in'&&!c.late&&!c.miss?[c.ope
 /* ───── الخادم ───── */
 const MSG={code:'رمز التفعيل غير صحيح أو سبق استخدامه.',pin:'رمز المدير غير صحيح.',wait:'محاولات كثيرة. أعد المحاولة بعد عشر دقائق.',busy:'الخادم مشغول. أعد المحاولة.',auth:'انتهت جلسة المدير. ادخل بالرمز من جديد.',login:'هذا الجوال غير مفعّل. اطلب رمز تفعيل من المدير.',net:'لا يوجد اتصال. لم يُسجَّل شيء، أعد المحاولة.',nosite:'لم يعتمد المدير موقع الدوام بعد.',state:'سُجّلت هذه الحركة من قبل. حدّثنا حالتك.',soon:'سجّلت قبل لحظات. انتظر دقيقتين.',weak:'إشارة الموقع ضعيفة. اقترب من نافذة أو مكان مفتوح ثم أعد المحاولة.',bio:'لم يكتمل التحقق ببصمة الجوال أو الوجه. أعد المحاولة.',nobio:'هذا المتصفح لا يدعم بصمة الجوال. افتح الرابط من سفاري أو كروم، وفعّل قفل الشاشة.',nokey:'اضغط البصمة لربط بصمة جوالك أولًا.',haskey:'هذا الحساب مربوط ببصمة من قبل. اطلب رمزًا جديدًا من المدير.',chal:'انتهت مهلة الصفحة وحدّثناها. اضغط مرة أخرى.',denied:'الموقع محجوب عن هذه الصفحة. اسمح به من إعدادات المتصفح ثم أعد المحاولة.'};
 const why=e=>MSG[e?.err]||'تعذّر التنفيذ. أعد المحاولة.';
-async function api(a,d={}){if(demo)return fake(a,d);let r;const c=new AbortController(),t=setTimeout(()=>c.abort(),3e4);
-  try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal})).json()}catch{throw{err:'net'}}finally{clearTimeout(t)}
+async function api(a,d={}){if(demo)return fake(a,d);let r;$('net').hidden=!++pend;const c=new AbortController(),t=setTimeout(()=>c.abort(),3e4);
+  try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal})).json()}catch{throw{err:'net'}}finally{clearTimeout(t);$('net').hidden=!--pend}
   skew=r.now-Date.now();if(r.ch)ch=r.ch;if(!r.ok){if(r.err==='auth'){at=null;if(open){open=false;go(false);toast(MSG.auth)}}throw r}return r}
 const putMonth=(m,recs)=>{for(const k in months)if(k.startsWith(m))delete months[k];for(const id in recs)months[m+'_'+id]={days:recs[id]}};
 const setStaff=l=>{staff={};l.forEach(e=>staff[e.id]=e)};
 async function need(m,force){if(demo||!open||(loaded[m]&&!force))return;loaded[m]=1;try{const r=await api('month',{m});S=r.cfg;setStaff(r.staff);putMonth(m,r.recs);soft()}catch(e){delete loaded[m];toast(why(e))}}
 async function save(path,data,x){const[c,id]=path.split('/');if(c==='staff'){const r=await api('staff',{id,data,...x});setStaff(r.staff)}else S=(await api('settings',{data})).cfg}
 async function putDay(e,d,make){const m=d.slice(0,7),k=m+'_'+e.id,r=await api('day',{id:e.id,d,rec:make()});months[k]={days:{...months[k]?.days,[d.slice(8)]:r.rec}};return r.rec}
-let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
-async function run(f,ok){if(busy)return;busy=true;try{await f();if(ok)toast(ok);return true}catch(e){toast(why(e))}finally{busy=false}}
+let tt;function toast(t,ok){const fe=$('dlg').open&&!ok&&$('dlg').querySelector('.ferr');if(fe){fe.textContent=t;fe.hidden=false;return}$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
+const wt=t=>`<span class="w"><b>${t}</b><i><u></u></i></span>`,stage=t=>{if(last?.classList.contains('wait'))last.innerHTML=wt(t)};
+document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!busy)last=b},true);document.addEventListener('submit',e=>{if(!busy)last=e.submitter||e.target.querySelector('.go,.alt')},true);
+async function run(f,ok,t='جارٍ الحفظ'){if(busy)return;busy=true;const b=last,h=b?.innerHTML,w=b?.style.minWidth;if(b){b.style.minWidth=b.offsetWidth+'px';b.disabled=true;b.classList.add('wait');b.setAttribute('aria-busy','true');b.innerHTML=wt(t)}
+  try{await f();if(ok)toast(ok,1);return true}catch(e){toast(why(e))}finally{busy=false;if(b){b.innerHTML=h;b.disabled=false;b.classList.remove('wait');b.removeAttribute('aria-busy');b.style.minWidth=w}}}
 
 /* ───── البصمة ───── */
 $('ticks').innerHTML=Array.from({length:72},(_,i)=>`<path d="M50 .5v${i%6?2:4}" transform="rotate(${i*5} 50 50)"/>`).join('');
@@ -221,14 +229,14 @@ function locate(good=10,ms=8e3){return new Promise((ok,no)=>{if(!navigator.geolo
 async function punch(){if(st==='scan')return;if(!me){$('code')?.focus();return}
   if(needKey())return link();
   const inn=isIn();let bio;face('scan');
-  try{if(S.bio){say('أكّد هويتك',demo&&!canBio?`هنا يظهر ${BIO} في النسخة الفعلية`:BIO);bio=demo?await demoBio():await verify()}say('نتحقق من موقعك…','ثوانٍ قليلة');const g=demo?await new Promise(r=>setTimeout(()=>r({lat:sim==='in'?0:.00058,lng:0,acc:6}),1900)):await locate();
-    const r=await api('punch',{...g,inn,bio});putMonth(today().slice(0,7),r.recs);S=r.cfg;me=r.emp;
+  try{if(S.bio){say('أكّد هويتك',demo&&!canBio?`هنا يظهر ${BIO} في النسخة الفعلية`:BIO);bio=demo?await demoBio():await verify()}say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');const g=demo?await new Promise(r=>setTimeout(()=>r({lat:sim==='in'?0:.00058,lng:0,acc:6}),1900)):await locate();
+    say(wt(inn?'نسجّل حضورك':'نسجّل انصرافك'),'لحظات');const r=await api('punch',{...g,inn,bio});putMonth(today().slice(0,7),r.recs);S=r.cfg;me=r.emp;
     face('done');try{navigator.vibrate?.(60)}catch{}const c=calc(me,today());say(inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(r.at)}، على بُعد ${r.dist} م من الموقع${inn&&c.p.length===1&&c.late?`، متأخر ${dur(c.late)}`:''}`);side()
   }catch(e){face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`);else{say('لم يُسجَّل',why(e));if(e.err==='login'){tok=null;ls.set('basma.t');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
 $('fp').onclick=punch;for(const[k,v]of[['pointerdown',1],['pointerup',0],['pointerleave',0],['pointercancel',0]])$('fp').addEventListener(k,()=>{$('fp').classList.toggle('press',!!v);if(v&&st!=='scan')try{navigator.vibrate?.(15)}catch{}});
 $('sim').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tryCode'){me=null;face('idle');idle();side();$('side').scrollIntoView({behavior:'smooth'});return}sim=b.dataset.s;$('sim').querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function side(){if(!me){$('side').innerHTML=`<h2>تفعيل هذا الجوال</h2><p>يعطيك المدير رمزًا من 6 أرقام. يعمل مرة واحدة ويربط حسابك بهذا الجوال.</p><form id="lf" style="margin-top:20px"><label>رمز التفعيل<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" title="6 أرقام" required></label><button class="go">${I.phone}تفعيل الجوال</button></form>${demo?`<p class="hint" style="margin-top:16px">${(w=>w.length?'رموز للتجربة: '+w.map(e=>`${esc(e.name)} <b class="num">${esc(e.code)}</b>`).join('، ')+'. استخدم الرمز مرتين لترى رفضه في المرة الثانية.':'استُخدمت كل الرموز. حدّث الصفحة لتعود، أو أصدر رمزًا من لوحة المدير.')(act().filter(e=>!e.dev))}</p><button class="alt" id="bk" style="margin-top:12px">رجوع إلى أحمد السالم</button>`:''}`;if($('bk'))$('bk').onclick=()=>{me=staff.d0;side();face('idle');idle();scrollTo(0,0)};
-    $('lf').onsubmit=async e=>{e.preventDefault();await run(async()=>{const r=await api('login',{code:$('code').value});tok=r.t;ls.set('basma.t',tok);enter(r)},'فُعّل جوالك.')};return}
+    $('lf').onsubmit=async e=>{e.preventDefault();await run(async()=>{const r=await api('login',{code:$('code').value});tok=r.t;ls.set('basma.t',tok);enter(r)},'فُعّل جوالك.','جارٍ التحقق')};return}
   const m=today().slice(0,7),o=sum(me,m),D7=daysOf(m).filter(d=>d<=today()).reverse().map(d=>[d,calc(me,d)]).filter(([,c])=>c.k!=='off').slice(0,6);
   $('side').innerHTML=`<h2>أهلًا، ${esc(me.name)}</h2><p>${esc(monN(m))}، ${dur(o.h)} عمل</p><div class="mini"><div><b class="num">${o.pres}</b>حضور</div><div class="${o.lateN?'warn':''}"><b class="num">${o.lateN}</b>تأخير</div><div class="${o.abs?'warn':''}"><b class="num">${o.abs}</b>غياب</div><div><b class="num">${o.leave}</b>إجازة</div></div>
   <div class="hist">${D7.map(([d,c])=>{const s=lab(c),f=c.p[0],z=c.p.at(-1);return`<div><span>${esc(d===today()?'اليوم':fmt(d,{weekday:'long',day:'numeric',month:'long'}))}</span><span class="${s[1]}">${s[0]}</span><small>${f?`حضور ${t12(f.i)}${z.o!=null?`، انصراف ${t12(z.o)}`:''}`:''}</small>${c.late&&!c.open?`<small>${dur(c.h)}</small>`:''}</div>`}).join('')}</div><p class="hint" style="margin-top:16px">يُقرأ موقعك لحظة الضغط فقط، وتُحفظ المسافة لا الموقع. وبصمتك أو وجهك لا يغادران جوالك.</p>`}
@@ -239,15 +247,15 @@ setInterval(tick,1e3);setInterval(()=>{if(open&&!$('dlg').open)demo?soft():need(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!open&&st==='idle')refresh()});
 
 /* ───── لوحة المدير ───── */
-function form(t,body,btn,cb,extra=''){const g=$('dlg');g.innerHTML=`<h2>${t}</h2><form>${body}<div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
-  g.querySelector('[data-x]').onclick=()=>g.close();g.querySelector('form').onsubmit=async e=>{e.preventDefault();if(await cb()!==false)g.close()};if(!g.open)g.showModal()}
+function form(t,body,btn,cb,extra=''){const g=$('dlg');g.innerHTML=`<h2>${t}</h2><form>${body}<p class="ferr" role="alert" hidden></p><div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
+  g.querySelector('[data-x]').onclick=()=>g.close();g.querySelector('form').onsubmit=async e=>{e.preventDefault();g.querySelector(".ferr").hidden=true;if(await cb()!==false)g.close()};if(!g.open)g.showModal()}
 $('dlg').addEventListener('close',()=>soft());
 const dayBox=(sel)=>`<fieldset class="days"><legend>أيام الدوام</legend>${DN.map((n,i)=>`<label><input type="checkbox" name="wd" value="${i}" ${sel.includes(i)?'checked':''}>${n}</label>`).join('')}</fieldset>`;
 const base=s=>`<label>اسم الجهة<input id="s_org" required maxlength="60" value="${esc(s.org)}"></label><div class="two"><label>بداية الدوام<input id="s_start" type="time" required value="${s.start}"></label><label>نهاية الدوام<input id="s_end" type="time" required value="${s.end}"></label><label>سماح التأخير بالدقائق<input id="s_grace" type="number" min="0" max="120" required value="${s.grace}"></label></div>${dayBox(s.days)}`;
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value),start=$('s_start').value,end=$('s_end').value;if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}if(start>=end){toast('نهاية الدوام يجب أن تكون بعد بدايته.');return}return{org:$('s_org').value.trim(),start,end,grace:+$('s_grace').value,days}};
 
 const TABS={day:['اليوم',I.day],rep:['التقرير الشهري',I.rep],ppl:['الموظفون',I.ppl],set:['الإعدادات',I.set]};
-$('toAdmin').onclick=()=>{if(demo||at)return go(true);form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>`,'دخول',async()=>{const ok=await run(async()=>{at=(await api('admin',{pin:$('f_pin').value})).at;open=true;const m=day.slice(0,7),r=await api('month',{m});loaded={[m]:1};S=r.cfg;setStaff(r.staff);putMonth(m,r.recs)});if(!ok){open=false;return false}go(true)})};
+$('toAdmin').onclick=()=>{if(demo||at)return go(true);form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>`,'دخول',async()=>{const ok=await run(async()=>{at=(await api('admin',{pin:$('f_pin').value})).at;stage('جارٍ فتح اللوحة');open=true;const m=day.slice(0,7),r=await api('month',{m});loaded={[m]:1};S=r.cfg;setStaff(r.staff);putMonth(m,r.recs)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
 function go(a){open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a){if(!demo&&at)loaded={};draw()}else{if(!demo&&me)refresh();side();face('idle');idle()}scrollTo(0,0)}
 function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;draw()}
 function draw(){$('lock').innerHTML=I.finger+'شاشة البصمة';$('lock').onclick=()=>go(false);
@@ -308,7 +316,7 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   const put=(x,m)=>run(()=>save('settings/main',x),m).then(o=>o&&draw()),rm=()=>({radius:+$('g_r').value,margin:+$('g_m').value});
   $('s_bio').onchange=e=>put({bio:!!e.target.value},'حُفظ الإعداد.');
   $('gf').onsubmit=e=>{e.preventDefault();if(s)put({site:{...s,...rm()}},'حُفظ النطاق.')};
-  $('g_here').onclick=async()=>{const b=$('g_here');if(!$('gf').reportValidity())return;b.disabled=true;b.textContent='نقيس الموقع، ابقَ مكانك…';try{const g=demo?{lat:0,lng:0,acc:6}:await locate(5,15e3);if(g.acc>30){toast(`الدقة ${Math.round(g.acc)} م لا تكفي. جرّب من الجوال في مكان مفتوح.`);return draw()}await put({site:{lat:g.lat,lng:g.lng,acc:Math.round(g.acc),...rm()}},'اعتُمد الموقع.')}catch(e){toast(why(e))}draw()};
+  $('g_here').onclick=async()=>{const b=$('g_here');if(!$('gf').reportValidity())return;b.disabled=true;b.innerHTML=wt('نقيس الموقع، ابقَ مكانك');try{const g=demo?{lat:0,lng:0,acc:6}:await locate(5,15e3);if(g.acc>30){toast(`الدقة ${Math.round(g.acc)} م لا تكفي. جرّب من الجوال في مكان مفتوح.`);return draw()}await put({site:{lat:g.lat,lng:g.lng,acc:Math.round(g.acc),...rm()}},'اعتُمد الموقع.')}catch(e){toast(why(e))}draw()};
   $('sf').onsubmit=e=>{e.preventDefault();const b=readBase();if(b)put(b,'حُفظ الدوام.')};
   $('hf').onsubmit=e=>{e.preventDefault();const d=$('h_d').value;put({holidays:[...(S.holidays||[]).filter(h=>h.d!==d),{d,n:$('h_n').value.trim()}].sort((a,b)=>a.d<b.d?-1:1)},'أُضيفت العطلة.')};
   $('view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>put({holidays:S.holidays.filter((_,i)=>i!=b.dataset.h)},'حُذفت العطلة.'));
@@ -330,19 +338,8 @@ function seed(){S={bio:true,org:'بيان وغرس',start:'08:00',end:'15:00',gr
   me=staff.d0;delete months[t.slice(0,7)+'_d0']?.days[t.slice(8)];$('sim').hidden=false}
 
 if(demo)seed();side();tick();face('idle');
-if(tok&&!demo){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say('لحظة واحدة','نفتح حسابك');refresh()}else idle();
+if(tok&&!demo){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
