@@ -255,17 +255,22 @@ const wtimes=(e,d=today())=>shifts(e,d).map(g=>`<span class="tm">${ico(g.k==='pm
 const MSG={code:'رمز التفعيل غير صحيح أو سبق استخدامه.',pin:'رمز المدير غير صحيح.',wait:'محاولات كثيرة. أعد المحاولة بعد عشر دقائق.',busy:'الخادم مشغول. أعد المحاولة.',auth:'انتهت جلسة المدير. ادخل بالرمز من جديد.',login:'هذا الجوال غير مفعّل. اطلب رمز تفعيل من المدير.',net:'لا يوجد اتصال. لم يُسجَّل شيء، أعد المحاولة.',nosite:'لم يعتمد المدير موقع الدوام بعد.',state:'سُجّلت هذه الحركة من قبل. حدّثنا حالتك.',soon:'سجّلت قبل لحظات. انتظر دقيقتين.',weak:'إشارة الموقع ضعيفة. اقترب من نافذة أو مكان مفتوح ثم أعد المحاولة.',bio:'لم يكتمل التحقق ببصمة الجوال أو الوجه. أعد المحاولة.',nobio:'هذا المتصفح لا يدعم بصمة الجوال. افتح الرابط من سفاري أو كروم، وفعّل قفل الشاشة.',nokey:'اضغط البصمة لربط بصمة جوالك أولًا.',haskey:'هذا الحساب مربوط ببصمة من قبل. اطلب رمزًا جديدًا من المدير.',chal:'انتهت مهلة الصفحة وحدّثناها. اضغط مرة أخرى.',pending:'لديك طلب سابق بانتظار المدير.',limit:'وصلت الحد الشهري لطلبات النسيان. راجع المدير.',time:'راجع الوقت والسبب: الوقت بعد آخر تسجيل وقبل الآن.',conflict:'تغيّر سجل الموظف بعد الطلب. عدّل يومه يدويًا.',done:'سبق البت في هذا الطلب.',denied:'الموقع محجوب عن هذه الصفحة. اسمح به من إعدادات المتصفح ثم أعد المحاولة.'};
 const why=e=>MSG[e?.err]||'تعذّر التنفيذ. أعد المحاولة.';
 let bg=0;async function api(a,d={}){let r;$('net').hidden=!++pend;const c=new AbortController(),t=setTimeout(()=>c.abort(),3e4);
-  try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal})).json()}catch{throw{err:'net'}}finally{clearTimeout(t);$('net').hidden=!--pend}
+  try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal,keepalive:true})).json()}catch{throw{err:'net'}}finally{clearTimeout(t);$('net').hidden=!--pend}
   skew=r.now-Date.now();if(r.ch)ch=r.ch;if(r.due&&!bg){bg=1;setTimeout(()=>fetch(API_URL,{method:'POST',body:JSON.stringify({a:'maint',at,t:tok})}).catch(()=>{}),3e3)}if(!r.ok){if(r.err==='auth'){at=null;if(open){open=false;go(false);toast(MSG.auth)}}throw r}return r}
 const putMonth=(m,recs)=>{for(const k in months)if(k.startsWith(m))delete months[k];for(const id in recs)months[m+'_'+id]={days:recs[id]}};
-const setReqs=(m,l=[])=>{for(const k in reqs)if(reqs[k].st==='معلّق'||reqs[k].d.startsWith(m))delete reqs[k];l.forEach(x=>reqs[x.id]=x)},pendR=()=>Object.values(reqs).filter(x=>x.st==='معلّق');
+const setReqs=(m,l=[])=>{for(const k in reqs)if(reqs[k].st==='معلّق'||reqs[k].d.startsWith(m)||reqs[k].d.startsWith(addM(m,-1)))delete reqs[k];l.forEach(x=>reqs[x.id]=x)},pendR=()=>Object.values(reqs).filter(x=>x.st==='معلّق');
 const reqBox=()=>pendR().length?`<section id="rq"><h2>طلبات نسيان البصمة</h2>${pendR().map(x=>`<div><span><b>${esc(x.name)}</b><small>${x.inn?'حضور':'انصراف'} ${t12(x.t)}، ${esc(x.d===today()?'اليوم':fmt(x.d,{weekday:'long',day:'numeric',month:'long'}))}، ${esc(x.why)}</small></span><span class="acts"><button class="go" data-ok="${esc(x.id)}">قبول</button><button class="alt" data-no="${esc(x.id)}">رفض</button></span></div>`).join('')}</section>`:'';
-const bindReq=()=>$('view').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{const ok=!!b.dataset.ok,id=b.dataset.ok||b.dataset.no;await run(async()=>{const r=await api('decide',{id,ok});reqs[id]=r.req;if(r.rec){const k=r.req.d.slice(0,7)+'_'+r.req.emp;months[k]={days:{...months[k]?.days,[r.req.d.slice(8)]:r.rec}}}},ok?'قُبل الطلب وسُجّل الوقت.':'رُفض الطلب.',ok?'جارٍ القبول':'جارٍ الرفض');draw()});
+const bindReq=()=>$('view').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=()=>{const ok=!!b.dataset.ok,id=b.dataset.ok||b.dataset.no;reqs[id]={...reqs[id],st:ok?'مقبول':'مرفوض'};later(async()=>{const r=await api('decide',{id,ok});reqs[id]=r.req;if(r.rec)setRec(r.req.emp,r.req.d,r.rec)},ok?'قُبل الطلب وسُجّل الوقت.':'رُفض الطلب.')});
 const setStaff=l=>{staff={};l.forEach(e=>staff[e.id]=e)};
-async function need(m,force){if(!open||(loaded[m]&&!force))return;loaded[m]=1;try{const r=await api('month',{m});S=r.cfg;setStaff(r.staff);putMonth(m,r.recs);setReqs(m,r.reqs);soft()}catch(e){delete loaded[m];toast(why(e))}}
-const needP=(m,f)=>Promise.all([need(addM(m,-1),f),need(m,f)]);
+/* الحفظ في الخلفية: يظهر التعديل فورًا، ولا يعيده رد قديم وصل متأخرًا */
+let wv=0,fly=0,chain=Promise.resolve();
+function later(f,ok){wv++;fly++;soft();chain=chain.then(f).then(()=>{if(ok)toast(ok,1)},e=>{toast(why(e),1);return 1}).then(bad=>{fly--;wv++;if(bad)need(month,true);soft()})}
+const load=(m,r)=>{S=r.cfg;setStaff(r.staff);for(const k in r.months){loaded[k]=1;putMonth(k,r.months[k])}setReqs(m,r.reqs)};
+async function need(m,force){if(!open||(loaded[m]&&!force))return;loaded[m]=1;const v=wv;try{const r=await api('month',{m});if(fly||v!==wv){delete loaded[m];setTimeout(()=>need(m,true),fly?1500:0);return}load(m,r);soft()}catch(e){delete loaded[m];toast(why(e))}}
+const needP=(m,f)=>loaded[addM(m,-1)]&&loaded[m]&&!f?0:need(m,true);
 async function save(path,data,x){const[c,id]=path.split('/');if(c==='staff'){const r=await api('staff',{id,data,...x});setStaff(r.staff)}else S=(await api('settings',{data})).cfg}
-async function putDay(e,d,make){const m=d.slice(0,7),k=m+'_'+e.id,r=await api('day',{id:e.id,d,rec:make()});months[k]={days:{...months[k]?.days,[d.slice(8)]:r.rec}};return r.rec}
+const setRec=(id,d,v)=>{const k=d.slice(0,7)+'_'+id;months[k]={days:{...months[k]?.days,[d.slice(8)]:v}}};
+function putDay(e,d,v,ok){setRec(e.id,d,{...v,m:!!(v.p.length||v.leave||v.note||v.ot!=null)});later(async()=>setRec(e.id,d,(await api('day',{id:e.id,d,rec:v})).rec),ok)}
 let tt;function toast(t,ok){const fe=!ok&&($('dlg').open?$('dlg').querySelector('.ferr'):!open&&!me&&document.querySelector('#lf .ferr'));if(fe){fe.textContent=t;fe.hidden=false;return}$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
 const wt=t=>`<span class="w"><b>${t}</b><i><u></u></i></span>`,stage=t=>{if(last?.classList.contains('wait'))last.innerHTML=wt(t)};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!busy)last=b},true);document.addEventListener('submit',e=>{if(!busy)last=e.submitter||e.target.querySelector('.go,.alt')},true);
@@ -294,12 +299,13 @@ async function link(){face('scan');say('اربط بصمة جوالك',`أكّد 
 function locate(good=10,ms=8e3){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({err:'denied'});let b=null,id,er;const end=()=>{clearTimeout(t);navigator.geolocation.clearWatch(id);b?ok(b):no({err:er===1?'denied':'weak'})},t=setTimeout(end,ms+4e3);
   const t0=Date.now();id=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!b||c.accuracy<b.acc)b={lat:c.latitude,lng:c.longitude,acc:c.accuracy};if(b.acc<=good||Date.now()-t0>ms)end()},e=>{er=e.code;if(e.code===1)end()},{enableHighAccuracy:true,maximumAge:0,timeout:ms});setTimeout(()=>b&&end(),ms)})}
 async function punch(){if(st==='scan')return;$('forgot').hidden=true;if(!me){$('code')?.focus();return}
+  if(!ch&&ready){face('scan');say(wt('لحظات'),'');await ready;if(!me||!ch)return}
   if(needKey())return link();
   const inn=isIn();let bio;face('scan');
-  try{if(S.bio){say('أكّد هويتك',BIO);bio=await verify()}say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');const g=await locate();
-    say(wt(inn?'نسجّل حضورك':'نسجّل انصرافك'),'لحظات');const r=await api('punch',{...g,inn,bio});const was=inn?0:1;putMonth(today().slice(0,7),r.recs);S=r.cfg;me=r.emp;req=r.req||null;
+  try{if(S.bio){say('أكّد هويتك',BIO);bio=await verify()}say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');let g=await locate(20,4e3);
+    say(wt(inn?'نسجّل حضورك':'نسجّل انصرافك'),'لحظات');let r;try{r=await api('punch',{...g,inn,bio})}catch(e){if(!/far|weak/.test(e.err)||(e.err==='far'&&e.dist>300))throw e;say(wt('نتحقق من موقعك بدقة أعلى'),'ثوانٍ قليلة');g=await locate(6,8e3);r=await api('punch',{...g,inn,bio})}const was=inn?0:1;putMonth(today().slice(0,7),r.recs);S=r.cfg;me=r.emp;req=r.req||null;ls.set('basma.c',JSON.stringify({emp:me,cfg:S,recs:r.recs,recs0:r.recs0,req,d:today()}));
     face('done');try{navigator.vibrate?.(60)}catch{}const c=calc(me,today());say(inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(r.at)}، على بُعد ${r.dist} م من الموقع${(l=>inn&&l?`، متأخر ${dur(l)}`:'')(c.sh.find(x=>x.first===r.at)?.late)}${was&&c.ot?`، وإضافي اليوم ${dur(c.ot)}`:''}`);side()
-  }catch(e){face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`),clearTimeout(back),back=setTimeout(()=>{face('idle');idle()},4e4),$('forgot').hidden=!S.forgot||req?.st==='معلّق';else{say('لم يُسجَّل',why(e));if(e.err==='login'){tok=null;ls.set('basma.t');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
+  }catch(e){face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`),clearTimeout(back),back=setTimeout(()=>{face('idle');idle()},4e4),$('forgot').hidden=!S.forgot||req?.st==='معلّق';else{say('لم يُسجَّل',why(e));if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
 $('fp').onclick=punch;$('forgot').innerHTML=I.edit+'نسيت أبصم';
 $('forgot').onclick=()=>{const inn=isIn();clearTimeout(back);form(inn?'نسيت تسجيل الحضور':'نسيت تسجيل الانصراف',`<label>${inn?'وقت حضورك':'وقت انصرافك'} اليوم<input id="r_t" type="time" required max="${hm(mins())}"></label><label>السبب<input id="r_w" required minlength="3" maxlength="120"></label><p class="hint">يُحتسب بعد موافقة المدير.</p>`,'إرسال الطلب',async()=>!!await run(async()=>{const at_=toM($('r_t').value),why=$('r_w').value.trim(),bio=S.bio?await verify():null;stage('جارٍ الإرسال');enter(await api('forgot',{at_,why,inn,bio}))},'أُرسل طلبك إلى المدير.','أكّد هويتك'))};
 $('dlg').addEventListener('close',()=>{if(!open&&st==='bad'){face('idle');idle()}});for(const[k,v]of[['pointerdown',1],['pointerup',0],['pointerleave',0],['pointercancel',0]])$('fp').addEventListener(k,()=>{$('fp').classList.toggle('press',!!v);if(v&&st!=='scan')try{navigator.vibrate?.(15)}catch{}});
@@ -311,11 +317,11 @@ function mineView(){const o=sum(me,mm),L=daysOf(mm).filter(d=>d<=today()).revers
   <div style="margin-top:10px">${L.map(([d,c])=>`<div class="dr">${dayRow(d,c)}</div>`).join('')||'<p class="hint">لا توجد أيام دوام بعد في هذا الشهر.</p>'}</div>`}
 function openMine(){const g=$('dlg');g.innerHTML=mineView()+'<div class="acts" style="margin-top:18px"><button class="go" id="mx">إغلاق</button></div>';$('mx').onclick=()=>g.close();
   const go=n=>run(async()=>{const m=addM(mm,n),x=await api('mine',{m});for(const k in x.months)putMonth(k,x.months[k]);mm=m;openMine()},'','…');$('m_p').onclick=()=>go(-1);$('m_n').onclick=()=>go(1);if(!g.open)g.showModal();g.scrollTop=0}
-function enter(r){me=r.emp;req=r.req||null;S=r.cfg;staff[me.id]=me;putMonth(today().slice(0,7),r.recs);if(r.recs0)putMonth(addM(today().slice(0,7),-1),r.recs0);side();face('idle');idle()}
-async function refresh(){if(!tok||open)return;try{enter(await api('me'))}catch(e){if(e.err==='login'){tok=null;ls.set('basma.t');me=null;side();idle()}else{side();say('تعذّر الاتصال',why(e))}}}
+let ready=null;function enter(r,old){if(!old)ls.set('basma.c',JSON.stringify({emp:r.emp,cfg:r.cfg,recs:r.recs,recs0:r.recs0,req:r.req,d:today()}));me=r.emp;req=r.req||null;S=r.cfg;staff[me.id]=me;putMonth(today().slice(0,7),r.recs);if(r.recs0)putMonth(addM(today().slice(0,7),-1),r.recs0);side();face('idle');idle()}
+async function refresh(){if(!tok||open)return;try{enter(await api('me'))}catch(e){if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side();idle()}else{side();say('تعذّر الاتصال',why(e))}}}
 function tick(){const m=mins(),d=today();if(me&&!open&&st==='idle'&&dir!==(isIn()?'in':'out')){face('idle');idle()}$('clock').textContent=`${(m/60|0)%12||12}:${p2(m%60)}`;const dt=`${long(d)}|${hij(d)}|${m<720}`;if($('date').dataset.v!==dt){$('date').dataset.v=dt;$('date').innerHTML=`<span>${m<720?'صباحًا':'مساءً'}، ${esc(long(d))}،&nbsp;</span><span>${esc(hij(d))}</span>`}}
 setInterval(tick,1e3);setInterval(()=>{if(open&&!$('dlg').open)tab==='rep'||emp?needP(month,true):need(day.slice(0,7),true)},6e4);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!open&&st==='idle')refresh()});
+addEventListener('beforeunload',e=>{if(fly)e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!open&&st==='idle')refresh()});
 
 /* ───── لوحة المدير ───── */
 function form(t,body,btn,cb,extra=''){const g=$('dlg');g.innerHTML=`<h2>${t}</h2><form>${body}<p class="ferr" role="alert" hidden></p><div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
@@ -326,9 +332,9 @@ const base=s=>`<label>اسم الجهة<input id="s_org" required maxlength="60"
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value);if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}return{org:$('s_org').value.trim(),grace:+$('s_grace').value,days}};
 
 const TABS={day:['اليوم',I.day],rep:['التقرير',I.rep],ppl:['الموظفون',I.ppl],set:['الإعدادات',I.set]};
-$('toAdmin').onclick=()=>{if(at)return go(true);form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>`,'دخول',async()=>{const ok=await run(async()=>{at=(await api('admin',{pin:$('f_pin').value})).at;stage('جارٍ فتح اللوحة');open=true;const m=today().slice(0,7),r=await api('month',{m});loaded={[m]:1};S=r.cfg;setStaff(r.staff);putMonth(m,r.recs);setReqs(m,r.reqs)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
-function go(a){if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a){if(at)loaded={};draw()}else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
-function soft(){if(!S||!open||$('dlg').open||(emp&&dirty)||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;draw()}
+$('toAdmin').onclick=()=>{if(at){go(true);need(today().slice(0,7),true);return}form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>`,'دخول',async()=>{const ok=await run(async()=>{const m=today().slice(0,7),r=await api('admin',{pin:$('f_pin').value,m});at=r.at;open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
+function go(a){if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a)draw();else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
+function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)){if(S&&open&&emp&&$('lgb')&&!$('dlg').open)logBox();return}if(emp&&dirty&&$('lgb'))return logBox();draw()}
 function draw(){$('lock').innerHTML=I.finger+'شاشة البصمة';$('lock').onclick=()=>go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
 const none=()=>{$('view').innerHTML=`<div class="empty"><h1>أضف موظفيك أولًا</h1><p>اكتب الأسماء دفعة واحدة، والنظام يولّد لكل موظف رمز تفعيل لجواله.</p><button class="go" id="addE">${I.add}إضافة موظفين</button></div>`;$('addE').onclick=bulk};
@@ -346,13 +352,13 @@ function vDay(){need(day.slice(0,7));const A=act();if(!A.length)return none();
   bindReq();if($('gs'))$('gs').onclick=()=>{tab='set';draw()};const mv=d=>{day=d;vDay()};$('pv').onclick=()=>mv(addD(day,-1));$('nx').onclick=()=>mv(addD(day,1));if($('td'))$('td').onclick=()=>mv(today());$('dd').onchange=e=>e.target.value&&mv(e.target.value);
   $('view').querySelectorAll('.row').forEach(b=>b.onclick=ev=>(ev.target.closest('[data-w=rm]')?wipeDay:editDay)(staff[b.dataset.e],day))}
 const filled=c=>!!(c.p.length||c.r.leave||c.r.note);
-function wipeDay(e,d){const c=calc(e,d);form('حذف التسجيل',`<p>${esc(e.name)}، ${esc(long(d))}</p><p>${c.p.length?times(c):LVN(c)||esc(c.r.note)}</p>`,'حذف',async()=>!!await run(()=>putDay(e,d,()=>({p:[],leave:null,note:'',ot:null})),'حُذف التسجيل.','جارٍ الحذف'));$('dlg').querySelector('.go').classList.add('bad')}
+function wipeDay(e,d){const c=calc(e,d);form('حذف التسجيل',`<p>${esc(e.name)}، ${esc(long(d))}</p><p>${c.p.length?times(c):LVN(c)||esc(c.r.note)}</p>`,'حذف',()=>putDay(e,d,{p:[],leave:null,note:'',ot:null},'حُذف التسجيل.'));$('dlg').querySelector('.go').classList.add('bad')}
 function editDay(e,d){const c=calc(e,d);let P=c.p.map(x=>({...x}));
   const list=()=>P.map((x,i)=>`<div class="sess"><label>حضور<input type="time" id="i${i}" required value="${x.i==null?'':hm(x.i)}"></label><label>انصراف<input type="time" id="o${i}" value="${x.o==null?'':hm(x.o)}"></label><button type="button" class="alt" data-d="${i}" aria-label="حذف الفترة" style="padding:0">${I.x}</button></div>`).join('');
   const read=()=>P=P.map((x,i)=>({...x,i:toM($('i'+i).value),o:toM($('o'+i).value)}));
   form(`${esc(e.name)}، ${esc(long(d))}`,`<div id="ss" style="display:grid;gap:10px"></div><button type="button" class="alt" id="ap" style="justify-self:start">${I.add}إضافة فترة</button>${otBox('od',c.on,'يُحسب الإضافي هذا اليوم')}<label>إجازة أو استئذان<select id="lv"><option value="">لا يوجد</option>${Object.entries(LV).map(([k,v])=>`<option value="${k}" ${c.r.leave===k?'selected':''}>${v}</option>`).join('')}</select></label><label>ملاحظة<input id="nt" maxlength="200" value="${esc(c.r.note)}"></label>`,'حفظ',async()=>{read();
     for(let i=0;i<P.length;i++)if((P[i].o!=null&&P[i].o<P[i].i)||(i&&P[i].i<(P[i-1].o??P[i-1].i+1))){toast('راجع الأوقات: كل فترة تبدأ بعد نهاية ما قبلها.');return false}
-    return!!await run(()=>putDay(e,d,()=>({p:P,leave:$('lv').value||null,note:$('nt').value.trim(),ot:$('c_od').checked===!!verOn(e,d).ot?null:$('c_od').checked,m:true})),'حُفظ التعديل.')});
+    putDay(e,d,{p:P,leave:$('lv').value||null,note:$('nt').value.trim(),ot:$('c_od').checked===!!verOn(e,d).ot?null:$('c_od').checked},'حُفظ التعديل.')});
   if(filled(c)){const b=document.createElement('button');b.type='button';b.className='alt warn';b.id='rmd';b.style.marginInlineStart='auto';b.innerHTML=I.bin+'حذف التسجيل';b.onclick=()=>wipeDay(e,d);$('dlg').querySelector('.acts').append(b)}
   const pt=()=>{$('ss').innerHTML=list();$('ss').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{read();P.splice(+b.dataset.d,1);pt()});$('ss').querySelectorAll('input').forEach(x=>x.oninput=xh);xh()},xh=()=>{read();const v=calc(e,d,{...c.r,p:P.filter(x=>x.i!=null&&(x.o==null||x.o>=x.i))}).xr;$('h_od').textContent=v?`الزيادة ${dur(v)}`:'لا توجد زيادة على الدوام.'};pt();bindBox();$('ap').onclick=()=>{read();const g=c.w[P.length];P.push({i:g?.s??null,o:g?.e??null});pt()}}
 
@@ -384,19 +390,22 @@ function manage(id){emp=id;all=false;tab='ppl';dirty=false;draw();needP(month,tr
 function vPpl(){if(emp&&staff[emp])return vEmp(staff[emp]);const A=act(),Z=Object.values(staff).filter(e=>e.active===false);if(!A.length&&!Z.length)return none();const W=A.filter(e=>!e.dev);
   $('view').innerHTML=`<div class="card"><div class="bar"><h1>الموظفون (${A.length})</h1><button class="go" id="addE">${I.add}إضافة</button></div>${A.map(e=>`<div class="er"><span><strong>${esc(e.name)}</strong><small>${esc(e.role||'')}</small><small>${wtimes(e)}</small>${e.dev?'':`<small>رمز التفعيل <b class="num">${esc(e.code)}</b></small>`}</span><button class="alt" data-e="${esc(e.id)}">${I.set}إدارة</button></div>`).join('')}${W.length?`<button class="alt" id="cp" style="margin-top:16px">نسخ رموز التفعيل (${W.length})</button>`:''}${Z.length?`<h2>موقوفون</h2><div class="acts">${Z.map(e=>`<button class="alt" data-e="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div>`:''}</div>`;
   $('addE').onclick=bulk;if($('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(W.map(e=>e.name+': '+e.code).join('\n')).then(()=>toast('نُسخت الرموز.'),()=>toast('تعذّر النسخ من هذا المتصفح.'));$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e))}
-function vEmp(e){const id=e.id,v=verOn(e,today()),o=sum(e,month),off=e.active===false,L=daysOf(month).filter(d=>d<=today()).reverse().map(d=>[d,calc(e,d)]).filter(([,c])=>c.k!=='off');
+function logBox(){const e=staff[emp],B=$('lgb');if(!e||!B)return;const o=sum(e,month),L=daysOf(month).filter(d=>d<=today()).reverse().map(d=>[d,calc(e,d)]).filter(([,c])=>c.k!=='off');
+  B.innerHTML=`<div class="bar" style="margin:28px 0 0"><h2 style="margin:0">السجل<span class="hint" style="display:block">${esc(perN(month))}</span></h2><div class="acts"><button class="alt" id="pv" aria-label="الشهر السابق">${I.r}</button><button class="alt" id="nx" aria-label="الشهر التالي" ${month>=per(today())?'disabled':''}>${I.l}</button></div></div>
+  ${nums(o,`<div><b class="num">${nReq(e)}</b>طلب نسيان</div>`)}
+  <div style="margin-top:14px">${(all?L:L.slice(0,5)).map(([d,c])=>`<div class="dw"><button class="dr" data-d="${d}">${dayRow(d,c)}</button>${filled(c)?`<button class="alt warn" data-rm="${d}" aria-label="حذف ${esc(long(d))}">${I.bin}حذف</button>`:''}</div>`).join('')||'<p class="hint">لا توجد أيام دوام في هذا الشهر.</p>'}${!all&&L.length>5?`<button class="alt" id="al" style="width:100%;margin-top:8px">عرض كل الأيام (${L.length})</button>`:''}</div>`;
+  const mv=n=>{month=addM(month,n);logBox();needP(month)};$('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);if($('al'))$('al').onclick=()=>{all=true;logBox()};
+  B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm))}
+function vEmp(e){const id=e.id,v=verOn(e,today()),off=e.active===false;
   $('view').innerHTML=`<div class="card"><div class="eh"><button class="alt" id="bk" aria-label="رجوع إلى الموظفين">${I.r}</button><div><h1>${esc(e.name)}</h1><span class="hint">${esc(e.role||'')}${off?' (موقوف)':''}</span></div><button class="alt" id="ed" aria-label="تعديل البيانات">${I.edit}</button></div>
   <h2>أوقات العمل</h2>${box('am',v.am,1)}${box('pm',v.pm,1)}${otBox('ot',v.ot,'يُحسب له إضافي',1)}<div class="sv"><button class="go" id="sv">حفظ</button><button class="alt" id="ab">${I.ppl}تطبيق الفترتين على موظفين</button></div>
-  <div class="bar" style="margin:28px 0 0"><h2 style="margin:0">السجل<span class="hint" style="display:block">${esc(perN(month))}</span></h2><div class="acts"><button class="alt" id="pv" aria-label="الشهر السابق">${I.r}</button><button class="alt" id="nx" aria-label="الشهر التالي" ${month>=per(today())?'disabled':''}>${I.l}</button></div></div>
-  ${nums(o,`<div><b class="num">${nReq(e)}</b>طلب نسيان</div>`)}
-  <div style="margin-top:14px">${(all?L:L.slice(0,5)).map(([d,c])=>`<div class="dw"><button class="dr" data-d="${d}">${dayRow(d,c)}</button>${filled(c)?`<button class="alt warn" data-rm="${d}" aria-label="حذف ${esc(long(d))}">${I.bin}حذف</button>`:''}</div>`).join('')||'<p class="hint">لا توجد أيام دوام في هذا الشهر.</p>'}${!all&&L.length>5?`<button class="alt" id="al" style="width:100%;margin-top:8px">عرض كل الأيام (${L.length})</button>`:''}</div>
+  <div id="lgb"></div>
   <h2>الجوال</h2><p>${e.dev?'مفعّل':`بانتظار التفعيل، الرمز <b class="num" style="font-size:20px">${esc(e.code)}</b>`}</p><div class="acts" style="margin-top:10px">${e.dev?`<button class="alt" id="rs">${I.phone}رمز لجوال جديد</button>`:''}<button class="alt ${off?'':'warn'}" id="tg">${off?'إعادة تفعيل الموظف':'إيقاف الموظف'}</button></div></div>`;
   const ab=()=>$('ab').hidden=!($('c_am').checked&&$('c_pm').checked);bindBox(()=>{dirty=true;ab()});ab();
-  $('bk').onclick=()=>{emp=null;dirty=false;draw()};const mv=n=>{month=iso(new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1))).slice(0,7);draw();needP(month)};$('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);
-  if($('al'))$('al').onclick=()=>{all=true;const y=scrollY,k=dirty;if(k&&!readBox())return;const n=k&&readBox();draw();scrollTo(0,y);if(n){for(const q of['am','pm']){$('c_'+q).checked=!!n[q];if(n[q]?.pr!=null){$('pm_pr').checked=true;$('pm_p').value=n.pm.pr}else if(n[q]){if(q==='pm')document.querySelector('[name=pm_m][value=""]').checked=true;$(q+'_s').value=n[q].s;$(q+'_e').value=n[q].e}$('c_'+q).onchange()}$('c_ot').checked=n.ot;$('c_ot').onchange()}};
+  $('bk').onclick=()=>{emp=null;dirty=false;draw()};logBox();
   $('sv').onclick=async()=>{const n=readBox();if(n&&await run(()=>setSh([id],n),'حُفظت أوقات العمل.')){dirty=false;draw()}};
   const ap=ks=>{const n=readBox();if(n&&(ks[0]==='ot'||ks.every(k=>n[k])))applyTo(e,n,ks);else if(n)toast('فعّل الفترة أولًا.')};$('ab').onclick=()=>ap(['am','pm']);$('view').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>ap([b.dataset.ap]));
-  $('view').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));$('view').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm));$('ed').onclick=()=>editEmp(e);
+  $('ed').onclick=()=>editEmp(e);
   const x=async(d,q,m)=>{if(await run(()=>save('staff/'+id,d,q),m))draw()};if($('rs'))$('rs').onclick=()=>form('رمز لجوال جديد','<p>يتوقف جواله الحالي فورًا، ويصدر رمز تفعيل جديد.</p>','إصدار الرمز',async()=>!!await run(()=>save('staff/'+id,e,{reset:true}),'صدر الرمز الجديد.'));$('tg').onclick=()=>x({...e,active:off},{},off?'أُعيد تفعيله.':'أُوقف الموظف، وسجلاته السابقة محفوظة.')}
 function applyTo(e,n,ks){const O=act().filter(x=>x.id!==e.id);if(!O.length)return toast('لا يوجد موظفون آخرون.');
   const ot=ks[0]==='ot';form(ot?(n.ot?'تطبيق الإضافي على':'إيقاف الإضافي عن'):ks.length>1?'تطبيق الفترتين على':`تطبيق ${SH[ks[0]]} على`,`${ot?'':`<p class="hint">${ks.map(k=>slotT(k,n[k])).join('')}</p>`}<div class="pk"><label class="al"><input type="checkbox" id="pk_all"><span class="cb"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><b>الكل</b></label>${O.map(x=>`<label><input type="checkbox" name="pk" value="${esc(x.id)}"><span class="cb"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span>${esc(x.name)}<small>${ot?(verOn(x,today()).ot?'يُحسب له إضافي':'بلا إضافي'):wtimes(x)}</small></span></label>`).join('')}</div>${ks.length>1||ot?'':`<p class="hint">تبقى الفترة ${ks[0]==='am'?'المسائية':'الصباحية'} لكل موظف كما هي.</p>`}`,'تطبيق',async()=>{const ids=P.filter(x=>x.checked).map(x=>x.value);if(!ids.length){toast('اختر موظفًا واحدًا على الأقل.');return false}
@@ -424,19 +433,9 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   $('pf').onsubmit=async e=>{e.preventDefault();if(await run(()=>api('pin',{pin:$('n_pin').value}),'تغيّر رمز المدير.'))draw()}}
 
 side();tick();face('idle');
-if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
+let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
+if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
