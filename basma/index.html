@@ -160,6 +160,7 @@ nav em{font-style:normal;background:#c42f38;color:#fff;border-radius:20px;min-wi
 [hidden]{display:none!important}.ot{color:light-dark(#056a72,#4fd6de);font-weight:500}.st small.ot{display:block;font-size:14.500px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:4px;margin:4px 0 10px}.seg label{display:block;position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;margin:0!important}.seg span{display:grid;place-items:center;min-height:36px;border-radius:8px;color:var(--soft);font-size:16px}.seg input:checked+span{background:#078089;color:#fff}.seg input:focus-visible+span{outline:2px solid var(--bar);outline-offset:2px}.sh:not(.on) .seg,.sh:not(.on) .td,.sh:not(.on) .ro{opacity:.5}
 .ro{display:flex;align-items:center;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-top:5px;color:var(--ink);font-size:16px}.td{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px!important;padding-top:10px;color:var(--soft);font-size:15.500px}.td b{color:var(--ink);font-weight:500}.sh .hint{margin:0 0 4px}
+.stl{list-style:none;margin:0;padding:0;counter-reset:s}.stl li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:11px 0;font-size:16.500px;line-height:1.55}.stl li:first-child{border:0}.stl li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#078089;color:#fff;display:grid;place-items:center;font-size:15px}
 .au{border-top:1px solid var(--line);padding:10px 0}.au small{display:block;color:var(--soft);overflow-wrap:anywhere}
 #map{background:var(--pad);border-radius:16px;padding:20px;display:grid;gap:14px}
 </style>
@@ -298,14 +299,20 @@ async function link(){face('scan');say('اربط بصمة جوالك',`أكّد 
 /* يأخذ أدق قراءة خلال 8 ثوانٍ، ويتوقف مبكرًا إن كانت الدقة عالية */
 function locate(good=10,ms=8e3){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({err:'denied'});let b=null,id,er;const end=()=>{clearTimeout(t);navigator.geolocation.clearWatch(id);b?ok(b):no({err:er===1?'denied':'weak'})},t=setTimeout(end,ms+4e3);
   const t0=Date.now();id=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!b||c.accuracy<b.acc)b={lat:c.latitude,lng:c.longitude,acc:c.accuracy};if(b.acc<=good||Date.now()-t0>ms)end()},e=>{er=e.code;if(e.code===1)end()},{enableHighAccuracy:true,maximumAge:0,timeout:ms});setTimeout(()=>b&&end(),ms)})}
+/* خطوات السماح بالموقع حسب الجهاز. تطبيق الشاشة الرئيسية في الآيفون قد يُرفض إذنه دون سؤال، فيُفتح من سفاري */
+const LINK='https://bayan-sketch.github.io/basma/',IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),HOME=navigator.standalone===true;
+function geoHelp(){const app=IOS&&HOME,cr=/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent),L=app?['احذف أيقونة بصمة من الشاشة الرئيسية.','افتح الرابط في <b>سفاري</b>.','اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».','<b>أطفئ</b> خيار الفتح كتطبيق ويب، ثم «إضافة».','افتحها وسجّل، واختر «السماح» عند طلب الموقع.']:IOS?['افتح <b>الإعدادات</b> في الجوال.','الخصوصية والأمن، ثم خدمات الموقع.',cr?'اختر المتصفح الذي تستخدمه.':'اختر <b>مواقع سفاري</b>.','اختر «أثناء استخدام التطبيق».','ارجع إلى الصفحة وحدّثها، ثم سجّل.']:['شغّل <b>الموقع</b> من إعدادات الجوال السريعة.','اضغط الرمز المجاور لعنوان الصفحة في المتصفح.','افتح الأذونات، ثم الموقع، واختر <b>السماح</b>.','حدّث الصفحة، ثم سجّل.'];
+  const g=$('dlg');g.innerHTML=`<h2>${app?'الآيفون يحجب الموقع عن الأيقونة':'اسمح بالوصول إلى موقعك'}</h2><ol class="stl">${L.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>${app?'<p class="hint">إن طُلب منك رمز تفعيل فاطلبه من المدير.</p>':''}<div class="acts" style="margin-top:16px">${app?'<button class="go" id="gcp">نسخ الرابط</button>':''}<button class="${app?'alt':'go'}" id="gx">إغلاق</button></div>`;
+  $('gx').onclick=()=>g.close();if(app)$('gcp').onclick=()=>navigator.clipboard.writeText(LINK).then(()=>$('gcp').textContent='نُسخ الرابط',()=>$('gcp').textContent=LINK);if(!g.open)g.showModal();g.scrollTop=0}
 async function punch(){if(st==='scan')return;$('forgot').hidden=true;if(!me){$('code')?.focus();return}
   if(!ch&&ready){face('scan');say(wt('لحظات'),'');await ready;if(!me||!ch)return}
   if(needKey())return link();
-  const inn=isIn();let bio;face('scan');
-  try{if(S.bio){say('أكّد هويتك',BIO);bio=await verify()}say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');let g=await locate(20,4e3);
+  const inn=isIn();let bio,g=null;face('scan');
+  try{if(!ls.get('basma.g')){say(wt('نتحقق من موقعك'),'اختر «السماح» إذا ظهر الطلب');g=await locate(20,4e3)}
+    if(S.bio){say('أكّد هويتك',BIO);bio=await verify()}if(!g){say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');g=await locate(20,4e3)}ls.set('basma.g','1');
     say(wt(inn?'نسجّل حضورك':'نسجّل انصرافك'),'لحظات');let r;try{r=await api('punch',{...g,inn,bio})}catch(e){if(!/far|weak/.test(e.err)||(e.err==='far'&&e.dist>300))throw e;say(wt('نتحقق من موقعك بدقة أعلى'),'ثوانٍ قليلة');g=await locate(6,8e3);r=await api('punch',{...g,inn,bio})}const was=inn?0:1;putMonth(today().slice(0,7),r.recs);S=r.cfg;me=r.emp;req=r.req||null;ls.set('basma.c',JSON.stringify({emp:me,cfg:S,recs:r.recs,recs0:r.recs0,req,d:today()}));
     face('done');try{navigator.vibrate?.(60)}catch{}const c=calc(me,today());say(inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(r.at)}، على بُعد ${r.dist} م من الموقع${(l=>inn&&l?`، متأخر ${dur(l)}`:'')(c.sh.find(x=>x.first===r.at)?.late)}${was&&c.ot?`، وإضافي اليوم ${dur(c.ot)}`:''}`);side()
-  }catch(e){face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`),clearTimeout(back),back=setTimeout(()=>{face('idle');idle()},4e4),$('forgot').hidden=!S.forgot||req?.st==='معلّق';else{say('لم يُسجَّل',why(e));if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
+  }catch(e){face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`),clearTimeout(back),back=setTimeout(()=>{face('idle');idle()},4e4),$('forgot').hidden=!S.forgot||req?.st==='معلّق';else if(e.err==='denied'){ls.set('basma.g');say('لم يُسجَّل','الموقع محجوب عن هذه الصفحة.');geoHelp()}else{say('لم يُسجَّل',why(e));if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
 $('fp').onclick=punch;$('forgot').innerHTML=I.edit+'نسيت أبصم';
 $('forgot').onclick=()=>{const inn=isIn();clearTimeout(back);form(inn?'نسيت تسجيل الحضور':'نسيت تسجيل الانصراف',`<label>${inn?'وقت حضورك':'وقت انصرافك'} اليوم<input id="r_t" type="time" required max="${hm(mins())}"></label><label>السبب<input id="r_w" required minlength="3" maxlength="120"></label><p class="hint">يُحتسب بعد موافقة المدير.</p>`,'إرسال الطلب',async()=>!!await run(async()=>{const at_=toM($('r_t').value),why=$('r_w').value.trim(),bio=S.bio?await verify():null;stage('جارٍ الإرسال');enter(await api('forgot',{at_,why,inn,bio}))},'أُرسل طلبك إلى المدير.','أكّد هويتك'))};
 $('dlg').addEventListener('close',()=>{if(!open&&st==='bad'){face('idle');idle()}});for(const[k,v]of[['pointerdown',1],['pointerup',0],['pointerleave',0],['pointercancel',0]])$('fp').addEventListener(k,()=>{$('fp').classList.toggle('press',!!v);if(v&&st!=='scan')try{navigator.vibrate?.(15)}catch{}});
@@ -436,17 +443,6 @@ side();tick();face('idle');
 let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
