@@ -1416,7 +1416,8 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
     if(j.ok||j.code==="wait"){
       $i("rsTo").textContent=email;showStep(2);code.value="";code.focus();countdown(60);
       if(fromResend)say("أُعيد إرسال الرمز.","info");
-    }else if(j.code==="invalid"){showStep(1);fld.classList.add("err");em.focus()}
+    }else if(j.code==="none"){say(`لا توجد شهادة معتمدة بهذا البريد حتى الآن، وستظهر هنا بإذن الله فور اعتمادها. للاستفسار <a href="${wa("السلام عليكم، أستفسر عن شهادتي في ركائز. البريد: "+email)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`,"info")}
+    else if(j.code==="invalid"){showStep(1);fld.classList.add("err");em.focus()}
     else if(j.code==="busy")say("الخدمة مزدحمة الآن. أعد المحاولة بعد دقائق.");
     else say("تعذّر إرسال الرمز الآن. أعد المحاولة بعد قليل.");
   }
@@ -1441,8 +1442,7 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
     if(j.code==="wrong"){cfld.classList.add("err");code.select();say(`الرمز غير صحيح. باقي <b class="num">${j.left}</b> ${j.left===1?"محاولة":"محاولات"}.`)}
     else if(j.code==="locked"||j.code==="expired"){
       code.value="";
-      // لا يُذكر هنا هل البريد مسجّل أم لا
-      say(`${j.code==="locked"?"تجاوزت عدد المحاولات.":"انتهت صلاحية الرمز أو لا توجد شهادة معتمدة بهذا البريد."} اطلب رمزًا جديدًا، أو <a href="${wa("السلام عليكم، لم تظهر شهادتي في موقع ركائز. البريد: "+email)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`);
+      say(`${j.code==="locked"?"تجاوزت عدد المحاولات.":"انتهت صلاحية الرمز."} اطلب رمزًا جديدًا، أو <a href="${wa("السلام عليكم، لم تظهر شهادتي في موقع ركائز. البريد: "+email)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`);
     }else if(j.code==="invalid"){cfld.classList.add("err")}
     else say("تعذّر التحقق الآن. أعد المحاولة بعد قليل.");
   });
