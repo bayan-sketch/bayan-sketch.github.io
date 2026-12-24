@@ -1008,6 +1008,9 @@ function refreshNums() { api('certGet2').then(function (j) { S.nums = j.nums || 
 var RG = { tab: '', no: '', q: '', err: '' };
 /* مواعيد الدفعات المعلنة في صفحة ركائز؛ وتُقدَّم عليها تواريخ آخر شهادة صدرت لنفس البرنامج */
 var COH = { '35': ['1448/07/18', '1448/07/21'], '36': ['1448/08/02', '1448/08/05'], '37': ['1448/08/09', '1448/08/12'] };
+/* يُعرض في الشريط من سجّل من هذا التاريخ فصاعداً (بداية يوم 24 ديسمبر 2026 بتوقيت الرياض) */
+var RG_FROM = '2026-12-23T21:00:00.000Z';
+function regShown(r) { return r.at >= RG_FROM; }
 function regKey(d) { return (d && d.extra && d.extra.__reg) || ''; }
 function pubExtra(x) { var o = {}; Object.keys(x || {}).forEach(function (k) { if (k.slice(0, 2) !== '__') o[k] = x[k]; }); return o; }
 function regState(r) { return !r.grade ? 'new' : /عاد/.test(r.grade) ? 'redo' : 'ready'; }
@@ -1026,7 +1029,7 @@ function openForm(cur) {
 }
 function renderRegs() {
   var el = $('#rg'); if (!S.regs) { el.hidden = !RG.err; el.innerHTML = RG.err ? '<div class="rg-h"><span class="muted">' + esc(RG.err) + '</span></div>' : ''; return; }
-  var L = { ready: [], fresh: [] }; S.regs.forEach(function (r) { L[regState(r) === 'ready' ? 'ready' : 'fresh'].push(r); });
+  var L = { ready: [], fresh: [] }; S.regs.filter(regShown).forEach(function (r) { L[regState(r) === 'ready' ? 'ready' : 'fresh'].push(r); });
   var tab = function (k, t, ic) { return '<button type="button" class="rg-t' + (RG.tab === k ? ' on' : '') + (k === 'ready' && L.ready.length ? ' hot' : '') + '" data-rt="' + k + '" aria-expanded="' + (RG.tab === k) + '"><svg class="ic" viewBox="0 0 24 24">' + ic + '</svg>' + t + '<em>' + L[k].length + '</em></button>'; };
   var h = '<div class="rg-h">' + tab('ready', 'جاهزون للاعتماد', '<circle cx="12" cy="9" r="6"/><path d="M9 14.5L8 22l4-2.5L16 22l-1-7.5"/><path d="M9.5 9l2 2 3-3.5"/>') + tab('fresh', 'مسجلون جدد', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M19 8v6M16 11h6"/>') +
     '<span class="sp"></span><button type="button" class="btn ghost" id="rgMan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>إدخال يدوي كامل</button></div>';
@@ -1053,7 +1056,7 @@ var rgBusy = false;
 function loadRegs() {
   if (rgBusy) return; rgBusy = true;
   api('certRegs').then(function (j) {
-    var old = S.regs, fresh = old ? j.regs.filter(function (r) { return !old.some(function (o) { return o.key === r.key; }); }) : [], same = old && JSON.stringify(old) === JSON.stringify(j.regs);
+    var old = S.regs, fresh = old ? j.regs.filter(function (r) { return regShown(r) && !old.some(function (o) { return o.key === r.key; }); }) : [], same = old && JSON.stringify(old) === JSON.stringify(j.regs);
     S.regs = j.regs; RG.err = ''; if (same) return;
     var l = $('#rgL'), top = l ? l.scrollTop : 0, f = document.activeElement && document.activeElement.id === 'rgQ'; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top; if (f && $('#rgQ')) { var i = $('#rgQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     if (fresh.length) toast(fresh.length === 1 ? 'تسجيل جديد: ' + fresh[0].name : 'تسجيلات جديدة: ' + fresh.length);
