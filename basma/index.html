@@ -127,7 +127,7 @@ nav button{border-radius:10px 10px 0 0;color:#fff;flex:none}nav button[aria-curr
 .row{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;text-align:start;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:64px}
 .row:hover{background:var(--pad)}.row strong{display:block;font-weight:600;line-height:1.35}.row small{color:var(--soft);font-size:14px}
 .track{height:30px;background:var(--pad);border-radius:8px;position:relative;overflow:hidden}
-.lgd{display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 16px;font-size:15px}.lgd span{display:flex;align-items:center;gap:8px}.lgd i{width:30px;height:16px;border-radius:5px;background:var(--bar)}.track i{position:absolute;inset-block:0;background:var(--bar)}:is(.track,.lgd) i.lt{background:var(--lateb)}:is(.track,.lgd) i.op{background:repeating-linear-gradient(-45deg,var(--bar) 0 7px,transparent 7px 11px)}
+.rn{min-width:40px;min-height:36px;padding:0 10px;border:1.5px solid var(--bar);border-radius:9px;background:var(--pad);color:var(--ink)}.mq{display:block;text-align:start;padding:6px 10px 5px;margin:-7.500px -11.500px;border:1.5px solid var(--bar);border-radius:10px;background:none;color:var(--ink);font-weight:inherit}.sure{background:#c42f38!important;color:#fff!important}.kp{display:flex!important;align-items:center;gap:10px;min-height:40px;cursor:pointer}.kp input{position:absolute;opacity:0;width:1px;min-height:1px;margin:0!important}.spin svg{animation:sp 1s linear infinite}@keyframes sp{50%{opacity:.25}}.lgd{display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 16px;font-size:15px}.lgd span{display:flex;align-items:center;gap:8px}.lgd i{width:30px;height:16px;border-radius:5px;background:var(--bar)}.track i{position:absolute;inset-block:0;background:var(--bar)}:is(.track,.lgd) i.lt{background:var(--lateb)}:is(.track,.lgd) i.op{background:repeating-linear-gradient(-45deg,var(--bar) 0 7px,transparent 7px 11px)}
 .scale{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;gap:16px;padding:0 4px 6px;color:var(--soft);font-size:13px}.scale div{display:flex;justify-content:space-between}
 .st{font-weight:600;line-height:1.35}.st small{display:block;font-weight:400}
 .empty{background:var(--pad);border-radius:16px;padding:clamp(24px,5vw,48px);display:grid;gap:12px;justify-items:start}
@@ -257,11 +257,12 @@ const MSG={code:'رمز التفعيل غير صحيح أو سبق استخدا�
 const why=e=>MSG[e?.err]||'تعذّر التنفيذ. أعد المحاولة.';
 let bg=0;async function api(a,d={}){let r;$('net').hidden=!++pend;const c=new AbortController(),t=setTimeout(()=>c.abort(),3e4);
   try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal,keepalive:true})).json()}catch{throw{err:'net'}}finally{clearTimeout(t);$('net').hidden=!--pend}
-  skew=r.now-Date.now();if(r.ch)ch=r.ch;if(r.due&&!bg){bg=1;setTimeout(()=>fetch(API_URL,{method:'POST',body:JSON.stringify({a:'maint',at,t:tok})}).catch(()=>{}),3e3)}if(!r.ok){if(r.err==='auth'){at=null;if(open){open=false;go(false);toast(MSG.auth)}}throw r}return r}
+  skew=r.now-Date.now();if(r.ch)ch=r.ch;if(r.due&&!bg){bg=1;setTimeout(()=>fetch(API_URL,{method:'POST',body:JSON.stringify({a:'maint',at,t:tok})}).catch(()=>{}),3e3)}if(!r.ok){if(r.err==='auth'){hold(null);ss.set('basma.o');if(open){open=false;go(false);toast(MSG.auth)}}throw r}return r}
 const putMonth=(m,recs)=>{for(const k in months)if(k.startsWith(m))delete months[k];for(const id in recs)months[m+'_'+id]={days:recs[id]}};
 const setReqs=(m,l=[])=>{for(const k in reqs)if(reqs[k].st==='معلّق'||reqs[k].d.startsWith(m)||reqs[k].d.startsWith(addM(m,-1)))delete reqs[k];l.forEach(x=>reqs[x.id]=x)},pendR=()=>Object.values(reqs).filter(x=>x.st==='معلّق');
 const reqBox=()=>pendR().length?`<section id="rq"><h2>طلبات نسيان البصمة</h2>${pendR().map(x=>`<div><span><b>${esc(x.name)}</b><small>${x.inn?'حضور':'انصراف'} ${t12(x.t)}، ${esc(x.d===today()?'اليوم':fmt(x.d,{weekday:'long',day:'numeric',month:'long'}))}، ${esc(x.why)}</small></span><span class="acts"><button class="go" data-ok="${esc(x.id)}">قبول</button><button class="alt" data-no="${esc(x.id)}">رفض</button></span></div>`).join('')}</section>`:'';
-const bindReq=()=>$('view').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=()=>{const ok=!!b.dataset.ok,id=b.dataset.ok||b.dataset.no;reqs[id]={...reqs[id],st:ok?'مقبول':'مرفوض'};later(async()=>{const r=await api('decide',{id,ok});reqs[id]=r.req;if(r.rec)setRec(r.req.emp,r.req.d,r.rec)},ok?'قُبل الطلب وسُجّل الوقت.':'رُفض الطلب.')});
+const bindReq=()=>$('view').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=()=>decide(b.dataset.ok||b.dataset.no,!!b.dataset.ok));
+const decide=(id,ok)=>{reqs[id]={...reqs[id],st:ok?'مقبول':'مرفوض'};later(async()=>{const r=await api('decide',{id,ok});reqs[id]=r.req;if(r.rec)setRec(r.req.emp,r.req.d,r.rec)},ok?'قُبل الطلب وسُجّل الوقت.':'رُفض الطلب.')};
 const setStaff=l=>{staff={};l.forEach(e=>staff[e.id]=e)};
 /* الحفظ في الخلفية: يظهر التعديل فورًا، ولا يعيده رد قديم وصل متأخرًا */
 let wv=0,fly=0,chain=Promise.resolve();
@@ -331,6 +332,11 @@ setInterval(tick,1e3);setInterval(()=>{if(open&&!$('dlg').open)tab==='rep'||emp?
 addEventListener('beforeunload',e=>{if(fly)e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!open&&st==='idle')refresh()});
 
 /* ───── لوحة المدير ───── */
+/* الجلسة تبقى في هذا التبويب، وتبقى 30 يومًا في الجهاز الذي اختير تذكّره */
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
+const hold=(t,keep)=>{at=t;ss.set('basma.a',t&&!keep?t:null);ls.set('basma.a',t&&keep?t:null)},kept=()=>!!ls.get('basma.a');
+async function enterAdmin(){const m=today().slice(0,7),r=await api('month',{m});open=true;loaded={};load(m,r);go(true)}
+const signOut=q=>run(async()=>{await api('out',q);hold(null);ss.set('basma.o');loaded={};go(false)},'خرجت من لوحة المدير.','جارٍ الخروج');
 function form(t,body,btn,cb,extra=''){const g=$('dlg');g.innerHTML=`<h2>${t}</h2><form>${body}<p class="ferr" role="alert" hidden></p><div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
   g.querySelector('[data-x]').onclick=()=>g.close();g.querySelector('form').onsubmit=async e=>{e.preventDefault();g.querySelector(".ferr").hidden=true;if(await cb()!==false)g.close()};if(!g.open)g.showModal()}
 $('dlg').addEventListener('close',()=>soft());
@@ -339,8 +345,8 @@ const base=s=>`<label>اسم الجهة<input id="s_org" required maxlength="60"
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value);if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}return{org:$('s_org').value.trim(),grace:+$('s_grace').value,days}};
 
 const TABS={day:['اليوم',I.day],rep:['التقرير',I.rep],ppl:['الموظفون',I.ppl],set:['الإعدادات',I.set]};
-$('toAdmin').onclick=()=>{if(at){go(true);need(today().slice(0,7),true);return}form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>`,'دخول',async()=>{const ok=await run(async()=>{const m=today().slice(0,7),r=await api('admin',{pin:$('f_pin').value,m});at=r.at;open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
-function go(a){pick=null;if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a)draw();else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
+$('toAdmin').onclick=async()=>{if(at&&loaded[today().slice(0,7)]){go(true);need(today().slice(0,7),true);return}if(at){const b=$('toAdmin');b.classList.add('spin');try{return await enterAdmin()}catch(e){if(e.err!=='auth')return toast(why(e))}finally{b.classList.remove('spin')}}form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label><label class="kp"><input type="checkbox" id="f_k">${CB}<span>تذكّر هذا الجهاز 30 يومًا</span></label>`,'دخول',async()=>{const ok=await run(async()=>{const m=today().slice(0,7),keep=$('f_k').checked,r=await api('admin',{pin:$('f_pin').value,m,keep});hold(r.at,keep);open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
+function go(a){pick=null;ss.set('basma.o',a?'1':null);if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a)draw();else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
 function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)){if(S&&open&&emp&&$('lgb')&&!$('dlg').open)logBox();return}if(emp&&dirty&&$('lgb'))return logBox();draw()}
 function draw(){$('lock').innerHTML=I.finger+'شاشة البصمة';$('lock').onclick=()=>go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
@@ -373,14 +379,19 @@ function editDay(e,d){const c=calc(e,d);let P=c.p.map(x=>({...x}));
 const daysOf=m=>{const a=[];for(let d=pA(m);d<=pZ(m);d=addD(d,1))a.push(d);return a};
 function sum(e,m){const o={e,pres:0,lateN:0,late:0,early:0,abs:0,leave:0,h:0,ot:0,miss:0};for(const d of daysOf(m)){if(d>today())break;const c=calc(e,d),n=k=>c.sh.filter(x=>x.st===k).length;o.pres+=n('in')||(c.p.length?1:0);o.lateN+=c.sh.filter(x=>x.late).length;o.late+=c.late;o.early+=c.early;o.abs+=n('abs');if(n('leave'))o.leave++;o.miss+=c.miss;o.h+=c.h;o.ot+=c.ot}return o}
 const HD=['الموظف','مرات الحضور','مرات التأخير','مدة التأخير','خروج مبكر','مرات الغياب','الإجازات','ساعات العمل','إضافي','انصراف ناقص','طلبات النسيان'];
-const nReq=e=>Object.values(reqs).filter(x=>x.emp===e.id&&per(x.d)===month&&rec(e,x.d)?.leave!=='skip').length;
+const reqL=e=>Object.values(reqs).filter(x=>x.emp===e.id&&per(x.d)===month).sort((a,b)=>a.d<b.d?1:-1),nReq=e=>reqL(e).length,reqBtn=e=>nReq(e)?`<button class="rn" data-rq="${esc(e.id)}" aria-label="عرض طلبات ${esc(e.name)}">${nReq(e)}</button>`:0;
+/* طلبات الموظف في الشهر: قبول ورفض وحذف */
+const bindRq=B=>B.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>reqDlg(staff[b.dataset.rq]));
+function reqDlg(e){const g=$('dlg'),L=reqL(e);g.innerHTML=`<h2>طلبات النسيان، ${esc(e.name)}</h2>${L.map(x=>`<div class="au"><b>${x.inn?'حضور':'انصراف'} ${t12(x.t)}</b><small>${esc(long(x.d))}</small><small>${esc(x.why)}</small><small class="${x.st==='مرفوض'?'warn':x.st==='مقبول'?'ot':''}">${esc(x.st)}</small><div class="acts" style="margin-top:8px">${x.st==='مقبول'?'':`<button class="go" data-y="${esc(x.id)}">قبول</button>`}${x.st==='معلّق'?`<button class="alt" data-n="${esc(x.id)}">رفض</button>`:''}<button class="alt warn" data-z="${esc(x.id)}">${I.bin}<span>حذف</span></button></div></div>`).join('')||'<p class="hint">لا توجد طلبات.</p>'}<div class="acts" style="margin-top:16px"><button class="alt" id="qx">إغلاق</button></div>`;
+  $('qx').onclick=()=>g.close();g.querySelectorAll('[data-y],[data-n]').forEach(b=>b.onclick=()=>{decide(b.dataset.y||b.dataset.n,!!b.dataset.y);reqDlg(e)});
+  g.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.querySelector('span').textContent='تأكيد الحذف';return}const id=b.dataset.z;delete reqs[id];later(()=>api('unreq',{id}),'حُذف الطلب.');L.length>1?reqDlg(e):g.close()});if(!g.open){g.showModal();g.scrollTop=0}}
 function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const R=Object.values(staff).filter(e=>e.active!==false||months[month+'_'+e.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(e=>sum(e,month));
   $('view').innerHTML=`<div class="bar"><h1>التقرير<span class="hint" style="display:block">${esc(perN(month))}</span></h1><div class="acts"><button class="alt" id="pv" aria-label="الشهر السابق">${I.r}</button><button class="alt" id="nx" aria-label="الشهر التالي" ${month>=per(today())?'disabled':''}>${I.l}</button><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="csv">${I.down}تنزيل لإكسل</button>`:''}</div></div>
-  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,nReq(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
+  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,reqBtn(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
   const flt=()=>$('view').querySelectorAll('tbody tr').forEach(t=>t.hidden=!t.dataset.n.includes(q));flt();$('q').oninput=e=>{q=e.target.value.trim();flt()};
   const sh=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=iso(d).slice(0,7);vRep()};$('pv').onclick=()=>sh(-1);$('nx').onclick=()=>sh(1);
-  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e));
+  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e));bindRq($('view'));
   if($('csv'))$('csv').onclick=()=>{const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
     const L=[[S.org,perN(month)],[],['الموظف','المسمى','مرات الحضور','مرات التأخير','دقائق التأخير','دقائق الخروج المبكر','مرات الغياب','الإجازات','ساعات العمل','ساعات الإضافي','انصراف ناقص','طلبات النسيان'],...R.map(o=>[o.e.name,o.e.role,o.pres,o.lateN,o.late,o.early,o.abs,o.leave,(o.h/60).toFixed(2),(o.ot/60).toFixed(2),o.miss,nReq(o.e)]),[],['الموظف','التاريخ','اليوم','الحالة','حضور الصباحي','انصراف الصباحي','حضور المسائي','انصراف المسائي','دقائق التأخير','ساعات العمل','ساعات الإضافي','ملاحظة']];
     for(const o of R)for(const d of daysOf(month)){if(d>today())break;const c=calc(o.e,d);if(c.k==='off')continue;const g=k=>{const x=c.sh.find(x=>x.k===k&&x.st==='in');return x?[hm(x.first),x.out!=null?hm(x.out):'']:['','']},t=stat(c);L.push([o.e.name,d,DN[dow(d)],c.k==='in'&&!t[1]?'حضر':t[0],...g('am'),...g('pm'),c.late,(c.h/60).toFixed(2),(c.ot/60).toFixed(2),c.r.note])}
@@ -400,10 +411,10 @@ function vPpl(){if(emp&&staff[emp])return vEmp(staff[emp]);const A=act(),Z=Objec
   $('addE').onclick=bulk;if($('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(W.map(e=>e.name+': '+e.code).join('\n')).then(()=>toast('نُسخت الرموز.'),()=>toast('تعذّر النسخ من هذا المتصفح.'));$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e))}
 function logBox(){const e=staff[emp],B=$('lgb');if(!e||!B)return;const o=sum(e,month),L=daysOf(month).filter(d=>d<=today()).reverse().map(d=>[d,calc(e,d)]).filter(([,c])=>c.k!=='off');
   B.innerHTML=`<div class="bar" style="margin:28px 0 0"><h2 style="margin:0">السجل<span class="hint" style="display:block">${esc(perN(month))}</span></h2><div class="acts"><button class="alt" id="pv" aria-label="الشهر السابق">${I.r}</button><button class="alt" id="nx" aria-label="الشهر التالي" ${month>=per(today())?'disabled':''}>${I.l}</button></div></div>
-  ${nums(o,`<div><b class="num">${nReq(e)}</b>طلب نسيان</div>`)}
+  ${nums(o,nReq(e)?`<button class="mq" data-rq="${esc(e.id)}"><b class="num">${nReq(e)}</b>طلب نسيان</button>`:`<div><b class="num">0</b>طلب نسيان</div>`)}
   <div style="margin-top:14px">${(all?L:L.slice(0,5)).map(([d,c])=>`<div class="dw"><button class="dr" data-d="${d}">${dayRow(d,c)}</button>${filled(c)?`<button class="alt warn" data-rm="${d}" aria-label="حذف ${esc(long(d))}">${I.bin}حذف</button>`:''}</div>`).join('')||'<p class="hint">لا توجد أيام دوام في هذا الشهر.</p>'}${!all&&L.length>5?`<button class="alt" id="al" style="width:100%;margin-top:8px">عرض كل الأيام (${L.length})</button>`:''}</div>`;
   const mv=n=>{month=addM(month,n);logBox();needP(month)};$('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);if($('al'))$('al').onclick=()=>{all=true;logBox()};
-  B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm))}
+  bindRq(B);B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm))}
 function vEmp(e){const id=e.id,v=verOn(e,today()),off=e.active===false;
   $('view').innerHTML=`<div class="card"><div class="eh"><button class="alt" id="bk" aria-label="رجوع إلى الموظفين">${I.r}</button><div><h1>${esc(e.name)}</h1><span class="hint">${esc(e.role||'')}${off?' (موقوف)':''}</span></div><button class="alt" id="ed" aria-label="تعديل البيانات">${I.edit}</button></div>
   <h2>أوقات العمل</h2>${box('am',v.am,1)}${box('pm',v.pm,1)}${otBox('ot',v.ot,'يُحسب له إضافي',1)}<div class="sv"><button class="go" id="sv">حفظ</button><button class="alt" id="ab">${I.ppl}تطبيق الفترتين على موظفين</button></div>
@@ -428,6 +439,7 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   <h2>الدوام</h2><form id="sf">${base(S)}<div><button class="go">حفظ الدوام</button></div></form>
   <h2>العطل الرسمية</h2><form id="hf" class="two" style="align-items:end"><label>التاريخ<input id="h_d" type="date" required></label><label>المناسبة<input id="h_n" required maxlength="40"></label><button class="alt">${I.add}إضافة عطلة</button></form><div class="acts" style="margin-top:12px">${(S.holidays||[]).map((h,i)=>`<button class="alt" data-h="${i}" aria-label="حذف ${esc(h.n)}">${esc(h.n)}، ${esc(fmt(h.d,{day:'numeric',month:'long'}))}${I.x}</button>`).join('')}</div>
   <h2>رمز المدير</h2><form id="pf" class="two" style="align-items:end"><label>رمز جديد<input id="n_pin" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="6 أرقام فأكثر" autocomplete="new-password" required></label><button class="alt">تغيير الرمز</button></form>
+  <h2>دخول المدير</h2><p>${kept()?'هذا الجهاز متذكَّر، ويبقى دخولك 30 يومًا من آخر استخدام.':'يبقى دخولك حتى تغلق الصفحة.'}</p><div class="acts" style="margin-top:10px"><button class="alt" id="o1">خروج</button><button class="alt warn" id="o2">خروج من كل الأجهزة</button></div>
   <h2>سجل التعديلات</h2><button class="alt" id="lg">${I.edit}عرض آخر التعديلات</button></div>`;
   const put=(x,m)=>run(()=>save('settings/main',x),m).then(o=>o&&draw()),rm=()=>({radius:+$('g_r').value,margin:+$('g_m').value});
   $('s_fg').onchange=e=>put({forgot:+e.target.value},'حُفظ الإعداد.');
@@ -435,26 +447,18 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   $('gf').onsubmit=e=>{e.preventDefault();if(s)put({site:{...s,...rm()}},'حُفظ النطاق.')};
   $('g_here').onclick=async()=>{const b=$('g_here');if(!$('gf').reportValidity())return;b.disabled=true;b.innerHTML=wt('نقيس الموقع، ابقَ مكانك');try{const g=await locate(5,15e3);if(g.acc>30){toast(`الدقة ${Math.round(g.acc)} م لا تكفي. جرّب من الجوال في مكان مفتوح.`);return draw()}await put({site:{lat:g.lat,lng:g.lng,acc:Math.round(g.acc),...rm()}},'اعتُمد الموقع.')}catch(e){toast(why(e))}draw()};
   $('sf').onsubmit=e=>{e.preventDefault();const b=readBase();if(b)put(b,'حُفظ الدوام.')};
+  $('o1').onclick=()=>signOut({});$('o2').onclick=()=>signOut({all:true});
   $('lg').onclick=()=>run(async()=>{const L=(await api('audit')).log,g=$('dlg');g.innerHTML=`<h2>آخر التعديلات</h2>${L.map(x=>`<div class="au"><b>${esc(x[1])}${x[2]?'، '+esc(x[2]):''}</b><small>${esc(fmt(x[0].slice(0,10),{day:'numeric',month:'long'}))}، ${t12(toM(x[0].slice(11)))}${x[3]?`، ليوم ${esc(fmt(x[3],{day:'numeric',month:'long'}))}`:''}</small>${x[4]?`<small>قبل: ${esc(x[4])}</small>`:''}<small>بعد: ${esc(x[5])}</small></div>`).join('')||'<p class="hint">لا توجد تعديلات بعد.</p>'}<div class="acts" style="margin-top:18px"><button class="go" id="lx">إغلاق</button></div>`;$('lx').onclick=()=>g.close();g.showModal();g.scrollTop=0},'','جارٍ التحميل');
   $('hf').onsubmit=e=>{e.preventDefault();const d=$('h_d').value;put({holidays:[...(S.holidays||[]).filter(h=>h.d!==d),{d,n:$('h_n').value.trim()}].sort((a,b)=>a.d<b.d?-1:1)},'أُضيفت العطلة.')};
   $('view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>put({holidays:S.holidays.filter((_,i)=>i!=b.dataset.h)},'حُذفت العطلة.'));
-  $('pf').onsubmit=async e=>{e.preventDefault();if(await run(()=>api('pin',{pin:$('n_pin').value}),'تغيّر رمز المدير.'))draw()}}
+  $('pf').onsubmit=async e=>{e.preventDefault();if(await run(async()=>{const k=kept();hold((await api('pin',{pin:$('n_pin').value})).at,k)},'تغيّر رمز المدير، وخرجت الأجهزة الأخرى.'))draw()}}
 
 side();tick();face('idle');
+at=ls.get('basma.a')||ss.get('basma.a')||null;const back0=at&&(ss.get('basma.o')||!tok);
 let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
+if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
