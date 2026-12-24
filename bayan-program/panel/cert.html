@@ -122,6 +122,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.7}
 .rg-r{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
 .rg-r .i{flex:1;min-width:0}.rg-r .i b{display:block;font-weight:normal;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg-r .i div{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin-top:.2rem}
 .pill.t{background:var(--teal-soft);color:var(--teal)}.pill.r{background:#F6E3E0;color:var(--brick)}.pill.o{background:var(--terra);color:#fff}
+.cfm{border:1px solid var(--line);border-radius:12px;overflow:hidden}.cfm div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .8rem}.cfm div:nth-child(odd){background:var(--bg)}.cfm span{color:var(--muted);white-space:nowrap}.cfm b{font-weight:normal;color:var(--navy);overflow-wrap:anywhere}
 .inp.need{border-color:#E3AE55;background:var(--amber-soft)}
 @media (max-width:560px){.rg-r{flex-wrap:wrap}.rg-r .btn{width:100%}.rg-t{flex:1;justify-content:center}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.2rem}
@@ -925,10 +926,10 @@ function renderIssue() {
   var noLive = !S.live;
   var field = function (k, req, cls) {
     var v = d.data[k] || '', o = OPTS[k], id = 'f_' + FLD.findIndex(function (f) { return f[0] === k; });
-    var need = regKey(d) && !v ? ' need' : '';
+    var need = regKey(d) && !v && k !== 'الحي' ? ' need' : '';
     var inp = o ? '<input class="inp' + need + '" id="' + id + '" list="dl_' + id + '" value="' + esc(v) + '"><datalist id="dl_' + id + '">' + o.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'
       : '<input class="inp' + need + '" id="' + id + '" value="' + esc(v) + '"' + (k === 'البريد الإلكتروني' ? ' type="email" dir="ltr" autocomplete="off"' : k === 'رقم الجوال' ? ' inputmode="tel" dir="ltr"' : /البرنامج/.test(k) ? ' placeholder="مثال: 1448/04/22" dir="ltr"' : '') + '>';
-    return '<label class="fld ' + cls + '"><span>' + esc(k) + (req ? ' <b class="req">*</b>' : '') + '</span>' + inp + '</label>';
+    return '<label class="fld ' + cls + '"><span>' + esc(k) + (req ? ' <b class="req">*</b>' : k === 'الحي' ? ' (اختياري)' : '') + '</span>' + inp + '</label>';
   };
   var drafts = (S.drafts || []).map(function (x) { return '<div class="di"><b>' + esc(x.data['اسم المعلم'] || '—') + '</b><span class="muted" dir="ltr" style="text-align:right">' + esc(x.data['البريد الإلكتروني'] || '') + '</span><div class="r">' + (feeOf(x) === 'exempt' ? '<span class="pill g">معفى من الرسوم</span>' : x.paid ? '<span class="pill g">سدّد الرسوم</span>' : '<span class="pill a">بانتظار السداد</span>') + (x.staff ? '<span class="pill g" style="background:var(--teal-soft);color:var(--teal)">منسوب الجمعية</span>' : '') + '<span class="muted" style="font-size:.78rem">' + esc(String(x.at || '').slice(0, 10)) + '</span></div><div class="r"><button class="btn ghost sm" data-op="' + esc(x.id) + '">فتح</button><button class="btn ghost sm" data-dx="' + esc(x.id) + '">حذف</button></div></div>'; }).join('');
   box.innerHTML = '<div class="iss-in"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>' + (d.id ? 'تعديل مسودة' : regKey(d) ? 'إكمال اعتماد الشهادة' : 'إصدار شهادة ركائز') + '</h2>' +
@@ -951,6 +952,12 @@ function renderIssue() {
   $('#fSave').onclick = function () { var b = this; fErr(''); b.disabled = true; api('certDraft', { d: collect() }).then(function (j) { var i = S.drafts.findIndex(function (x) { return x.id === j.draft.id; }); if (i > -1) S.drafts[i] = j.draft; else S.drafts.unshift(j.draft); F.cur = j.draft; toast('حُفظت المسودة'); renderIssue(); }).catch(function (e) { fErr(e.message); b.disabled = false; }); };
   $('#fPv').onclick = function () { var c = collect(), data = Object.assign({}, c.data, pubExtra(c.extra), { 'رقم الاعتماد': (c.staff ? S.nums.staff : S.nums.other) || 'R-0000', 'تاريخ الإصدار': todayStr() }); openIssuePv(data); };
   $('#fSend').onclick = sendCert;
+  /* تعبئة التاريخين من رقم الدورة، وحساب النهاية من البداية، ما لم يكتبهما المُدخل بنفسه */
+  var iNo = $('#f_6'), iA = $('#f_7'), iB = $('#f_8'), autoA = iA.value && iA.value === regDates(iNo.value.trim())[0] ? iA.value : '', autoB = iB.value && iB.value === hAdd(iA.value, DAYS - 1) ? iB.value : '';
+  var setV = function (el, v) { el.value = v; if (v) el.classList.remove('need'); };
+  var fillB = function () { if (!iB.value || iB.value === autoB) { autoB = hAdd(iA.value.trim(), DAYS - 1); setV(iB, autoB); } };
+  iNo.addEventListener('input', function () { if (iA.value && iA.value !== autoA) return; autoA = regDates(iNo.value.trim())[0]; setV(iA, autoA); fillB(); });
+  iA.addEventListener('input', fillB);
   F.touch = false; box.oninput = function (e) { F.touch = true; if (e.target.classList.contains('need')) e.target.classList.toggle('need', !e.target.value.trim()); };
   if ($('#fClr')) $('#fClr').onclick = function () { F.cur = null; renderIssue(); };
   $$('[data-op]', box).forEach(function (b) { b.onclick = function () { F.cur = clone(S.drafts.find(function (x) { return x.id === b.dataset.op; })); renderIssue(); $('#iss').scrollTop = 0; }; });
@@ -980,16 +987,17 @@ function sendCert() {
   if (!c.paid) return fErr('لا تُرسل الشهادة قبل سداد الرسوم أو اختيار «معفى من الرسوم»');
   var rk = c.extra.__reg || regFind(c), rr = rk && (S.regs || []).find(function (x) { return x.key === rk; });
   var note = rr && regState(rr) !== 'ready' ? (regState(rr) === 'redo' ? 'تنبيه: تقديره في جدول التسجيل «إعادة». ' : 'تنبيه: لم يُرصد له تقدير في جدول التسجيل بعد. ') : '';
-  confirmBox(note + 'إرسال شهادة ركائز إلى ' + c.data['اسم المعلم'] + ' على ' + c.data['البريد الإلكتروني'] + '؟ تُكتب بياناته في جدول ركائز برقم اعتماد جديد.', function () {
+  var ln = function (t, v, l) { return '<div><span>' + t + '</span><b' + (l ? ' dir="ltr"' : '') + '>' + esc(v || '—') + '</b></div>'; };
+  modal('تأكيد إرسال الشهادة', (note ? '<p class="warn" style="margin:0 0 .8rem">' + esc(note) + '</p>' : '') + '<div class="cfm">' + ln('اسم المعلم', c.data['اسم المعلم']) + ln('البريد الإلكتروني', c.data['البريد الإلكتروني'], 1) + ln('رقم الدورة', c.data['رقم الدورة']) + ln('التقدير', c.data['التقدير']) + ln('البرنامج', [c.data['بداية البرنامج'], c.data['نهاية البرنامج']].filter(Boolean).join(' – '), 1) + ln('رقم الاعتماد', c.staff ? S.nums.staff : S.nums.other, 1) + ln('الرسوم', feeOf(c) === 'exempt' ? 'معفى من الرسوم' : 'سدّد الرسوم') + '</div>', function () {
     var b = $('#fSend'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
     return api('certIssue', { d: c }).then(function (j) {
       var typed = {}; Object.keys(c.data).forEach(function (k) { if (c.data[k]) typed[k] = c.data[k]; });
       var data = Object.assign({}, j.row, typed, pubExtra(c.extra), { 'رقم الاعتماد': j.num });
       S.drafts = S.drafts.filter(function (x) { return x.id !== c.id; });
-      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); },
+      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); $('#iss').scrollTop = 0; toast('أُرسلت الشهادة بنجاح'); },
         function (e) { F.cur = null; renderIssue(); retryBox(j.num, data, e, rk); });
     }).catch(function (e) { b.disabled = false; b.textContent = 'إرسال الشهادة'; throw e; });
-  });
+  }, false, 'تأكيد الإرسال');
 }
 function mailCert(num, data, rk) {
   return certPdf(S.live, data).then(function (pdf) {
@@ -1006,7 +1014,7 @@ function refreshNums() { api('certGet2').then(function (j) { S.nums = j.nums || 
 
 /* ---------------- شريط المسجلين في ركائز ---------------- */
 var RG = { tab: '', no: '', q: '', err: '' };
-/* مواعيد الدفعات المعلنة في صفحة ركائز؛ وتُقدَّم عليها تواريخ آخر شهادة صدرت لنفس البرنامج */
+/* مواعيد الدفعات المعلنة في صفحة ركائز */
 var COH = { '35': ['1448/07/18', '1448/07/21'], '36': ['1448/08/02', '1448/08/05'], '37': ['1448/08/09', '1448/08/12'] };
 /* يُعرض في الشريط من سجّل من هذا التاريخ فصاعداً (بداية يوم 24 ديسمبر 2026 بتوقيت الرياض) */
 var RG_FROM = '2026-12-23T21:00:00.000Z';
@@ -1015,10 +1023,19 @@ function regKey(d) { return (d && d.extra && d.extra.__reg) || ''; }
 function pubExtra(x) { var o = {}; Object.keys(x || {}).forEach(function (k) { if (k.slice(0, 2) !== '__') o[k] = x[k]; }); return o; }
 function regState(r) { return !r.grade ? 'new' : /عاد/.test(r.grade) ? 'redo' : 'ready'; }
 function regFind(c) { var e = c.data['البريد الإلكتروني'].toLowerCase(), n = c.data['رقم الدورة'], r = (S.regs || []).find(function (x) { return x.no === n && x.email.toLowerCase() === e; }); return r ? r.key : ''; }
-function regDates(no) {
-  var cnt = {}, best = ''; S.rows.forEach(function (r) { var a = r['بداية البرنامج'], b = r['نهاية البرنامج']; if (String(r['رقم الدورة']).trim() === no && /^14\d\d\//.test(a) && /^14\d\d\//.test(b)) { var k = a + '|' + b; cnt[k] = (cnt[k] || 0) + 1; if (!best || cnt[k] > cnt[best]) best = k; } });
-  return best ? best.split('|') : COH[no] || ['', ''];
+var DAYS = 4; /* مدة البرنامج بالأيام، ويوم البداية محسوب منها */
+/* إضافة أيام إلى تاريخ هجري بتقويم أم القرى */
+var HF = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+function toH(t) { var o = {}; HF.formatToParts(new Date(t)).forEach(function (x) { o[x.type] = parseInt(x.value, 10); }); return [o.year, o.month, o.day]; }
+function hAdd(h, n) {
+  var a = String(h).split('/').map(Number); if (a.length !== 3 || a.some(function (x) { return !x; }) || a[0] < 1400) return '';
+  var t = Date.UTC(2026, 5, 16) + Math.round((a[0] - 1448) * 354.367 + (a[1] - 1) * 29.53 + a[2] - 1) * 864e5, hit = null;
+  for (var i = -5; i <= 5 && hit === null; i++) { var b = toH(t + i * 864e5); if (b[0] === a[0] && b[1] === a[1] && b[2] === a[2]) hit = t + i * 864e5; }
+  if (hit === null) { if (a[2] !== 30) return ''; return hAdd(a[0] + '/' + a[1] + '/29', n + 1); }
+  var r = toH(hit + n * 864e5); return r[0] + '/' + ('0' + r[1]).slice(-2) + '/' + ('0' + r[2]).slice(-2);
 }
+/* البداية من «ملخص دورات ركائز»، ثم الموعد المعلن في صفحة ركائز إن كانت خانتها فارغة */
+function regDates(no) { var a = (S.dates || {})[no] || (COH[no] || [])[0] || ''; return a ? [a, hAdd(a, DAYS - 1)] : ['', '']; }
 function regForm(r) {
   var dt = regDates(r.no), prev = S.rows.some(function (x) { return String(x['البريد الإلكتروني'] || '').trim().toLowerCase() === r.email.toLowerCase(); }), g = regState(r) === 'ready' ? r.grade.replace(/^جيد جدا$/, 'جيد جداً') : '';
   return { data: { 'اسم المعلم': r.name, 'البريد الإلكتروني': r.email, 'رقم الجوال': r.phone, 'الحالة': prev ? 'تجديد' : 'أول مرة', 'مدة الاعتماد': prev ? '3 سنوات' : 'سنة واحدة', 'التقدير': g, 'رقم الدورة': r.no, 'بداية البرنامج': dt[0], 'نهاية البرنامج': dt[1], 'الجهة': r.ent, 'المدينة': r.city, 'الحي': '' }, extra: { __reg: r.key, __fee: r.fee }, staff: false, paid: !!r.fee };
@@ -1057,7 +1074,7 @@ function loadRegs() {
   if (rgBusy) return; rgBusy = true;
   api('certRegs').then(function (j) {
     var old = S.regs, fresh = old ? j.regs.filter(function (r) { return regShown(r) && !old.some(function (o) { return o.key === r.key; }); }) : [], same = old && JSON.stringify(old) === JSON.stringify(j.regs);
-    S.regs = j.regs; RG.err = ''; if (same) return;
+    S.regs = j.regs; S.dates = j.dates || {}; RG.err = ''; if (same) return;
     var l = $('#rgL'), top = l ? l.scrollTop : 0, f = document.activeElement && document.activeElement.id === 'rgQ'; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top; if (f && $('#rgQ')) { var i = $('#rgQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     if (fresh.length) toast(fresh.length === 1 ? 'تسجيل جديد: ' + fresh[0].name : 'تسجيلات جديدة: ' + fresh.length);
   }).catch(function (e) { if (!S.regs) { RG.err = 'تعذّر تحميل المسجلين: ' + e.message; renderRegs(); } }).then(function () { rgBusy = false; });
