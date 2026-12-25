@@ -253,6 +253,21 @@ html.mod-open,html.mod-open body{overflow:hidden}.mbox{overscroll-behavior:conta
 .rq-ctx .w{background:var(--terra-soft)}.rq-ctx .w svg,.rq-ctx .w b{color:#A65C40}
 .rq-ctx .g{background:var(--green-soft)}.rq-ctx .g svg,.rq-ctx .g b{color:var(--green)}
 html[data-theme="dark"] .rq-ctx .lc b,html[data-theme="dark"] .rq-ctx .k svg,html[data-theme="dark"] .rq-ctx .k b{color:var(--d-hi)}html[data-theme="dark"] .rq-ctx .k{background:rgba(255,255,255,.05)}html[data-theme="dark"] .rq-ctx .w svg,html[data-theme="dark"] .rq-ctx .w b{color:#E3B19E}
+.rqflow{display:grid;gap:.9rem;padding:1rem 1.1rem}
+.rqbadge{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;margin-bottom:-.4rem}
+.rqsteps{display:flex}.rqsteps.off{opacity:.45}
+.rqstep{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem;position:relative;background:none;border:0;padding:0;font:inherit;font-size:.86rem;color:var(--muted);cursor:pointer}
+.rqstep:disabled{cursor:default}.rqstep:not(:disabled):hover i{border-color:var(--teal);transform:scale(1.06)}
+.rqstep i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.82rem;font-weight:700;background:var(--card);border:2px solid var(--line);z-index:1;transition:transform .2s,border-color .2s}
+.rqstep i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rqstep::before{content:"";position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--line)}.rqstep:first-child::before{display:none}
+.rqstep.done{color:var(--ink)}.rqstep.done i{background:var(--teal);border-color:var(--teal);color:#fff}.rqstep.done::before,.rqstep.cur::before{background:var(--teal)}
+.rqstep.cur{color:var(--navy);font-weight:800}.rqstep.cur i{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 0 0 5px rgba(210,137,110,.18)}
+.rqrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:.85rem}.rqrow .sp{flex:1}
+.rqrow .btn svg,.rqtxt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:.35rem;vertical-align:-3px}
+.rqtxt{background:none;border:0;font:inherit;font-size:.86rem;color:var(--muted);cursor:pointer;padding:.4rem .5rem;border-radius:8px}.rqtxt:hover{color:var(--brick);background:var(--brick-soft)}
+html[data-theme="dark"] .rqstep.cur{color:var(--d-hi)}
+@media (max-width:560px){.rqstep span{font-size:.74rem}.rqrow{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.rqrow .sp{display:none}.rqrow .btn{width:100%;justify-content:center;padding-inline:.5rem}.rqrow .rqtxt{justify-self:center}.rqrow>.pill{grid-column:1/-1;justify-self:center}}
 .rqquick{display:flex;flex-wrap:wrap;gap:.3rem;margin:-.4rem 0 .9rem}.rqquick button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:.22rem .6rem;font-size:.78rem;color:var(--muted);cursor:pointer;font-family:inherit}.rqquick button:hover{color:var(--navy);border-color:var(--teal)}
 .rqd{align-items:center}
 .rqdue{display:block;margin-top:.15rem;font-size:.76rem;font-weight:700;color:var(--teal)}.rqdue.late{color:var(--brick)}
@@ -946,15 +961,24 @@ function rqOpen(r) {
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
     (r.Notes ? '<section class="rq-sec full note"><h4>ملاحظات الجهة</h4><p>' + esc(r.Notes) + '</p></section>' : '');
   var approved = r.Status === 'معتمدة', closed = rqClosed(r);
-  var acts = '<div class="rqacts">' + (r.Phone ? '<button type="button" class="btn green sm" data-a="wa">مراسلة واتساب</button>' : '') + '<button type="button" class="btn teal sm" data-a="note">+ ملاحظة متابعة</button>' +
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var cur = RQ_ST.indexOf(r.Status); if (cur < 0) cur = 0;
+  var steps = '<div class="rqsteps' + (closed ? ' off' : '') + '" role="group" aria-label="حالة الطلب">' + RQ_ST.map(function (t, i) {
+    var cls = approved || i < cur ? 'done' : i === cur ? 'cur' : '';
+    return '<button type="button" class="rqstep ' + cls + '" data-s="' + i + '"' + (approved || closed || i === cur ? ' disabled' : '') + (i === cur ? ' aria-current="step"' : '') + '><i>' + (cls === 'done' ? SV('M20 6 9 17l-5-5') : i + 1) + '</i><span>' + t + '</span></button>'; }).join('') + '</div>';
+  var badge = (closed ? '<span class="pill">مغلقة: ' + esc(closed) + '</span>' : '') + (rqStale(r) ? '<span class="pill b">' + (rqDue(r) ? 'حان وقت المتابعة' : 'مضى 3 أيام دون متابعة') + '</span>' : '');
+  var acts = '<div class="rqacts rqflow">' + (badge ? '<div class="rqbadge">' + badge + '</div>' : '') + steps + '<div class="rqrow">' +
+    (r.Phone ? '<button type="button" class="btn green sm" data-a="wa">' + SV('M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5z') + 'مراسلة واتساب</button>' : '') +
+    '<button type="button" class="btn ghost sm" data-a="note">' + SV('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z') + 'ملاحظة متابعة</button><span class="sp"></span>' +
     (approved ? '<span class="pill g" style="align-self:center">معتمدة' + (r.EntityID && E(r.EntityID).Name ? ': ' + esc(E(r.EntityID).Name) : '') + '</span>' :
-      closed ? '<span class="sp"></span><button type="button" class="btn ghost sm" data-a="reopen">إعادة فتح الطلب</button>' :
-      '<label style="display:flex;gap:.4rem;align-items:center;font-weight:700;color:var(--navy);font-size:.86rem">الحالة <select data-a="st" style="width:auto;padding:.35rem .6rem">' + opts(RQ_ST.slice(0, 3), r.Status) + '</select></label><button type="button" class="btn terra sm" data-a="ok">اعتماد الجهة</button><button type="button" class="btn ghost sm" data-a="close">إغلاق الطلب</button>') + '</div>';
+      closed ? '<button type="button" class="btn ghost sm" data-a="reopen">إعادة فتح الطلب</button>' :
+      '<button type="button" class="rqtxt" data-a="close">' + SV('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6') + 'إغلاق الطلب</button><button type="button" class="btn terra sm" data-a="ok">' + SV('M20 6 9 17l-5-5') + 'اعتماد الجهة</button>') +
+    '</div></div>';
   var TLK = { 'واتساب': 'wa', 'حالة': 'st', 'اعتماد': 'ok', 'متابعة': 'nt' };
   var tl = '<h4 style="margin:.2rem 0 .6rem;color:var(--navy)">سجل المتابعة</h4>' + (rqDue(r) ? '<div class="rqnext' + (rqDue(r) <= today() ? ' late' : '') + '"><b>المتابعة القادمة</b><span>' + esc(rqDay(rqDue(r))) + ' · ' + esc(rqDue(r)) + '</span></div>' : '') + (r.Log && r.Log.length ? '<ul class="tl tl2">' + r.Log.map(function (l) {
     var due = (String(l.Note || '').match(RQ_DUE) || [])[1], nt = rqNoteTxt(l.Note);
     return '<li class="k-' + (TLK[l.Type] || 'nt') + '"><div class="m"><b>' + esc(l.Type) + '</b> · ' + esc(l.ByName) + ' · <span title="' + esc(l.At) + '">' + esc(rqAgo(l.At)) + '</span></div>' + (l.Outcome ? '<div class="o">' + esc(l.Outcome) + '</div>' : '') + (nt ? '<div style="white-space:pre-line">' + esc(nt) + '</div>' : '') + (due ? '<div class="tdue">موعد المتابعة: ' + esc(rqDay(due)) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">لا توجد متابعة بعد.</p>');
-  var f = modal(r.Entity, '<div style="margin:-.5rem 0 .8rem">' + rqPill(rqSt(r)) + (closed ? ' <span class="muted" style="font-size:.84rem">' + esc(closed) + '</span>' : '') + (rqStale(r) ? ' <span class="pill b">' + (rqDue(r) ? 'حان وقت المتابعة' : 'مضى 3 أيام دون متابعة') + '</span>' : '') + '</div>' + acts + dl + tl, null);
+  var f = modal(r.Entity, acts + dl + tl, null);
   $('.mbox', $('#modal')).classList.add('rq-box');
   rqDupBox(r, f);
   rqCtxBox(r, f, site);
@@ -962,7 +986,7 @@ function rqOpen(r) {
   var ob = $('[data-a=reopen]', f); if (ob) ob.onclick = function () { ob.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_OPEN }).then(function () { return rqAfter(r.Ref, 'أُعيد فتح الطلب'); }).catch(function (e) { toast(e.message, true); ob.disabled = false; }); };
   var w = $('[data-a=wa]', f); if (w) w.onclick = function () { rqWa(r); };
   $('[data-a=note]', f).onclick = function () { rqNote(r); };
-  var st = $('[data-a=st]', f); if (st) st.onchange = function () { st.disabled = true; api('reqStatus', { ref: r.Ref, status: st.value }).then(function () { return rqAfter(r.Ref, 'تم تغيير الحالة'); }).catch(function (e) { toast(e.message, true); st.disabled = false; }); };
+  $$('.rqstep', f).forEach(function (b) { b.onclick = function () { var i = +b.dataset.s; if (i === 3) { rqApprove(r); return; } $$('.rqstep', f).forEach(function (x) { x.disabled = true; }); api('reqStatus', { ref: r.Ref, status: RQ_ST[i] }).then(function () { return rqAfter(r.Ref, 'تم تغيير الحالة إلى «' + RQ_ST[i] + '»'); }).catch(function (e) { toast(e.message, true); $$('.rqstep', f).forEach(function (x, k) { x.disabled = k === cur; }); }); }; });
   var ok = $('[data-a=ok]', f); if (ok) ok.onclick = function () { rqApprove(r); };
 }
 
