@@ -226,10 +226,11 @@ html.mod-open,html.mod-open body{overflow:hidden}.mbox{overscroll-behavior:conta
 .rqchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .rqchip.warn b{color:var(--brick)}.rqchip.warn.on b{color:#fff}
 .rqrow{cursor:pointer}
-tr.rqrow.isdup td{background:rgba(186,75,62,.07);opacity:.82}tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 #BA4B3E}tr.rqrow.isdup:hover td{opacity:1}
-.dupfrom{display:block;margin-top:.3rem;font-size:.82rem;color:#BA4B3E}.dupfrom b{font-weight:800}html[data-theme="dark"] .dupfrom{color:#EE968A}
+tr.rqrow.isdup td{background:color-mix(in srgb,var(--dc) 9%,transparent)}
+tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 var(--dc)}
+tr.rqrow.isdup .dupbadge{background:var(--dc)}
+tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}tr.dg4{--dc:#C98A12}tr.dg5{--dc:#C24C8C}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
-html[data-theme="dark"] tr.rqrow.isdup td{background:rgba(238,150,138,.08)}html[data-theme="dark"] tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 #EE968A}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
 .rqlast{max-width:240px;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-جديد{background:#E7ECF4;color:var(--navy)}
@@ -898,7 +899,7 @@ VIEWS.reqs = function (v) {
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
   function draw() {
-    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), nd = L.filter(function (r) { return DUP[r.Ref]; }).length;
+    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), GRP = {}, GC = {}, gi = 0; L.forEach(function (r) { var k = rqDupKey(r); if (k) (GRP[k] = GRP[k] || []).push(r); }); L.forEach(function (r) { var k = rqDupKey(r); if (k && GRP[k].length > 1 && GC[k] == null) GC[k] = gi++ % 6; }); var nd = L.filter(function (r) { return GC[rqDupKey(r)] != null; }).length;
     if (RQ.st === '__hid') L = hid; else if (RQ.st === 'مغلقة') L = cls;
     var cnt = {}; RQ_ST.forEach(function (s) { cnt[s] = 0; }); L.forEach(function (r) { cnt[r.Status] = (cnt[r.Status] || 0) + 1; });
     var stale = L.filter(rqStale).length;
@@ -909,17 +910,18 @@ VIEWS.reqs = function (v) {
       (hid.length ? '<button class="rqchip' + (RQ.st === '__hid' ? ' on' : '') + '" data-s="__hid"><b>' + hid.length + '</b>مكررة مخفية</button>' : '') + '</div>';
     $$('.rqchip', v).forEach(function (b) { b.onclick = function () { RQ.st = b.dataset.s; draw(); }; });
     var q = RQ.q.trim(), F = L.filter(function (r) {
-      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? !DUP[r.Ref] : RQ.st === '__hid' || RQ.st === 'مغلقة' ? false : (RQ.st && r.Status !== RQ.st)) return false;
+      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? GC[rqDupKey(r)] == null : RQ.st === '__hid' || RQ.st === 'مغلقة' ? false : (RQ.st && r.Status !== RQ.st)) return false;
       if (RQ.tr && r.Track !== RQ.tr) return false;
       return !q || [r.Entity, r.Hood, r.City, r.Contact, r.Assoc, r.Ref].join(' ').indexOf(q) > -1;
     });
+    var seen = {}, F2 = []; F.forEach(function (r) { var k = rqDupKey(r); if (GC[k] == null) return F2.push(r); if (seen[k]) return; seen[k] = 1; F.forEach(function (x) { if (rqDupKey(x) === k) F2.push(x); }); }); F = F2;
     $('#list').innerHTML = !F.length ? '<p class="empty">' + (L.length ? 'لا توجد طلبات بهذا التصفية.' : 'لم يصل أي طلب بعد.') + '</p>' : '<div class="scroll"><table class="tbl rqtbl"><thead><tr><th>الجهة</th><th>المسار</th><th>التاريخ</th><th>المسؤول</th><th>المعلمون</th><th>الحالة</th><th>آخر متابعة</th></tr></thead><tbody>' +
       F.map(function (r) {
         var l = rqLast(r);
-        return '<tr class="rqrow' + (DUP[r.Ref] ? ' isdup' : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (DUP[r.Ref] ? '<span class="dupbadge">مكرر</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span>' + (DUP[r.Ref] ? '<span class="dupfrom">مكرر من: <b>' + esc(DUP[r.Ref].Entity) + '</b> · <bdi dir="ltr">' + esc(String(DUP[r.Ref].Time).slice(0, 10)) + '</bdi> · <bdi dir="ltr">' + esc(DUP[r.Ref].Ref) + '</bdi></span>' : '') + '</td>' +
+        return '<tr class="rqrow' + (GC[rqDupKey(r)] != null ? ' isdup dg' + GC[rqDupKey(r)] : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (GC[rqDupKey(r)] != null ? '<span class="dupbadge">مكرر</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span>' + '' + '</td>' +
           '<td>' + (r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>') + '</td>' +
           '<td class="muted">' + esc(String(r.Time).slice(0, 10)) + '</td><td>' + esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span></td><td>' + esc(r.TCount || '0') + '</td>' +
-          '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && !DUP[r.Ref] ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + '' + '</td>' +
+          '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && GC[rqDupKey(r)] == null ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + '' + '</td>' +
           '<td><div class="rqlast">' + (l ? esc(String(l.Note || '').indexOf(RQ_CLOSE) === 0 ? 'أُغلق الطلب' : (l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '<span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-r]', v).forEach(function (t) { t.onclick = function () { rqOpen(rqFind(t.dataset.r)); }; });
