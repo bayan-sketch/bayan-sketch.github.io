@@ -227,6 +227,7 @@ html.mod-open,html.mod-open body{overflow:hidden}.mbox{overscroll-behavior:conta
 .rqchip.warn b{color:var(--brick)}.rqchip.warn.on b{color:#fff}
 .rqrow{cursor:pointer}
 tr.rqrow.isdup td{background:rgba(186,75,62,.07);opacity:.82}tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 #BA4B3E}tr.rqrow.isdup:hover td{opacity:1}
+.dupfrom{display:block;margin-top:.3rem;font-size:.78rem;color:#BA4B3E}.dupfrom b{font-weight:800}html[data-theme="dark"] .dupfrom{color:#EE968A}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 html[data-theme="dark"] tr.rqrow.isdup td{background:rgba(238,150,138,.08)}html[data-theme="dark"] tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 #EE968A}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
@@ -915,10 +916,10 @@ VIEWS.reqs = function (v) {
     $('#list').innerHTML = !F.length ? '<p class="empty">' + (L.length ? 'لا توجد طلبات بهذا التصفية.' : 'لم يصل أي طلب بعد.') + '</p>' : '<div class="scroll"><table class="tbl rqtbl"><thead><tr><th>الجهة</th><th>المسار</th><th>التاريخ</th><th>المسؤول</th><th>المعلمون</th><th>الحالة</th><th>آخر متابعة</th></tr></thead><tbody>' +
       F.map(function (r) {
         var l = rqLast(r);
-        return '<tr class="rqrow' + (DUP[r.Ref] ? ' isdup' : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (DUP[r.Ref] ? '<span class="dupbadge">مكرر</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span></td>' +
+        return '<tr class="rqrow' + (DUP[r.Ref] ? ' isdup' : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (DUP[r.Ref] ? '<span class="dupbadge">مكرر</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span>' + (DUP[r.Ref] ? '<span class="dupfrom">مكرر من: <b>' + esc(DUP[r.Ref].Entity) + '</b> · ' + esc(String(DUP[r.Ref].Time).slice(0, 10)) + ' · <bdi>' + esc(DUP[r.Ref].Ref) + '</bdi></span>' : '') + '</td>' +
           '<td>' + (r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>') + '</td>' +
           '<td class="muted">' + esc(String(r.Time).slice(0, 10)) + '</td><td>' + esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span></td><td>' + esc(r.TCount || '0') + '</td>' +
-          '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && !DUP[r.Ref] ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + (DUP[r.Ref] ? '<span class="sub">نسخة من ' + esc(DUP[r.Ref].Ref) + '</span>' : '') + '</td>' +
+          '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && !DUP[r.Ref] ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + '' + '</td>' +
           '<td><div class="rqlast">' + (l ? esc(String(l.Note || '').indexOf(RQ_CLOSE) === 0 ? 'أُغلق الطلب' : (l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '<span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-r]', v).forEach(function (t) { t.onclick = function () { rqOpen(rqFind(t.dataset.r)); }; });
