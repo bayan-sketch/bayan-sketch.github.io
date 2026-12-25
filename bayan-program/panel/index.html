@@ -566,7 +566,7 @@ function opts(list, val, k, label, empty) { return (empty ? '<option value="">' 
 
 /* ============ التبويبات ============ */
 var TABS = {
-  admin: [['ov', 'نظرة عامة'], ['reqs', 'الطلبات'], ['ents', 'الجهات'], ['hals', 'الحلقات'], ['users', 'المستخدمون'], ['fursan', 'فرسان بيان']],
+  admin: [['ov', 'نظرة عامة'], ['reqs', 'الطلبات'], ['ents', 'الجهات'], ['hals', 'الحلقات'], ['users', 'المستخدمون'], ['reps', 'تقارير الحلقات'], ['fursan', 'فرسان بيان']],
   staff: [['ov', 'الرئيسية']],
   edu: [['ov', 'نظرة عامة'], ['fursan', 'فرسان بيان'], ['visits', 'الزيارات الإشرافية']],
   sup: [['ov', 'نظرة عامة'], ['users', 'المعلمون والمشرفون'], ['hals', 'الحلقات'], ['studs', 'الطلاب'], ['att', 'التحضير'], ['visits', 'الزيارات الإشرافية'], ['eval', 'تقييم الأداء'], ['reps', 'التقارير الشهرية'], ['fursan', 'فرسان بيان']],
@@ -1494,8 +1494,8 @@ function repName(r) { var h = H(r.HalaqaID); return fileSafe('التقرير ا�
 function prevMonth() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).slice(0, 7); }
 VIEWS.reps = function (v) {
   var d = S.d;
-  v.innerHTML = '<div class="h no-print"><h2>التقارير الشهرية للطلاب</h2><span class="sp"></span>' + (S.me.role === 'sup' ? '<button class="btn terra" id="add">+ إصدار تقرير</button>' : '') + '</div>' +
-    '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من نتائج التحضير والإتقان، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p><div class="card no-print" id="list"></div><div id="sheet"></div>';
+  v.innerHTML = '<div class="h no-print"><h2>' + (S.me.role === 'admin' ? 'التقارير الشهرية للحلقات' : 'التقارير الشهرية للطلاب') + '</h2><span class="sp"></span>' + (S.me.role === 'sup' ? '<button class="btn terra" id="add">+ إصدار تقرير</button>' : '') + '</div>' +
+    (S.me.role === 'admin' ? '' : '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من نتائج التحضير والإتقان، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p>') + '<div class="card no-print" id="list"></div><div id="sheet"></div>';
   var adm = S.me.role === 'admin', up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; }), fm = '', fe = '';
   if (adm) {
     var months = d.reports.map(function (r) { return r.Month; }).concat([prevMonth()]).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse(); fm = months[0];
