@@ -1008,7 +1008,7 @@ function rqClose(r) {
 /* سياق الطلب: هل الجهة سبقت في بيان؟ وهل في حيّها أو قربها جهة لبيان؟ */
 function rqTch(r) { return String(r.Teachers || '').split(/\s*[،\n]\s*/).map(function (t) { t = t.replace(/^\s*\d+\s*[)\-.]\s*/, '').trim(); if (!t || t === '—') return null; var m = t.match(/\(([^)]+)\)/), n = t.split('(')[0].split(' — ')[0].trim(); return n ? { n: n, p: m ? m[1] : '' } : null; }).filter(Boolean); }
 function rqTCnt(r) { var n = rqTch(r).length; return n ? String(n) : (r.TCount || '0'); }
-function rqTK(n) { return String(n).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').split(/\s+/).filter(function (w) { return w && w !== 'بن' && w !== 'بنت' && w !== 'ابن'; }); }
+function rqTK(n) { return String(n).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)(عبد|ابو|أبو)\s+/g, '$1$2').split(/\s+/).filter(function (w) { return w && w !== 'بن' && w !== 'بنت' && w !== 'ابن'; }); }
 function rqSameT(a, b) { var x = rqTK(a), y = rqTK(b); if (x.length < 3 || y.length < 3) return x.join(' ') === y.join(' '); return x[0] === y[0] && x[1] === y[1] && x[x.length - 1] === y[y.length - 1]; }
 function rqShared(r) { var k = rqDupKey(r), out = []; rqTch(r).forEach(function (t) { var hits = (RQ.list || []).filter(function (o) { return o.Ref !== r.Ref && !(k && rqDupKey(o) === k) && !rqHidden(o) && rqTch(o).some(function (u) { return rqSameT(t.n, u.n); }); }); if (hits.length) out.push({ n: t.n, hits: hits }); }); return out; }
 function rqCtxBox(r, f, site) {
