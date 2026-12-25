@@ -973,13 +973,14 @@ function rqCtxBox(r, f, site) {
     if (ll) P.forEach(function (x) { if (x.c) { var m = rqDist(ll, x.c); if (m <= 2000) near.push({ n: x.n, h: x.h, m: m }); } });
     near.sort(function (a, b) { return a.m - b.m; }); near = near.slice(0, 4); near.forEach(function (x) { seen[rqEnt(x.n)] = 1; });
     var same = [];
-    if (hood) { P.forEach(function (x) { if (rqHood(x.h) === hood && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); } }); ents.forEach(function (x) { if (rqHood(x.Hood) === hood && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
+    var cy = rqHood(r.City), sameCity = function (c) { return !cy || !rqHood(c) || rqHood(c) === cy; }, place = esc(r.Hood) + (r.City ? '، ' + esc(r.City) : '');
+    if (hood) { P.forEach(function (x) { if (rqHood(x.h) === hood && sameCity(x.ct || 'الرياض') && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); } }); ents.forEach(function (x) { if (rqHood(x.Hood) === hood && sameCity(x.City) && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
     if (known) { var kk = rqEnt(known.n); near = near.filter(function (x) { return rqEnt(x.n) !== kk; }); same = same.filter(function (n) { return rqEnt(n) !== kk; }); }
     var h = '';
     if (known) h += '<div class="cx k"><b>جهة سابقة في بيان</b><span>' + esc(known.n) + ' <em>(' + esc(known.by) + ')</em></span></div>';
     if (near.length) h += '<div class="cx w"><b>جهات لبيان قريبة</b><span>' + near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ') + '</span></div>';
-    if (same.length) h += '<div class="cx w"><b>في حي ' + esc(r.Hood) + '</b><span>' + same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '') + '</span></div>';
-    if (!h && hood) h = '<div class="cx g"><b>حي ' + esc(r.Hood) + ':</b><span>لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '') + '</span></div>';
+    if (same.length) h += '<div class="cx w"><b>في حي ' + place + '</b><span>' + same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '') + '</span></div>';
+    if (!h && hood) h = '<div class="cx g"><b>حي ' + place + ':</b><span>لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '') + '</span></div>';
     if (h) d.innerHTML = h; else d.remove();
   });
 }
