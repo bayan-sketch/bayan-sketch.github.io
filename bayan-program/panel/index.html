@@ -234,6 +234,9 @@ tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}
 .rq-t .tsh{margin-inline-end:auto;font-style:normal;font-size:.72rem;font-weight:700;color:#B5701A;background:rgba(201,138,18,.14);padding:.05rem .45rem;border-radius:6px;margin-inline-start:.4rem}html[data-theme="dark"] .rq-t .tsh{color:#F2C46B}
 .simbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:rgba(201,138,18,.16);color:#9A6210;border:1px solid rgba(201,138,18,.45);font-size:.72rem;font-weight:800;vertical-align:2px}html[data-theme="dark"] .simbadge{color:#F2C46B}
 tr.rqrow.issim td{background:rgba(201,138,18,.06)}tr.rqrow.issim td:first-child{box-shadow:inset -4px 0 0 rgba(201,138,18,.7)}
+.rqtxt.del:hover{color:#fff;background:#BA4B3E}.rqtxt.del{color:#BA4B3E}html[data-theme="dark"] .rqtxt.del{color:#EE968A}html[data-theme="dark"] .rqtxt.del:hover{color:#fff}
+.rqwarn{display:flex;flex-direction:column;gap:.2rem;padding:.7rem .9rem;margin:-.2rem 0 .9rem;border-radius:12px;background:rgba(186,75,62,.08);border:1px solid rgba(186,75,62,.3);color:#9B3A2F;font-size:.86rem}.rqwarn b{font-size:.92rem}html[data-theme="dark"] .rqwarn{color:#F1A99E;background:rgba(238,150,138,.08)}
+.mbox .btn.danger{background:#BA4B3E!important;border-color:#BA4B3E!important;color:#fff!important}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
 .rqlast{max-width:280px;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -983,7 +986,7 @@ function rqOpen(r) {
   var badge = (closed ? '<span class="pill">مغلقة: ' + esc(closed) + '</span>' : '') + (rqStale(r) ? '<span class="pill b">' + (rqDue(r) ? 'حان وقت المتابعة' : 'مضى 3 أيام دون متابعة') + '</span>' : '');
   var acts = '<div class="rqacts rqflow">' + (badge ? '<div class="rqbadge">' + badge + '</div>' : '') + steps + '<div class="rqbar">' +
     (r.Phone ? '<button type="button" class="btn green sm" data-a="wa">' + SV('M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5z') + 'مراسلة واتساب</button>' : '') +
-    '<button type="button" class="btn ghost sm" data-a="note">' + SV('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z') + 'ملاحظة متابعة</button><span class="sp"></span>' +
+    '<button type="button" class="btn ghost sm" data-a="note">' + SV('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z') + 'ملاحظة متابعة</button><button type="button" class="rqtxt del" data-a="del">' + SV('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6') + 'حذف الطلب</button><span class="sp"></span>' +
     (approved ? '<span class="pill g" style="align-self:center">معتمدة' + (r.EntityID && E(r.EntityID).Name ? ': ' + esc(E(r.EntityID).Name) : '') + '</span>' :
       closed ? '<button type="button" class="btn ghost sm" data-a="reopen">إعادة فتح الطلب</button>' :
       '<button type="button" class="rqtxt" data-a="close">' + SV('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6') + 'إغلاق الطلب</button><button type="button" class="btn terra sm" data-a="ok">' + SV('M20 6 9 17l-5-5') + 'اعتماد الجهة</button>') +
@@ -997,6 +1000,7 @@ function rqOpen(r) {
   rqDupBox(r, f);
   rqCtxBox(r, f, site);
   var cb = $('[data-a=close]', f); if (cb) cb.onclick = function () { rqClose(r); };
+  var db = $('[data-a=del]', f); if (db) db.onclick = function () { rqDel(r); };
   var ob = $('[data-a=reopen]', f); if (ob) ob.onclick = function () { ob.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_OPEN }).then(function () { return rqAfter(r.Ref, 'أُعيد فتح الطلب'); }).catch(function (e) { toast(e.message, true); ob.disabled = false; }); };
   var w = $('[data-a=wa]', f); if (w) w.onclick = function () { rqWa(r); };
   $('[data-a=note]', f).onclick = function () { rqNote(r); };
@@ -1009,6 +1013,14 @@ function rqClose(r) {
     function (f) { var o = formObj(f), why = o.why || o.note.trim(); if (!why) return Promise.reject(new Error('اختر سبب الإغلاق أو اكتبه'));
       return api('reqNote', { ref: r.Ref, outcome: '', note: RQ_CLOSE + why + (o.why && o.note.trim() ? '\n' + o.note.trim() : '') }).then(function () { RQ.st = ''; return rqAfter(null, 'أُغلق الطلب'); }); }, 'إغلاق الطلب');
   $$('[data-c]', f).forEach(function (b) { b.onclick = function () { var on = !b.classList.contains('on'); $$('[data-c]', f).forEach(function (x) { x.classList.remove('on'); }); if (on) b.classList.add('on'); $('[name=why]', f).value = on ? b.dataset.c : ''; }; });
+}
+var RQ_DR = ['طلب مكرر', 'طلب تجريبي', 'بيانات غير صحيحة'];
+function rqDel(r) {
+  var f = modal('حذف طلب «' + r.Entity + '»', '<div class="rqwarn">' + '<b>حذف نهائي من شيت الردود</b><span>رقم الطلب <bdi dir="ltr">' + esc(r.Ref) + '</bdi>. تُحفظ نسخة منه مع سبب الحذف في ورقة «الطلبات المحذوفة».</span></div><div class="fld"><span>سبب الحذف</span><div class="osel">' + RQ_DR.map(function (o) { return '<button type="button" data-c="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><input type="hidden" name="why" value=""></div>' + field('note', 'سبب آخر أو تفصيل', 'textarea', '', { full: 1, rows: 2 }),
+    function (f) { var o = formObj(f), n = o.note.trim(), why = o.why ? o.why + (n ? ' — ' + n : '') : n; if (!why) return Promise.reject(new Error('اختر سبب الحذف أو اكتبه'));
+      return api('reqDelete', { ref: r.Ref, reason: why }).then(function () { RQ.list = (RQ.list || []).filter(function (x) { return x.Ref !== r.Ref; }); return rqAfter(null, 'حُذف الطلب'); }); }, 'حذف نهائي');
+  $$('[data-c]', f).forEach(function (b) { b.onclick = function () { var on = !b.classList.contains('on'); $$('[data-c]', f).forEach(function (x) { x.classList.remove('on'); }); if (on) b.classList.add('on'); $('[name=why]', f).value = on ? b.dataset.c : ''; }; });
+  var sv = $$('.mbox .btn', $('#modal')).filter(function (b) { return b.textContent.trim() === 'حذف نهائي'; })[0]; if (sv) sv.classList.add('danger');
 }
 /* سياق الطلب: هل الجهة سبقت في بيان؟ وهل في حيّها أو قربها جهة لبيان؟ */
 function rqTch(r) { return String(r.Teachers || '').split(/\s*[،\n]\s*/).map(function (t) { t = t.replace(/^\s*\d+\s*[)\-.]\s*/, '').trim(); if (!t || t === '—') return null; var m = t.match(/\(([^)]+)\)/), n = t.split('(')[0].split(' — ')[0].trim(); return n ? { n: n, p: m ? m[1] : '' } : null; }).filter(Boolean); }
