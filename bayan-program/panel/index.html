@@ -632,7 +632,7 @@ var SK_REQ = ['جارٍ تحميل الطلبات', 'جلب طلبات الفص�
 var PERMS = [
   ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'كشف استلام المطبوعات', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
   ['rakaez', 'شهادة ركائز', 'عرض'], ['up_motiv', 'شواهد تحفيز الطلاب', 'رفع'], ['up_party', 'نماذج الحفل الختامي', 'رفع'], ['up_doc', 'توثيق البرنامج', 'رفع'], ['up_reports', 'التقارير الدورية لأولياء الأمور', 'رفع'],
-  ['quiz', 'الأسئلة والاختبارات', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة'], ['rakaez_edit', 'إصدار شهادة ركائز', 'إدارة']
+  ['quiz', 'أسئلة لقاء بيان التعريفي', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة'], ['rakaez_edit', 'إصدار شهادة ركائز', 'إدارة']
 ];
 var UPLOADS = { up_motiv: { max: 10, hint: 'صور أو ملفات توضح آلية التحفيز' }, up_party: { max: 6, hint: 'مقطعا فيديو و4 صور كحد أعلى لكل مرحلة' }, up_doc: { max: 13, hint: '3 مقاطع فيديو و10 صور بجودة عالية' }, up_reports: { max: 3, hint: 'ملف PDF لكل فترة: الأولى، الثانية، الختامي' } };
 function can(k) { return S.me.role === 'admin' || (S.me.perms || []).indexOf(k) > -1; }
@@ -1775,7 +1775,7 @@ function fCfg(v) {
 var AUD = { all: 'المشرفون والمعلمون', sup: 'مشرفو الحلقات', teacher: 'المعلمون' }, QT = { mc: 'اختيار من متعدد', tf: 'صح أو خطأ', text: 'إجابة نصية' };
 VIEWS.f_quiz = function (v) {
   var L = (S.d.quizzes || []).slice().sort(function (a, b) { return a.At < b.At ? 1 : -1; });
-  v.innerHTML = '<div class="h"><h2>الأسئلة والاختبارات</h2><span class="sp"></span><button class="btn terra" id="nq">+ لقاء جديد</button></div><p class="muted" style="font-size:.85rem;margin:-.4rem 0 .8rem">لكل لقاء رابط Zoom وأسئلة يفتحها المشرف واحداً بعد الآخر، ويجيب عنها المشاركون من حساباتهم. من يجيب عن كل الأسئلة يُحتسب حاضراً للقاء التعريفي في المسابقة.</p><div class="card">' +
+  v.innerHTML = '<div class="h"><h2>أسئلة لقاء بيان التعريفي</h2><span class="sp"></span><button class="btn terra" id="nq">+ لقاء جديد</button></div><p class="muted" style="font-size:.85rem;margin:-.4rem 0 .8rem">لكل لقاء رابط Zoom وأسئلة يفتحها المشرف واحداً بعد الآخر، ويجيب عنها المشاركون من حساباتهم. من يجيب عن كل الأسئلة يُحتسب حاضراً للقاء التعريفي في المسابقة.</p><div class="card">' +
     (!L.length ? '<p class="empty">لا توجد لقاءات بعد.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>اللقاء</th><th>المستهدفون</th><th>الأسئلة</th><th>الحالة</th><th></th></tr></thead><tbody>' + L.map(function (q) { return '<tr><td><b>' + esc(q.Title) + '</b></td><td class="muted">' + AUD[q.Audience] + '</td><td>' + q.Questions.length + '</td><td><span class="pill ' + (q.Status === 'مفتوح' ? 'g' : q.Status === 'مغلق' ? 'b' : 'a') + '">' + esc(q.Status) + '</span></td><td><div class="acts"><button class="btn green sm" data-run="' + q.QuizID + '">إدارة مباشرة</button><button class="btn ghost sm" data-e="' + q.QuizID + '">تعديل</button><button class="btn ghost sm" data-d="' + q.QuizID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>') + '</div>';
   var find = function (id) { return L.find(function (q) { return q.QuizID === id; }); };
   $('#nq').onclick = function () { qEdit(v, null); };
