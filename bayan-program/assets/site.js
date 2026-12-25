@@ -237,18 +237,18 @@
     const data = JSON.parse(pd.textContent), pg = $('#pgrid'), pq = $('#pq'), ph = $('#ph'), pcy = $('#pcity'), pn = $('#pn'), pe = $('#pempty'), more = $('#pmore');
     const STEP = 12; let g = '', limit = STEP;
     const city = r => r.ct || 'الرياض';
-    const fillH = () => { const cv = pcy ? pcy.value : '', cur = ph.value; ph.length = 1; [...new Set(data.filter(r => !cv || city(r) === cv).map(r => r.h))].sort((a, b) => a.localeCompare(b, 'ar')).forEach(h => { const o = document.createElement('option'); o.value = o.textContent = h; ph.appendChild(o); }); ph.value = [...ph.options].some(o => o.value === cur) ? cur : ''; };
+    const fillH = () => { const cv = pcy ? pcy.value : '', cur = ph.value; ph.length = 1; [...new Set(data.filter(r => r.h && (!cv || city(r) === cv)).map(r => r.h))].sort((a, b) => a.localeCompare(b, 'ar')).forEach(h => { const o = document.createElement('option'); o.value = o.textContent = h; ph.appendChild(o); }); ph.value = [...ph.options].some(o => o.value === cur) ? cur : ''; };
     if (pcy) [...new Set(data.map(city))].sort((a, b) => a.localeCompare(b, 'ar')).forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; pcy.appendChild(o); });
     fillH();
     const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    pg.innerHTML = data.map((r, i) => `<div class="pc ${r.g}" data-i="${i}"><span class="pi"><svg class="ico"><use href="#${r.n.startsWith('مدرسة') || r.n.startsWith('دار') ? 'i-school' : 'i-quran'}"/></svg></span><span class="pt"><b>${esc(r.n)}</b><small>حي ${esc(r.h)}<i>${r.g === 'f' ? 'بنات' : 'بنين'}</i></small></span><a class="map" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer" aria-label="موقع ${esc(r.n)} على الخرائط" title="الموقع على الخرائط"><svg class="ico"><use href="#i-pin"/></svg></a></div>`).join('');
+    pg.innerHTML = data.map((r, i) => `<div class="pc ${r.g}" data-i="${i}"><span class="pi"><svg class="ico"><use href="#${r.g === 'c' ? 'i-star' : r.n.startsWith('مدرسة') || r.n.startsWith('دار') ? 'i-school' : 'i-quran'}"/></svg></span><span class="pt"><b>${esc(r.n)}</b><small>${r.h ? 'حي ' + esc(r.h) : esc(city(r))}<i>${r.g === 'f' ? 'بنات' : r.g === 'c' ? 'مركز إشرافي' : 'بنين'}</i></small></span>${r.u ? `<a class="map" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer" aria-label="موقع ${esc(r.n)} على الخرائط" title="الموقع على الخرائط"><svg class="ico"><use href="#i-pin"/></svg></a>` : ''}</div>`).join('');
     const cards = $$('.pc', pg);
     pg.addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.pc'); if (!c) return; const u = data[+c.dataset.i].u; if (u) window.open(u, '_blank', 'noopener'); });
     cards.forEach(c => { if (data[+c.dataset.i].u) { c.setAttribute('role', 'link'); c.tabIndex = 0; c.addEventListener('keydown', e => { if (e.key === 'Enter') c.click(); }); } });
     const nz = s => s.replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
     const apply = () => {
       const q = nz(pq.value.trim()), h = ph.value, cv = pcy ? pcy.value : ''; let n = 0;
-      cards.forEach(c => { const r = data[+c.dataset.i]; const ok = (!g || r.g === g) && (!cv || city(r) === cv) && (!h || r.h === h) && (!q || nz(r.n + ' ' + r.h).includes(q)); c.hidden = !ok || n >= limit; if (ok) n++; const mk = markers[+c.dataset.i]; if (mk && map) { if (ok && !map.hasLayer(mk)) mk.addTo(map); if (!ok && map.hasLayer(mk)) map.removeLayer(mk); } });
+      cards.forEach(c => { const r = data[+c.dataset.i]; const ok = (!g || r.g === g) && (!cv || city(r) === cv) && (!h || r.h === h) && (!q || nz(r.n + ' ' + r.h + ' ' + city(r)).includes(q)); c.hidden = !ok || n >= limit; if (ok) n++; const mk = markers[+c.dataset.i]; if (mk && map) { if (ok && !map.hasLayer(mk)) mk.addTo(map); if (!ok && map.hasLayer(mk)) map.removeLayer(mk); } });
       pn.textContent = n + ' جهة'; pe.hidden = n > 0;
       more.hidden = n <= limit; more.textContent = 'عرض المزيد (' + (n - limit) + ')';
     };
