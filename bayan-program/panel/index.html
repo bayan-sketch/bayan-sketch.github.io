@@ -232,6 +232,8 @@ tr.rqrow.isdup .dupbadge{background:var(--dc)}
 tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}tr.dg4{--dc:#C98A12}tr.dg5{--dc:#C24C8C}
 .cx .shr{display:block;margin-top:.2rem}.cx .shr+.shr{margin-top:.6rem}.cx .shq{display:block;font-weight:800}.cx .shref{unicode-bidi:isolate;font-weight:600;opacity:.75;margin-inline-start:.3rem}.cx .shn{display:block;font-weight:400;margin-top:.15rem}
 .rq-t .tsh{margin-inline-end:auto;font-style:normal;font-size:.72rem;font-weight:700;color:#B5701A;background:rgba(201,138,18,.14);padding:.05rem .45rem;border-radius:6px;margin-inline-start:.4rem}html[data-theme="dark"] .rq-t .tsh{color:#F2C46B}
+.simbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:rgba(201,138,18,.16);color:#9A6210;border:1px solid rgba(201,138,18,.45);font-size:.72rem;font-weight:800;vertical-align:2px}html[data-theme="dark"] .simbadge{color:#F2C46B}
+tr.rqrow.issim td{background:rgba(201,138,18,.06)}tr.rqrow.issim td:first-child{box-shadow:inset -4px 0 0 rgba(201,138,18,.7)}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
 .rqlast{max-width:280px;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -885,7 +887,7 @@ var RQ_CR = ['اعتذرت الجهة عن المشاركة', 'لم ترد بع�
 function rqClosed(r) { if (r.Status === 'معتمدة') return ''; var L = r.Log || []; for (var i = 0; i < L.length; i++) { var n = String(L[i].Note || ''); if (n.indexOf(RQ_CLOSE) === 0) return n.slice(RQ_CLOSE.length).split('\n')[0]; if (n.indexOf(RQ_OPEN) === 0) return ''; } return ''; }
 function rqSt(r) { return rqClosed(r) ? 'مغلقة' : r.Status; }
 /* توحيد اسم الجهة: حذف الكلمات العامة حتى تتطابق «مجمع حلقات الحزم» و«مسجد الحزم» */
-var RQ_GEN = ['مجمع', 'مجمعات', 'حلقات', 'حلقه', 'تحفيظ', 'لتحفيظ', 'القران', 'قران', 'قراني', 'القراني', 'الكريم', 'مسجد', 'جامع', 'جمعيه', 'مدرسه', 'مدارس', 'دار', 'نسائيه', 'النسائيه', 'برنامج', 'بحي', 'حي', 'في', 'ب'];
+var RQ_GEN = ['مجمع', 'مجمعات', 'حلقات', 'حلقه', 'تحفيظ', 'لتحفيظ', 'القران', 'قران', 'قراني', 'القراني', 'الكريم', 'مسجد', 'جامع', 'جمعيه', 'مدرسه', 'مدارس', 'دار', 'نسائيه', 'النسائيه', 'برنامج', 'بحي', 'حي', 'في', 'ب', 'مسائي', 'صباحي', 'خيريه', 'محافظه', 'بمحافظه', 'نسائي'];
 function rqEnt(t) { return rqNorm(t).replace(/[^\u0621-\u064A0-9 ]/g, ' ').split(' ').filter(Boolean).map(function (w) { return w.replace(/^(ال|بال|لل)(?=..)/, ''); }).filter(function (w) { return RQ_GEN.indexOf(w) < 0 && RQ_GEN.indexOf('ال' + w) < 0; }).join(' '); }
 function rqHood(t) { return rqNorm(t).replace(/^حي\s+/, '').replace(/^ال/, ''); }
 function rqLL(u) { var m = String(u || ''); try { m = decodeURIComponent(m); } catch (e) {} m = m.match(/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/); if (!m) return null; var a = +m[1], b = +m[2]; return a > 15 && a < 34 && b > 33 && b < 57 ? [a, b] : null; }
@@ -902,26 +904,29 @@ VIEWS.reqs = function (v) {
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
   function draw() {
-    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), GRP = {}, GC = {}, gi = 0; L.forEach(function (r) { var k = rqDupKey(r); if (k) (GRP[k] = GRP[k] || []).push(r); }); L.forEach(function (r) { var k = rqDupKey(r); if (k && GRP[k].length > 1 && GC[k] == null) GC[k] = gi++ % 6; }); var nd = L.filter(function (r) { return GC[rqDupKey(r)] != null; }).length;
+    var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), GRP = {}, GC = {}, gi = 0; L.forEach(function (r) { var k = rqDupKey(r); if (k) (GRP[k] = GRP[k] || []).push(r); }); L.forEach(function (r) { var k = rqDupKey(r); if (k && GRP[k].length > 1 && GC[k] == null) GC[k] = gi++ % 6; }); var nd = L.filter(function (r) { return GC[rqDupKey(r)] != null; }).length, SIM = {}; L.forEach(function (r) { var x = rqSims(r).filter(function (y) { return L.indexOf(y.o) > -1; }); if (x.length) SIM[r.Ref] = x; }); var ns = Object.keys(SIM).length;
     if (RQ.st === '__hid') L = hid; else if (RQ.st === 'مغلقة') L = cls;
     var cnt = {}; RQ_ST.forEach(function (s) { cnt[s] = 0; }); L.forEach(function (r) { cnt[r.Status] = (cnt[r.Status] || 0) + 1; });
     var stale = L.filter(rqStale).length;
     $('#chips').innerHTML = '<div class="rqchips">' + [['', 'الكل', L.length]].concat(RQ_ST.map(function (s) { return [s, s, cnt[s]]; })).map(function (c) { return '<button class="rqchip' + (RQ.st === c[0] ? ' on' : '') + '" data-s="' + c[0] + '"><b>' + c[2] + '</b>' + c[1] + '</button>'; }).join('') +
       (stale ? '<button class="rqchip warn' + (RQ.st === '__stale' ? ' on' : '') + '" data-s="__stale"><b>' + stale + '</b>حان وقت متابعتها</button>' : '') +
       (nd ? '<button class="rqchip warn' + (RQ.st === '__dup' ? ' on' : '') + '" data-s="__dup"><b>' + nd + '</b>مكررة</button>' : '') +
+      (ns ? '<button class="rqchip' + (RQ.st === '__sim' ? ' on' : '') + '" data-s="__sim"><b>' + ns + '</b>مشابهة</button>' : '') +
       (cls.length ? '<button class="rqchip' + (RQ.st === 'مغلقة' ? ' on' : '') + '" data-s="مغلقة"><b>' + cls.length + '</b>مغلقة</button>' : '') +
       (hid.length ? '<button class="rqchip' + (RQ.st === '__hid' ? ' on' : '') + '" data-s="__hid"><b>' + hid.length + '</b>مكررة مخفية</button>' : '') + '</div>';
     $$('.rqchip', v).forEach(function (b) { b.onclick = function () { RQ.st = b.dataset.s; draw(); }; });
     var q = RQ.q.trim(), F = L.filter(function (r) {
-      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? GC[rqDupKey(r)] == null : RQ.st === '__hid' || RQ.st === 'مغلقة' ? false : (RQ.st && r.Status !== RQ.st)) return false;
+      if (RQ.st === '__stale' ? !rqStale(r) : RQ.st === '__dup' ? GC[rqDupKey(r)] == null : RQ.st === '__sim' ? !SIM[r.Ref] : RQ.st === '__hid' || RQ.st === 'مغلقة' ? false : (RQ.st && r.Status !== RQ.st)) return false;
       if (RQ.tr && r.Track !== RQ.tr) return false;
       return !q || [r.Entity, r.Hood, r.City, r.Contact, r.Assoc, r.Ref].join(' ').indexOf(q) > -1;
     });
-    var seen = {}, F2 = []; F.forEach(function (r) { var k = rqDupKey(r); if (GC[k] == null) return F2.push(r); if (seen[k]) return; seen[k] = 1; F.forEach(function (x) { if (rqDupKey(x) === k) F2.push(x); }); }); F = F2;
+    var par = {}, fd = function (x) { while (par[x] && par[x] !== x) x = par[x]; return x; }, un = function (a, b) { a = fd(a); b = fd(b); if (a !== b) par[b] = a; };
+    L.forEach(function (r) { var k = rqDupKey(r); if (GC[k] != null) un(GRP[k][0].Ref, r.Ref); (SIM[r.Ref] || []).forEach(function (y) { un(r.Ref, y.o.Ref); }); });
+    var seen = {}, F2 = []; F.forEach(function (r) { var c = fd(r.Ref); if (seen[c]) return; seen[c] = 1; F.forEach(function (x) { if (fd(x.Ref) === c) F2.push(x); }); }); F = F2;
     $('#list').innerHTML = !F.length ? '<p class="empty">' + (L.length ? 'لا توجد طلبات بهذا التصفية.' : 'لم يصل أي طلب بعد.') + '</p>' : '<div class="scroll"><table class="tbl rqtbl"><thead><tr><th>الجهة</th><th>المسار</th><th>التاريخ</th><th>المسؤول</th><th>المعلمون</th><th>الحالة</th><th>آخر متابعة</th></tr></thead><tbody>' +
       F.map(function (r) {
         var l = rqLast(r);
-        return '<tr class="rqrow' + (GC[rqDupKey(r)] != null ? ' isdup dg' + GC[rqDupKey(r)] : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (GC[rqDupKey(r)] != null ? '<span class="dupbadge">مكرر</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span>' + '' + '</td>' +
+        return '<tr class="rqrow' + (GC[rqDupKey(r)] != null ? ' isdup dg' + GC[rqDupKey(r)] : SIM[r.Ref] ? ' issim' : '') + '" data-r="' + esc(r.Ref) + '"><td>' + (GC[rqDupKey(r)] != null ? '<span class="dupbadge">مكرر</span>' : '') + (SIM[r.Ref] ? '<span class="simbadge">مشابه</span>' : '') + '<b>' + esc(r.Entity) + '</b><span class="sub">' + esc([r.Kind, [r.City, r.Hood].filter(Boolean).join(' — ')].filter(Boolean).join(' · ')) + '</span>' + '' + '</td>' +
           '<td>' + (r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>') + '</td>' +
           '<td class="muted">' + esc(String(r.Time).slice(0, 10)) + '</td><td>' + esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span></td><td>' + esc(rqTCnt(r)) + '</td>' +
           '<td>' + rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && GC[rqDupKey(r)] == null ? ' <span class="pill b">حان وقت المتابعة</span>' : '') + '' + '</td>' +
@@ -1011,6 +1016,12 @@ function rqTCnt(r) { var n = rqTch(r).length; return n ? String(n) : (r.TCount |
 function rqTK(n) { return String(n).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)(عبد|ابو|أبو)\s+/g, '$1$2').split(/\s+/).filter(function (w) { return w && w !== 'بن' && w !== 'بنت' && w !== 'ابن'; }); }
 function rqSameT(a, b) { var x = rqTK(a), y = rqTK(b); if (x.length < 3 || y.length < 3) return x.join(' ') === y.join(' '); return x[0] === y[0] && x[1] === y[1] && x[x.length - 1] === y[y.length - 1]; }
 function rqShared(r) { var k = rqDupKey(r), out = []; rqTch(r).forEach(function (t) { var hits = (RQ.list || []).filter(function (o) { return o.Ref !== r.Ref && !(k && rqDupKey(o) === k) && !rqHidden(o) && rqTch(o).some(function (u) { return rqSameT(t.n, u.n); }); }); if (hits.length) out.push({ n: t.n, hits: hits }); }); return out; }
+function rqSub(a, b) { a = a.split(' ').filter(Boolean); b = b.split(' ').filter(Boolean); if (!a.length || !b.length) return false; var s = a.length <= b.length ? a : b, l = s === a ? b : a; return s.join('').length >= 4 && s.every(function (w) { return l.indexOf(w) > -1; }); }
+function rqSims(r) { var k = rqDupKey(r), e = rqEnt(r.Entity), c = rqEnt(r.City || ''), T = rqTch(r), out = [];
+  (RQ.list || []).forEach(function (o) { if (o.Ref === r.Ref || (k && rqDupKey(o) === k) || rqHidden(o)) return;
+    var co = rqEnt(o.City || ''), nm = rqSub(e, rqEnt(o.Entity)) && (!c || !co || rqSub(c, co)), t = T.filter(function (x) { return rqTch(o).some(function (u) { return rqSameT(x.n, u.n); }); }).map(function (x) { return x.n; });
+    if (nm || t.length) out.push({ o: o, nm: nm, t: t }); });
+  return out; }
 function rqCtxBox(r, f, site) {
   var d = document.createElement('div'); d.className = 'rq-ctx'; d.innerHTML = '<span class="muted">جارٍ فحص الجهات القريبة…</span>';
   f.insertBefore(d, f.children[1] || null);
@@ -1035,9 +1046,9 @@ function rqCtxBox(r, f, site) {
     if (known) notes.push(['k', I_K, 'جهة سابقة في بيان', esc(known.n) + ' <em>' + esc(known.by) + '</em>']);
     if (near.length) notes.push(['w', I_W, 'جهات قريبة طبّقت بيان', near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ')]);
     if (same.length) notes.push(['w', I_W, 'جهات طبّقت بيان في الحي نفسه', same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '')]);
-    var isNew = !notes.length && hood, SH = rqShared(r);
-    if (SH.length) { var BY = {}, ord = []; SH.forEach(function (x) { x.hits.forEach(function (o) { if (!BY[o.Ref]) { BY[o.Ref] = { o: o, n: [] }; ord.push(o.Ref); } BY[o.Ref].n.push(x.n); }); });
-      notes.unshift(['w', I_W, 'معلمون مرشحون في طلب آخر', ord.map(function (k) { var g = BY[k]; return '<span class="shr"><span class="shq">طلب «' + esc(g.o.Entity) + '» <span class="shref" dir="ltr">' + esc(g.o.Ref) + '</span></span><span class="shn">' + g.n.map(esc).join('، ') + '</span></span>'; }).join('')]); }
+    var isNew = !notes.length && hood;
+    var SM = rqSims(r);
+    if (SM.length) notes.unshift(['w', I_W, 'طلبات مشابهة', SM.map(function (y) { return '<span class="shr"><span class="shq">طلب «' + esc(y.o.Entity) + '» <span class="shref" dir="ltr">' + esc(y.o.Ref) + '</span></span>' + (y.nm ? '<span class="shn">اسم قريب في المدينة نفسها' + (y.o.City ? ' (' + esc(y.o.City) + ')' : '') + '</span>' : '') + (y.t.length ? '<span class="shn">معلمون مشتركون: ' + y.t.map(esc).join('، ') + '</span>' : '') + '</span>'; }).join('')]);
     if (isNew) notes.push(['g', I_OK, 'حي جديد على بيان', 'لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '')]);
     var h = notes.length ? '<div class="cx-loc">' + (r.City ? '<div class="lc">' + I_CITY + '<span>المدينة</span><b>' + esc(r.City) + '</b></div>' : '') + (r.Hood ? '<div class="lc">' + I_PIN + '<span>الحي</span><b>' + esc(String(r.Hood).replace(/^\s*حي\s+/, '')) + '</b></div>' : '') + '</div>' +
       notes.map(function (n) { return '<div class="cx ' + n[0] + '">' + n[1] + '<div><b>' + n[2] + '</b><span>' + n[3] + '</span></div></div>'; }).join('') : '';
