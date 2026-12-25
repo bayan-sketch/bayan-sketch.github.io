@@ -640,10 +640,10 @@ function pname(k) { var p = PERMS.find(function (x) { return x[0] === k; }); ret
 function buildForms() {
   var box = $('#fmenu'), pop = $('#fpop'), L = PERMS.filter(function (p) { return can(p[0]); });
   if (S.me.role === 'teacher') L = L.filter(function (p) { return p[0] === 'rakaez'; });
-  $('#fbtn').textContent = S.me.role === 'teacher' ? 'شهادة ركائز' : 'الاستمارات ▾'; $('#fbtn').dataset.one = S.me.role === 'teacher' && L.length === 1 ? 'rakaez' : '';
+  $('#fbtn').textContent = S.me.role === 'teacher' ? 'شهادة ركائز' : S.me.role === 'admin' ? 'الأدوات ▾' : 'الاستمارات ▾'; $('#fbtn').dataset.one = S.me.role === 'teacher' && L.length === 1 ? 'rakaez' : '';
   if (S.me.role === 'admin') L = L.filter(function (p) { return p[0] === 'quiz' || p[0] === 'rakaez_edit'; }).concat([['evid', 'الشواهد المرفوعة', 'إدارة']]);
   box.hidden = !L.length; if (!L.length) return;
-  pop.innerHTML = L.map(function (p) { return '<button type="button" data-f="' + p[0] + '" aria-current="' + (S.tab === 'f_' + p[0]) + '">' + esc(p[1]) + '<small>' + p[2] + '</small></button>'; }).join('');
+  pop.innerHTML = L.map(function (p) { return '<button type="button" data-f="' + p[0] + '" aria-current="' + (S.tab === 'f_' + p[0]) + '">' + esc(p[1]) + (S.me.role === 'admin' ? '' : '<small>' + p[2] + '</small>') + '</button>'; }).join('');
   $$('[data-f]', pop).forEach(function (b) { b.onclick = function () { pop.hidden = true; $('#fbtn').setAttribute('aria-expanded', 'false'); S.tab = 'f_' + b.dataset.f; $$('#tabs .tab').forEach(function (x) { x.setAttribute('aria-selected', 'false'); }); render(); scrollTo({ top: 0, behavior: 'smooth' }); }; });
 }
 $('#prevBtn').addEventListener('click', sitePreview);
