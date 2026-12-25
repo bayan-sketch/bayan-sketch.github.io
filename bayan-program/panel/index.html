@@ -242,13 +242,16 @@ main{padding:1rem 0 3rem}
 .osel button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .8rem;font-weight:700;font-size:.84rem;color:var(--navy);cursor:pointer}
 .osel button.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .st-مغلقة{background:#ECEEF2;color:#6B7486}html[data-theme="dark"] .st-مغلقة{background:rgba(255,255,255,.08);color:#AEB7C6}
-.rq-ctx{display:grid;gap:.45rem;margin-bottom:.9rem}.rq-ctx:empty{display:none}
-.rq-ctx .cx{display:flex;flex-wrap:wrap;gap:.25rem .7rem;align-items:baseline;padding:.6rem .95rem;border-radius:12px;font-size:.88rem;line-height:1.8}
-.rq-ctx .cx b{font-weight:800}.rq-ctx .cx em{font-style:normal;color:var(--muted);font-size:.8rem}
-.rq-ctx .k{background:rgba(36,52,90,.07);border:1px solid rgba(36,52,90,.15)}.rq-ctx .k b{color:var(--navy)}
-.rq-ctx .w{background:var(--terra-soft);border:1px solid rgba(166,92,64,.2)}.rq-ctx .w b{color:#A65C40}
-.rq-ctx .g{background:var(--green-soft);border:1px solid rgba(46,139,87,.2)}.rq-ctx .g b{color:var(--green)}
-html[data-theme="dark"] .rq-ctx .k{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}html[data-theme="dark"] .rq-ctx .k b{color:var(--d-hi)}html[data-theme="dark"] .rq-ctx .w b{color:#E3B19E}
+.rq-ctx{display:grid;gap:.5rem;margin-bottom:1rem;padding:.85rem;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line)}.rq-ctx:empty{display:none}
+.rq-ctx svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rq-ctx .cx-loc{display:grid;gap:.35rem;padding:.1rem .2rem .55rem;border-bottom:1px dashed var(--line);margin-bottom:.1rem}
+.rq-ctx .lc{display:flex;align-items:center;gap:.5rem;font-size:.9rem}.rq-ctx .lc svg{color:var(--teal)}.rq-ctx .lc span{color:var(--muted);min-width:3.6rem}.rq-ctx .lc b{color:var(--navy);font-weight:800}
+.rq-ctx .cx{display:flex;gap:.65rem;align-items:flex-start;padding:.65rem .85rem;border-radius:12px;font-size:.88rem;line-height:1.75}
+.rq-ctx .cx>div{display:grid;gap:.1rem}.rq-ctx .cx b{font-weight:800}.rq-ctx .cx em{font-style:normal;color:var(--muted);font-size:.8rem}
+.rq-ctx .k{background:rgba(36,52,90,.07)}.rq-ctx .k svg,.rq-ctx .k b{color:var(--navy)}
+.rq-ctx .w{background:var(--terra-soft)}.rq-ctx .w svg,.rq-ctx .w b{color:#A65C40}
+.rq-ctx .g{background:var(--green-soft)}.rq-ctx .g svg,.rq-ctx .g b{color:var(--green)}
+html[data-theme="dark"] .rq-ctx .lc b,html[data-theme="dark"] .rq-ctx .k svg,html[data-theme="dark"] .rq-ctx .k b{color:var(--d-hi)}html[data-theme="dark"] .rq-ctx .k{background:rgba(255,255,255,.05)}html[data-theme="dark"] .rq-ctx .w svg,html[data-theme="dark"] .rq-ctx .w b{color:#E3B19E}
 .rqquick{display:flex;flex-wrap:wrap;gap:.3rem;margin:-.4rem 0 .9rem}.rqquick button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:.22rem .6rem;font-size:.78rem;color:var(--muted);cursor:pointer;font-family:inherit}.rqquick button:hover{color:var(--navy);border-color:var(--teal)}
 .rqd{align-items:center}
 .rqdue{display:block;margin-top:.15rem;font-size:.76rem;font-weight:700;color:var(--teal)}.rqdue.late{color:var(--brick)}
@@ -976,11 +979,16 @@ function rqCtxBox(r, f, site) {
     var cy = rqHood(r.City), sameCity = function (c) { return !cy || !rqHood(c) || rqHood(c) === cy; }, place = esc(r.Hood) + (r.City ? '، ' + esc(r.City) : '');
     if (hood) { P.forEach(function (x) { if (rqHood(x.h) === hood && sameCity(x.ct || 'الرياض') && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); } }); ents.forEach(function (x) { if (rqHood(x.Hood) === hood && sameCity(x.City) && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
     if (known) { var kk = rqEnt(known.n); near = near.filter(function (x) { return rqEnt(x.n) !== kk; }); same = same.filter(function (n) { return rqEnt(n) !== kk; }); }
-    var h = '';
-    if (known) h += '<div class="cx k"><b>جهة سابقة في بيان</b><span>' + esc(known.n) + ' <em>(' + esc(known.by) + ')</em></span></div>';
-    if (near.length) h += '<div class="cx w"><b>جهات لبيان قريبة</b><span>' + near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ') + '</span></div>';
-    if (same.length) h += '<div class="cx w"><b>في حي ' + place + '</b><span>' + same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '') + '</span></div>';
-    if (!h && hood) h = '<div class="cx g"><b>حي ' + place + ':</b><span>لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '') + '</span></div>';
+    var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    var I_CITY = SV('M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 11h.01M15 11h.01'), I_PIN = SV('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'),
+        I_OK = SV('M20 6 9 17l-5-5'), I_W = SV('M12 8v5M12 16.5h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'), I_K = SV('M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z');
+    var notes = [];
+    if (known) notes.push(['k', I_K, 'جهة سابقة في بيان', esc(known.n) + ' <em>' + esc(known.by) + '</em>']);
+    if (near.length) notes.push(['w', I_W, 'جهات قريبة طبّقت بيان', near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ')]);
+    if (same.length) notes.push(['w', I_W, 'جهات طبّقت بيان في الحي نفسه', same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '')]);
+    if (!notes.length && hood) notes.push(['g', I_OK, 'حي جديد على بيان', 'لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '')]);
+    var h = notes.length ? '<div class="cx-loc">' + (r.City ? '<div class="lc">' + I_CITY + '<span>المدينة</span><b>' + esc(r.City) + '</b></div>' : '') + (r.Hood ? '<div class="lc">' + I_PIN + '<span>الحي</span><b>' + esc(String(r.Hood).replace(/^\s*حي\s+/, '')) + '</b></div>' : '') + '</div>' +
+      notes.map(function (n) { return '<div class="cx ' + n[0] + '">' + n[1] + '<div><b>' + n[2] + '</b><span>' + n[3] + '</span></div></div>'; }).join('') : '';
     if (h) d.innerHTML = h; else d.remove();
   });
 }
