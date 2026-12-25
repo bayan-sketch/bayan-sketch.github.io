@@ -230,7 +230,7 @@ tr.rqrow.isdup td{background:color-mix(in srgb,var(--dc) 9%,transparent)}
 tr.rqrow.isdup td:first-child{box-shadow:inset -4px 0 0 var(--dc)}
 tr.rqrow.isdup .dupbadge{background:var(--dc)}
 tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}tr.dg4{--dc:#C98A12}tr.dg5{--dc:#C24C8C}
-.cx .shr{display:block;margin-top:.15rem}
+.cx .shr{display:block;margin-top:.2rem}.cx .shr+.shr{margin-top:.6rem}.cx .shq{display:block;font-weight:800}.cx .shref{unicode-bidi:isolate;font-weight:600;opacity:.75;margin-inline-start:.3rem}.cx .shn{display:block;font-weight:400;margin-top:.15rem}
 .rq-t .tsh{margin-inline-end:auto;font-style:normal;font-size:.72rem;font-weight:700;color:#B5701A;background:rgba(201,138,18,.14);padding:.05rem .45rem;border-radius:6px;margin-inline-start:.4rem}html[data-theme="dark"] .rq-t .tsh{color:#F2C46B}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
@@ -1037,7 +1037,7 @@ function rqCtxBox(r, f, site) {
     if (same.length) notes.push(['w', I_W, 'جهات طبّقت بيان في الحي نفسه', same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '')]);
     var isNew = !notes.length && hood, SH = rqShared(r);
     if (SH.length) { var BY = {}, ord = []; SH.forEach(function (x) { x.hits.forEach(function (o) { if (!BY[o.Ref]) { BY[o.Ref] = { o: o, n: [] }; ord.push(o.Ref); } BY[o.Ref].n.push(x.n); }); });
-      notes.unshift(['w', I_W, 'معلمون مرشحون في طلب آخر', ord.map(function (k) { var g = BY[k]; return '<span class="shr">طلب «' + esc(g.o.Entity) + '» <bdi dir="ltr">' + esc(g.o.Ref) + '</bdi>: ' + g.n.map(esc).join('، ') + '</span>'; }).join('')]); }
+      notes.unshift(['w', I_W, 'معلمون مرشحون في طلب آخر', ord.map(function (k) { var g = BY[k]; return '<span class="shr"><span class="shq">طلب «' + esc(g.o.Entity) + '» <span class="shref" dir="ltr">' + esc(g.o.Ref) + '</span></span><span class="shn">' + g.n.map(esc).join('، ') + '</span></span>'; }).join('')]); }
     if (isNew) notes.push(['g', I_OK, 'حي جديد على بيان', 'لم تطبّق فيه أي جهة بيان من قبل' + (ll ? '، ولا في محيط 2 كم من موقعها' : '')]);
     var h = notes.length ? '<div class="cx-loc">' + (r.City ? '<div class="lc">' + I_CITY + '<span>المدينة</span><b>' + esc(r.City) + '</b></div>' : '') + (r.Hood ? '<div class="lc">' + I_PIN + '<span>الحي</span><b>' + esc(String(r.Hood).replace(/^\s*حي\s+/, '')) + '</b></div>' : '') + '</div>' +
       notes.map(function (n) { return '<div class="cx ' + n[0] + '">' + n[1] + '<div><b>' + n[2] + '</b><span>' + n[3] + '</span></div></div>'; }).join('') : '';
