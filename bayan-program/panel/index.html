@@ -837,7 +837,8 @@ function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests 
 function rqCached() { var c = null; try { var cb = cacheBox(); c = cb && JSON.parse(cb.getItem('bp_rq') || 'null'); } catch (e) {} return c && c.k === cacheKey() && Array.isArray(c.d) ? c.d : null; }
 /* الطلبات المكررة: نفس اسم الجهة ونفس رقم الجوال؛ الأقدم هو الأصل */
 function rqNorm(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
-function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? (rqEnt(r.Entity) || rqNorm(r.Entity)) + '|' + ph : ''; }
+/* المكرر: نفس رقم الجوال (المشرف لا يتبع إلا جهة واحدة)، وإن اختلفت صياغة اسم الجهة */
+function rqDupKey(r) { var ph = rqWaNum(r.Phone).slice(-9); return ph.length === 9 ? ph : ''; }
 var RQ_HIDE = 'مكرر — أُخفي من القائمة، نسخة من الطلب ', RQ_SHOW = 'أُعيد إظهار الطلب المكرر';
 function rqHidden(r) { var L = r.Log || []; for (var i = 0; i < L.length; i++) { var n = String(L[i].Note || ''); if (n.indexOf(RQ_HIDE) === 0) return true; if (n.indexOf(RQ_SHOW) === 0) return false; } return false; }
 function rqDups(L) { var g = {}, m = {}; L.slice().sort(function (a, b) { return String(a.Time).localeCompare(String(b.Time)); }).forEach(function (r) { var k = rqDupKey(r); if (!k) return; if (g[k]) m[r.Ref] = g[k]; else g[k] = r; }); return m; }
@@ -900,7 +901,7 @@ VIEWS.reqs = function (v) {
 function rqDupBox(r, f) {
   var o = rqDups(RQ.list || [])[r.Ref], h = rqHidden(r); if (!o && !h) return;
   var d = document.createElement('div'); d.className = 'rq-dup';
-  d.innerHTML = '<b>طلب مكرر</b><span>' + (o ? 'نسخة من الطلب <bdi>' + esc(o.Ref) + '</bdi> بنفس اسم الجهة ورقم الجوال، وصل بتاريخ ' + esc(String(o.Time).slice(0, 10)) + '.' : 'هذا الطلب مخفي من القائمة لأنه مكرر.') + '</span><span class="sp"></span>' +
+  d.innerHTML = '<b>طلب مكرر</b><span>' + (o ? 'نفس رقم جوال الطلب <bdi>' + esc(o.Ref) + '</bdi>' + (rqEnt(o.Entity) === rqEnt(r.Entity) ? '' : ' «' + esc(o.Entity) + '»') + '، الذي وصل بتاريخ ' + esc(String(o.Time).slice(0, 10)) + '.' : 'هذا الطلب مخفي من القائمة لأنه مكرر.') + '</span><span class="sp"></span>' +
     (o ? '<button type="button" class="btn ghost sm" data-d="o">عرض الطلب الأصلي</button>' : '') +
     (h ? '<button type="button" class="btn ghost sm" data-d="s">إعادة إظهاره</button>' : '<button type="button" class="btn sm" data-d="h">إخفاء من القائمة</button>');
   f.insertBefore(d, f.children[1] || null);
