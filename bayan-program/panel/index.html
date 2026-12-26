@@ -1313,7 +1313,7 @@ VIEWS.mine = function (v) {
 /* ---- الزيارات الإشرافية ---- */
 VIEWS.visits = function (v) {
   var d = S.d;
-  v.innerHTML = '<div class="h"><h2>الزيارات الإشرافية</h2><span class="pill">زيارتان عن بُعد لكل حلقة</span><span class="sp"></span><button class="btn terra" id="add">+ زيارة جديدة</button></div><div class="card" id="list"></div>';
+  v.innerHTML = '<div class="h"><h2>الزيارات الإشرافية</h2><span class="sp"></span><button class="btn terra" id="add">+ زيارة جديدة</button></div><div class="card" id="list"></div>';
   var L = d.visits.slice().sort(function (a, b) { return a.Date < b.Date ? 1 : -1; });
   $('#list').innerHTML = !L.length ? '<p class="empty">لا توجد زيارات مسجّلة بعد.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>التاريخ</th><th>الزيارة</th><th>الحلقة</th><th>المعلم</th><th>الجهة</th>' + (S.me.role === 'admin' ? '<th>المشرف</th>' : '') + '<th></th></tr></thead><tbody>' +
     L.map(function (x) { var h = H(x.HalaqaID); return '<tr><td>' + esc(x.Date) + '</td><td><span class="pill">' + ['الأولى', 'الثانية', 'الثالثة'][+x.No - 1] + '</span></td><td><b>' + esc(h.Name) + '</b></td><td>' + esc(U(h.TeacherID).Name) + '</td><td class="muted">' + esc(E(h.EntityID).Name) + '</td>' + (S.me.role === 'admin' ? '<td>' + esc(U(x.SupervisorID).Name) + '</td>' : '') + '<td><div class="acts"><button class="btn ghost sm" data-e="' + x.VisitID + '">عرض / تعديل</button><button class="btn ghost sm" data-d="' + x.VisitID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
