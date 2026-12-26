@@ -242,8 +242,17 @@ tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}
 .usum{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 .8rem;padding:.75rem 1rem;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.9rem}.usum b{color:var(--navy);font-size:.98rem}.usum>span{color:var(--muted)}.usum .sp{flex:1}
 .usum .usl{background:rgba(10,164,173,.1);color:var(--teal);border:1px solid rgba(10,164,173,.3);border-radius:999px;padding:.2rem .75rem;font:inherit;font-weight:700;cursor:pointer}.usum .usl:hover{background:var(--teal);color:#fff}
 html[data-theme="dark"] .usum b{color:#fff}
-.uacc{margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--line)}.uacc h4{margin:0 0 .6rem;font-size:.9rem;color:var(--muted)}.uacc-b{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.uacc-b .sp{flex:1}
-.uacc .udel{color:#BA4B3E;border-color:rgba(186,75,62,.4)}.uacc .udel:hover{background:#BA4B3E;color:#fff}
+
+.uacc{margin-top:1.1rem}.uacc h4{margin:0 0 .55rem;font-size:.82rem;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.ua-g{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(127,140,170,.05)}.ua-g+.ua-g{margin-top:.6rem}
+.ua-r{display:flex;align-items:center;gap:.75rem;width:100%;padding:.7rem .85rem;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;text-align:start;cursor:pointer;transition:background .15s}.ua-r:first-child{border-top:0}.ua-r:hover{background:rgba(10,164,173,.07)}
+.ua-r b{flex:1;font-size:.92rem;font-weight:700}.ua-r em{font-style:normal;font-size:.8rem;color:var(--muted)}.ua-r em.on{color:#2F9E6E}.ua-r em.off{color:#BA4B3E}
+.ua-i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}.ua-i svg,.ua-ch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ua-i.t{background:rgba(10,164,173,.14);color:#0AA4AD}.ua-i.a{background:rgba(201,138,18,.15);color:#C98A12}.ua-i.g{background:rgba(47,158,110,.15);color:#2F9E6E}.ua-i.n{background:rgba(46,125,181,.14);color:#2E7DB5}.ua-i.r{background:rgba(186,75,62,.13);color:#BA4B3E}
+.ua-ch{display:grid;color:var(--muted);opacity:.6}.ua-r.del b{color:#BA4B3E}.ua-r.del:hover{background:rgba(186,75,62,.08)}html[data-theme="dark"] .ua-r.del b{color:#EE968A}
+.ua-r.isbusy{opacity:.7}
+.bspin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;margin-inline-end:.45rem;vertical-align:-2px;animation:bspin .7s linear infinite;font-style:normal}@keyframes bspin{to{transform:rotate(360deg)}}
+.btn.isbusy,button.isbusy{opacity:.85!important;cursor:progress!important}
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
 .rqlast{max-width:280px;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -503,10 +512,24 @@ function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'As
 function toast(m, bad) { var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
+/* مؤشر «جارٍ…» على الزر أثناء أي عملية، حتى لا يبدو الموقع معلّقاً */
+var LB = { b: null, t: 0 };
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) { LB.b = b; LB.t = Date.now(); } }, true);
+function btnBusy(b, t) {
+  if (!b || b.classList.contains('isbusy')) return function () {};
+  var st = b.classList.contains('rqstep') ? $('span', b) : b.classList.contains('ua-r') ? $('em', b) : null, h = (st || b).innerHTML, d = b.disabled;
+  b.classList.add('isbusy'); b.disabled = true;
+  if (st) st.innerHTML = '<i class="bspin"></i>' + t; else { b.style.minWidth = b.offsetWidth + 'px'; b.innerHTML = '<i class="bspin"></i>' + t; }
+  return function () { if (!b.isConnected) return; b.classList.remove('isbusy'); (st || b).innerHTML = h; b.style.minWidth = ''; b.disabled = d; };
+}
+var BUSY = { saveUser: 'جارٍ الحفظ…', saveEntity: 'جارٍ الحفظ…', saveHalaqa: 'جارٍ الحفظ…', saveStudent: 'جارٍ الحفظ…', saveProfile: 'جارٍ الحفظ…', saveForm: 'جارٍ الحفظ…', saveCfg: 'جارٍ الحفظ…', saveAttend: 'جارٍ حفظ الحضور…', saveQuiz: 'جارٍ الحفظ…', saveSig: 'جارٍ الحفظ…', saveVisit: 'جارٍ الحفظ…', saveReport: 'جارٍ الحفظ…', setScore: 'جارٍ الحفظ…', setPerms: 'جارٍ الحفظ…',
+  reqNote: 'جارٍ الحفظ…', reqStatus: 'جارٍ التحديث…', reqApprove: 'جارٍ الاعتماد…', reqDelete: 'جارٍ الحذف…', evReview: 'جارٍ الإرسال…', evDelete: 'جارٍ الحذف…', upload: 'جارٍ الرفع…', userStatus: 'جارٍ التحديث…', resetTrust: 'جارٍ الإلغاء…', logoutAll: 'جارٍ الخروج…', folders: 'جارٍ التجهيز…', answer: 'جارٍ الإرسال…' };
+function busyTxt(a) { return BUSY[a] || (/^del/.test(a) ? 'جارٍ الحذف…' : /^save|^set/.test(a) ? 'جارٍ الحفظ…' : ''); }
 function api(action, p) {
   if (!API_URL) return Promise.reject(new Error('لم يُربط خادم اللوحات بعد. تواصل مع إدارة بيان.'));
-  var body = Object.assign({ action: action, token: S.token }, p || {});
-  return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+  var body = Object.assign({ action: action, token: S.token }, p || {}), bt = busyTxt(action);
+  var rs = bt && LB.b && Date.now() - LB.t < 800 ? btnBusy(LB.b, bt) : function () {}; LB.b = null;
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { rs(); return r.json(); }, function (e) { rs(); throw e; }).then(function (j) {
     if (!j.ok) { if (/انتهت الجلسة|موقوف/.test(j.error || '')) { cacheClear(); S.token = ''; store('bp_tok', null); try { sessionStorage.removeItem('bp_tok'); } catch (e) {} setTimeout(showLogin, 50); } throw new Error(j.error || 'تعذّر الطلب'); }
     return j;
   }, function () { throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); });
@@ -766,6 +789,8 @@ function permsForm(u) {
 }
 
 /* ============ النوافذ والنماذج ============ */
+function busyLbl(t, l) { l = l || 'حفظ'; t = String(t || '');
+  return /حذف/.test(l) ? 'جارٍ الحذف…' : /إغلاق/.test(l) ? 'جارٍ الإغلاق…' : /اعتماد/.test(l) ? 'جارٍ الاعتماد…' : /إرسال/.test(l) ? 'جارٍ الإرسال…' : /رفع/.test(l) ? 'جارٍ الرفع…' : /إصدار/.test(l) ? 'جارٍ الإصدار…' : /نعم|متابعة/.test(l) ? 'جارٍ التنفيذ…' : /جديد|جديدة|إضافة/.test(t) ? 'جارٍ الإضافة…' : 'جارٍ الحفظ…'; }
 function modal(title, html, onSave, saveLabel, extra) {
   var m = $('#modal');
   m.innerHTML = '<div class="mod"><form class="mbox" novalidate><h3>' + esc(title) + '</h3>' + html + '<p class="err" hidden></p><div class="mfoot">' + (onSave ? '<button class="btn" type="submit">' + (saveLabel || 'حفظ') + '</button>' : '') + (extra || '') + '<button class="btn ghost" type="button" data-x>إغلاق</button></div></form></div>';
@@ -776,8 +801,8 @@ function modal(title, html, onSave, saveLabel, extra) {
     var err = $('.err', f); err.hidden = true;
     var miss = $$('[required]', f).find(function (i) { return !String(i.value).trim(); });
     if (miss) { err.textContent = 'أكمل الحقول المطلوبة'; err.hidden = false; miss.focus(); return; }
-    var btn = $('[type=submit]', f); btn.disabled = true;
-    Promise.resolve(onSave(f)).then(function () { close(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; }).then(function () { btn.disabled = false; });
+    var btn = $('[type=submit]', f), rs = btnBusy(btn, busyLbl(title, saveLabel)); LB.b = null;
+    Promise.resolve(onSave(f)).then(function () { close(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; }).then(function () { rs(); btn.disabled = false; });
   });
   var first = $('input,select,textarea', f); if (first) first.focus();
   function close() { m.innerHTML = ''; }
@@ -1175,7 +1200,12 @@ VIEWS.users = function (v) {
     if (!u.UserID || u.UserID === S.me.UserID) return;
     var box = document.createElement('div'); box.className = 'uacc';
     var np = (u.Perms || '').split(',').filter(Boolean).length;
-    box.innerHTML = '<h4>إدارة الحساب</h4><div class="uacc-b">' + (SUP ? '' : '<button type="button" class="btn ghost sm" data-p="' + u.UserID + '">الصلاحيات' + (np ? ' (' + np + ')' : '') + '</button><button type="button" class="btn ghost sm" data-s="' + u.UserID + '">' + (u.Status === 'موقوف' ? 'تفعيل الحساب' : 'إيقاف الحساب') + '</button><button type="button" class="btn ghost sm" data-t="' + u.UserID + '">إلغاء الأجهزة الموثوقة</button>') + '<span class="sp"></span><button type="button" class="btn ghost sm udel" data-d="' + u.UserID + '">حذف المستخدم</button></div>';
+    var IC = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }, CH = '<i class="ua-ch">' + IC('M15 6l-6 6 6 6') + '</i>', off = u.Status === 'موقوف';
+    box.innerHTML = '<h4>إدارة الحساب</h4>' + (SUP ? '' : '<div class="ua-g">' +
+      '<button type="button" class="ua-r" data-p="' + u.UserID + '"><span class="ua-i t">' + IC('M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4') + '</span><b>الصلاحيات</b><em>' + (np ? np + ' مفعّلة' : 'لا يوجد') + '</em>' + CH + '</button>' +
+      '<button type="button" class="ua-r" data-s="' + u.UserID + '"><span class="ua-i ' + (off ? 'g' : 'a') + '">' + (off ? IC('M8 5v14l11-7z') : IC('M9 5v14M15 5v14')) + '</span><b>' + (off ? 'تفعيل الحساب' : 'إيقاف الحساب') + '</b><em class="' + (off ? 'off' : 'on') + '">' + (off ? 'موقوف' : 'نشط') + '</em>' + CH + '</button>' +
+      '<button type="button" class="ua-r" data-t="' + u.UserID + '"><span class="ua-i n">' + IC('M4 6h16v10H4zM8 20h8M12 16v4') + '</span><b>إلغاء الأجهزة الموثوقة</b><em></em>' + CH + '</button></div>') +
+      '<div class="ua-g"><button type="button" class="ua-r del" data-d="' + u.UserID + '"><span class="ua-i r">' + IC('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6') + '</span><b>حذف المستخدم</b><em></em>' + CH + '</button></div>';
     var fr = $('.fgrid', f); fr.parentNode.insertBefore(box, fr.nextSibling);
     var v = box, close = function () { var x = $('#modal [data-x]'); if (x) x.click(); };
     $$('[data-p]', v).forEach(function (b) { b.onclick = function () { permsForm(U(b.dataset.p)); }; });
