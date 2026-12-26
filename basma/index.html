@@ -121,7 +121,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
 nav button{border-radius:10px 10px 0 0;color:#fff;flex:none}nav button[aria-current]{background:var(--bg);color:var(--ink);font-weight:600}
 #view{padding:clamp(20px,3vw,36px) max(4vw,16px) 64px;max-width:1240px;margin:auto}
-.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.pg{padding:2px 10px 3px;border-radius:8px;background:var(--pad);color:light-dark(#078089,#4fd6de);font-size:14px;font-weight:500;vertical-align:middle;white-space:nowrap}.lb{display:block;font-weight:500;margin-bottom:6px}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.pg{padding:2px 10px 3px;border-radius:8px;border:1px solid var(--line);color:light-dark(#078089,#4fd6de);font-size:14px;line-height:1.5;font-weight:500;white-space:nowrap}.lb{display:block;font-weight:500;margin-bottom:6px}
 .stp{display:inline-flex;align-items:center;max-width:100%;margin-top:10px;border-radius:12px;background:var(--pad)}.stp button{flex:none;width:46px;min-height:44px;padding:0;background:none;justify-content:center}.stp b{padding:0 6px;font-weight:500;font-size:16px;text-align:center;line-height:1.35}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px}
 .bar h1{font-size:clamp(24px,3.4vw,34px)}.bar .acts input{width:auto}
@@ -155,7 +155,7 @@ nav em{font-style:normal;background:#c42f38;color:#fff;border-radius:20px;min-wi
 .dw{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}.dw .dr{border:0;flex:1}.dw [data-rm]{flex:none;min-height:40px;font-size:15px;padding:4px 12px}.row{cursor:pointer}.row .ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.row .tms{color:var(--soft);font-size:14.500px}.row .acts{flex-wrap:nowrap;gap:8px;margin-inline-start:auto}.row .acts button{min-height:38px;font-size:15px;padding:4px 12px}.go.bad{background:#c42f38}
 #dlg .eh .acts,.eh .acts{flex-wrap:nowrap;flex:none}#date span{display:inline-block}
 @media(pointer:coarse){input::-webkit-calendar-picker-indicator{display:none}}
-@media(max-width:700px){.stack tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px;padding-block:14px!important}.stack td{justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)!important;padding:5px 0!important}.stack td::before{flex:none!important;font-size:14px}.stack td:first-child{grid-column:1/-1;border:0!important}.stack td:first-child::before{display:none}.stack td:first-child span,.stack td:first-child button{width:100%}.stack td:first-child button{justify-content:space-between;font-size:17px}.stack td:last-child,.stack td:nth-last-child(2){border:0!important}}
+@media(max-width:700px){.stack tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px;padding-block:14px!important}.stack td{justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)!important;padding:5px 0!important}.stack td::before{flex:none!important;font-size:14px}.stack td:first-child{grid-column:1/-1;border:0!important}.stack td:first-child::before{display:none}.stack td:first-child span,.stack td:first-child button{width:100%}.stack td:first-child button{justify-content:space-between;font-size:17px}.stack td:first-child .nm{flex-wrap:nowrap}.stack td:first-child .nm button{flex:1;width:auto;min-width:0}.stack td:first-child .pg{width:auto;flex:none}.stack td:last-child,.stack td:nth-last-child(2){border:0!important}}
 @media(max-width:480px){#nav{justify-content:space-between}#nav svg{display:none}#nav button{padding:6px 11px;font-size:15.500px}.top{flex-wrap:nowrap}.top button{font-size:14.500px;padding:4px 11px;flex:none}.bar .acts{gap:8px}}
 @media(max-width:480px){#toast{left:10px;right:10px;top:8px;max-width:none;width:auto;transform:none;text-align:center;min-height:52px;display:grid;place-items:center}#toast[hidden]{display:none}}
 @media(max-width:350px){.stack tr{grid-template-columns:minmax(0,1fr)}.stack td:nth-last-child(2){border-bottom:1px solid var(--line)!important}#nav button{padding:6px 7px;font-size:14.500px}.top .logos img{height:31px}.top button{padding:4px 9px}.sh{padding:9px}.sh .t{gap:8px}}
@@ -461,7 +461,7 @@ async function savePdf(b,name){const f=new File([b],name,{type:'application/pdf'
 function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const repR=()=>Object.values(staff).filter(e=>e.active!==false||months[month+'_'+e.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(e=>sum(e,month)),R=repR();
   $('view').innerHTML=`<div class="bar"><div><h1>التقرير</h1>${stp('pv','nx',month)}</div><div class="acts"><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="pdf">${I.down}<span>تنزيل PDF</span></button>`:''}</div></div>
-  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>${pgT(o.e)}`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,reqBtn(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
+  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<span class="nm"><button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>${pgT(o.e)}</span>`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,reqBtn(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
   const flt=()=>$('view').querySelectorAll('tbody tr').forEach(t=>t.hidden=!t.dataset.n.includes(q));flt();$('q').oninput=e=>{q=e.target.value.trim();flt()};
   const sh=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=iso(d).slice(0,7);vRep()};$('pv').onclick=()=>sh(-1);$('nx').onclick=()=>sh(1);
   $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e));bindRq($('view'));
@@ -548,17 +548,6 @@ let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
