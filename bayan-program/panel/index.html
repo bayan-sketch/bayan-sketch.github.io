@@ -1713,7 +1713,7 @@ var VS_ITEMS = [
   ['fit', 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', ['مناسب', 'مناسب جزئياً', 'غير مناسب']],
   ['method', 'تطبيق منهجية بيان', ['ممتاز', 'جيد', 'يحتاج تحسيناً']], ['tq', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)', ['ممتاز', 'جيد', 'يحتاج تحسيناً']]
 ];
-var ENV = [['table', 'طاولة للطلاب', 1], ['rollup', 'رول أب البرنامج', 2], ['screen', 'بروجكتور أو شاشة عرض', 2]];
+var ENV = [['table', 'طاولة للطلاب', 2], ['screen', 'بروجكتور أو شاشة عرض', 3]];
 var FORM_T = { receipt: 'استلام الأدوات التعليمية', visit: 'زيارة ميدانية' };
 function dirH() { return S.d.dir || S.d.halaqat.map(function (h) { var t = U(h.TeacherID), e = E(h.EntityID); return { HalaqaID: h.HalaqaID, Name: h.Name, EntityID: h.EntityID, EntityName: e.Name, Hood: e.Hood, TeacherName: t.Name, TeacherPhone: t.Phone, SupName: (supsOf(h.EntityID)[0] || {}).Name, Level: h.Level, Count: studentsOf(h.HalaqaID).filter(function (s) { return s.Status !== 'منسحب'; }).length }; }); }
 function semester() { var m = +today().slice(5, 7); return m >= 8 || m <= 1 ? 'الأول' : 'الثاني'; }
