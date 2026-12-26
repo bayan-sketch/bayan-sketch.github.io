@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24385F">
+<title>اختبار المشرف التعليمي النهائي | بيان</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preload" href="assets/reg.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"DIN Next Arabic";src:url(assets/reg.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DIN Next Arabic";src:url(assets/med.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"TS Al-Burda";src:url(assets/burda.woff2) format("woff2");font-display:swap}
+:root{
+  --navy:#24385F;--teal:#457C8A;--red:#C05648;--peach:#D89478;
+  --navy-t:#EAEEF5;--teal-t:#E6F0F2;--red-t:#F8E8E5;--peach-t:#FAEEE8;
+  --bg:#F3F5F9;--ink:#1F2B42;--muted:#5F6A7E;--line:#E1E6EE;--line2:#EEF1F6;
+  --ui:"DIN Next Arabic",system-ui,sans-serif;--ttl:"TS Al-Burda","DIN Next Arabic",sans-serif;
+  --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1)
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+.hero{background:#fff;position:relative;border-bottom:1px solid var(--line)}
+.hero::after,.rep-hd::after{content:"";position:absolute;inset:auto 0 -1px 0;height:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
+.hero-in{max-width:1180px;margin:auto;padding:18px 24px;display:flex;gap:22px;align-items:center}
+.logo{height:46px;width:auto;flex:none}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:4px 0}
+.hero h1{font-family:var(--ttl);font-weight:400;font-size:clamp(21px,2.8vw,28px);margin:0;line-height:1.4;color:var(--navy)}
+.hero p{margin:0;color:var(--muted);font-size:13.5px}
+.shell{max-width:1180px;margin:auto;padding:26px 24px 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.tabs{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px}
+.tabs-h{font-size:12.5px;color:var(--muted);padding:6px 10px 10px}
+.tabs-in{display:flex;flex-direction:column;gap:4px}
+.tab{position:relative;border:0;background:none;border-radius:var(--r-md);padding:11px 12px;cursor:pointer;display:flex;gap:12px;text-align:start;width:100%;transition:background .2s}
+.tab:hover:not(:disabled){background:var(--line2)}
+.tab:disabled{opacity:.55;cursor:not-allowed}
+.tab .tl{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 12%,#fff);color:var(--tc);flex:none}
+.tab b{display:block;font-size:14.5px;font-weight:500;line-height:1.4}
+.tab small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.tab[aria-selected=true]{background:color-mix(in srgb,var(--tc) 9%,#fff)}
+.tab[aria-selected=true] .tl{background:var(--tc);color:#fff}
+.map{margin:10px 6px 4px;padding:12px;border-radius:var(--r-md);background:var(--line2)}
+.map b{display:block;color:var(--navy);font-size:13px;font-weight:500;margin-bottom:8px}
+.map div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.map button{border:1.5px solid var(--line);background:#fff;border-radius:9px;height:34px;cursor:pointer;font-weight:500;color:var(--muted);padding:0}
+.map button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pane{display:none}.pane.on{display:block;animation:in .35s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.block{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:20px}
+.block-h{display:flex;align-items:center;gap:14px;padding:20px 24px}
+.dom{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--navy-t);color:var(--navy);flex:none}
+.dom svg.ic{width:23px;height:23px}
+.block-h h2{margin:0;font-size:20px;font-weight:500;line-height:1.4;color:var(--navy)}
+.block-h small{display:block;color:var(--muted);font-size:13.5px;font-weight:400}
+.block-b{padding:4px 24px 24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.f label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.req{color:#C0392B}
+.f input{width:100%;border:1.5px solid var(--line);background:#FAFBFD;border-radius:var(--r-sm);padding:10px 13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.f input:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
+.f input[readonly]{background:var(--line2);color:var(--muted)}
+.f.miss input{border-color:var(--red);background:#FDF3F2}
+.f em{display:none;font-style:normal;color:var(--red);font-size:12.5px;margin-top:4px}.f.miss em{display:block}
+.rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rules li{display:flex;gap:12px;align-items:center;background:#FBFCFE;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.rules svg{color:var(--teal)}
+.rules b{font-weight:500;color:var(--navy);display:block;line-height:1.5}
+.rules span span{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:500;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:background .2s,transform .15s}
+.btn:active{transform:scale(.97)}.btn svg.ic{width:18px;height:18px}
+.btn.p{background:var(--navy);color:#fff}.btn.p:hover{background:#1B2C4C}
+.btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn.g:hover{background:var(--line2)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.bar{position:sticky;top:10px;z-index:10;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 16px;margin-bottom:16px;box-shadow:0 8px 22px -18px rgba(36,56,95,.5)}
+.time{display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;min-width:92px}
+.time.low{color:var(--red)}
+.prog{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:9px;transition:width .4s var(--ease)}
+.bar small{color:var(--muted);font-size:13px;white-space:nowrap}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px 20px;margin:0 0 14px;scroll-margin-top:84px;transition:border-color .3s;min-width:0}
+.q.done{border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+.q.miss{border-color:var(--red)}
+.q-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:500;display:grid;place-items:center;flex:none}
+.q h3{margin:0;font-size:16.5px;font-weight:500;color:var(--navy);line-height:1.6;padding-top:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;display:flex;gap:11px;align-items:center;line-height:1.5;min-height:52px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);display:grid;place-items:center;flex:none;font-weight:500;line-height:1}
+.opt[aria-checked=true]{border-color:var(--teal);background:var(--teal-t);font-weight:500}
+.opt[aria-checked=true] i{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt:disabled{cursor:default}
+.res{display:flex;align-items:center;gap:26px;padding:26px 24px;flex-wrap:wrap}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10;stroke:var(--line2)}
+.ring circle+circle{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.15}
+.ring b{font-size:40px;font-weight:500;color:var(--navy)}.ring small{color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:4px 16px;font-weight:500;background:#E3F1EC;color:#2A6E52;margin-bottom:8px}.badge.no{background:var(--red-t);color:#A54438}
+.res h2{margin:0 0 4px;color:var(--navy);font-size:21px;font-weight:500}.res p{margin:0;color:var(--muted)}
+.mdlg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:grid;place-items:center;padding:20px}
+.mdlg>div{background:#fff;border-radius:18px;padding:24px 26px;width:100%;max-width:440px}
+.mdlg h3{margin:0 0 8px;font-size:18px;color:var(--navy);font-weight:500}.mdlg p{margin:0 0 18px;color:var(--muted)}
+.rep{display:none}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:0 0 50px;gap:0}
+  .tabs{position:static;border-radius:0;border-width:0 0 1px;padding:8px}
+  .tabs-h,.map{display:none}
+  .tabs-in{flex-direction:row}
+  .tab{flex:1;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 4px}
+  .tab b{font-size:13px}
+  .wrap{padding:16px 14px 0}
+  .hero-in{padding:14px 16px;gap:14px}.logo{height:38px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .block-h{padding:16px}.block-b{padding:2px 16px 18px}
+}
+@media (max-width:640px){
+  .opts,.rules{grid-template-columns:minmax(0,1fr)}
+  .q{padding:14px}
+  .bar{gap:10px;padding:9px 12px}.acts .btn{flex:1;justify-content:center}
+  .res{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff}body>*:not(#rep){display:none!important}
+  .rep{display:block;font-size:10.5pt}
+  .rep,.rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep-hd{display:flex;align-items:center;gap:16px;padding-bottom:12px;position:relative}
+  .rep-hd img{height:46px}.rep-hd h1{font-family:var(--ttl);font-weight:400;margin:0;font-size:18pt;color:var(--navy);line-height:1.4}.rep-hd p{margin:0;color:var(--muted)}
+  .rep-i{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;margin:22px 0 16px;overflow:hidden}
+  .rep-i div{padding:10px 14px;border-bottom:1px solid var(--line2)}.rep small{display:block;color:var(--muted);font-size:9pt}.rep-i b{font-weight:500;font-size:11.5pt}
+  .rep-s{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rep-s div{border-radius:12px;padding:14px 18px;background:var(--navy);color:#fff}.rep-s small{color:#fff}.rep-s b{font-size:20pt;font-weight:500;line-height:1.4}
+  .rep-s div+div{background:#2A6E52}.rep-s.no div+div{background:var(--red)}
+  .rep-f{text-align:center;color:var(--muted);font-size:8.5pt;margin-top:16px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-info" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v2.5H9zM9 11h6M9 15h4"/></symbol>
+<symbol id="i-test" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-res" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.6.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M16 5 6 12l10 7z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.500L12.500 21z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<header class="hero"><div class="hero-in">
+  <img class="logo" src="assets/logo.png" alt="بيان"><span class="sep"></span>
+  <div><h1>اختبار المشرف التعليمي النهائي</h1><p>برنامج المشرف التعليمي · منهج بيان</p></div>
+</div></header>
+<div class="shell">
+<nav class="tabs" aria-label="أقسام الاختبار">
+  <div class="tabs-h">أقسام الاختبار</div>
+  <div class="tabs-in" role="tablist" id="tabs"></div>
+  <div class="map" id="map" hidden><b>الأسئلة</b><div></div></div>
+</nav>
+<main class="wrap">
+  <div class="pane" data-pane="info">
+    <section class="block">
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-info"/></svg></div><h2>البيانات الأساسية<small>بيانات المشرف التعليمي</small></h2></div>
+      <div class="block-b"><div class="grid">
+        <div class="f"><label for="name">الاسم <span class="req">*</span></label><input id="name" autocomplete="name" maxlength="80"><em>يُكتب الاسم أولاً</em></div>
+        <div class="f"><label for="org">الجهة <span class="req">*</span></label><input id="org" autocomplete="organization" maxlength="100"><em>تُكتب الجهة أولاً</em></div>
+        <div class="f"><label for="tel">رقم الجوال <span class="req">*</span></label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="05XXXXXXXX" dir="ltr" style="text-align:right"><em>يُكتب رقم الجوال من 10 أرقام ويبدأ بـ 05</em></div>
+        <div class="f"><label for="date">التاريخ</label><input id="date" readonly></div>
+      </div></div>
+    </section>
+    <section class="block">
+      <div class="block-h"><div class="dom" style="background:var(--teal-t);color:var(--teal)"><svg class="ic"><use href="#i-list"/></svg></div><h2>تعليمات الاختبار</h2></div>
+      <div class="block-b"><ul class="rules">
+        <li><svg class="ic"><use href="#i-list"/></svg><span><b>10 أسئلة</b><span>إجابة واحدة لكل سؤال، ويمكن تغييرها قبل الإنهاء</span></span></li>
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>الزمن 15 دقيقة</b><span>يُنهى الاختبار تلقائياً عند انتهائها</span></span></li>
+        <li><svg class="ic"><use href="#i-star"/></svg><span><b>الاجتياز من 8 درجات</b><span>الدرجة الكاملة 10</span></span></li>
+        <li><svg class="ic"><use href="#i-check"/></svg><span><b>محاولة واحدة</b><span>لا يمكن إعادة الاختبار بعد بدئه</span></span></li>
+      </ul></div>
+    </section>
+    <div class="acts"><button class="btn p" id="start"><svg class="ic"><use href="#i-play"/></svg><span>بدء الاختبار</span></button></div>
+  </div>
+  <div class="pane" data-pane="test">
+    <div class="bar"><div class="time" id="time" role="timer"><svg class="ic"><use href="#i-clock"/></svg><span dir="ltr"></span></div><div class="prog"><i id="prog"></i></div><small id="cnt"></small></div>
+    <div id="qs"></div>
+    <div class="acts"><button class="btn p" id="finish"><svg class="ic"><use href="#i-send"/></svg><span>إنهاء الاختبار</span></button></div>
+  </div>
+  <div class="pane" data-pane="result">
+    <section class="block res">
+      <div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/><circle id="arc" cx="66" cy="66" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div><b id="score"></b><small>من 10</small></div></div>
+      <div><span class="badge" id="rB"></span><h2 id="rName"></h2><p id="rOrg"></p><p id="rMeta"></p></div>
+    </section>
+    <div class="acts"><button class="btn p" id="pdf"><svg class="ic"><use href="#i-doc"/></svg><span>حفظ التقرير PDF</span></button></div>
+  </div>
+</main></div>
+<div class="mdlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn p" id="dY"></button><button class="btn g" id="dN"></button></div></div></div>
+<div id="rep" class="rep"></div>
+<script>
+const Q=[
+["معلم يقرأ ويعيد الصف كله بعده حتى نهاية الحصة. ما المكوّن المخالف؟","المفردة القرآنية","الإملاء اليومي","القراءة الفردية","ترتيب المربعات الأربعة"],
+["اختلف مدير الجهة ومشرف بيان في تشغيل المربعات الأربعة. رأي من يُقدَّم؟","مشرف بيان","مدير الجهة","المشرف التعليمي","يُؤجَّل القرار"],
+["أي المعلمين يُكلَّف بالتدريس في منهج بيان؟","من اجتاز ركائز","من لديه خبرة سنتين فقط","من رشحه المدير","كل معلمي الجهة"],
+["اختبر مشرف 5 طلاب مؤهلين في غياب المعلم. ما الحكم؟","صحيح","لا يصح؛ يُختبر الطلاب بحضور المعلم","صحيح إن وثّق النتائج","لا يصح؛ يجب اختبار 10"],
+["معلم نسبته 88%، وثبت عليه لحن جلي. ما فئته؟","كفء","يحتاج تحسين","غير مرضٍ (شرط إقصائي)","متميز"],
+["ما المرحلة التي تلي النقد الذاتي للمعلم في المداولة؟","الثناء","المواجهة بالشاهد","التوثيق","إنهاء المداولة"],
+["استلم المشرف الفيديو العلاجي من المعلم. ما مهلة رده؟","72 ساعة عمل من الاستلام","10 أيام عمل","أسبوعان","نهاية الفصل"],
+["حلقة من 14 طالبًا: استُبعد اثنان غير مؤهلين، وتعثّر 3 من الباقين. ما نسبة الفاقد؟","21.4%","18.8%","25%","30%"],
+["تراجعت نتائج حلقة رغم خطة التحسين. ما الإجراء؟","يرفعه لمشرف بيان لتدخل فني","يغيّر المعلم بنفسه","يتجاهله حتى نهاية الفصل","ينقل الطلاب"],
+["نشر زميل مقطعًا لطفل في مجموعة واتساب عامة. ما الإجراء؟","لا شيء","يطلب حذفه فورًا، ويذكّر بميثاق التصوير","يعيد نشره للفائدة","يحفظه في جهازه"]];
+const L=["أ","ب","ج","د"], MIN=15, PASS=8, KEY="mushrif_final";
+const URL_S="https://script.google.com/macros/s/AKfycbywU8CEAr_WZTB5SOjUitOJ1WBeSkRJvee3UB9V4Ac-87sdtXqXFQOz84Dcu9eOwjML/exec";
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fresh=()=>({name:"",org:"",tel:"",a:Array(10).fill(null),start:0,end:0,rid:"",res:null});
+let S=fresh(), cur="info";
+/* المحاولة الجارية تبقى على الجهاز حتى تُرسل، والنتيجة تبقى في هذه الصفحة فقط */
+try{S=Object.assign(S,JSON.parse(sessionStorage.getItem(KEY)||localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{const j=JSON.stringify(S);if(S.res){sessionStorage.setItem(KEY,j);localStorage.removeItem(KEY)}else localStorage.setItem(KEY,j)}catch(e){}};
+const post=async d=>{try{const x=await fetch(URL_S,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return await x.json()}catch(e){return null}};
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const hijri=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Riyadh"}).formatToParts(t).map(x=>[x.type,x.value]));return `${p.year}/${p.month}/${p.day} هـ`};
+const west=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"").replace(/^(00)?9660?(?=5)/,"0");
+const okTel=()=>/^05\d{8}$/.test(west(S.tel));
+const done=()=>S.a.filter(x=>x!==null).length;
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+
+const T=[["info","البيانات الأساسية","i-info","--navy"],["test","الاختبار","i-test","--red"],["result","النتيجة","i-res","--teal"]];
+$("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" style="--tc:var(${t[3]})"><span class="tl"><svg class="ic"><use href="#${t[2]}"/></svg></span><span><b>${t[1]}</b><small></small></span></button>`).join("");
+$("#qs").innerHTML=Q.map((q,i)=>`<section class="q" id="q${i}"><div class="q-h"><span class="num">${i+1}</span><h3 id="h${i}">${q[0]}</h3></div><div class="opts" role="radiogroup" aria-labelledby="h${i}">${L.map((l,j)=>`<button class="opt" role="radio" data-q="${i}" data-o="${j}"><i>${l}</i><span>${q[j+1]}</span></button>`).join("")}</div></section>`).join("");
+$("#map div").innerHTML=Q.map((_,i)=>`<button data-go="${i}" aria-label="السؤال ${i+1}">${i+1}</button>`).join("");
+
+function draw(){
+  const n=done(), sub={info:S.start?"مكتملة":"الاسم والجهة والجوال",test:S.end?"تم الإنهاء":S.start?`${n} من 10`:"10 أسئلة",result:S.res?`${S.res.score} من 10`:"بعد الإنهاء"};
+  document.querySelectorAll(".tab").forEach(b=>{const t=b.dataset.t;b.setAttribute("aria-selected",t===cur);b.querySelector("small").textContent=sub[t];b.disabled=(t==="test"&&!S.start)||(t==="result"&&!S.res)});
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===cur));
+  document.querySelectorAll(".opt").forEach(o=>{o.setAttribute("aria-checked",S.a[+o.dataset.q]===+o.dataset.o);o.disabled=!!S.end});
+  S.a.forEach((x,i)=>{const q=$("#q"+i);q.classList.toggle("done",x!==null);if(x!==null||S.end)q.classList.remove("miss");$(`[data-go="${i}"]`).classList.toggle("on",x!==null)});
+  $("#map").hidden=!S.start; $("#prog").style.width=n*10+"%"; $("#cnt").textContent=`${n} من 10`;
+  $("#name").readOnly=$("#org").readOnly=$("#tel").readOnly=!!S.start; $("#start").hidden=!!S.end; $("#finish").hidden=!!S.end;
+  $("#start span").textContent=S.start?"متابعة الاختبار":"بدء الاختبار";
+  $("#date").value=hijri(S.start||Date.now());
+}
+function go(p){cur=p;draw();scrollTo({top:0,behavior:"instant"});if(p==="result")showRes()}
+function tick(){
+  const left=S.end?Math.max(0,MIN*60-Math.round((S.end-S.start)/1000)):S.start?Math.max(0,Math.ceil((S.start+MIN*60000-Date.now())/1000)):MIN*60;
+  $("#time span").textContent=fmt(left);$("#time").classList.toggle("low",!!S.start&&left<=120);
+  if(S.start&&!S.end&&left===0){close();end();}
+}
+async function end(){if(!S.end){S.end=Math.min(Date.now(),S.start+MIN*60000);save()}draw();tick();await send()}
+let busy=false;
+async function send(){
+  if(busy)return;busy=true;wait("جارٍ إرسال الإجابات…","تبقى الصفحة مفتوحة حتى تظهر النتيجة.");
+  const j=await post({action:"submit",rid:S.rid,a:S.a});busy=false;close();
+  if(j&&j.ok){S.res={score:j.score,pass:j.pass,sec:j.sec};save();return go("result")}
+  if(j&&j.error==="none"){S=fresh();try{localStorage.removeItem(KEY)}catch(e){}["name","org","tel"].forEach(k=>$("#"+k).value="");go("info");tick();return ask("المحاولة غير موجودة","يُتواصل مع إدارة بيان لإعادة فتح الاختبار.","حسناً","",null)}
+  ask("تعذّر إرسال الإجابات","الإجابات محفوظة على هذا الجهاز. يُتحقق من الاتصال بالإنترنت ثم يُعاد الإرسال.","إعادة الإرسال","",send)}
+function showRes(){
+  const {score:s,pass:ok,sec}=S.res;
+  $("#score").textContent=s;requestAnimationFrame(()=>requestAnimationFrame(()=>$("#arc").style.strokeDashoffset=364.4*(1-s/10)));
+  $("#arc").style.visibility=s?"":"hidden";
+  $("#rName").textContent=S.name;$("#rOrg").textContent=S.org;$("#rMeta").textContent=`${hijri(S.start)} · الزمن المستغرق ${fmt(sec)}`;
+  $("#rB").textContent=ok?"مجتاز":"لم يجتز";$("#rB").classList.toggle("no",!ok);
+  $("#rep").innerHTML=`<div class="rep-hd"><img src="${$(".logo").src}" alt=""><span class="sep"></span><div><h1>تقرير اختبار المشرف التعليمي النهائي</h1><p>برنامج المشرف التعليمي · منهج بيان</p></div></div>
+  <div class="rep-i">${[["الاسم",esc(S.name)],["الجهة",esc(S.org)],["رقم الجوال",`<span dir="ltr">${west(S.tel)}</span>`],["التاريخ",hijri(S.start)],["الزمن المستغرق",fmt(sec)],["درجة الاجتياز",`${PASS} من 10`]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>
+  <div class="rep-s ${ok?"":"no"}"><div><small>الدرجة</small><b>${s} من 10</b></div><div><small>النتيجة</small><b>${ok?"مجتاز":"لم يجتز"}</b></div></div><p class="rep-f">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</p>`;
+}
+let yes=null;
+function ask(t,p,y,n,f){$("#dT").textContent=t;$("#dP").textContent=p;$("#dY").textContent=y;$("#dN").textContent=n;$("#dN").hidden=!n;$("#dY").hidden=false;yes=f;$("#dlg").hidden=false;$(n?"#dN":"#dY").focus()}
+function wait(t,p){$("#dT").textContent=t;$("#dP").textContent=p;$("#dY").hidden=$("#dN").hidden=true;$("#dlg").hidden=false}
+function close(){$("#dlg").hidden=true}
+$("#dY").onclick=()=>{close();yes&&yes()};$("#dN").onclick=close;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#dN").hidden)close()});
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".tab"),o=e.target.closest(".opt"),g=e.target.closest("[data-go]");
+  if(t)go(t.dataset.t);
+  if(o&&!S.end){S.a[+o.dataset.q]=+o.dataset.o;save();draw()}
+  if(g){if(cur!=="test")go("test");$("#q"+g.dataset.go).scrollIntoView({block:"start"})}
+});
+["name","org","tel"].forEach(k=>{const el=$("#"+k);el.value=S[k];el.oninput=()=>{S[k]=el.value.trim();el.parentNode.classList.remove("miss");save()}});
+$("#start").onclick=()=>{
+  const miss=["name","org","tel"].filter(k=>k==="tel"?!okTel():!S[k]);miss.forEach(k=>$("#"+k).parentNode.classList.add("miss"));
+  if(miss.length)return $("#"+miss[0]).focus();
+  if(S.start)return go("test");
+  ask("بدء الاختبار؟","محاولة واحدة فقط، ويبدأ حساب الوقت (15 دقيقة) مباشرة.","بدء الاختبار","رجوع",begin)};
+async function begin(){
+  if(busy)return;busy=true;wait("جارٍ بدء الاختبار…","");S.rid=S.rid||newId();save();
+  const j=await post({action:"start",rid:S.rid,name:S.name,org:S.org,tel:west(S.tel),date:hijri(Date.now()).slice(0,10)});busy=false;close();
+  if(j&&j.ok){S.start=Date.now()-j.elapsed*1000;save();go("test");return tick()}
+  if(j&&j.error==="used")return ask("سبق أداء الاختبار بهذا الرقم","المحاولة واحدة فقط. للاستفسار يُتواصل مع إدارة بيان.","حسناً","",null);
+  ask("تعذّر بدء الاختبار","يُتحقق من الاتصال بالإنترنت ثم تُعاد المحاولة.","إعادة المحاولة","إلغاء",begin)}
+$("#finish").onclick=()=>{
+  const m=S.a.map((x,i)=>x===null?i:-1).filter(i=>i>=0);m.forEach(i=>$("#q"+i).classList.add("miss"));
+  m.length?ask("أسئلة بلا إجابة",`الأسئلة المتبقية: ${m.map(i=>i+1).join("، ")}. تُحتسب خاطئة عند الإنهاء.`,"إنهاء الاختبار","العودة للأسئلة",end)
+          :ask("إنهاء الاختبار؟","لا يمكن تغيير الإجابات بعد الإنهاء.","إنهاء الاختبار","مراجعة الإجابات",end)};
+$("#pdf").onclick=()=>{const t=document.title;document.title=`اختبار المشرف التعليمي - ${S.name}`;print();document.title=t};
+go(S.res?"result":S.start?"test":"info");tick();setInterval(tick,500);if(S.end&&!S.res)send();
+</script>
+<script>
+/* عدّاد الزيارات: داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية.
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يومياً لكل جهاز. */
+(function(){try{
+  var S="mushrif",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
+  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
+  var q="?s="+S+"&c=1",d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  fetch(U+q).catch(function(){});
+}catch(e){}})();
+</script>
+</body></html>
