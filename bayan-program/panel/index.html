@@ -1781,9 +1781,9 @@ function newForm(v, k) {
   $$('input,textarea', f).forEach(function (i) { i.addEventListener('input', function () { i.dataset.touched = 1; i.classList.remove('miss'); }); });
   function items() {
     var i = $('#fs').value, box = $('#items'); if (i === '') { box.innerHTML = '<p class="muted rc-wait">تظهر كتب المرحلة واللوحة التعليمية فور اختيار المرحلة.</p>'; return; }
-    box.innerHTML = '<div class="rc">' + RC_STAGES[+i][1].map(function (n, j) { return '<div class="rc-r"><b>' + esc(n) + '</b><input type="number" min="0" max="999" inputmode="numeric" data-c="' + j + '" placeholder="العدد"><label class="rc-ok"><input type="checkbox" data-d="' + j + '"> ✓ تم التسليم</label></div>'; }).join('') + '</div>';
+    box.innerHTML = '<div class="rc">' + RC_STAGES[+i][1].map(function (n, j) { return '<div class="rc-r"><b>' + esc(n) + '</b>' + (n === 'اللوحة التعليمية' ? '<select data-c="' + j + '" aria-label="العدد"><option value="">العدد</option><option>1</option><option>2</option></select>' : '<input type="number" min="0" max="999" inputmode="numeric" data-c="' + j + '" placeholder="العدد">') + '<label class="rc-ok"><input type="checkbox" data-d="' + j + '"> ✓ تم التسليم</label></div>'; }).join('') + '</div>';
     $$('[data-c]', box).forEach(function (x) { x.oninput = function () { x.classList.remove('miss'); var c = $('[data-d="' + x.dataset.c + '"]', box); if (+x.value > 0 && !c.dataset.touched) c.checked = true; }; });
-    $$('[data-d]', box).forEach(function (x) { x.onchange = function () { x.dataset.touched = 1; }; });
+    $$('[data-d]', box).forEach(function (x) { x.onchange = function () { x.dataset.touched = 1; var c = $('[data-c="' + x.dataset.d + '"]', box); if (x.checked && c.tagName === 'SELECT' && !c.value) c.value = '1'; }; });
   }
   if (k === 'receipt') $('#fs').onchange = items;
   f.onsubmit = function (ev) {
