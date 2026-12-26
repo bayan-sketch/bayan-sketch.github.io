@@ -502,7 +502,8 @@ var LEVELS = ['المستوى الأول — الحروف', 'المستوى ال
 var STAGES = ['الحروف', 'الحركات', 'المدود', 'التنوينات', 'السكون', 'الشدّات', 'أحكام التلاوة'];
 var KINDS = ['مجمع قرآني / مسجد / جامع', 'مدرسة / دار نسائية'];
 var PERIODS = ['صباحي', 'عصر', 'مغرب'];
-var VITEMS = ['عدد الطلاب', 'المرحلة', 'جهة تدريب المعلم', 'تجهيز المكان', 'توفّر التحفيز', 'توفّر الكتب', 'توفّر الخطط', 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', 'تطبيق منهجية بيان', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)'];
+/* الخانة null بند محذوف (الخطط)، ويبقى مكانه حتى لا تختلط بيانات الزيارات السابقة */
+var VITEMS = ['عدد الطلاب', 'المرحلة', 'جهة تدريب المعلم', 'تجهيز المكان', 'توفّر التحفيز', 'توفّر الكتب', null, 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', 'تطبيق منهجية بيان', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)'];
 
 var S = { token: '', me: null, d: null, tab: '' };
 var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -1322,10 +1323,10 @@ VIEWS.visits = function (v) {
     if (!d.halaqat.length) return toast('لا توجد حلقات', true);
     var html = '<div class="fgrid">' + field('HalaqaID', 'الحلقة', 'select', '', { req: 1, full: 1, options: opts(d.halaqat, x.HalaqaID, 'HalaqaID', function (h) { return h.Name + ' — ' + (U(h.TeacherID).Name || 'بلا معلم') + ' — ' + E(h.EntityID).Name; }, 'اختر…') }) +
       field('No', 'رقم الزيارة', 'select', '', { req: 1, options: opts([{ v: '1', t: 'الأولى' }, { v: '2', t: 'الثانية' }].concat(x.No === '3' ? [{ v: '3', t: 'الثالثة' }] : []), x.No, 'v', function (o) { return o.t; }, 'اختر…') }) + field('Date', 'التاريخ', 'date', x.Date || today(), { req: 1 }) + '</div>' +
-      '<div class="vitems">' + VITEMS.map(function (t, i) { return '<label><i>' + (i + 1) + '</i><b>' + t + '</b><input type="text" name="i' + i + '" value="' + esc(items[i] || '') + '"></label>'; }).join('') + '</div>' +
+      '<div class="vitems">' + VITEMS.map(function (t, i) { return t === null ? '' : '<label><i>' + (VITEMS.slice(0, i).filter(Boolean).length + 1) + '</i><b>' + t + '</b><input type="text" name="i' + i + '" value="' + esc(items[i] || '') + '"></label>'; }).join('') + '</div>' +
       field('Notes', 'ملاحظات وتوصيات المشرف', 'textarea', x.Notes, { full: 1 });
     var f = modal(x.VisitID ? 'زيارة إشرافية' : 'زيارة إشرافية جديدة', html, function (f) {
-      var o = formObj(f), it = {}; VITEMS.forEach(function (t, i) { it[i] = o['i' + i]; });
+      var o = formObj(f), it = {}; VITEMS.forEach(function (t, i) { if (t !== null) it[i] = o['i' + i]; else if (items[i]) it[i] = items[i]; });
       return save('saveVisit', { VisitID: x.VisitID || '', HalaqaID: o.HalaqaID, No: o.No, Date: o.Date, Items: it, Notes: o.Notes });
     });
     $('[name=HalaqaID]', f).addEventListener('change', function () { var hid = this.value, n = d.visits.filter(function (y) { return y.HalaqaID === hid; }).length; if (!x.VisitID && n < 2) $('[name=No]', f).value = String(n + 1); if (!$('[name=i0]', f).value) $('[name=i0]', f).value = studentsOf(hid).length || ''; if (!$('[name=i1]', f).value) $('[name=i1]', f).value = H(hid).Level || ''; });
@@ -1709,7 +1710,7 @@ var RC_STAGES = [
 var VS_ITEMS = [
   ['students', 'عدد الطلاب', 'num'], ['stage', 'المرحلة', 'stage'], ['train', 'جهة تدريب المعلم', ['برنامج ركائز', 'جهة أخرى', 'لم يتدرب']],
   ['place', 'تجهيز المكان', 'env'], ['motiv', 'توفّر التحفيز', ['متوفر', 'متوفر جزئياً', 'غير متوفر']], ['books', 'توفّر الكتب', ['متوفرة', 'متوفرة جزئياً', 'غير متوفرة']],
-  ['plans', 'توفّر الخطط', ['متوفرة', 'متوفرة جزئياً', 'غير متوفرة']], ['fit', 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', ['مناسب', 'مناسب جزئياً', 'غير مناسب']],
+  ['fit', 'مناسبة الطلاب (مستواهم مناسب في بيان؟)', ['مناسب', 'مناسب جزئياً', 'غير مناسب']],
   ['method', 'تطبيق منهجية بيان', ['ممتاز', 'جيد', 'يحتاج تحسيناً']], ['tq', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)', ['ممتاز', 'جيد', 'يحتاج تحسيناً']]
 ];
 var ENV = [['table', 'طاولة للطلاب', 1], ['rollup', 'رول أب البرنامج', 2], ['screen', 'بروجكتور أو شاشة عرض', 2]];
