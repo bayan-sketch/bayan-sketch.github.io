@@ -688,7 +688,7 @@ var SK_REQ = ['جارٍ تحميل الطلبات', 'جلب طلبات الفص�
 
 /* ============ الاستمارات والصلاحيات ============ */
 var PERMS = [
-  ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'كشف استلام المطبوعات', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
+  ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'استلام الأدوات التعليمية', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
   ['rakaez', 'شهادة ركائز', 'عرض'], ['up_motiv', 'شواهد تحفيز الطلاب', 'رفع'], ['up_party', 'نماذج الحفل الختامي', 'رفع'], ['up_doc', 'توثيق البرنامج', 'رفع'], ['up_reports', 'التقارير الدورية لأولياء الأمور', 'رفع'],
   ['quiz', 'أسئلة لقاء بيان التعريفي', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة'], ['rakaez_edit', 'إصدار شهادة ركائز', 'إدارة']
 ];
@@ -784,7 +784,7 @@ function permsForm(u) {
   var cur = (u.Perms || '').split(',').filter(Boolean);
   /* الرفع مربوط بمجلد الجهة، والإداري لا يتبع جهة */
   var PL = PERMS.filter(function (p) { return u.Role !== 'إداري' || !UPLOADS[p[0]]; });
-  modal('صلاحيات ' + u.Name, '<p class="muted" style="margin:-.4rem 0 .8rem;font-size:.88rem">تظهر الصلاحيات المختارة له في قائمة «الاستمارات» أعلى لوحته.</p><div class="perms">' + PL.map(function (p) { return '<label><input type="checkbox" name="p_' + p[0] + '"' + (cur.indexOf(p[0]) > -1 ? ' checked' : '') + '> ' + esc(p[1]) + '</label>'; }).join('') + '</div>',
+  modal('صلاحيات ' + u.Name, '<p class="muted" style="margin:-.4rem 0 .8rem;font-size:.88rem">تظهر الصلاحيات المختارة له في قائمة «الاستمارات» أعلى لوحته.</p><div class="perms">' + PL.map(function (p) { return '<label><input type="checkbox" name="p_' + p[0] + '"' + (p[0] === 'receipt' && u.Role === 'مشرف' ? ' checked disabled' : cur.indexOf(p[0]) > -1 ? ' checked' : '') + '> ' + esc(p[1]) + '</label>'; }).join('') + '</div>',
     function (f) { var L = PL.filter(function (p) { return $('[name=p_' + p[0] + ']', f).checked; }).map(function (p) { return p[0]; }); return api('setPerms', { id: u.UserID, perms: L }).then(function () { toast('حُفظت الصلاحيات'); load(true); }); });
 }
 
@@ -1713,16 +1713,16 @@ var VS_ITEMS = [
   ['method', 'تطبيق منهجية بيان', ['ممتاز', 'جيد', 'يحتاج تحسيناً']], ['tq', 'تقييم مبدئي للمعلم (الأسلوب، التقنية…)', ['ممتاز', 'جيد', 'يحتاج تحسيناً']]
 ];
 var ENV = [['table', 'طاولة للطلاب', 1], ['rollup', 'رول أب البرنامج', 2], ['screen', 'بروجكتور أو شاشة عرض', 2]];
-var FORM_T = { receipt: 'كشف استلام منهج بيان', visit: 'زيارة ميدانية' };
+var FORM_T = { receipt: 'استلام الأدوات التعليمية', visit: 'زيارة ميدانية' };
 function dirH() { return S.d.dir || S.d.halaqat.map(function (h) { var t = U(h.TeacherID), e = E(h.EntityID); return { HalaqaID: h.HalaqaID, Name: h.Name, EntityID: h.EntityID, EntityName: e.Name, Hood: e.Hood, TeacherName: t.Name, TeacherPhone: t.Phone, SupName: (supsOf(h.EntityID)[0] || {}).Name, Level: h.Level, Count: studentsOf(h.HalaqaID).filter(function (s) { return s.Status !== 'منسحب'; }).length }; }); }
 function semester() { var m = +today().slice(5, 7); return m >= 8 || m <= 1 ? 'الأول' : 'الثاني'; }
 function formDoc(k, x) {
   if (k === 'receipt') {
-    return '<div class="rp">' + rpHead('كشف استلام منهج بيان', 'المرحلة: ' + x.stage, x.date) + '<h4 class="rp-sec">البيانات الأساسية</h4>' +
+    return '<div class="rp">' + rpHead('استلام الأدوات التعليمية', 'المرحلة: ' + x.stage, x.date) + '<h4 class="rp-sec">البيانات الأساسية</h4>' +
       rpGrid([['اسم المسجد / الحلقة', x.halaqa], ['اسم الحي', x.hood], ['اسم المعلم', x.teacher], ['تاريخ الاستلام', hijri(dOf(x.date)) + ' — ' + x.date], ['الجهة', x.entity], ['المرحلة', x.stage]]) +
-      '<h4 class="rp-sec">المطبوعات المسلّمة</h4><table class="rp-tbl"><thead><tr><th>م</th><th>الصنف</th><th>العدد المسلّم</th><th>تم التسليم</th></tr></thead><tbody>' +
+      '<h4 class="rp-sec">الأدوات المسلّمة</h4><table class="rp-tbl"><thead><tr><th>م</th><th>الصنف</th><th>العدد المسلّم</th><th>تم التسليم</th></tr></thead><tbody>' +
       x.items.map(function (it, i) { return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(it.name) + '</td><td><b>' + esc(it.count || 0) + '</b></td><td>' + (it.done ? '<b class="ok">✓ تم التسليم</b>' : '<b class="lo">لم يُسلّم</b>') + '</td></tr>'; }).join('') + '</tbody></table>' +
-      (x.note ? '<p class="rp-note"><b>ملاحظات:</b> ' + esc(x.note) + '</p>' : '') + rpSigs([{ label: 'مشرف حلقة بيان', name: x.s1n, img: x.s1 }, { label: 'مشرف بيان', name: x.s2n, img: x.s2 }]) + RP_FOOT + '</div>';
+      (x.note ? '<p class="rp-note"><b>ملاحظات:</b> ' + esc(x.note) + '</p>' : '') + rpSigs([{ label: 'مشرف حلقة بيان', name: x.s1n, img: x.s1 }].concat(x.s2 ? [{ label: 'مشرف بيان', name: x.s2n, img: x.s2 }] : [])) + RP_FOOT + '</div>';
   }
   var envTxt = function (o) { return ENV.filter(function (e) { return o && o[e[0]]; }).map(function (e) { return e[1]; }).join('، ') || 'لا يوجد'; };
   return '<div class="rp">' + rpHead('زيارة ميدانية', 'برنامج بيان · الفصل الدراسي ' + x.sem, x.date) + '<h4 class="rp-sec">البيانات الأساسية</h4>' +
@@ -1743,13 +1743,13 @@ function formView(k) {
 }
 function newForm(v, k) {
   var D = dirH(); if (!D.length) return toast('لا توجد حلقات مسجّلة', true);
-  var head = '<div class="h"><h2>' + (k === 'receipt' ? 'كشف استلام منهج بيان' : 'زيارة ميدانية جديدة') + '</h2><span class="sp"></span><button class="btn ghost" id="bk">رجوع</button></div>';
+  var head = '<div class="h"><h2>' + (k === 'receipt' ? 'استلام الأدوات التعليمية' : 'زيارة ميدانية جديدة') + '</h2><span class="sp"></span><button class="btn ghost" id="bk">رجوع</button></div>';
   var hsel = '<label class="fld full"><span>' + (k === 'receipt' ? 'اسم المسجد / الحلقة' : 'الحلقة') + ' <em>*</em></span><select id="fh" required><option value="">اختر الحلقة…</option>' + D.map(function (h) { return '<option value="' + h.HalaqaID + '">' + esc(h.Name + ' — ' + (h.EntityName || '')) + '</option>'; }).join('') + '</select></label>';
   var body;
   if (k === 'receipt') {
     body = '<div class="card pad"><h3 class="pf-h">البيانات الأساسية</h3><div class="fgrid">' + hsel + field('hood', 'اسم الحي', 'text', '') + field('teacher', 'اسم المعلم', 'text', '') + field('date', 'تاريخ الاستلام', 'date', today(), { req: 1 }) +
       '<label class="fld"><span>المرحلة <em>*</em></span><select id="fs" required><option value="">اختر المرحلة…</option>' + RC_STAGES.map(function (s, i) { return '<option value="' + i + '">' + (i + 1) + ') ' + esc(s[0]) + '</option>'; }).join('') + '</select></label></div></div>' +
-      '<div class="card pad" style="margin-top:1rem"><h3 class="pf-h">المطبوعات</h3><div id="items"><p class="muted rc-wait">تظهر كتب المرحلة واللوحة التعليمية فور اختيار المرحلة.</p></div>' + field('note', 'ملاحظات (اختياري)', 'textarea', '', { full: 1, rows: 2 }) + '</div>';
+      '<div class="card pad" style="margin-top:1rem"><h3 class="pf-h">الأدوات التعليمية</h3><div id="items"><p class="muted rc-wait">تظهر كتب المرحلة واللوحة التعليمية فور اختيار المرحلة.</p></div>' + field('note', 'ملاحظات (اختياري)', 'textarea', '', { full: 1, rows: 2 }) + '</div>';
   } else {
     body = '<div class="card pad"><h3 class="pf-h">البيانات الأساسية</h3><div class="fgrid">' + hsel + field('teacher', 'المعلم', 'text', '') + field('phone', 'جوال المعلم', 'tel', '', { dir: 'ltr' }) + field('date', 'تاريخ الزيارة', 'date', today(), { req: 1 }) +
       '<label class="fld"><span>الفصل الدراسي</span><select name="sem"><option' + (semester() === 'الأول' ? ' selected' : '') + '>الأول</option><option' + (semester() === 'الثاني' ? ' selected' : '') + '>الثاني</option></select></label></div></div>' +
@@ -1762,17 +1762,19 @@ function newForm(v, k) {
         return '<div class="vs-r"><div class="vs-n"><span>' + (i + 1) + '</span><b>' + it[1] + '</b></div><div class="vs-c">' + ctl + '<input type="text" name="n_' + it[0] + '" placeholder="الشاهد / ملاحظة (اختياري)"></div></div>';
       }).join('') + '</div>' + field('note', 'ملاحظات عامة (اختياري)', 'textarea', '', { full: 1, rows: 2 }) + '</div>';
   }
+  /* مشرف الحلقة يوقّع مستلماً، فلا يلزم توقيع مشرف بيان */
+  var solo = k === 'receipt' && S.me.role === 'sup';
   var s1l = k === 'receipt' ? 'مشرف حلقة بيان' : 'مشرف الجهة', s2l = k === 'receipt' ? 'مشرف بيان' : 'المشرف التعليمي';
-  v.innerHTML = head + '<form id="ff" novalidate>' + body + '<div class="card pad" style="margin-top:1rem"><h3 class="pf-h">التوقيعات</h3><p class="muted" style="font-size:.82rem;margin:-.3rem 0 .8rem">يُرسم التوقيع بالإصبع أو الفأرة داخل المربع. بعد اكتمال التوقيعين يُحفظ النموذج PDF في مجلد الجهة.</p><div class="sigs">' +
-    sigHtml('sg1', s1l, '', true) + sigHtml('sg2', s2l, S.me.Name, false) + '</div></div><p class="err" id="ferr" hidden></p><div class="h" style="margin-top:1rem"><span class="sp"></span><button class="btn green" type="submit" id="fsv">حفظ وإرسال</button></div></form>';
+  v.innerHTML = head + '<form id="ff" novalidate>' + body + '<div class="card pad" style="margin-top:1rem"><h3 class="pf-h">التوقيعات</h3><p class="muted" style="font-size:.82rem;margin:-.3rem 0 .8rem">يُرسم التوقيع بالإصبع أو الفأرة داخل المربع. بعد اكتمال ' + (solo ? 'التوقيع' : 'التوقيعين') + ' يُحفظ النموذج PDF في مجلد الجهة.</p><div class="sigs">' +
+    sigHtml('sg1', s1l, solo ? S.me.Name : '', true) + (solo ? '' : sigHtml('sg2', s2l, S.me.Name, false)) + '</div></div><p class="err" id="ferr" hidden></p><div class="h" style="margin-top:1rem"><span class="sp"></span><button class="btn green" type="submit" id="fsv">حفظ وإرسال</button></div></form>';
   scrollTo({ top: 0, behavior: 'smooth' });
-  var p1 = sigPad($('#sg1')), p2 = sigPad($('#sg2')), f = $('#ff'), cur = null;
+  var p1 = sigPad($('#sg1')), p2 = solo ? null : sigPad($('#sg2')), f = $('#ff'), cur = null;
   $('#bk').onclick = function () { render(); };
   $('#fh').onchange = function () {
     cur = D.find(function (h) { return h.HalaqaID === this.value; }, this) || null; if (!cur) return;
     var set = function (n, val) { var i = $('[name=' + n + ']', f); if (i && !i.dataset.touched) i.value = val || ''; };
     set('hood', cur.Hood); set('teacher', cur.TeacherName); set('phone', cur.TeacherPhone); set('v_students', cur.Count);
-    var sn = $('#sg1n'); if (sn && !sn.dataset.touched) sn.value = cur.SupName || '';
+    var sn = $('#sg1n'); if (sn && !solo && !sn.dataset.touched) sn.value = cur.SupName || '';
     if (k === 'receipt') { var lv = LEVELS.indexOf(cur.Level); if (lv > -1 && !$('#fs').value) { $('#fs').value = String(lv); items(); } }
   };
   $$('input,textarea', f).forEach(function (i) { i.addEventListener('input', function () { i.dataset.touched = 1; i.classList.remove('miss'); }); });
@@ -1804,9 +1806,9 @@ function newForm(v, k) {
       x.envScore = ENV.reduce(function (s, e) { return s + (x.v.place[e[0]] ? e[2] : 0); }, 0);
     }
     if (!x.s1n) miss.push($('#sg1n'));
-    if (!p1.has()) miss.push($('#sg1')); if (!p2.has()) miss.push($('#sg2'));
+    if (!p1.has()) miss.push($('#sg1')); if (p2 && !p2.has()) miss.push($('#sg2'));
     if (miss.length) { miss.forEach(function (m) { if (m) m.classList.add('miss'); }); er.textContent = miss.some(function (m) { return m && m.classList.contains('sig-box'); }) && miss.every(function (m) { return m && m.classList.contains('sig-box'); }) ? 'التواقيع غير مكتملة' : 'البيانات غير مكتملة'; er.hidden = false; if (miss[0]) miss[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    x.s1 = p1.url(); x.s2 = p2.url();
+    x.s1 = p1.url(); x.s2 = p2 ? p2.url() : ''; if (!p2) x.s2n = '';
     var b = $('#fsv'); b.disabled = true; b.textContent = 'جارٍ تجهيز النموذج…';
     makePdf(formDoc(k, x)).then(function (pdf) {
       b.textContent = 'جارٍ الحفظ…';
