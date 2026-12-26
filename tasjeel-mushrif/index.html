@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24385F">
+<title>التسجيل في برنامج المشرف التعليمي | بيان</title>
+<meta name="description" content="نموذج التسجيل والفرز الأولي لبرنامج المشرف التعليمي – منهج بيان">
+<link rel="icon" href="assets/logo.png">
+<style>
+@font-face{font-family:"DIN Next Arabic";src:url(assets/reg.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DIN Next Arabic";src:url(assets/med.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"TS Al-Burda";src:url(assets/burda.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;
+  --navy:#24385F;--teal:#457C8A;--red:#C05648;--peach:#D89478;
+  --navy-t:#EAEEF5;--teal-t:#E6F0F2;--red-t:#F8E8E5;--peach-t:#FAEEE8;
+  --bg:#F3F5F9;--ink:#1F2B42;--muted:#5F6A7E;--line:#E1E6EE;--line2:#EEF1F6;
+  --ui:"DIN Next Arabic",system-ui,sans-serif;--ttl:"TS Al-Burda","DIN Next Arabic",sans-serif;
+  --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+/* الرأس */
+.pv{background:var(--peach-t);color:#8A4A2D;font-size:13.5px;text-align:center;padding:7px 16px}
+.pv button{border:0;background:none;text-decoration:underline;cursor:pointer;font-weight:500;padding:4px 6px}
+.hero{background:#fff;position:relative;border-bottom:1px solid var(--line)}
+.hero::after,.rep-hd::after{content:"";position:absolute;inset:auto 0 -1px 0;height:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
+.hero-in{max-width:1180px;margin:auto;padding:18px 24px;display:flex;gap:22px;align-items:center}
+.logo{height:46px;width:auto;flex:none}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:4px 0}
+.hero h1{font-family:var(--ttl);font-weight:400;font-size:clamp(20px,2.8vw,28px);margin:0;line-height:1.4;color:var(--navy)}
+.hero p{margin:0;color:var(--muted);font-size:13.5px}
+/* الأقسام */
+.shell{max-width:1180px;margin:auto;padding:26px 24px 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.tabs{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px}
+.tabs-h{font-size:12.5px;color:var(--muted);padding:6px 10px 10px}
+.tabs-in{display:flex;flex-direction:column;gap:4px}
+.tab{border:0;background:none;border-radius:var(--r-md);padding:11px 12px;cursor:pointer;display:flex;gap:12px;text-align:start;width:100%;transition:background .2s}
+.tab:hover:not(:disabled){background:var(--line2)}
+.tab:disabled{opacity:.55;cursor:not-allowed}
+.tab .tl{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 12%,#fff);color:var(--tc);flex:none}
+.tab b{display:block;font-size:14.5px;font-weight:500;line-height:1.4}
+.tab small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.tab small.ok{color:#2A6E52}
+.tab[aria-selected=true]{background:color-mix(in srgb,var(--tc) 9%,#fff)}
+.tab[aria-selected=true] .tl{background:var(--tc);color:#fff}
+.map{margin:10px 6px 4px;padding:12px;border-radius:var(--r-md);background:var(--line2)}
+.map b{display:block;color:var(--navy);font-size:13px;font-weight:500;margin-bottom:8px}
+.map div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.map button{border:1.5px solid var(--line);background:#fff;border-radius:9px;height:34px;cursor:pointer;font-weight:500;color:var(--muted);padding:0}
+.map button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.wrap{min-width:0}
+.pane{display:none}.pane.on{display:block;animation:in .35s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.block{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:20px}
+.block-h{display:flex;align-items:center;gap:14px;padding:20px 24px}
+.dom{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--navy-t);color:var(--navy);flex:none}
+.dom.t{background:var(--teal-t);color:var(--teal)}.dom.r{background:var(--red-t);color:var(--red)}.dom.p{background:var(--peach-t);color:#A8603F}
+.dom svg.ic{width:23px;height:23px}
+.block-h h2{margin:0;font-size:20px;font-weight:500;line-height:1.4;color:var(--navy)}
+.block-h small{display:block;color:var(--muted);font-size:13.5px;font-weight:400}
+.block-b{padding:4px 24px 24px}
+/* الحقول */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.f{min-width:0}.f.w{grid-column:1/-1}
+.lb{display:block;font-size:14px;font-weight:500;color:var(--navy);margin-bottom:6px}
+.req{color:#C0392B}
+.f input,textarea{width:100%;border:1.5px solid var(--line);background:#FAFBFD;border-radius:var(--r-sm);padding:10px 13px;outline:none;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.f input:focus,textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
+.f input.ltr{direction:ltr;text-align:right}
+textarea{resize:vertical;min-height:96px}
+.hint{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
+.miss input,.miss .opt:not([aria-checked=true]){border-color:var(--red);background:#FDF3F2}
+.er{display:none;color:var(--red);font-size:12.5px;margin-top:4px}.miss>.er{display:block}
+.rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rules li{display:flex;gap:12px;align-items:center;background:#FBFCFE;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.rules svg{color:var(--teal)}
+.rules b{font-weight:500;color:var(--navy);display:block;line-height:1.5}
+.rules span span{color:var(--muted);font-size:13px;display:block;line-height:1.6}
+.priv{margin:14px 0 0;color:var(--muted);font-size:13px}
+/* الأزرار */
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:500;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:background .2s,transform .15s}
+.btn:active{transform:scale(.97)}.btn svg.ic{width:18px;height:18px}
+.btn.p{background:var(--navy);color:#fff}.btn.p:hover{background:#1B2C4C}
+.btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn.g:hover{background:var(--line2)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .nx{margin-inline-start:auto}
+/* الأسئلة */
+.bar{position:sticky;top:10px;z-index:10;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;box-shadow:0 8px 22px -18px rgba(36,56,95,.5)}
+.prog{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:9px;transition:width .4s var(--ease)}
+.bar b{font-weight:500;color:var(--navy)}
+.bar small{color:var(--muted);font-size:13px;white-space:nowrap}
+.q{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px 20px;margin:0 0 14px;scroll-margin-top:84px;transition:border-color .3s}
+.q.done{border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+.q.miss{border-color:var(--red)}
+.q-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:500;display:grid;place-items:center;flex:none}
+.q h3{flex:1;margin:0;font-size:16.5px;font-weight:500;color:var(--navy);line-height:1.6;padding-top:2px}
+.pts{flex:none;font-size:12.5px;color:var(--muted);background:var(--line2);border-radius:999px;padding:3px 11px;margin-top:3px;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;display:flex;gap:11px;align-items:center;line-height:1.6;min-height:50px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--teal)}
+.opt i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);display:grid;place-items:center;flex:none;font-weight:500;line-height:1}
+.opt i.dot{width:20px;height:20px;border-color:#9AA6B8}
+.opt[aria-checked=true]{border-color:var(--teal);background:var(--teal-t);font-weight:500}
+.opt[aria-checked=true] i{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt[aria-checked=true] i.dot{background:#fff;border:6px solid var(--teal)}
+/* الأهلية والختام */
+.elig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.elig div{border-radius:var(--r-md);padding:14px 16px;background:var(--teal-t)}
+.elig div+div{background:var(--peach-t)}
+.elig b{display:block;font-weight:500;color:var(--navy)}
+.no{display:flex;gap:14px;align-items:flex-start;margin-top:20px;padding:16px;border-radius:var(--r-md);background:var(--peach-t)}
+.no svg{color:#A8603F;margin-top:3px}.no b{font-weight:500;color:var(--navy)}.no p{margin:2px 0 0}
+.rev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;margin:0}
+.rev dt{color:var(--muted);font-size:12.5px}.rev dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.chk{display:grid;gap:12px}
+.ck{border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;background:#fff;width:100%;text-align:start;transition:border-color .15s,background .15s}
+.ck:hover{border-color:var(--teal)}
+.ck i{width:24px;height:24px;border-radius:7px;border:1.5px solid #9AA6B8;display:grid;place-items:center;flex:none;color:transparent;margin-top:1px}
+.ck i svg{width:16px;height:16px;stroke-width:2.6}
+.ck b{display:block;font-weight:500;color:var(--navy)}
+.ck[aria-checked=true]{border-color:var(--teal);background:var(--teal-t)}.ck[aria-checked=true] i{background:var(--teal);border-color:var(--teal);color:#fff}
+.ck.miss{border-color:var(--red);background:#FDF3F2}
+.fin{text-align:center;padding:40px 26px 34px}
+.fin .ok{width:84px;height:84px;border-radius:50%;background:#E3F1EC;color:#2A6E52;display:grid;place-items:center;margin:0 auto 16px}
+.fin .ok svg{width:44px;height:44px}
+.fin h2{font-family:var(--ttl);font-weight:400;font-size:28px;color:var(--navy);margin:0 0 8px;line-height:1.5}
+.fin p{max-width:58ch;margin:0 auto 8px;color:var(--muted)}
+.fin .rev{text-align:start;background:var(--line2);border-radius:var(--r-md);padding:16px 18px;margin:22px 0}
+.fin .acts{justify-content:center}
+.mdlg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:grid;place-items:center;padding:20px}
+.mdlg>div{background:#fff;border-radius:18px;padding:24px 26px;width:100%;max-width:440px}
+.mdlg h3{margin:0 0 8px;font-size:18px;color:var(--navy);font-weight:500}.mdlg p{margin:0 0 18px;color:var(--muted)}
+.rep{display:none}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:0 0 50px;gap:0}
+  .tabs{position:static;border-radius:0;border-width:0 0 1px;padding:8px}
+  .tabs-h,.map{display:none!important}
+  .tabs-in{flex-direction:row}
+  .tab{flex:1;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 2px;min-width:0}
+  .tab b{font-size:13px}.tab small{font-size:11.5px}
+  .wrap{padding:16px 14px 0}
+  .hero-in{padding:14px 16px;gap:14px}.logo{height:36px}
+  .block-h{padding:16px}.block-b{padding:2px 16px 18px}
+}
+@media (max-width:640px){
+  .grid,.opts,.rules,.elig{grid-template-columns:minmax(0,1fr)}
+  .rev{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q{padding:14px}.q-h{flex-wrap:wrap}.q h3{flex-basis:calc(100% - 46px)}.pts{margin:0 44px 0 0}
+  .acts .btn{flex:1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff}body>*:not(#rep){display:none!important}
+  .rep{display:block;font-size:10.5pt}
+  .rep,.rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rep-hd{display:flex;align-items:center;gap:16px;padding-bottom:12px;position:relative}
+  .rep-hd img{height:46px}.rep-hd h1{font-family:var(--ttl);font-weight:400;margin:0;font-size:18pt;color:var(--navy);line-height:1.4}.rep-hd p{margin:0;color:var(--muted)}
+  .rep .rev{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:22px 0 16px;gap:12px 18px}
+  .rep-f{color:var(--muted);font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.500 20c.8-3.900 3.700-6 7.500-6s6.700 2.100 7.500 6"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="m8.500 13.500-1.500 7 5-2.500 5 2.500-1.500-7"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-4.500 4v-4H4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.500L12.500 21z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-one" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m8.500 12 2.500 2.500 4.500-5"/></symbol>
+<symbol id="i-res" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="m13.500 6.500 4 4"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.2"/></symbol>
+</svg>
+<div class="pv" id="pv" hidden>نسخة معاينة: لا تُرسل البيانات إلى أي جهة <button type="button" id="pvR">البدء من جديد</button></div>
+<header class="hero"><div class="hero-in">
+  <img class="logo" src="assets/logo.png" alt="بيان"><span class="sep"></span>
+  <div><h1>التسجيل في برنامج المشرف التعليمي</h1><p>التسجيل والفرز الأولي · منهج بيان</p></div>
+</div></header>
+<div class="shell">
+<nav class="tabs" aria-label="أقسام النموذج">
+  <div class="tabs-h">أقسام النموذج</div>
+  <div class="tabs-in" role="tablist" id="tabs"></div>
+  <div class="map" id="map" hidden><b>أسئلة المواقف</b><div></div></div>
+</nav>
+<main class="wrap">
+  <div class="pane" data-pane="info">
+    <section class="block">
+      <div class="block-h"><div class="dom t"><svg class="ic"><use href="#i-list"/></svg></div><h2>قبل البدء<small>نموذج التسجيل والفرز الأولي للمرشحين لحقيبة المشرف التعليمي</small></h2></div>
+      <div class="block-b"><ul class="rules">
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>10–15 دقيقة</b><span>المدة المتوقعة لتعبئة النموذج</span></span></li>
+        <li><svg class="ic"><use href="#i-one"/></svg><span><b>رد واحد فقط</b><span>أجب بنفسك ودون مساعدة</span></span></li>
+        <li><svg class="ic"><use href="#i-chat"/></svg><span><b>9 أسئلة مواقف من 100 درجة</b><span>الدافعية 15، فهم الدور 20، التواصل وأخلاقيات الإشراف 25، الخبرة التعليمية 20، الالتزام والتنظيم 20</span></span></li>
+        <li><svg class="ic"><use href="#i-res"/></svg><span><b>اجتياز الفرز من 70 درجة</b><span>مع 10 فأكثر في فهم الدور، و12 فأكثر في التواصل وأخلاقيات الإشراف، واستيفاء شروط الأهلية</span></span></li>
+      </ul>
+      <p class="priv">النتيجة جزء من الفرز ولا تعني القبول النهائي. تُستخدم البيانات للاختيار والتواصل بشأن البرنامج فقط، ويطلع عليها فريق الاختيار المختص، وتُحفظ ضمن سجلات البرنامج.</p></div>
+    </section>
+    <section class="block">
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-user"/></svg></div><h2>بيانات المتقدم/ة<small>جميع الحقول مطلوبة</small></h2></div>
+      <div class="block-b"><div class="grid" id="fields"></div></div>
+    </section>
+    <div class="acts"><button class="btn p nx" data-next="elig">التالي: الأهلية</button></div>
+  </div>
+
+  <div class="pane" data-pane="elig">
+    <section class="block">
+      <div class="block-h"><div class="dom p"><svg class="ic"><use href="#i-award"/></svg></div><h2>الأهلية<small>شروط الأهلية ومدة الخبرة</small></h2></div>
+      <div class="block-b">
+        <div class="elig"><div><b>للإداريين</b>خبرة لا تقل عن سنة في الإشراف</div><div><b>لغير الإداريين</b>الحصول على شهادة اجتياز من البرنامج التأهيلي للمعلمين والمعلمات «ركائز»</div></div>
+        <div id="expBox"></div>
+        <div class="no" id="notE" hidden><svg class="ic"><use href="#i-info"/></svg><div><b>شكرًا لاهتمامك</b><p>بحسب إجابتك، لا تستوفي حاليًا أحد شروط الأهلية الأساسية للانتقال إلى أسئلة المواقف (خبرة لا تقل عن سنة، وموافقة الجهة على التفرغ). يمكنك إرسال النموذج الآن لتسجيل اهتمامك، وسيتواصل معك فريق البرنامج إذا تغيرت الشروط أو توفرت فرصة مناسبة.</p></div></div>
+      </div>
+    </section>
+    <div class="acts"><button class="btn g" data-back="info">السابق</button><button class="btn p nx" id="eNext" data-next="test">التالي: أسئلة المواقف</button><button class="btn p nx" id="eSend" hidden><svg class="ic"><use href="#i-send"/></svg><span>إرسال وتسجيل الاهتمام</span></button></div>
+  </div>
+
+  <div class="pane" data-pane="test">
+    <div class="bar"><b>أسئلة المواقف</b><div class="prog"><i id="prog"></i></div><small id="cnt"></small></div>
+    <p class="priv" style="margin:0 4px 14px">اختر الإجابة الأنسب لكل موقف. المجموع الكلي 100 درجة، ولا تُحتسب إجابة جزئية.</p>
+    <div id="qs"></div>
+    <div class="acts"><button class="btn g" data-back="elig">السابق</button><button class="btn p nx" data-next="end">التالي: الختام</button></div>
+  </div>
+
+  <div class="pane" data-pane="end">
+    <section class="block">
+      <div class="block-h"><div class="dom"><svg class="ic"><use href="#i-user"/></svg></div><h2>مراجعة بيانات التواصل<small>قبل الإرسال، راجع بيانات التواصل</small></h2></div>
+      <div class="block-b"><dl class="rev" id="rev"></dl><div class="acts" style="margin-top:16px"><button class="btn g" data-back="info"><svg class="ic"><use href="#i-pen"/></svg><span>تعديل البيانات</span></button></div></div>
+    </section>
+    <section class="block">
+      <div class="block-h"><div class="dom t"><svg class="ic"><use href="#i-chat"/></svg></div><h2>ملاحظات<small>اختياري – غير مقيّم</small></h2></div>
+      <div class="block-b"><label class="lb" for="note">هل لديك ظرف أو احتياج تيسيري أو ملاحظة ترغب في إطلاعنا عليها؟</label><textarea id="note" rows="3" maxlength="1500"></textarea></div>
+    </section>
+    <section class="block">
+      <div class="block-h"><div class="dom r"><svg class="ic"><use href="#i-pen"/></svg></div><h2>الإقرارات<small>الموافقة على الإقرارات الثلاثة مطلوبة للإرسال</small></h2></div>
+      <div class="block-b"><div class="chk" id="chk"></div>
+      <p class="priv">سيتواصل فريق البرنامج مع المستوفين لشروط الأهلية والمجتازين للفرز الأولي لاستكمال الإجراءات؛ وعدم التواصل يعني عدم الانتقال للمرحلة التالية.</p></div>
+    </section>
+    <div class="acts"><button class="btn g" data-back="test">السابق</button><button class="btn p nx" id="send"><svg class="ic"><use href="#i-send"/></svg><span>إرسال الطلب</span></button></div>
+  </div>
+
+  <div class="pane" data-pane="done">
+    <section class="block fin">
+      <div class="ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h2 id="fT"></h2><p id="fP"></p>
+      <dl class="rev" id="rev2"></dl>
+      <div class="acts"><button class="btn p" id="pdf"><svg class="ic"><use href="#i-doc"/></svg><span>حفظ نسخة PDF من الطلب</span></button></div>
+    </section>
+  </div>
+</main></div>
+<div class="mdlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn p" id="dY"></button><button class="btn g" id="dN"></button></div></div></div>
+<div id="rep" class="rep"></div>
+<script>
+{
+/* مفتاح الإجابات والتصحيح في الخادم فقط، لا في هذه الصفحة. */
+const URL_S="https://script.google.com/macros/s/AKfycbzR13z_l-v97ORGAUWTsO-SC5PZuOf2wqhc27X4gt68cWumbyqeflq81V_BaLAnLn-v/exec", KEY="tasjeel_mushrif";
+const FIELDS=[
+["name","الاسم الكامل","اكتب الاسم كما سيظهر في السجلات والشهادة.",'autocomplete="name"',"اكتب الاسم الكامل"],
+["tel","رقم الجوال","رقم فعّال بصيغة دولية، وسيُستخدم للتواصل بشأن طلبك.",'type="tel" inputmode="tel" autocomplete="tel" class="ltr" placeholder="+9665xxxxxxxx"',"أدخل رقم جوال صحيحًا بصيغة دولية، مثال: \u200e+9665xxxxxxxx\u200e"],
+["mail","البريد الإلكتروني","بريد تتابعه باستمرار؛ سيُستخدم لإشعارات الطلب والنتيجة.",'type="email" inputmode="email" autocomplete="email" class="ltr" placeholder="name@example.com"',"أدخل بريدًا إلكترونيًا صحيحًا"],
+["org","الحلقة/المسجد/الدار","اكتب اسم الجهة كما هو معتمد رسميًا.",'autocomplete="organization"',"اكتب اسم الجهة"],
+["city","المدينة","اكتب المدينة التي تقيم/تعمل فيها حاليًا.",'autocomplete="address-level2"',"اكتب المدينة"],
+["batch","البرنامج/الدفعة المتقدم لها","اكتب اسم البرنامج ورقمه أو الدفعة كما ورد في إعلان التسجيل.",'autocomplete="off"',"اكتب البرنامج أو الدفعة"]];
+const PICK={
+role:["الدور الحالي","اختر أقرب وصف لدورك الحالي.",["معلم/ة حلقة","مشرف/ة تعليمي/ة","إداري/ة في جهة تعليمية","أخرى"]],
+qual:["أعلى مؤهل أو إجازة في القرآن / التعليم الشرعي","غير مقيّم في هذا النموذج، وسيُتحقق منه لاحقًا عند الحاجة.",["إجازة بالسند","حفظ كامل دون إجازة","حفظ جزئي","مؤهل شرعي أو تربوي دون حفظ كامل","لا يوجد"]],
+exp:["مدة الخبرة","",["أقل من سنة","من سنة إلى أقل من 4 سنوات","من 4 إلى 6 سنوات","أكثر من 6 سنوات"]]};
+const Q=[
+[10,"عند متابعة أداء معلم/ة أو طالب/ة ورفع ملاحظة عنه، أي ممارسة تمثل المتابعة الأكثر احترافية؟","رفع تقرير مفصل بالملاحظات إلى الإدارة فور رصدها لاتخاذ القرار المناسب.","تنبيه المعلم شفهيًا على الخطأ ومتابعة التزامه بالتوجيه في الزيارة التالية.","تحديد الملاحظة بشاهد، والاتفاق على خطة تحسين، ومتابعة أثرها وتوثيقه.","تأجيل الحكم على الأداء حتى نهاية الفصل للحصول على صورة شاملة ومتوازنة."],
+[15,"بعد ترشيحك للإشراف، تبيّن أن الدور يتطلب زيارات وتقارير ومتابعة مستمرة أكثر مما توقعت. ما التصرف الأنسب؟","قبول الترشيح والتركيز على الزيارات الصفية، وتقليل التقارير والمتابعة قدر الإمكان.","مراجعة متطلبات الدور ودوافعك وقدرتك على الالتزام بها، ثم اتخاذ قرار مسؤول قبل القبول.","قبول الترشيح للحصول على الشهادة والخبرة، ثم طلب تخفيف المهام بعد بدء البرنامج.","رفض الترشيح مباشرة لأن حجم المتابعة أكبر من العمل التدريسي المعتاد."],
+[10,"أي وصف يعبّر بدقة عن دور المشرف التعليمي في منهج بيان؟","مراقبة أداء المعلمين ورصد أخطائهم ورفع تقارير دورية عنها إلى الإدارة.","شراكة تطويرية مع المعلم عبر الزيارة والمداولة وخطة التحسين والتقارير.","متابعة حضور المعلمين وانضباطهم الإداري ورفع المخالفات إلى الجهة المختصة.","تنفيذ الدروس نيابة عن المعلمين المتعثرين حتى يتحسن أداؤهم تدريجيًا."],
+[10,"طلبت منك الجهة محاسبة معلم على تأخره المتكرر. ما التصرف الأنسب؟","تطبيق الإجراء الإداري بنفسك بوصفك المشرف المباشر على أداء المعلم.","تجاهل الطلب تمامًا وعدم مناقشته مع الجهة لأنه خارج نطاق عملك الفني.","خفض تقييم المعلم الفني بسبب التأخر حتى يلتزم بمواعيد الحلقة.","توضيح حدود دورك الفني وإحالة الإجراء الإداري إلى الجهة بلباقة."],
+[13,"أثناء زيارة صفية وُجد المعلم يدرّس بالعامية، وعند تنبيهه قال: «الأطفال لا يفهمون الفصحى». ما التصرف الأنسب؟","البدء بالإيجابيات، والاستماع، وعرض شاهد عملي، والاتفاق على خطوة ومتابعتها.","إبلاغه بأن هذا مخالفة صريحة وستُدوَّن في تقريره إن تكررت في زيارة لاحقة.","قبول مبرره مؤقتًا لأن فهم الطلاب أولى، وترك معالجة الأمر لتقدير المعلم.","تكرار التوجيه أمام الطلاب بصورة واضحة حتى يدرك أهمية الالتزام بالفصحى."],
+[12,"اعترض ولي أمر على تصوير ابنه في الحلقة لأغراض الإشراف. كيف تتصرف؟","الاستمرار في التصوير ما دام الاستخدام داخليًا ولأغراض إشرافية محددة.","طلب تدخل إدارة الحلقة لإقناع ولي الأمر بأهمية التصوير للمتابعة والتطوير.","احترام رفضه، وشرح الغرض، واستخدام بديل لا يُظهر ابنه ويحمي خصوصيته.","إلغاء الزيارة الإشرافية للحلقة بالكامل حتى لا يتكرر الاعتراض مستقبلًا."],
+[10,"يتطلب البرنامج حضور 4 أيام كاملة، وأسبوع مهام في الجهة، ثم زيارات وتقارير دورية. ما الاستعداد الأنسب؟","الحضور بحسب ما يسمح به وقت العمل، وترتيب بقية المهام عند الحاجة.","الحصول على موافقة الجهة مسبقًا ووضع خطة زمنية واضحة لكل المتطلبات.","الاعتذار عن بعض الأيام والاكتفاء بالمواد المسجلة والمهام المنفذة عن بُعد.","تأجيل الترتيب مع الجهة إلى ما بعد القبول حتى تتضح المواعيد النهائية."],
+[10,"تزامنت عدة زيارات ميدانية مع موعد تسليم التقرير الدوري. ما الأسلوب الأفضل؟","تأجيل التقرير حتى الانتهاء من جميع الزيارات، ثم كتابته دفعة واحدة.","إلغاء بعض الزيارات الميدانية حتى يتسنى تسليم التقرير في موعده المحدد.","كتابة تقرير مختصر عام دون شواهد تفصيلية لتوفير الوقت والجهد.","جدولة الزيارات مسبقًا وتوثيق التقرير أولًا بأول وتسليمه في موعده."],
+[10,"ما أفضل دليل على أن متابعتك لأداء معلم/ة أحدثت أثرًا؟","شكر المعلم لك وشعوره بالارتياح والثقة أثناء الزيارات الإشرافية.","عدد الزيارات التي نُفذت للمعلم وانتظامها خلال فترة المتابعة.","تحسّن موثّق في ممارساته التدريسية ونتائج طلابه مقارنة بما قبل المتابعة.","التزام المعلم بالحضور في الوقت المحدد وانضباطه الإداري في الحلقة."]];
+const ACK=[["إقرار صحة البيانات","أقر بصحة البيانات المدخلة، وبأن نتيجة هذا النموذج جزء من إجراءات الفرز ولا تعني القبول النهائي."],
+["إقرار الالتزام","أتعهد عند قبولي بحضور أيام البرنامج كاملة وأسبوع المهام، واستكمال موافقة الجهة قبل القبول النهائي إن كانت قيد الطلب."],
+["الموافقة على استخدام البيانات والتواصل","أوافق على استخدام بياناتي لأغراض الاختيار والتواصل بشأن البرنامج، واطلاع فريق الاختيار المختص عليها."]];
+const L=["أ","ب","ج","د"], N=Q.length;
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+/* ترتيب الخيارات عشوائي لكل متقدم كما في النموذج الأصلي، ويثبت طوال تعبئته */
+const mix=()=>{const a=[0,1,2,3];for(let i=3;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({v:{name:"",tel:"",mail:"",org:"",city:"",batch:""},role:null,qual:null,exp:null,a:Array(N).fill(null),o:Q.map(mix),note:"",k:[0,0,0],rid:"",sent:0,cur:"info"});
+let S=fresh();
+try{S=Object.assign(S,JSON.parse(sessionStorage.getItem(KEY)||localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{const j=JSON.stringify(S);try{if(S.sent){sessionStorage.setItem(KEY,j);localStorage.removeItem(KEY)}else localStorage.setItem(KEY,j)}catch(e){}};
+const west=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s\-()\u200e\u200f]/g,"").replace(/^00/,"+").replace(/^05(?=\d{8}$)/,"+9665");
+const valid=k=>{const x=S.v[k].trim();return k==="tel"?/^\+?[0-9]{9,15}$/.test(west(x)):k==="mail"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x):!!x};
+const hijri=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Riyadh"}).formatToParts(t).map(x=>[x.type,x.value]));return `${p.year}/${p.month}/${p.day} هـ`};
+const leftInfo=()=>FIELDS.filter(f=>!valid(f[0])).length+(S.role===null)+(S.qual===null);
+const done=()=>S.a.filter(x=>x!==null).length;
+const notE=()=>S.exp===0;
+const can={info:()=>true,elig:()=>!leftInfo(),test:()=>can.elig()&&S.exp!==null&&!notE(),end:()=>can.test()&&done()===N,done:()=>!!S.sent};
+
+const T=[["info","البيانات الأساسية","user","--navy"],["elig","الأهلية","award","--peach"],["test","أسئلة المواقف","chat","--red"],["end","الختام والإرسال","send","--teal"]];
+$("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" style="--tc:var(${t[3]})"><span class="tl">${ic(t[2])}</span><span><b>${t[1]}</b><small></small></span></button>`).join("");
+const pick=(k,w)=>`<div class="f ${w}" id="p-${k}"><span class="lb" id="l-${k}">${PICK[k][0]} <span class="req">*</span></span><div class="opts" role="radiogroup" aria-labelledby="l-${k}">${PICK[k][2].map((o,i)=>`<button type="button" class="opt" role="radio" data-p="${k}" data-i="${i}"><i class="dot"></i><span>${o}</span></button>`).join("")}</div>${PICK[k][1]?`<span class="hint">${PICK[k][1]}</span>`:""}<span class="er">اختر إجابة واحدة</span></div>`;
+$("#fields").innerHTML=FIELDS.map(f=>`<div class="f"><label class="lb" for="${f[0]}">${f[1]} <span class="req">*</span></label><input id="${f[0]}" maxlength="120" ${f[3]}><span class="er">${f[4]}</span><span class="hint">${f[2]}</span></div>`).join("")+pick("role","w")+pick("qual","w");
+$("#expBox").innerHTML=pick("exp","w");
+$("#chk").innerHTML=ACK.map((a,i)=>`<button type="button" class="ck" role="checkbox" data-k="${i}"><i>${ic("check")}</i><span><b>${a[0]} <span class="req">*</span></b>${a[1]}</span></button>`).join("");
+$("#map div").innerHTML=Q.map((_,i)=>`<button data-go="${i}" aria-label="السؤال ${i+1}">${i+1}</button>`).join("");
+const build=()=>{$("#qs").innerHTML=Q.map((q,i)=>`<section class="q" id="q${i}"><div class="q-h"><span class="num">${i+1}</span><h3 id="h${i}">${q[1].replace(/\S+\/ة/g,"<span style='white-space:nowrap'>$&</span>")}</h3><span class="pts">${q[0]} ${q[0]>10?"درجة":"درجات"}</span></div><div class="opts" role="radiogroup" aria-labelledby="h${i}">${S.o[i].map((o,j)=>`<button type="button" class="opt" role="radio" data-q="${i}" data-o="${o}"><i>${L[j]}</i><span>${q[o+2]}</span></button>`).join("")}</div></section>`).join("");
+  FIELDS.forEach(f=>$("#"+f[0]).value=S.v[f[0]]);$("#note").value=S.note;$$(".miss").forEach(e=>e.classList.remove("miss"))};
+
+function draw(){
+  const li=leftInfo(),n=done(),ks=S.k.filter(Boolean).length;
+  const sub={info:li?`بقي ${li} من 8`:"مكتملة",elig:S.exp===null?"مدة الخبرة":notE()?"غير مستوفاة":"مكتملة",test:n===N?"مكتملة":`${n} من ${N}`,end:ks===3?"جاهز للإرسال":"الإقرارات"};
+  $$(".tab").forEach(b=>{const t=b.dataset.t,m=b.querySelector("small");b.setAttribute("aria-selected",t===S.cur);m.textContent=S.sent?"تم الإرسال":sub[t];m.classList.toggle("ok",m.textContent==="مكتملة"||!!S.sent);b.disabled=!!S.sent||!can[t]()});
+  $$(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===S.cur));
+  $$("[data-p]").forEach(o=>o.setAttribute("aria-checked",S[o.dataset.p]===+o.dataset.i));
+  $$("[data-q]").forEach(o=>o.setAttribute("aria-checked",S.a[+o.dataset.q]===+o.dataset.o));
+  $$("[data-k]").forEach(o=>o.setAttribute("aria-checked",!!S.k[+o.dataset.k]));
+  S.a.forEach((x,i)=>{$("#q"+i).classList.toggle("done",x!==null);$(`[data-go="${i}"]`).classList.toggle("on",x!==null)});
+  $("#map").hidden=S.cur!=="test";$("#prog").style.width=n/N*100+"%";$("#cnt").textContent=`${n} من ${N}`;
+  $("#notE").hidden=!notE();$("#eNext").hidden=notE();$("#eSend").hidden=!notE();
+}
+const rows=()=>[["الاسم الكامل",S.v.name],["رقم الجوال",`\u200e${west(S.v.tel)}\u200e`],["البريد الإلكتروني",S.v.mail],["الحلقة/المسجد/الدار",S.v.org],["المدينة",S.v.city],["البرنامج/الدفعة",S.v.batch]].map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("");
+function go(p){
+  S.cur=p;save();
+  if(p==="end")$("#rev").innerHTML=rows();
+  if(p==="done"){
+    const e=notE();$("#fT").textContent=e?"شكرًا لاهتمامك":"تم استلام طلبك";
+    $("#fP").textContent=e?"تم تسجيل اهتمامك ببرنامج المشرف التعليمي – منهج بيان، وسيتواصل معك فريق البرنامج إذا تغيرت الشروط أو توفرت فرصة مناسبة.":"شكرًا لتسجيلك في برنامج المشرف التعليمي – منهج بيان. سيتواصل فريق البرنامج مع المستوفين لشروط الأهلية والمجتازين للفرز الأولي لاستكمال الإجراءات، وعدم التواصل يعني عدم الانتقال للمرحلة التالية. نسأل الله لك التوفيق.";
+    const more=[["الدور الحالي",PICK.role[2][S.role]],["مدة الخبرة",PICK.exp[2][S.exp]],["تاريخ الإرسال",hijri(S.sent)]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("");
+    $("#rev2").innerHTML=rows()+more;
+    $("#rep").innerHTML=`<div class="rep-hd"><img src="${$(".logo").src}" alt=""><span class="sep"></span><div><h1>${e?"تسجيل اهتمام ببرنامج المشرف التعليمي":"طلب التسجيل في برنامج المشرف التعليمي"}</h1><p>منهج بيان</p></div></div><dl class="rev">${rows()+more}</dl><p class="rep-f">هذه النسخة إثبات باستلام الطلب، ولا تعني القبول النهائي.</p>`;
+  }
+  draw();scrollTo({top:0,behavior:"instant"});
+}
+const flag=els=>{els.forEach(e=>e.classList.add("miss"));if(els[0]){els[0].scrollIntoView({block:"center"});const i=els[0].querySelector("input,button");i&&i.focus({preventScroll:true})}return !els.length};
+const check={
+  info:()=>flag([...FIELDS.filter(f=>!valid(f[0])).map(f=>$("#"+f[0]).parentNode),...["role","qual"].filter(k=>S[k]===null).map(k=>$("#p-"+k))]),
+  elig:()=>flag(S.exp===null?[$("#p-exp")]:[]),
+  test:()=>flag(S.a.map((x,i)=>x===null?$("#q"+i):0).filter(Boolean)),
+  end:()=>flag([...$$("[data-k]")].filter((_,i)=>!S.k[i]))};
+
+let yes=null,busy=false;
+const close=()=>$("#dlg").hidden=true;
+function ask(t,p,y,n,f){$("#dT").textContent=t;$("#dP").textContent=p;$("#dY").textContent=y;$("#dN").textContent=n;$("#dN").hidden=!n;$("#dY").hidden=!y;yes=f;$("#dlg").hidden=false;(n?$("#dN"):$("#dY")).focus()}
+$("#dY").onclick=()=>{close();yes&&yes()};$("#dN").onclick=close;
+async function submit(){
+  if(busy)return;busy=true;
+  S.rid=S.rid||[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");save();
+  let j={ok:true};
+  if(URL_S){ask("جارٍ إرسال الطلب…","تبقى الصفحة مفتوحة حتى يظهر تأكيد الاستلام.","","",null);
+    try{const e=notE();j=await(await fetch(URL_S,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",rid:S.rid,...S.v,tel:west(S.v.tel),role:S.role,qual:S.qual,exp:S.exp,a:e?null:S.a,note:e?"":S.note,ack:e?null:S.k})})).json()}catch(e){j=null}
+    close()}
+  busy=false;
+  if(j&&j.ok){S.sent=Date.now();return go("done")}
+  if(j&&j.error==="used")return ask("سبق التسجيل بهذه البيانات","يُسمح برد واحد فقط. للاستفسار تواصل مع إدارة بيان.","حسناً","",null);
+  ask("تعذّر إرسال الطلب","إجاباتك محفوظة على هذا الجهاز. تحقق من الاتصال بالإنترنت ثم أعد الإرسال.","إعادة الإرسال","إلغاء",submit)}
+
+document.addEventListener("click",e=>{
+  const c=s=>e.target.closest(s);let b;
+  if(b=c(".tab"))return go(b.dataset.t);
+  if(b=c("[data-next]"))return check[S.cur]()&&go(b.dataset.next);
+  if(b=c("[data-back]"))return go(b.dataset.back);
+  if(b=c("[data-go]"))return $("#q"+b.dataset.go).scrollIntoView({block:"start"});
+  if(b=c("[data-p]")){S[b.dataset.p]=+b.dataset.i;$("#p-"+b.dataset.p).classList.remove("miss")}
+  else if(b=c("[data-q]")){S.a[+b.dataset.q]=+b.dataset.o;$("#q"+b.dataset.q).classList.remove("miss")}
+  else if(b=c("[data-k]")){const i=+b.dataset.k;S.k[i]=S.k[i]?0:1;b.classList.remove("miss")}
+  else return;
+  save();draw()});
+document.addEventListener("input",e=>{const k=e.target.id;if(k==="note")S.note=e.target.value;else if(k in S.v){S.v[k]=e.target.value;e.target.parentNode.classList.remove("miss")}else return;save();draw()});
+document.addEventListener("focusout",e=>{const k=e.target.id;if(k in S.v&&S.v[k].trim()&&!valid(k))e.target.parentNode.classList.add("miss")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#dN").hidden)close()});
+$("#send").onclick=()=>check.end()&&ask("إرسال الطلب؟","يُسمح برد واحد فقط، ولا يمكن تعديل الإجابات بعد الإرسال.","إرسال الطلب","مراجعة",submit);
+$("#eSend").onclick=()=>ask("إرسال وتسجيل الاهتمام؟","تُرسل بياناتك ومدة خبرتك فقط.","إرسال","رجوع",submit);
+$("#pdf").onclick=()=>{if(!URL_S)return ask("حفظ PDF","يعمل هذا الزر في الموقع بعد نشره.","حسناً","",null);const t=document.title;document.title=`طلب التسجيل - ${S.v.name}`;print();document.title=t};
+$("#pv").hidden=!!URL_S;
+$("#pvR").onclick=()=>{S=fresh();try{sessionStorage.removeItem(KEY)}catch(e){}build();go("info")};
+const start=d=>{if(d&&d.v)S=Object.assign(S,d);build();go(can[S.cur]&&can[S.cur]()?S.cur:"info")};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>
+<script>
+/* عدّاد الزيارات: داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية.
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يومياً لكل جهاز. */
+(function(){try{
+  var S="tasjeel-mushrif",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
+  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
+  var q="?s="+S+"&c=1",d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  fetch(U+q).catch(function(){});
+}catch(e){}})();
+</script>
+</body></html>
