@@ -121,6 +121,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
 nav button{border-radius:10px 10px 0 0;color:#fff;flex:none}nav button[aria-current]{background:var(--bg);color:var(--ink);font-weight:600}
 #view{padding:clamp(20px,3vw,36px) max(4vw,16px) 64px;max-width:1240px;margin:auto}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.pg{padding:2px 10px 3px;border-radius:8px;background:var(--pad);color:light-dark(#078089,#4fd6de);font-size:14px;font-weight:500;vertical-align:middle;white-space:nowrap}.lb{display:block;font-weight:500;margin-bottom:6px}
 .stp{display:inline-flex;align-items:center;max-width:100%;margin-top:10px;border-radius:12px;background:var(--pad)}.stp button{flex:none;width:46px;min-height:44px;padding:0;background:none;justify-content:center}.stp b{padding:0 6px;font-weight:500;font-size:16px;text-align:center;line-height:1.35}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px}
 .bar h1{font-size:clamp(24px,3.4vw,34px)}.bar .acts input{width:auto}
@@ -409,7 +410,7 @@ async function repPdf(R){
   await document.fonts.load('30px DIN','بيان 12');
   const [logo,...ic]=await Promise.all([pic($('blogo').src),icn('ppl',BC.t),icn('in',BC.t),icn('day',BC.o),icn('x',BC.r),icn('rep',BC.n),icn('sun',BC.o),icn('moon',BC.t)]),K=1.3,pages=[],X=PW-MX,W=PW-2*MX;
   let cv,g,y,n=0;
-  const T=(s,x,yy,z,c=BC.n,a='right',mw)=>{g.fillStyle=c;g.textAlign=a;g.font=z+'px DIN';s=String(s);if(mw&&g.measureText(s).width>mw){while(s&&g.measureText(s+'…').width>mw)s=s.slice(0,-1);s=s.trim()+'…'}g.fillText(s,x,yy);return g.measureText(s).width};
+  const T=(s,x,yy,z,c=BC.n,a='right',mw)=>{g.fillStyle=c;g.textAlign=a;g.font=z+'px DIN';s=String(s);if(mw&&g.measureText(s).width>mw)g.font=Math.max(15,z*mw/g.measureText(s).width-.2)+'px DIN';if(mw&&g.measureText(s).width>mw){while(s&&g.measureText(s+'…').width>mw)s=s.slice(0,-1);s=s.trim()+'…'}g.fillText(s,x,yy);return g.measureText(s).width};
   const B=(x,yy,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x+r,yy);g.arcTo(x+w,yy,x+w,yy+h,r);g.arcTo(x+w,yy+h,x,yy+h,r);g.arcTo(x,yy+h,x,yy,r);g.arcTo(x,yy,x+w,yy,r);g.fill()};
   const dia=(x,yy,s,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,yy-s);g.lineTo(x+s,yy);g.lineTo(x,yy+s);g.lineTo(x-s,yy);g.fill()};
   const page=()=>{if(cv)pages.push(cv);cv=document.createElement('canvas');cv.width=PW*K;cv.height=PH*K;g=cv.getContext('2d');g.scale(K,K);g.direction='rtl';g.textBaseline='middle';g.fillStyle='#fff';g.fillRect(0,0,PW,PH);n++;
@@ -423,15 +424,21 @@ async function repPdf(R){
   page();
   const tl=[['الموظفون',R.length],['مرات الحضور',tot('pres')],['مرات التأخير',tot('lateN')],['مرات الغياب',tot('abs')],['الساعات الإضافية',tot('ot')?dur(tot('ot')):0]],tw=(W-4*16)/5;
   tl.forEach(([k,v],i)=>{const x=X-tw-i*(tw+16);B(x,y,tw,132,14,BC.z);g.drawImage(ic[i],x+tw-54,y+18,36,36);T(v,x+20,y+38,typeof v==='string'?25:36,BC.n,'left',tw-80);T(k,x+tw-18,y+100,20,BC.g)});y+=166;
-  const C1=[['الموظف',286,1],['حضور',88],['تأخير',88],['مدة التأخير',128],['غياب',80],['إجازة',80],['ساعات العمل',148],['إضافي',118],['بلا انصراف',80]];C1[8][0]='ناقص';
-  const h1=Math.max(38,Math.min(46,(PH-(tot('miss')?180:142)-y)/R.length|0));head(C1);R.forEach((o,i)=>{if(y+h1>PH-90){page();head(C1)}row(C1,[o.e.name,nz(o.pres),nz(o.lateN),nz(o.late,dur(o.late),BC.r),nz(o.abs,o.abs,BC.r),nz(o.leave),nz(o.h,dur(o.h)),nz(o.ot,dur(o.ot),BC.t),nz(o.miss)],h1,i%2)});
+  const C1=[['الموظف',286,1],['حضور',88],['تأخير',88],['مدة التأخير',128],['غياب',80],['إجازة',80],['ساعات العمل',148],['إضافي',118],['ناقص',80]];
+  /* التقسيم حسب البرنامج، ومجموع كل قسم في سطره */
+  const gp=R.some(o=>o.e.prog),G=gp?[...PG,''].map(p=>[p,R.filter(o=>(o.e.prog||'')===p)]).filter(x=>x[1].length):[['',R]],n1=R.length+(gp?G.length*1.15:0),h1=Math.max(33,Math.min(46,(PH-(tot('miss')?180:142)-y)/n1|0));
+  const V1=o=>[nz(o.pres),nz(o.lateN),nz(o.late,dur(o.late),BC.r),nz(o.abs,o.abs,BC.r),nz(o.leave),nz(o.h,dur(o.h)),nz(o.ot,dur(o.ot),BC.t),nz(o.miss)];
+  head(C1);for(const [p,L] of G){if(gp){const h=h1*1.15|0;if(y+h+h1>PH-90){page();head(C1)}const t={};for(const k of['pres','lateN','late','abs','leave','h','ot','miss'])t[k]=L.reduce((a,o)=>a+o[k],0);
+      B(MX,y,W,h,0,'#E3EAEE');row(C1,[(x,w,m)=>{dia(x-24,m-1,8,p?p===PG[0]?BC.o:p===PG[1]?BC.t:BC.n:'#A9B1C0');T(`${pgN(p)||'بلا برنامج'} (${L.length})`,x-42,m,21)},...V1(t)],h,0)}
+    L.forEach((o,i)=>{if(y+h1>PH-90){page();head(C1)}row(C1,[o.e.name,...V1(o)],h1,i%2)})}
+  R=G.flatMap(x=>x[1]);
   if(tot('miss')){y+=26;T('ناقص: مرات بلا بصمة انصراف.',X,y,18,BC.g)}
   /* تفصيل كل موظف */
   const C2=[['اليوم',250,1],['الصباحي',226],['المسائي',226],['الحالة',194,1],['العمل',100],['إضافي',100]],hr=m=>m?`${m/60|0}:${p2(m%60)}`:'–';
   let one=true;
   for(const o of R){const L=[];for(const d of daysOf(month)){if(d>today())break;const c=calc(o.e,d);if(c.k!=='off'&&c.k!=='next')L.push([d,c])}if(!L.length)continue;
     const H=150+44*(L.length+1)+34*L.filter(l=>l[1].r.note).length;if(one||y+Math.min(H,PH-240)>PH-90)page();else y+=44;one=false;
-    const nm=more=>{dia(X-9,y+20,9,BC.o);const w=T(o.e.name+(more?'، تابع':''),X-32,y+21,28);if(o.e.role)T(o.e.role,X-32-w-20,y+22,20,BC.g);y+=52;head(C2)};nm();
+    const nm=more=>{dia(X-9,y+20,9,BC.o);const w=T(o.e.name+(more?'، تابع':''),X-32,y+21,28);const z=[o.e.role,pgN(o.e.prog)].filter(Boolean).join('، ');if(z)T(z,X-32-w-20,y+22,20,BC.g);y+=52;head(C2)};nm();
     L.forEach(([d,c],i)=>{if(y+44>PH-90){page();nm(1)}
       const has=c.sh.some(x=>x.st==='in'),cell=pm=>(x,w,m)=>{const s=has?c.sh.filter(z=>z.st==='in'&&(z.k==='pm')===pm).map(z=>[z.first,z.out]):c.p.filter(z=>(z.i>=720)===pm).map(z=>[z.i,z.o]);
         if(!s.length)return T('–',x-w/2,m,20,'#A9B1C0','center');const a=s[0][0],b=s.at(-1)[1];g.drawImage(ic[pm?6:5],x-34,m-12,22,22);T(tx(a)+' – '+(b!=null?tx(b):c.open?'الآن':'؟'),x-w/2-12,m,19,BC.n,'center')};
@@ -454,7 +461,7 @@ async function savePdf(b,name){const f=new File([b],name,{type:'application/pdf'
 function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const repR=()=>Object.values(staff).filter(e=>e.active!==false||months[month+'_'+e.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(e=>sum(e,month)),R=repR();
   $('view').innerHTML=`<div class="bar"><div><h1>التقرير</h1>${stp('pv','nx',month)}</div><div class="acts"><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="pdf">${I.down}<span>تنزيل PDF</span></button>`:''}</div></div>
-  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,reqBtn(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
+  <table class="stack"><thead><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr data-n="${esc(o.e.name)}">${[`<button class="alt" data-e="${esc(o.e.id)}">${esc(o.e.name)}</button>${pgT(o.e)}`,o.pres,o.lateN,o.late?`<span class="warn">${dur(o.late)}</span>`:0,o.early?dur(o.early):0,o.abs?`<b class="warn">${o.abs}</b>`:0,o.leave,dur(o.h),o.ot?`<b class="ot">${dur(o.ot)}</b>`:0,o.miss,reqBtn(o.e)].map((v,i)=>`<td class="num" data-l="${HD[i]}"><span>${v}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint" style="margin-top:14px">اضغط اسم الموظف لفتح ملفه.</p>`;
   const flt=()=>$('view').querySelectorAll('tbody tr').forEach(t=>t.hidden=!t.dataset.n.includes(q));flt();$('q').oninput=e=>{q=e.target.value.trim();flt()};
   const sh=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=iso(d).slice(0,7);vRep()};$('pv').onclick=()=>sh(-1);$('nx').onclick=()=>sh(1);
   $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e));bindRq($('view'));
@@ -470,10 +477,12 @@ function readPair(X=''){const v={};for(const k of['am','pm']){v[k]=null;if(!$(X+
 function readBox(){const v=readPair();if(!v)return;if($('c_ot'))v.ot=$('c_ot').checked;
   const W=[...document.querySelectorAll('[name=wd]')];if(W.length){const d=W.filter(x=>x.checked).map(x=>+x.value);if(!d.length){toast('اختر يوم دوام واحدًا على الأقل.');return}v.days=d.join()===[...S.days].sort().join()?null:d;v.sat=null;if(d.includes(6)&&$('zs').checked){const z=readPair('z');if(!z)return;v.sat=z}}return v}
 const slotT=(k,v)=>`<span class="tm">${ico(k==='pm')}${v.pr!=null?`العصر + ${v.pr} د – العشاء`:`${t12(toM(v.s))} – ${t12(toM(v.e))}`}</span>`;
+const PG=['بيان','غرس','غرس وبيان'],pgN=v=>v?v===PG[2]?v:'برنامج '+v:'',pgT=e=>e.prog?`<span class="pg">${esc(pgN(e.prog))}</span>`:'',pgS=v=>`<div class="seg s3" role="radiogroup" aria-label="البرنامج">${PG.map(x=>`<label><input type="radio" name="pg" value="${x}" ${v===x?'checked':''}><span>${x}</span></label>`).join('')}</div>`,pgV=()=>document.querySelector('[name=pg]:checked')?.value||'';
+const setProg=async(ids,prog)=>setStaff((await api('prog',{ids,prog})).staff);
 const setSh=async(ids,v)=>setStaff((await api('shifts',{ids,...v})).staff);
 function manage(id){emp=id;all=false;tab='ppl';dirty=false;draw();needP(month,true);scrollTo(0,0)}
 function vPpl(){if(emp&&staff[emp])return vEmp(staff[emp]);const A=act(),Z=Object.values(staff).filter(e=>e.active===false);if(!A.length&&!Z.length)return none();const W=A.filter(e=>!e.dev);
-  $('view').innerHTML=`<div class="card"><div class="bar"><h1>الموظفون (${A.length})</h1><button class="go" id="addE">${I.add}إضافة</button></div>${A.map(e=>`<div class="er"><span><strong>${esc(e.name)}</strong><small>${esc(e.role||'')}</small><small>${wtimes(e)}${dayNote(e)?`<span class="tm">${dayNote(e)}</span>`:''}</small>${satT(e)}${e.dev?'':`<small>رمز التفعيل <b class="num">${esc(e.code)}</b></small>`}</span><button class="alt" data-e="${esc(e.id)}">${I.set}إدارة</button></div>`).join('')}${W.length?`<button class="alt" id="cp" style="margin-top:16px">نسخ رموز التفعيل (${W.length})</button>`:''}${Z.length?`<h2>موقوفون</h2><div class="acts">${Z.map(e=>`<button class="alt" data-e="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div>`:''}</div>`;
+  $('view').innerHTML=`<div class="card"><div class="bar"><h1>الموظفون (${A.length})</h1><button class="go" id="addE">${I.add}إضافة</button></div>${A.map(e=>`<div class="er"><span><strong class="nm">${esc(e.name)}${pgT(e)}</strong><small>${esc(e.role||'')}</small><small>${wtimes(e)}${dayNote(e)?`<span class="tm">${dayNote(e)}</span>`:''}</small>${satT(e)}${e.dev?'':`<small>رمز التفعيل <b class="num">${esc(e.code)}</b></small>`}</span><button class="alt" data-e="${esc(e.id)}">${I.set}إدارة</button></div>`).join('')}${W.length?`<button class="alt" id="cp" style="margin-top:16px">نسخ رموز التفعيل (${W.length})</button>`:''}${Z.length?`<h2>موقوفون</h2><div class="acts">${Z.map(e=>`<button class="alt" data-e="${esc(e.id)}">${esc(e.name)}</button>`).join('')}</div>`:''}</div>`;
   $('addE').onclick=bulk;if($('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(W.map(e=>e.name+': '+e.code).join('\n')).then(()=>toast('نُسخت الرموز.'),()=>toast('تعذّر النسخ من هذا المتصفح.'));$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e))}
 function logBox(){const e=staff[emp],B=$('lgb');if(!e||!B)return;const o=sum(e,month),L=daysOf(month).filter(d=>d<=today()).reverse().map(d=>[d,calc(e,d)]).filter(([,c])=>c.k!=='off');
   B.innerHTML=`<div class="bar" style="margin:28px 0 0"><div><h2 style="margin:0">السجل</h2>${stp('pv','nx',month)}</div></div>
@@ -483,6 +492,7 @@ function logBox(){const e=staff[emp],B=$('lgb');if(!e||!B)return;const o=sum(e,m
   bindRq(B);B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm))}
 function vEmp(e){const id=e.id,v=verOn(e,today()),off=e.active===false;
   $('view').innerHTML=`<div class="card"><div class="eh"><button class="alt" id="bk" aria-label="رجوع إلى الموظفين">${I.r}</button><div><h1>${esc(e.name)}</h1><span class="hint">${esc(e.role||'')}${off?' (موقوف)':''}</span></div><button class="alt" id="ed" aria-label="تعديل البيانات">${I.edit}</button></div>
+  <h2>البرنامج</h2>${pgS(e.prog)}<button type="button" class="ap" id="pga" ${e.prog?'':'hidden'}>${I.ppl}تطبيق البرنامج على موظفين</button>
   <h2>أوقات العمل</h2>${box('am',v.am,1)}${box('pm',v.pm,1)}${otBox('ot',v.ot,'يُحسب له إضافي',1)}<div class="dy">${dayBox(v.days||S.days)}<div id="zb"><label class="kp" style="margin-top:8px"><input type="checkbox" id="zs" ${v.sat||!(v.days||S.days).includes(6)?'checked':''}>${CB}<span>وقت مختلف للسبت</span></label><div id="zi">${box('am',v.sat?v.sat.am:null,0,'z')}${box('pm',v.sat?v.sat.pm:{pr:PR0},0,'z',nextSat(),'السبت القادم')}</div></div><button type="button" class="ap" data-ap="days">${I.ppl}تطبيق الأيام على موظفين</button></div><div class="sv"><button class="go" id="sv">حفظ</button><button class="alt" id="ab">${I.ppl}تطبيق الفترتين على موظفين</button></div>
   <div id="lgb"></div>
   <h2>الجوال</h2><p>${e.dev?'مفعّل':`بانتظار التفعيل، الرمز <b class="num" style="font-size:20px">${esc(e.code)}</b>`}</p><div class="acts" style="margin-top:10px">${e.dev?`<button class="alt" id="rs">${I.phone}رمز لجوال جديد</button>`:''}<button class="alt ${off?'':'warn'}" id="tg">${off?'إعادة تفعيل الموظف':'إيقاف الموظف'}</button></div></div>`;
@@ -490,8 +500,8 @@ function vEmp(e){const id=e.id,v=verOn(e,today()),off=e.active===false;
   $('bk').onclick=()=>{emp=null;dirty=false;draw()};logBox();
   $('sv').onclick=async()=>{const n=readBox();if(n&&await run(()=>setSh([id],n),'حُفظت أوقات العمل.')){dirty=false;draw()}};
   const ap=ks=>{const n=readBox();if(n&&(/ot|days/.test(ks[0])||ks.every(k=>n[k])))applyTo(e,n,ks);else if(n)toast('فعّل الفترة أولًا.')};$('ab').onclick=()=>ap(['am','pm']);$('view').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>ap([b.dataset.ap]));
-  $('ed').onclick=()=>editEmp(e);
-  const x=async(d,q,m)=>{if(await run(()=>save('staff/'+id,d,q),m))draw()};if($('rs'))$('rs').onclick=()=>form('رمز لجوال جديد','<p>يتوقف جواله الحالي فورًا، ويصدر رمز تفعيل جديد.</p>','إصدار الرمز',async()=>!!await run(()=>save('staff/'+id,e,{reset:true}),'صدر الرمز الجديد.'));$('tg').onclick=()=>x({...e,active:off},{},off?'أُعيد تفعيله.':'أُوقف الموظف، وسجلاته السابقة محفوظة.')}
+  $('ed').onclick=()=>editEmp(staff[id]);document.querySelectorAll('[name=pg]').forEach(x=>x.onchange=()=>{const g=pgV();staff[id].prog=g;$('pga').hidden=false;later(()=>setProg([id],g),'حُفظ البرنامج.')});$('pga').onclick=()=>progTo(staff[id]);
+  const x=async(d,q,m)=>{if(await run(()=>save('staff/'+id,d,q),m))draw()};if($('rs'))$('rs').onclick=()=>form('رمز لجوال جديد','<p>يتوقف جواله الحالي فورًا، ويصدر رمز تفعيل جديد.</p>','إصدار الرمز',async()=>!!await run(()=>save('staff/'+id,staff[id],{reset:true}),'صدر الرمز الجديد.'));$('tg').onclick=()=>x({...staff[id],active:off},{},off?'أُعيد تفعيله.':'أُوقف الموظف، وسجلاته السابقة محفوظة.')}
 const pkL=(O,f,on=()=>false)=>`<div class="pk"><label class="al"><input type="checkbox" id="pk_all">${CB}<b>الكل</b></label>${O.map(x=>`<label><input type="checkbox" name="pk" value="${esc(x.id)}" ${on(x)?'checked':''}>${CB}<span>${esc(x.name)}<small>${f(x)}</small></span></label>`).join('')}</div>`;
 function pkB(){const P=[...document.querySelectorAll('[name=pk]')],go=$('dlg').querySelector('.go'),u=()=>{const c=P.filter(x=>x.checked).length;$('pk_all').checked=c===P.length;go.textContent=c?`تطبيق على ${c}`:'تطبيق'};P.forEach(x=>x.onchange=u);$('pk_all').onchange=()=>{P.forEach(x=>x.checked=$('pk_all').checked);u()};u();return P}
 /* دوام خاص بيوم واحد */
@@ -502,12 +512,14 @@ function special(d){const O=act().filter(e=>e.since<=d),H=O.filter(e=>rec(e,d)?.
   put=v=>{$('xb').innerHTML=box('am',v.am,0,'x')+box('pm',v.pm,0,'x',d,DN[dow(d)]);bindBox()};
   if(H.length){put(rec(H[0],d).sh);const b=document.createElement('button');b.type='button';b.className='alt warn';b.textContent='إرجاع الدوام المعتاد';b.onclick=async()=>{if(await go({clear:true,ids:H.map(e=>e.id)},'رجع الدوام المعتاد.')){$('dlg').close();draw()}};$('dlg').querySelector('.acts:last-child').append(b)}else{document.querySelector('[name=xp]').checked=true;put(PRE[0][1]())}
   document.querySelectorAll('[name=xp]').forEach(x=>x.onchange=()=>put(PRE[+x.value][1]()));$('x_d').onchange=()=>{const n=$('x_d').value;if(n&&n!==d)need(n.slice(0,7)).then(()=>special(n))}}
+function progTo(e){const O=act().filter(x=>x.id!==e.id);if(!O.length)return toast('لا يوجد موظفون آخرون.');
+  form(`تطبيق «${esc(pgN(e.prog))}» على`,pkL(O,x=>esc(pgN(x.prog)||'بلا برنامج')),'تطبيق',async()=>{const ids=P.filter(x=>x.checked).map(x=>x.value);if(!ids.length){toast('اختر موظفًا واحدًا على الأقل.');return false}return!!await run(()=>setProg(ids,e.prog),`طُبّق على ${ids.length} من الموظفين.`,'جارٍ التطبيق')});const P=pkB()}
 function applyTo(e,n,ks){const O=act().filter(x=>x.id!==e.id);if(!O.length)return toast('لا يوجد موظفون آخرون.');
   const dy=ks[0]==='days',ot=ks[0]==='ot'||dy;form(dy?'تطبيق أيام الدوام على':ot?(n.ot?'تطبيق الإضافي على':'إيقاف الإضافي عن'):ks.length>1?'تطبيق الفترتين على':`تطبيق ${SH[ks[0]]} على`,`${dy?`<p class="hint">${(n.days||S.days).map(x=>DN[x]).join('، ')}</p>${n.sat?`<p class="hint">السبت ${['am','pm'].filter(k=>n.sat[k]).map(k=>slotT(k,n.sat[k])).join('')}</p>`:''}`:ot?'':`<p class="hint">${ks.map(k=>slotT(k,n[k])).join('')}</p>`}${pkL(O,x=>dy?daysFor(x,today()).map(i=>DN[i]).join('، '):ot?(verOn(x,today()).ot?'يُحسب له إضافي':'بلا إضافي'):wtimes(x))}${ks.length>1||ot?'':`<p class="hint">تبقى الفترة ${ks[0]==='am'?'المسائية':'الصباحية'} لكل موظف كما هي.</p>`}`,'تطبيق',async()=>{const ids=P.filter(x=>x.checked).map(x=>x.value);if(!ids.length){toast('اختر موظفًا واحدًا على الأقل.');return false}
     const bad=ks.length<2&&!ot&&ids.map(i=>staff[i]).find(x=>{const o=verOn(x,today()),a=ks[0]==='am'?n.am:o.am,b=ks[0]==='pm'?n.pm:o.pm;return a&&b&&toM(a.e)>first(b)});if(bad){toast(`يتداخل الوقت مع الفترة الأخرى لدى ${bad.name}.`);return false}
     const ok=await run(async()=>{await setSh([e.id],n);await setSh(ids,Object.fromEntries((dy?['days','sat']:ks).map(k=>[k,n[k]])))},`طُبّق على ${ids.length} من الموظفين.`,'جارٍ التطبيق');if(ok)dirty=false;return!!ok});
   const P=pkB()}
-function bulk(){form('إضافة موظف',`<label>الاسم<textarea id="nm" required rows="1" maxlength="4000"></textarea><small>لإضافة أكثر من موظف: كل اسم في سطر</small></label><label>المسمى<input id="nr" maxlength="60"></label>${box('am',DEF.am)}${box('pm',null)}`,'إضافة',async()=>{const n=readBox(),L=$('nm').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!L.length)return false;return!!await run(async()=>setStaff((await api('add',{names:L,role:$('nr').value.trim(),...n})).staff),L.length>1?`أُضيف ${L.length} من الموظفين.`:'أُضيف الموظف.','جارٍ الإضافة')});bindBox();$('nm').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+3+'px'};emp=null;tab='ppl'}
+function bulk(){form('إضافة موظف',`<label>الاسم<textarea id="nm" required rows="1" maxlength="4000"></textarea><small>لإضافة أكثر من موظف: كل اسم في سطر</small></label><label>المسمى<input id="nr" maxlength="60"></label><div><b class="lb">البرنامج</b>${pgS('')}</div>${box('am',DEF.am)}${box('pm',null)}`,'إضافة',async()=>{const n=readBox(),L=$('nm').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!L.length)return false;return!!await run(async()=>setStaff((await api('add',{names:L,role:$('nr').value.trim(),prog:pgV(),...n})).staff),L.length>1?`أُضيف ${L.length} من الموظفين.`:'أُضيف الموظف.','جارٍ الإضافة')});bindBox();$('nm').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+3+'px'};emp=null;tab='ppl'}
 function editEmp(e){form('بيانات الموظف',`<label>الاسم<input id="e_n" required maxlength="100" value="${esc(e.name)}"></label><label>المسمى<input id="e_r" maxlength="60" value="${esc(e.role)}"></label><label>يبدأ حسابه من<span class="dtw"><input id="e_f" type="date" required value="${esc(e.since)}"><span class="dtv" aria-hidden="true">${dtT(esc(e.since))}</span></span></label>`,'حفظ',async()=>!!await run(()=>save('staff/'+e.id,{...e,name:$('e_n').value.trim(),role:$('e_r').value.trim(),since:$('e_f').value}),'حُفظت البيانات.'))}
 function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style="font-size:32px;margin-bottom:18px">الإعدادات</h1>
   <div id="map"><h2 style="margin:0">موقع الدوام</h2><p>${s?`الموقع معتمد، بدقة قياس ${s.acc} م.`:'لم يُحدَّد بعد. قف في وسط مكان العمل واعتمد الموقع من جوالك.'}</p><form id="gf"><div class="two"><label>النطاق بالأمتار<input id="g_r" type="number" min="10" max="1000" required value="${s?.radius??20}"></label><label>سماح لخطأ الجوال بالأمتار<input id="g_m" type="number" min="0" max="100" required value="${s?.margin??15}"></label></div><p class="hint">قراءة الجوال نفسها تخطئ عدة أمتار، وأكثر داخل المباني. السماح يمنع رفض من هو في مكانه فعلًا.</p><div class="acts"><button type="button" class="go" id="g_here">${I.pin}${s?'تحديث إلى موقعي الحالي':'اعتماد موقعي الحالي'}</button>${s?'<button class="alt">حفظ النطاق</button>':''}</div></form></div>
@@ -536,17 +548,6 @@ let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
