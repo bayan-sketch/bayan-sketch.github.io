@@ -127,7 +127,7 @@ nav button{border-radius:10px 10px 0 0;color:#fff;flex:none}nav button[aria-curr
 .net{display:inline-block;padding:4px 12px;border-radius:8px;background:var(--pad);font-weight:500;white-space:nowrap}.net.p{background:var(--z7);color:var(--z8)}.net.m{background:var(--z9);color:var(--z10)}.stack td small{display:block;font-size:14px;color:var(--soft);line-height:1.5}.stack td small.warn{color:var(--z11)}.stack .cn{margin-top:4px}
 .stp{display:inline-flex;align-items:center;max-width:100%;margin-top:10px;border-radius:12px;background:var(--pad)}.stp button{flex:none;width:46px;min-height:44px;padding:0;background:none;justify-content:center}.stp b{padding:0 6px;font-weight:500;font-size:16px;text-align:center;line-height:1.35}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px}
-.bar h1{font-size:clamp(24px,3.4vw,34px)}.bar .acts input{width:auto}
+.bar h1{font-size:clamp(24px,3.4vw,34px)}.bar .acts .dtw input{width:100%;min-width:100%}.hw{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 3px;border-radius:8px;background:var(--pad);color:var(--z6);font-size:15px;font-weight:500;white-space:nowrap}.hw svg{width:15px;height:15px;flex:none}.row .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .tot{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
 .tot button{display:flex;align-items:baseline;gap:9px;padding:8px 18px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);background:none}.tot button:disabled{opacity:.55}.tot button:not(:disabled):hover{background:var(--pad)}.tot [aria-pressed=true]{background:var(--pad);border-color:var(--bar);box-shadow:inset 0 -3px var(--bar)}.tot b{font:700 44px/1.1 var(--h)}.tot .l b{color:var(--late)}
 .row{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;text-align:start;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:64px}
@@ -439,7 +439,7 @@ function vDay(){need(day.slice(0,7));const A=act();if(!A.length)return none();
   ${A.length?`<button class="alt" id="spb" style="margin-bottom:16px">${I.day}تغيير دوام هذا اليوم</button>`:''}
   <div class="lgd">${[['','حضور'],['lt','تأخير'],['op','لم ينصرف بعد'],['win','وقت الدوام']].map(([k,n])=>`<span><i class="${k}"></i>${n}</span>`).join('')}</div>
   <div class="scale"><span></span><div>${hrs.map(t12).join('')}</div><span></span></div>
-  ${V.map(([e,c])=>{const s=stat(c);return`<div class="row" data-e="${esc(e.id)}"><span><strong>${esc(e.name)}</strong><small>${esc(e.role||'')}</small></span><span class="track">${c.work?c.w.map(g=>seg(g.s,g.e,'win')).join(''):''}${c.sh.filter(x=>x.late).map(x=>seg(x.s,x.first,'lt')).join('')}${c.p.map(x=>x.o!=null?seg(x.i,x.o):seg(x.i,day===today()?Math.max(mins(),x.i+4):x.i+20,'op')).join('')}</span><span class="st ${s[1]}">${s[0]}${otT(c)?`<small class="ot">${otT(c)}</small>`:''}${c.no&&c.dk!=='abs'?`<small class="warn">نقص ${dur(c.no)}</small>`:''}</span><span class="ft"><span class="tms">${times(c)}${c.r.m&&c.p.length?'معدّل':''}${c.r.sh?`<span class="spx">دوام خاص ${tms(c.w)}</span>`:''}</span><span class="acts"><button class="alt" data-w="ed">${I.edit}تعديل</button>${filled(c)?`<button class="alt warn" data-w="rm">${I.bin}حذف</button>`:''}</span></span></div>`}).join('')}`;
+  ${V.map(([e,c])=>{const s=stat(c);if(c.k==='in'&&!s[1]&&!c.open)s[0]=c.ot||c.no?'':'انصرف';return`<div class="row" data-e="${esc(e.id)}"><span><span class="nm"><strong>${esc(e.name)}</strong>${c.tw?`<span class="hw" title="مجموع دوامه">${I.day}${dur(c.tw)}</span>`:''}</span><small>${esc(e.role||'')}</small></span><span class="track">${c.work?c.w.map(g=>seg(g.s,g.e,'win')).join(''):''}${c.sh.filter(x=>x.late).map(x=>seg(x.s,x.first,'lt')).join('')}${c.p.map(x=>x.o!=null?seg(x.i,x.o):seg(x.i,day===today()?Math.max(mins(),x.i+4):x.i+20,'op')).join('')}</span><span class="st ${s[1]}">${s[0]}${otT(c)?`<small class="ot">${otT(c)}</small>`:''}${c.no&&c.dk!=='abs'?`<small class="warn">نقص ${dur(c.no)}</small>`:''}</span><span class="ft"><span class="tms">${times(c)}${c.r.m&&c.p.length?'معدّل':''}${c.r.sh?`<span class="spx">دوام خاص ${tms(c.w)}</span>`:''}</span><span class="acts"><button class="alt" data-w="ed">${I.edit}تعديل</button>${filled(c)?`<button class="alt warn" data-w="rm">${I.bin}حذف</button>`:''}</span></span></div>`}).join('')}`;
   $('view').querySelectorAll('.tot [data-k]').forEach(b=>b.onclick=()=>{const y=scrollY,i=+b.dataset.k;pick=pick===i?null:i;vDay();scrollTo(0,y)});bindMiss();if($('spb'))$('spb').onclick=()=>special(day);bindReq();if($('gs'))$('gs').onclick=()=>{tab='set';draw()};const mv=d=>{day=d;pick=null;vDay()};$('pv').onclick=()=>mv(addD(day,-1));$('nx').onclick=()=>mv(addD(day,1));if($('td'))$('td').onclick=()=>mv(today());$('dd').onchange=e=>e.target.value&&mv(e.target.value);
   $('view').querySelectorAll('.row').forEach(b=>b.onclick=ev=>(ev.target.closest('[data-w=rm]')?wipeDay:editDay)(staff[b.dataset.e],day))}
 const filled=c=>c.r.leave!=='skip'&&!!(c.p.length||c.r.leave||c.r.note||c.sh.some(x=>x.st==='abs'));
@@ -652,17 +652,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
