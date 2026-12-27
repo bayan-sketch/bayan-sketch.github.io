@@ -251,7 +251,7 @@ function calc(e,d,r=rec(e,d)||{}){
   p.forEach((x,i)=>{const on=x.o==null&&live&&i===p.length-1;if(x.o==null&&!on)o.miss++;o.tw+=Math.max(0,(x.o??(on?n:x.i))-x.i)});
   o.open=live&&!!p.length&&p.at(-1).o==null;
   if(work)w.forEach((g,j)=>{
-    const c=p.filter(x=>!two||(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&n>g.s&&isOpen(w,p,n)):x.i<w[0].e)),x={...g,late:0};
+    const c=p.filter(x=>!two||(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&isOpen(w,p,n)):x.i<w[0].e)),x={...g,late:0};
     if(c.length){x.st='in';x.nul=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.first=c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;if(r.leave!=='perm'&&!free&&a>g.s+cfgOn(d).grace)x.late=a-g.s}
     else x.st=r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
@@ -625,17 +625,6 @@ let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
