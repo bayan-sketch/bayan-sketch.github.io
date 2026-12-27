@@ -320,10 +320,12 @@ $('logo2').innerHTML=document.querySelector('#stage .logos').innerHTML;$('toAdmi
 const rec0=()=>me?months[today().slice(0,7)+'_'+me.id]?.days?.[today().slice(8)]:null,yd=()=>addD(today(),-1),inNt=()=>!!me&&!rec0()?.p?.length&&nightOf(yd(),rec(me,yd())?.p),isIn=()=>!me||!inNt()&&!isOpen(shifts(me,today()),rec0()?.p,mins());
 const say=(h,p='')=>$('say').innerHTML=`<h1>${h}</h1><p>${p}</p>`;
 function face(s){st=s;clearTimeout(back);if(s!=='done')dir=isIn()?'in':'out';$('fp').className=(s==='idle'?'':s)+' '+dir;$('gs2').setAttribute('stop-color',dir==='in'?'#2fd3dc':'#FDB515');if(s==='done'||s==='bad')back=setTimeout(()=>{face('idle');idle()},s==='done'?5e3:7e3)}
+/* الطلب المعلّق يظهر في فترته فقط، ثم يبقى في «سجلي» */
+const reqT=()=>req?.st==='معلّق'&&req.d===today()?`طلب ${req.inn?'حضور':'انصراف'} ${t12(req.t)} بانتظار المدير`:'';
 function idle(){if(!me){say('حضورك ببصمتك','أدخل رمز التفعيل مرة واحدة، ثم سجّل من جوالك كل يوم.');return}
   if(needKey()){say('اضغط لربط بصمة جوالك',`${BIO}، مرة واحدة فقط`);return}
   const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),two=w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=l&&(!two||(eve(w,l)?1:0)===j),first=[p.find(x=>!two||!eve(w,x)),two&&p.find(x=>eve(w,x))].filter(Boolean);
-  say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:first.length?`حضورك اليوم ${first.map(x=>t12(x.i)).join(' و')}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(req?.st==='معلّق'&&req.d===today()?`طلب ${req.inn?'حضور':'انصراف'} ${t12(req.t)} بانتظار المدير`:'').filter(Boolean).join('<br>')||esc(me.name));$('forgot').hidden=true}
+  say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:first.length?`حضورك اليوم ${first.map(x=>t12(x.i)).join(' و')}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(!p.length||!two||(req?.t>=cutOf(w)?1:0)===j?reqT():'').filter(Boolean).join('<br>')||esc(me.name));$('forgot').hidden=true}
 /* بصمة الجوال أو الوجه: النظام نفسه يعرض Face ID أو بصمة الأندرويد، ولا يصل للصفحة إلا توقيع */
 const BIO=/iPhone|iPad|Mac/.test(navigator.userAgent)?'Face ID أو Touch ID':'بصمة الجوال',canBio=self===top&&isSecureContext&&location.protocol!=='file:'&&!!self.PublicKeyCredential;
 const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),chB=()=>new TextEncoder().encode(ch||rid()+rid());
@@ -369,7 +371,7 @@ function side(){$('emp').classList.toggle('solo',!!me);$('side').hidden=!!me;$('
 let mm=per(today());
 function mineView(){const o=sum(me,mm),L=daysOf(mm).filter(d=>d<=today()).reverse().map(d=>[d,calc(me,d)]).filter(([,c])=>c.k!=='off'||c.p.length);
   return`<div class="rh"><h2 style="margin:0">سجلي</h2>${stp('m_p','m_n',mm,pA(mm)<=me.since)}</div>
-  ${nums(o)}
+  ${nums(o)}${mm===per(today())&&reqT()?`<p class="hint" style="margin-top:8px">${reqT()}</p>`:''}
   <div style="margin-top:10px">${L.map(([d,c])=>`<div class="dr">${dayRow(d,c)}</div>`).join('')||'<p class="hint">لا توجد أيام دوام بعد في هذا الشهر.</p>'}</div>`}
 function openMine(){const g=$('dlg');g.innerHTML=mineView()+'<div class="acts" style="margin-top:18px"><button class="go" id="mx">إغلاق</button></div>';$('mx').onclick=()=>g.close();
   const go=n=>run(async()=>{const m=addM(mm,n),x=await api('mine',{m});for(const k in x.months)putMonth(k,x.months[k]);mm=m;openMine()},'','…');$('m_p').onclick=()=>go(-1);$('m_n').onclick=()=>go(1);if(!g.open)g.showModal();g.scrollTop=0}
@@ -623,17 +625,6 @@ let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
