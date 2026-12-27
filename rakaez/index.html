@@ -699,22 +699,22 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
 }
 
 /* ---------- نتيجة الاختبار القبلي ---------- */
-.pr{background:#fff;border-radius:26px;box-shadow:var(--shadow-m);overflow:hidden;margin-bottom:22px;text-align:center}
-.pr[hidden],.cr[hidden]{display:none}
-.pr-hd{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px;background:var(--sand);color:var(--muted);font-size:15px}
-.pr-hd b{color:var(--navy);font-weight:500}
-.pr-body{padding:30px 24px 28px}
-.pr-ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;margin:0 auto 14px}
-.pr-st{font-size:28px;font-weight:700;margin:0 0 6px}
-.pr-sub{color:var(--muted);font-size:15.5px;margin:0}
-.pr-sc{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
-.pr-sc div{background:var(--sand);border-radius:16px;padding:12px 22px;min-width:120px}
-.pr-sc small{display:block;color:var(--soft);font-size:13px}
-.pr-sc b{display:block;color:var(--navy);font-size:22px;font-weight:700;margin-top:2px}
-.pr.pass .pr-ic{background:var(--teal-l);color:var(--teal)}.pr.pass .pr-st{color:var(--teal-d)}
-.pr.retake .pr-ic{background:var(--coral-l);color:var(--coral)}.pr.retake .pr-st{color:var(--coral)}
-.pr.pending .pr-ic{background:var(--sand);color:var(--soft)}.pr.pending .pr-st{color:var(--navy);font-size:22px}
-.pr .btn{margin-top:18px}
+.ptr{background:#fff;border-radius:26px;box-shadow:var(--shadow-m);overflow:hidden;margin-bottom:22px;text-align:center}
+.ptr[hidden],.cr[hidden]{display:none}
+.ptr-hd{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px;background:var(--sand);color:var(--muted);font-size:15px}
+.ptr-hd b{color:var(--navy);font-weight:500}
+.ptr-body{padding:30px 24px 28px}
+.ptr-ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;margin:0 auto 14px}
+.ptr-st{font-size:28px;font-weight:700;margin:0 0 6px}
+.ptr-sub{color:var(--muted);font-size:15.5px;margin:0}
+.ptr-sc{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.ptr-sc div{background:var(--sand);border-radius:16px;padding:12px 22px;min-width:120px}
+.ptr-sc small{display:block;color:var(--soft);font-size:13px}
+.ptr-sc b{display:block;color:var(--navy);font-size:22px;font-weight:700;margin-top:2px}
+.ptr.pass .ptr-ic{background:var(--teal-l);color:var(--teal)}.ptr.pass .ptr-st{color:var(--teal-d)}
+.ptr.retake .ptr-ic{background:var(--coral-l);color:var(--coral)}.ptr.retake .ptr-st{color:var(--coral)}
+.ptr.pending .ptr-ic{background:var(--sand);color:var(--soft)}.ptr.pending .ptr-st{color:var(--navy);font-size:22px}
+.ptr .btn{margin-top:18px}
 /* ---------- شهادتي ---------- */
 .res-sec{background:var(--sand);min-height:50vh}
 .rs-login{max-width:520px;margin:0 auto;background:#fff;border-radius:24px;padding:40px 38px;box-shadow:var(--shadow-m);text-align:center}
@@ -1114,7 +1114,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       </div>
 
       <div class="rs-dash" id="rsDash" hidden>
-        <article class="pr" id="rsPre" hidden></article>
+        <article class="ptr" id="rsPre" hidden></article>
         <article class="cr" id="rsCert" hidden></article>
         <div class="cr-view" id="rsView" hidden><iframe id="rsFrame" title="شهادة ركائز"></iframe></div>
         <div class="cr-out"><button class="btn btn-l" id="rsOut" type="button"><svg class="i"><use href="#i-x"/></svg>خروج</button></div>
@@ -1470,10 +1470,10 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
   function renderPre(p){
     const el=$i("rsPre");if(!p){el.hidden=true;return}
     const S={pass:["check","مجتاز","اجتزت الاختبار القبلي بنجاح."],retake:["refresh","يتطلب الإعادة","لم يتحقق اجتياز الاختبار القبلي هذه المرة."],pending:["clock","لم تُرصد نتيجتك بعد","ستظهر هنا بإذن الله فور رصدها."]}[p.status]||["clock","لم تُرصد نتيجتك بعد",""];
-    el.className="pr "+p.status;el.hidden=false;
-    el.innerHTML=`<div class="pr-hd"><svg class="i"><use href="#i-target"/></svg>الاختبار القبلي — <b>ركائز <span class="num">${esc(p.batch)}</span></b></div>
-      <div class="pr-body"><div class="pr-ic"><svg class="i"><use href="#i-${S[0]}"/></svg></div><p class="pr-st">${S[1]}</p><p class="pr-sub">${S[2]}</p>
-      ${p.status==="pass"&&(p.total||p.grade)?`<div class="pr-sc">${p.total?`<div><small>المجموع</small><b dir="ltr"><span class="num">${esc(p.total)}</span> / <span class="num">100</span></b></div>`:""}${p.grade?`<div><small>التقدير</small><b>${esc(p.grade)}</b></div>`:""}</div>`:""}
+    el.className="ptr "+p.status;el.hidden=false;
+    el.innerHTML=`<div class="ptr-hd"><svg class="i"><use href="#i-target"/></svg>الاختبار القبلي — <b>ركائز <span class="num">${esc(p.batch)}</span></b></div>
+      <div class="ptr-body"><div class="ptr-ic"><svg class="i"><use href="#i-${S[0]}"/></svg></div><p class="ptr-st">${S[1]}</p><p class="ptr-sub">${S[2]}</p>
+      ${p.status==="pass"&&(p.total||p.grade)?`<div class="ptr-sc">${p.total?`<div><small>المجموع</small><b dir="ltr"><span class="num">${esc(p.total)}</span> / <span class="num">100</span></b></div>`:""}${p.grade?`<div><small>التقدير</small><b>${esc(p.grade)}</b></div>`:""}</div>`:""}
       ${p.status==="retake"?`<a class="btn btn-l" href="${wa("السلام عليكم، أستفسر عن نتيجتي في الاختبار القبلي لركائز "+p.batch+". البريد: "+email)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-msg"/></svg>تواصل معنا عبر واتساب</a>`:""}</div>`;
   }
   function render(j){
