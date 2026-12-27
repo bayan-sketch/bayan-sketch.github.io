@@ -510,10 +510,10 @@ function logBox(){const e=staff[emp],B=$('lgb');if(!e||!B)return;const o=sum(e,m
   <div style="margin-top:14px">${(all?L:L.slice(0,5)).map(([d,c])=>`<div class="dw"><button class="dr" data-d="${d}">${dayRow(d,c)}</button>${filled(c)?`<button class="alt warn" data-rm="${d}" aria-label="حذف ${esc(long(d))}">${I.bin}حذف</button>`:''}</div>`).join('')||'<p class="hint">لا توجد أيام دوام في هذا الشهر.</p>'}${!all&&L.length>5?`<button class="alt" id="al" style="width:100%;margin-top:8px">عرض كل الأيام (${L.length})</button>`:''}</div>`;
   const mv=n=>{month=addM(month,n);logBox();needP(month)};$('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);if($('al'))$('al').onclick=()=>{all=true;logBox()};
   bindRq(B);B.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>editDay(e,b.dataset.d));B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>wipeDay(e,b.dataset.rm))}
-/* نسخ رمز التفعيل: 6 أرقام فقط بلا اسم ولا فراغات */
-const cpB=e=>`<button type="button" class="cpc" data-cp="${esc(e.code)}" aria-label="نسخ رمز تفعيل ${esc(e.name)}">${I.copy}<b dir="ltr">${esc(e.code)}</b></button>`;
+/* النسخ: الاسم في سطر، والرمز في السطر الذي بعده */
+const cpB=e=>`<button type="button" class="cpc" data-cp="${esc(e.code)}" data-nm="${esc(e.name)}" aria-label="نسخ اسم ${esc(e.name)} ورمز تفعيله">${I.copy}<b dir="ltr">${esc(e.code)}</b></button>`;
 async function cpText(t){try{await navigator.clipboard.writeText(t);return true}catch{const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='position:fixed;top:0;opacity:0';document.body.append(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}}
-const cpA=()=>$('view').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const c=b.dataset.cp.replace(/\D/g,''),t=b.querySelector('b');if(!await cpText(c))return toast('تعذّر النسخ من هذا المتصفح.');clearTimeout(b.t);b.classList.add('ok');t.dir='rtl';t.textContent='نُسخ';b.t=setTimeout(()=>{b.classList.remove('ok');t.dir='ltr';t.textContent=c},1600)});
+const cpA=()=>$('view').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const c=b.dataset.cp.replace(/\D/g,''),t=b.querySelector('b');if(!await cpText(b.dataset.nm.trim()+'\n'+c))return toast('تعذّر النسخ من هذا المتصفح.');clearTimeout(b.t);b.classList.add('ok');t.dir='rtl';t.textContent='نُسخ';b.t=setTimeout(()=>{b.classList.remove('ok');t.dir='ltr';t.textContent=c},1600)});
 function vEmp(e){if(!$('dlg').open)$('dlg').innerHTML='';const id=e.id,v=verOn(e,today()),off=e.active===false;
   $('view').innerHTML=`<div class="card"><div class="eh"><button class="alt" id="bk" aria-label="رجوع إلى الموظفين">${I.r}</button><div><h1>${esc(e.name)}</h1><span class="hint">${esc(e.role||'')}${off?' (موقوف)':''}</span></div><button class="alt" id="ed" aria-label="تعديل البيانات">${I.edit}</button></div>
   <h2>البرنامج</h2>${pgS(e.prog)}<button type="button" class="ap" id="pga" ${e.prog?'':'hidden'}>${I.ppl}تطبيق البرنامج على موظفين</button>
@@ -572,17 +572,6 @@ let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
