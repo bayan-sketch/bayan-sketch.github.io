@@ -388,6 +388,7 @@ function mineView(){const o=sum(me,mm),L=daysOf(mm).filter(d=>d<=today()).revers
   return`<div class="rh"><h2 style="margin:0">سجلي</h2>${stp('m_p','m_n',mm,pA(mm)<=me.since)}</div>
   ${nums(o)}${mm===per(today())&&reqT()?`<p class="hint" style="margin-top:8px">${reqT()}</p>`:''}
   <div style="margin-top:10px">${L.map(([d,c])=>`<div class="dr">${dayRow(d,c)}</div>`).join('')||'<p class="hint">لا توجد أيام دوام بعد في هذا الشهر.</p>'}</div>`}
+self.chkU=m=>chkU(m);
 /* تحديث تطبيق الأندرويد نفسه. الصفحة تتحدث وحدها في كل فتح */
 async function chkU(m){if(!NA?.vn||MINI)return;let u;const b=m&&$('upd');if(b)b.disabled=true;try{const r=await fetch('app.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;u=await r.json()}catch{if(b){b.disabled=false;b.textContent='تعذّر البحث. أعد المحاولة'}return}if(b)b.disabled=false;
   if(u.v>NA.v()&&ls.get('basma.av')!==String(u.v))api('ver',{v:u.v}).then(()=>ls.set('basma.av',String(u.v))).catch(()=>{});if(!(u.v>NA.v())){if(b){b.textContent='تطبيقك محدّث';b.disabled=true}return}
@@ -654,17 +655,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
