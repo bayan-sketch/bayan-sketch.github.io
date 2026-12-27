@@ -698,34 +698,23 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
   .sq{aspect-ratio:auto;min-height:150px}
 }
 
-/* ---------- المجتازون في القبلي ---------- */
-.pq{max-width:760px;margin:0 auto 56px;background:#fff;border-radius:24px;padding:30px 30px 26px;box-shadow:var(--shadow-m)}
-.pq-hd{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.pq-hd h2{font-size:22px;margin:0}
-.pq-ic{width:46px;height:46px;border-radius:14px;background:var(--teal-l);color:var(--teal);display:grid;place-items:center;font-size:22px;flex-shrink:0}
-.pq-coh{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.pq-coh button{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 18px;cursor:pointer;transition:.2s}
-.pq-coh button.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.pq-coh button small{font-size:12px;opacity:.75;margin-inline-start:4px}
-.pq-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.pq-g{display:flex;background:var(--sand);border-radius:999px;padding:4px}
-.pq-g button{font:inherit;font-size:14.5px;border:0;background:none;color:var(--muted);border-radius:999px;padding:7px 18px;cursor:pointer}
-.pq-g button.on{background:#fff;color:var(--navy);box-shadow:var(--shadow-s)}
-.pq-g button span{font-size:12.5px;color:var(--soft);margin-inline-start:2px}
-.pq-s{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 16px;color:var(--soft)}
-.pq-s input{border:0;outline:0;font:inherit;font-size:15px;padding:10px 0;width:100%;background:none;color:var(--navy)}
-.pq-s:focus-within{border-color:var(--teal)}
-.pq-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-height:420px;overflow:auto}
-.pq-list li{display:flex;gap:10px;align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px;color:var(--navy)}
-.pq-list li .num{color:var(--soft);font-size:12.5px;min-width:22px}
-.pq-list li mark{background:var(--peach-l,#FBE9DF);color:inherit;border-radius:4px}
-.pq-list .pq-wait,.pq-list .pq-none{grid-column:1/-1;justify-content:center;color:var(--soft);border:0;padding:22px 0;text-align:center}
-.rs-sec-t{max-width:520px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}
-.rs-sec-t svg{color:var(--teal)}
-.cc-pre{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--teal-d);text-decoration:none;background:var(--teal-l);border-radius:999px;padding:5px 12px}
-.cc-pre:hover{background:var(--teal);color:#fff}
-.cc-pre[hidden]{display:none}
-@media(max-width:700px){.pq{padding:22px 18px 18px;margin-bottom:40px}.pq-list{grid-template-columns:1fr}.pq-hd h2{font-size:19px}}
+/* ---------- نتيجة الاختبار القبلي ---------- */
+.pr{background:#fff;border-radius:26px;box-shadow:var(--shadow-m);overflow:hidden;margin-bottom:22px;text-align:center}
+.pr[hidden],.cr[hidden]{display:none}
+.pr-hd{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px;background:var(--sand);color:var(--muted);font-size:15px}
+.pr-hd b{color:var(--navy);font-weight:500}
+.pr-body{padding:30px 24px 28px}
+.pr-ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;margin:0 auto 14px}
+.pr-st{font-size:28px;font-weight:700;margin:0 0 6px}
+.pr-sub{color:var(--muted);font-size:15.5px;margin:0}
+.pr-sc{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.pr-sc div{background:var(--sand);border-radius:16px;padding:12px 22px;min-width:120px}
+.pr-sc small{display:block;color:var(--soft);font-size:13px}
+.pr-sc b{display:block;color:var(--navy);font-size:22px;font-weight:700;margin-top:2px}
+.pr.pass .pr-ic{background:var(--teal-l);color:var(--teal)}.pr.pass .pr-st{color:var(--teal-d)}
+.pr.retake .pr-ic{background:var(--coral-l);color:var(--coral)}.pr.retake .pr-st{color:var(--coral)}
+.pr.pending .pr-ic{background:var(--sand);color:var(--soft)}.pr.pending .pr-st{color:var(--navy);font-size:22px}
+.pr .btn{margin-top:18px}
 /* ---------- شهادتي ---------- */
 .res-sec{background:var(--sand);min-height:50vh}
 .rs-login{max-width:520px;margin:0 auto;background:#fff;border-radius:24px;padding:40px 38px;box-shadow:var(--shadow-m);text-align:center}
@@ -1087,27 +1076,16 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
   <div class="ph"><img class="emb-bg" src="assets/img/emblem-white.png" alt=""><div class="wrap">
     <div class="crumb rv">الرئيسية <svg class="i"><use href="#i-arrow"/></svg> نتائجي</div>
     <h1 class="rv" style="--d:1">نتائجي</h1>
-    <p class="rv" style="--d:2">نتائج الاختبار القبلي، وعرض شهادتك المعتمدة في برنامج ركائز والتحقق من صلاحيتها وتحميلها.</p>
+    <p class="rv" style="--d:2">نتيجتك في الاختبار القبلي، وشهادتك المعتمدة في برنامج ركائز.</p>
   </div></div>
 
   <div class="sec res-sec">
     <div class="wrap">
-      <div class="pq rv" id="pre">
-        <div class="pq-hd"><span class="pq-ic"><svg class="i"><use href="#i-check"/></svg></span><h2>المجتازون في الاختبار القبلي</h2></div>
-        <div class="pq-coh" id="preCoh" role="tablist" aria-label="الدفعة"></div>
-        <div class="pq-bar">
-          <div class="pq-g" role="tablist" aria-label="الفئة"><button type="button" data-g="m" class="on">رجال <span class="num" id="preCm"></span></button><button type="button" data-g="f">نساء <span class="num" id="preCf"></span></button></div>
-          <label class="pq-s"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="preQ" type="search" placeholder="ابحث باسمك" autocomplete="off"></label>
-        </div>
-        <ol class="pq-list" id="preList"><li class="pq-wait">جارٍ تحميل الأسماء…</li></ol>
-      </div>
-
-      <h2 class="rs-sec-t rv"><svg class="i"><use href="#i-award"/></svg>شهادتي</h2>
       <div class="rs-login rv" id="rsLogin">
         <!-- الخطوة 1: البريد -->
         <div id="rsStep1">
           <div class="rs-ico"><svg class="i"><use href="#i-mail"/></svg></div>
-          <h3>الدخول بالبريد الإلكتروني</h3>
+          <h3>نتائجي</h3>
           <form id="rsForm" novalidate autocomplete="on">
             <div class="fld" id="rsFld">
               <label for="rsEmail">البريد الإلكتروني المسجّل في برنامج ركائز<span class="req">*</span></label>
@@ -1127,7 +1105,7 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
               <input class="inp ltr rs-code" id="rsCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="رمز التحقق">
               <span class="emsg">اكتب الرمز المكوّن من 6 أرقام.</span>
             </div>
-            <button class="btn btn-n rs-go" id="rsVerify" type="submit"><span>عرض الشهادة</span><svg class="i"><use href="#i-arrow"/></svg></button>
+            <button class="btn btn-n rs-go" id="rsVerify" type="submit"><span>عرض النتائج</span><svg class="i"><use href="#i-arrow"/></svg></button>
           </form>
           <p class="rs-spam">لم يصلك؟ تحقّق من مجلد الرسائل غير المرغوب فيها.</p>
           <div class="rs-links"><button type="button" class="rs-lnk" id="rsResend" disabled>إعادة الإرسال <span class="num" id="rsTimer"></span></button><button type="button" class="rs-lnk" id="rsBack">تغيير البريد</button></div>
@@ -1136,7 +1114,8 @@ footer{background:var(--navy-d);color:rgba(255,255,255,.6);padding:72px 0 36px;f
       </div>
 
       <div class="rs-dash" id="rsDash" hidden>
-        <article class="cr" id="rsCert"></article>
+        <article class="pr" id="rsPre" hidden></article>
+        <article class="cr" id="rsCert" hidden></article>
         <div class="cr-view" id="rsView" hidden><iframe id="rsFrame" title="شهادة ركائز"></iframe></div>
         <div class="cr-out"><button class="btn btn-l" id="rsOut" type="button"><svg class="i"><use href="#i-x"/></svg>خروج</button></div>
       </div>
@@ -1249,7 +1228,7 @@ const leftProg=n=>n<=0?"يبدأ اليوم":n===1?"يبدأ غدًا":n===2?"ب
 const leftExam=n=>n===0?"اليوم":n===1?"غدًا":n===2?"بعد يومين":n<=10?`بعد <span class="num">${n}</span> أيام`:`بعد <span class="num">${n}</span> يومًا`;
 $("#cohorts").innerHTML=D.cohorts.map((c,k)=>{const dp=c.sd?daysTo(c.sd):null,de=c.ed?daysTo(c.ed):null,hot=dp!==null&&dp>=0&&dp<=10;return `<div class="cc rv${c.live?" on":""}${hot?" hot":""}" data-n="${c.n}" role="button" tabindex="0" style="--d:${k}">${hot?`<span class="cc-hot"><i></i>قرُب الموعد</span>`:""}<div class="cc-h"><h3>ركائز ${c.n}</h3><span class="badge ${c.live?"live":"plan"}">${c.st}</span></div>
 <div class="cc-d">${ic("i-cal")}<div><b>${c.train}</b><small>${c.g}</small>${dp!==null&&dp>=0?`<span class="cc-left">${leftProg(dp)}</span>`:""}</div></div>
-<div class="cc-x"><small>الاختبار القبلي</small><b>${c.exam.split(" (")[0]}</b><div class="xl"><i>${(c.exam.split(" (")[1]||"").replace(")","")}</i>${de!==null&&de>=0?`<em class="${de<=10?"hot":""}">${leftExam(de)}</em>`:""}</div></div><a class="cc-pre" href="#results" data-pre="${c.n}" hidden>${ic("i-check")}<span>المجتازون في القبلي</span></a><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`}).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م</span></p>`;
+<div class="cc-x"><small>الاختبار القبلي</small><b>${c.exam.split(" (")[0]}</b><div class="xl"><i>${(c.exam.split(" (")[1]||"").replace(")","")}</i>${de!==null&&de>=0?`<em class="${de<=10?"hot":""}">${leftExam(de)}</em>`:""}</div></div><div class="cc-go">سجّل في هذه الدفعة ${ic("i-arrow")}</div></div>`}).join("")+`<p class="coh-note">${ic("i-monitor")}<span>جميع الدفعات عن بُعد، من الأحد إلى الأربعاء الساعة <span class="num">4:00</span> م</span></p>`;
 $("#faq").innerHTML=D.faq.map(([q,a])=>`<div class="qa"><button>${q}<span class="pm">${ic("i-plus")}</span></button><div class="a"><div><p>${a}</p></div></div></div>`).join("");
 $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList.contains("open");$$(".qa").forEach(x=>x.classList.remove("open"));if(!o)q.classList.add("open")});
 
@@ -1455,7 +1434,7 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
     if(j.ok||j.code==="wait"){
       $i("rsTo").textContent=email;showStep(2);code.value="";code.focus();countdown(60);
       if(fromResend)say("أُعيد إرسال الرمز.","info");
-    }else if(j.code==="none"){say(`لا توجد شهادة معتمدة بهذا البريد حتى الآن، وستظهر هنا بإذن الله فور اعتمادها. للاستفسار <a href="${wa("السلام عليكم، أستفسر عن شهادتي في ركائز. البريد: "+email)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`,"info")}
+    }else if(j.code==="none"){say(`لا يوجد تسجيل بهذا البريد في برنامج ركائز. تأكّد من البريد الذي سجّلت به. للاستفسار <a href="${wa("السلام عليكم، أستفسر عن شهادتي في ركائز. البريد: "+email)}" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>.`,"info")}
     else if(j.code==="invalid"){showStep(1);fld.classList.add("err");em.focus()}
     else if(j.code==="busy")say("الخدمة مزدحمة الآن. أعد المحاولة بعد دقائق.");
     else say("تعذّر إرسال الرمز الآن. أعد المحاولة بعد قليل.");
@@ -1475,9 +1454,9 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
     if(c.length!==6){cfld.classList.add("err");code.focus();return}
     busy(ver,true,"جارٍ التحقق…");
     const j=await api({action:"verify",email,code:c});
-    busy(ver,false,"عرض الشهادة");
+    busy(ver,false,"عرض النتائج");
     if(!j){say("تعذّر الاتصال بالخدمة. تأكّد من الإنترنت ثم أعد المحاولة.");return}
-    if(j.ok&&j.cert){render(j.cert);return}
+    if(j.ok&&(j.cert||j.pre)){render(j);return}
     if(j.code==="wrong"){cfld.classList.add("err");code.select();say(`الرمز غير صحيح. باقي <b class="num">${j.left}</b> ${j.left===1?"محاولة":"محاولات"}.`)}
     else if(j.code==="locked"||j.code==="expired"){
       code.value="";
@@ -1488,8 +1467,21 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
 
   const fmt=iso=>iso?new Intl.DateTimeFormat("ar-u-nu-latn",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(iso+"T00:00:00Z")):"—";
   const dayW=n=>n===1?"يوم واحد":n===2?"يومان":n<=10?`<span class="num">${n}</span> أيام`:`<span class="num">${n}</span> يومًا`;
-  function render(c){
-    const exp=!!c.expired,first=(()=>{const w=String(c.name).trim().split(/\s+/);return /^(عبد|أبو|ابو)$/.test(w[0])&&w[1]?w[0]+" "+w[1]:w[0]})();
+  function renderPre(p){
+    const el=$i("rsPre");if(!p){el.hidden=true;return}
+    const S={pass:["check","مجتاز","اجتزت الاختبار القبلي بنجاح."],retake:["refresh","يتطلب الإعادة","لم يتحقق اجتياز الاختبار القبلي هذه المرة."],pending:["clock","لم تُرصد نتيجتك بعد","ستظهر هنا بإذن الله فور رصدها."]}[p.status]||["clock","لم تُرصد نتيجتك بعد",""];
+    el.className="pr "+p.status;el.hidden=false;
+    el.innerHTML=`<div class="pr-hd"><svg class="i"><use href="#i-target"/></svg>الاختبار القبلي — <b>ركائز <span class="num">${esc(p.batch)}</span></b></div>
+      <div class="pr-body"><div class="pr-ic"><svg class="i"><use href="#i-${S[0]}"/></svg></div><p class="pr-st">${S[1]}</p><p class="pr-sub">${S[2]}</p>
+      ${p.status==="pass"&&(p.total||p.grade)?`<div class="pr-sc">${p.total?`<div><small>المجموع</small><b dir="ltr"><span class="num">${esc(p.total)}</span> / <span class="num">100</span></b></div>`:""}${p.grade?`<div><small>التقدير</small><b>${esc(p.grade)}</b></div>`:""}</div>`:""}
+      ${p.status==="retake"?`<a class="btn btn-l" href="${wa("السلام عليكم، أستفسر عن نتيجتي في الاختبار القبلي لركائز "+p.batch+". البريد: "+email)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-msg"/></svg>تواصل معنا عبر واتساب</a>`:""}</div>`;
+  }
+  function render(j){
+    renderPre(j.pre);
+    const ce=$i("rsCert");
+    if(!j.cert){ce.hidden=true;ce.innerHTML="";$i("rsView").hidden=true;login.hidden=true;dash.hidden=false;isolateNums(dash);window.scrollTo({top:dash.getBoundingClientRect().top+scrollY-120,behavior:"smooth"});return}
+    ce.hidden=false;
+    const c=j.cert,exp=!!c.expired,first=(()=>{const w=String(c.name).trim().split(/\s+/);return /^(عبد|أبو|ابو)$/.test(w[0])&&w[1]?w[0]+" "+w[1]:w[0]})();
     const total=/3/.test(c.duration)?1095:365,left=Math.max(0,c.days||0),pct=Math.max(0,Math.min(100,left/total*100));
     const F=(ic,l,v)=>`<div class="cr-f"><small><svg class="i"><use href="#i-${ic}"/></svg>${l}</small><b>${v}</b></div>`;
     $i("rsCert").innerHTML=`
@@ -1527,52 +1519,10 @@ const CERT_API="https://script.google.com/macros/s/AKfycbxFYkDgdeTnpmQXv-WlKJ5wJ
     $i("rsFrame").src=blobUrl+"#view=FitH";$i("rsView").hidden=false;
   }
   $i("rsOut").addEventListener("click",()=>{
-    dash.hidden=true;login.hidden=false;$i("rsCert").innerHTML="";$i("rsView").hidden=true;$i("rsFrame").removeAttribute("src");
+    dash.hidden=true;login.hidden=false;$i("rsCert").innerHTML="";$i("rsPre").innerHTML="";$i("rsPre").hidden=true;$i("rsView").hidden=true;$i("rsFrame").removeAttribute("src");
     if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=""}
     em.value="";code.value="";email="";showStep(1);window.scrollTo({top:0,behavior:"smooth"});em.focus();
   });
-})();
-
-/* ===== المجتازون في الاختبار القبلي (يُقرأ من الشيت تلقائيًا) ===== */
-(function(){
-  const API=CERT_API+"?a=pre",$i=id=>document.getElementById(id);
-  const coh=$i("preCoh"),list=$i("preList"),q=$i("preQ"),box=$i("pre");
-  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const norm=t=>String(t).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u0652\u0640]/g,"").toLowerCase();
-  const nums=D.cohorts.map(c=>+c.n);           // الدفعات المعروضة في بطاقات الموقع
-  let data={},sel=nums[0],g="m";
-  function draw(){
-    const d=data[sel]||{m:[],f:[]};
-    $i("preCm").textContent=`(${d.m.length})`;$i("preCf").textContent=`(${d.f.length})`;
-    $$(".pq-g button").forEach(b=>b.classList.toggle("on",b.dataset.g===g));
-    $$("#preCoh button").forEach(b=>b.classList.toggle("on",+b.dataset.n===sel));
-    const all=d[g],t=norm(q.value.trim());
-    if(!all.length){list.innerHTML=`<li class="pq-none">${d.m.length+d.f.length?`لا يوجد مجتازون ${g==="m"?"من الرجال":"من النساء"} في هذه الدفعة حتى الآن.`:"لم تُرصد نتائج الاختبار القبلي لهذه الدفعة بعد."}</li>`;return}
-    const rows=all.map((n,i)=>[n,i]).filter(([n])=>!t||norm(n).includes(t));
-    list.innerHTML=rows.length?rows.map(([n,i])=>`<li><span class="num">${i+1}</span><span>${esc(n)}</span></li>`).join(""):`<li class="pq-none">لا يوجد اسم مطابق في القائمة.</li>`;
-  }
-  function tabs(){
-    coh.innerHTML=nums.map(n=>{return `<button type="button" role="tab" data-n="${n}">ركائز <span class="num">${n}</span></button>`}).join("");
-    $$("#preCoh button").forEach(b=>b.onclick=()=>{sel=+b.dataset.n;draw()});
-  }
-  $$(".pq-g button").forEach(b=>b.onclick=()=>{g=b.dataset.g;draw()});
-  q.addEventListener("input",draw);
-  // رابط «المجتازون في القبلي» داخل بطاقات الدفعات
-  $$("#cohorts .cc-pre").forEach(a=>a.addEventListener("click",e=>{e.stopPropagation();sel=+a.dataset.pre;q.value="";draw();setTimeout(()=>window.scrollTo({top:box.getBoundingClientRect().top+scrollY-110,behavior:"smooth"}),250)}));
-  tabs();
-  (async()=>{
-    for(let i=0;i<3;i++){
-      if(i)await new Promise(r=>setTimeout(r,2000*i));
-      try{const j=await fetch(API).then(r=>r.json());if(j&&j.ok){
-        j.cohorts.forEach(c=>data[c.n]={m:c.m,f:c.f});
-        const first=nums.find(n=>data[n]&&(data[n].m.length+data[n].f.length));if(first&&!(data[sel]&&(data[sel].m.length+data[sel].f.length)))sel=first;
-        if(data[sel]&&!data[sel].m.length&&data[sel].f.length)g="f";
-        tabs();draw();
-        $$("#cohorts .cc-pre").forEach(a=>{const d=data[+a.dataset.pre],c=d?d.m.length+d.f.length:0;if(c){a.hidden=false;a.querySelector("span").innerHTML=`المجتازون في القبلي (<span class="num">${c}</span>)`}});
-        return}}catch(e){}
-    }
-    list.innerHTML=`<li class="pq-none">تعذّر تحميل الأسماء الآن. حدّث الصفحة بعد قليل.</li>`;
-  })();
 })();
 
 /* ===== router ===== */
