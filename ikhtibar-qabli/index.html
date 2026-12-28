@@ -278,8 +278,7 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
 
 /* ---------- الاختبار القبلي ---------- */
 .shell{min-height:calc(100vh - 160px)}
-.border{height:42px;background:#fff url("assets/border.png") repeat-x center bottom/auto 42px;border-top:1px solid var(--line2)}
-body.running .border{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
+body.running{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .shell{padding-bottom:40px!important}
 .start{text-align:center;padding:34px 24px 30px}
 .start h2{margin:0 0 4px;font-size:22px;color:var(--navy)}
@@ -333,7 +332,6 @@ body.running .border{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
 .verdict{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 24px 24px;padding:12px 18px;border-radius:var(--r-md)}
 .verdict b{font-size:20px}.verdict small{font-size:13.5px;color:var(--ink)}
 .verdict.ok{background:var(--teal-t);color:#2F6472}.verdict.no{background:var(--red-t);color:#A5443A}
-.rep-border{height:30px;margin-top:20px;background:url("assets/border.png") repeat-x center bottom/auto 30px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
 @media (max-width:520px){.grid{grid-template-columns:1fr}}
 .end[hidden]{display:none}
@@ -397,7 +395,6 @@ body.running .border{margin-bottom:calc(66px + env(safe-area-inset-bottom))}
   </div>
 </main>
 </div>
-<div class="border" aria-hidden="true"></div>
 <div class="dock" id="dock" hidden><div class="dock-in"><div class="clock" id="clock" role="timer" aria-label="الوقت المتبقي"><svg class="ic"><use href="#i-clock"/></svg><span id="clockT"></span></div><div class="prog"><i id="dProg"></i></div><div class="cnt"><b id="cnt"></b><span> أسئلة مُجابة</span></div></div></div>
 <div class="mdlg" id="fin" hidden><div class="mdlg-in" role="dialog" aria-modal="true" aria-label="إنهاء الاختبار">
   <div class="fin-logo" id="finLogo"><span class="fin-img"><img src="assets/logo.png" alt="بيان"></span><span class="fin-ok" aria-hidden="true">✓</span></div>
@@ -604,7 +601,7 @@ async function makePdf(){
   <h3>البيانات الأساسية</h3><div class="rep-info">${INFO.map(([k,l])=>`<div><small>${l}</small><b>${esc(S.info[k])}</b></div>`).join("")}</div>
   <div class="rep-kpi"><div class="main"><small>الدرجة</small><b>${S.score}</b><i>من 10</i></div><div class="${passed()?"ok":"no"}"><small>الحالة</small><b>${verdict()}</b></div><div><small>النسبة</small><b>${S.score*10}%</b></div><div><small>الوقت المستغرق</small><b>${spent()}</b></div></div>
   <h3>الإجابات</h3><table><thead><tr><th>م</th><th>السؤال</th><th>الإجابة</th></tr></thead><tbody>${Q.map(([q,o],i)=>`<tr><td>${i+1}</td><td class="n">${q}</td><td class="ans">${S.ans[i]==null?"—":`${L[S.ans[i]]}) ${o[S.ans[i]]}`}</td></tr>`).join("")}</tbody></table>
-  <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div><div class="rep-border"></div>`;
+  <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
   document.body.classList.add("cap");
   try{
     await document.fonts.ready; const el=$("#rep"); await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
