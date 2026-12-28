@@ -53,7 +53,7 @@ function itemHTML(i,key){
   if(i.rep){ const L=S.t[i.rep]; return `<div data-item="${key}" data-rep="${i.rep}">${i.d?`<p class="sec-n">${i.d}</p>`:""}${L.map((r,k)=>`<div class="rowc"><div class="rowc-h"><span class="num">${k+1}</span><span>${i.one} <span data-rt="${i.rep}.${k}"></span></span>${L.length>(i.min||1)?`<button type="button" class="rm-stu" data-rm="${i.rep}.${k}" aria-label="حذف ${i.one} ${k+1}">×</button>`:""}</div><div class="fs">${i.fields.map(f=>fieldHTML(f,`t.${i.rep}.${k}.${f.id}`)).join("")}</div><div class="auto" data-ra="${i.rep}.${k}"></div></div>`).join("")}${L.length<i.max?`<button type="button" class="add-stu" data-add="${i.rep}"><span class="pl">+</span>${i.add}</button>`:""}</div>`; }
   const main=i.fields.filter(f=>!f.case), cs=i.fields.filter(f=>f.case), solo=main.length===1&&!main[0].label;
   return `<div class="item" data-item="${key}"><div class="item-h">${i.n?`<div class="num">${i.n}</div>`:""}<div class="item-t">${i.t}${i.mx?`<span class="mx">${i.mx}</span>`:""}${i.d?`<small>${i.d}</small>`:""}</div><div class="sc val" hidden></div></div>
-  ${cs.length?`<div class="row">${cs.map(f=>{FD.set("v."+f.id,f); return `<div class="case"><span>${f.label}<i class="${f.plus?"plus":""}">${f.per}</i></span>${ctl(f,"v."+f.id)}</div>`;}).join("")}</div>`:""}
+  ${i.x||""}  ${cs.length?`<div class="row">${cs.map(f=>{FD.set("v."+f.id,f); return `<div class="case"><span>${f.label}<i class="${f.plus?"plus":""}">${f.per}</i></span>${ctl(f,"v."+f.id)}</div>`;}).join("")}</div>`:""}
   ${main.length?`<div class="fs">${main.map(f=>fieldHTML(f,"v."+f.id,solo)).join("")}</div>`:""}<div class="auto"></div><p class="warnl"></p></div>`; }
 function renderSec(s){ const p=$(`.pane[data-pane="${s.k}"] .block-b`); p.innerHTML=`${s.note?`<p class="sec-n">${s.note}</p>`:""}${s.live?'<div class="live"></div>':""}${s.items.map((i,k)=>itemHTML(i,s.k+"."+k)).join("")}`; }
 const shell=()=>{ document.body.insertAdjacentHTML("afterbegin",`${ICONS}
@@ -96,7 +96,7 @@ function refresh(){ R=F.calc(S.v,S.t); autoNames();
       e.querySelector(".auto").textContent=i.auto?i.auto(S.v,R)||"":""; e.querySelector(".warnl").textContent=i.warn?i.warn(S.v,R)||"":""; }); });
   if(F.max){ $("#sum").textContent=rnd(R.total||0,2); $("#sumBar").style.width=Math.min(100,(R.total||0)/F.max*100)+"%"; }
   const set=(k,n)=>{const e=$(`[data-ts="${k}"]`); e.textContent=n?`المتبقي: ${n}`:"مكتمل ✓"; e.classList.toggle("ok",!n);};
-  set("info",infoMiss().length); F.secs.forEach(s=>set(s.k,secMiss(s).length)); set("rev",sigMiss().length);
+  set("info",infoMiss().length); F.secs.forEach(s=>set(s.k,s.left?s.left(R):secMiss(s).length)); set("rev",sigMiss().length);
   const c=SHOW.has("sig")?sigMiss():[]; $$(".cm").forEach(e=>{const k=e.dataset.cm; e.classList.toggle("miss",c.includes("n"+k)); e.querySelector(".sig-box").classList.toggle("miss",c.includes("s"+k));});
   $('[data-f="code"]').classList.toggle("miss",SHOW.has("info")&&!accessOk());
   const ok=!!S.sentFp&&S.sentFp===fp(); $("#pdfBox").hidden=!ok; $("#sendBox").hidden=ok; $("#lnkBox").hidden=!(ok&&F.resume&&SCRIPT_URL); if(!ok) lastPdf=null;
@@ -156,7 +156,7 @@ const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement("script")
 async function makePdf(){ if(!window.html2canvas) await loadJs("../ikhtibar/vendor/html2canvas.min.js"); if(!window.jspdf) await loadJs("../ikhtibar/vendor/jspdf.umd.min.js");
   const el=$("#rep"), land=!!F.land, base=land?1032:703; el.innerHTML=repHTML(true); document.body.classList.add("cap"); document.body.classList.toggle("land",land);
   try{ if(document.fonts) await document.fonts.ready; await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
-    const W=land?273:186,H=land?186:273; let k=1; const fit=()=>el.offsetHeight<=H*el.offsetWidth/W; while(!fit()&&k<1.25){k+=.04; el.style.width=Math.round(base*k)+"px";} if(!fit()) el.style.width="";
+    const W=land?273:186,H=land?186:273; let k=1; const fit=()=>el.offsetHeight<=H*el.offsetWidth/W; while(!fit()&&k<(land?1.4:1.25)){k+=.04; el.style.width=Math.round(base*k)+"px";} if(!fit()) el.style.width="";
     const w=el.offsetWidth,tot=el.offsetHeight,page=H*w/W,top0=el.getBoundingClientRect().top,cand=[...el.querySelectorAll(":scope>*:not(.rep-foot):not(.tw),tr")].filter(e=>!e.previousElementSibling||e.previousElementSibling.tagName!=="H3").map(e=>e.getBoundingClientRect().top-top0).filter(v=>v>0).sort((a,b)=>a-b);
     const hs=[...el.querySelectorAll("h3")].map(e=>e.getBoundingClientRect().top-top0-6), cuts=[0]; let y=0; while(tot-y>page+1){y=hs.filter(v=>v>y+page*.7&&v<=y+page).pop()||cand.filter(v=>v>y+20&&v<=y+page).pop()||y+page; cuts.push(y);} cuts.push(tot);
     const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:land?"landscape":"portrait",compress:true});
