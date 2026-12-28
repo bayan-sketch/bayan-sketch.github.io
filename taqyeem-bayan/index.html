@@ -7,11 +7,11 @@
 <link rel="icon" href="../ishraf/assets/favicon.png">
 <title>نموذج تقييم أداء مشرف بيان | بيان</title>
 <link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../ishraf/style.css?v=3">
+<link rel="stylesheet" href="../ishraf/style.css?v=4">
 </head>
 <body>
-<script src="../ishraf/last.js?v=3"></script>
-<script src="../ishraf/engine.js?v=3"></script>
+<script src="../ishraf/last.js?v=4"></script>
+<script src="../ishraf/engine.js?v=4"></script>
 <script>
 /* البنود والخصومات كما في «نموذج تقييم أداء مشرف بيان (قائم على النماذج والتقارير)». slabs: [الحد الأدنى للنسبة، الدرجة] */
 const cases=(...L)=>L.map(([id,label,per])=>({id,label,per:"خصم "+per,w:per,type:"cnt",case:1}));
@@ -51,16 +51,5 @@ start({key:"taqyeem-bayan",title:"نموذج تقييم أداء مشرف بيا
  subject:v=>[v.name,v.period].filter(has).join(" - "),
  cols:(v,R)=>[["اسم المشرف",v.name],["فترة التقييم",v.period],["نطاق الإشراف",v.scope],["المقيِّم",v.rater],["الزيارات المخططة",N(v.plan)],["الزيارات المنفذة",N(v.done)],["الدرجة النهائية",rnd(R.total,2)],["التصنيف",R.cls],["المحور الإداري (30)",rnd(R.a,2)],["المحور الفني (50)",rnd(R.b,2)],["المداولة والتأهيل (20)",rnd(R.c,2)],["الدرجات الإضافية",R.extra],["خصم تكرار التأجيل",R.late],...ALL.map(i=>[i.n+". "+i.t+` (${i.max})`,rnd(pts(i,v),2)]),["تفصيل الحالات",ALL.flatMap(i=>(i.cs||[]).filter(c=>v[c[0]]).map(c=>`${c[0]} ${c[1]}: ${v[c[0]]}`)).join("\n")],["ملاحظات",v.notes]],
  sigs:[{k:"r",t:"المقيِّم",req:1,from:"rater"},{k:"s",t:"المشرف",from:"name"},{k:"m",t:"اعتماد الإدارة"}]});
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="taqyeem-bayan",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body></html>

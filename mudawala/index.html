@@ -7,11 +7,11 @@
 <link rel="icon" href="../ishraf/assets/favicon.png">
 <title>بطاقة ملاحظة مداولة المشرف التعليمي مع المعلم | بيان</title>
 <link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../ishraf/style.css?v=3">
+<link rel="stylesheet" href="../ishraf/style.css?v=4">
 </head>
 <body>
-<script src="../ishraf/last.js?v=3"></script>
-<script src="../ishraf/engine.js?v=3"></script>
+<script src="../ishraf/last.js?v=4"></script>
+<script src="../ishraf/engine.js?v=4"></script>
 <script>
 const DL=["يفتتح بثناء صادق محدد","يتيح للمعلم النقد الذاتي بأسئلة مفتوحة","يواجه بالشاهد المكتوب بالدقيقة لا بالانطباع","يتفق مع المعلم على خطوة محددة وموعد","يتعامل مع المقاومة بهدوء دون تهديد","يلتزم حدود صلاحيته ويحترم حضور مشرف بيان","يستخدم لغة مهنية بالفصحى","ينهي في 15 دقيقة"];
 const mins=v=>{ if(!v.t1||!v.t2) return null; const m=x=>{const [h,k]=x.split(":"); return +h*60+ +k;}; let d=m(v.t2)-m(v.t1); return d<0?null:d; };
@@ -32,16 +32,5 @@ start({key:"mudawala",title:"بطاقة ملاحظة مداولة المشرف �
  subject:v=>[v.sup,v.tch,v.date].filter(has).join(" - "),
  cols:(v,R)=>[["المشرف التعليمي",v.sup],["الجهة",v.org],["المعلم/ـة",v.tch],["الحلقة / المستوى",v.level],["مشرف بيان الملاحظ",v.bayan],["التاريخ",v.date],["المدة (دقيقة)",mins(v)],["المجموع (16)",R.total],["المستوى",R.cls],["المستوى المطلوب",R.ok==null?"":R.ok?"متحقق":"غير متحقق"],...DL.map((t,i)=>[i+1+". "+t,v["d"+i]==null?"":+v["d"+i]]),["ناقش جوانب القصور",v.talk],["تدخل مشرف بيان",v.inter],["وصف التدخل",v.idesc],["نقطة القوة",v.st],["أولوية التحسين",v.im],["الخطوة وموعدها",v.step]],
  sigs:[{k:"b",t:"مشرف بيان",req:1,from:"bayan"},{k:"s",t:"المشرف التعليمي (اطّلعت)",from:"sup"}]});
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="mudawala",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body></html>
