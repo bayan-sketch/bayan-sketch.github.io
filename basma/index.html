@@ -712,7 +712,7 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   $('g_here').onclick=async()=>{const b=$('g_here');if(!$('gf').reportValidity())return;b.disabled=true;b.innerHTML=wt('نقيس الموقع، ابقَ مكانك');try{const g=await locate(5,15e3);if(g.acc>30){toast(`الدقة ${Math.round(g.acc)} م لا تكفي. جرّب من الجوال في مكان مفتوح.`);return draw()}await put({site:{lat:g.lat,lng:g.lng,acc:Math.round(g.acc),...rm()}},'اعتُمد الموقع.')}catch(e){toast(why(e))}draw()};
   $('sf').onsubmit=e=>{e.preventDefault();const b=readBase();if(b)put(b,'حُفظ الدوام.')};
   $('o1').onclick=()=>signOut({});$('o2').onclick=()=>signOut({all:true});
-  $('lg').onclick=()=>run(async()=>{const L=(await api('audit')).log,g=$('dlg');g.innerHTML=`${dhx('آخر التعديلات')}${L.map(x=>`<div class="au"><b>${esc(x[1])}${x[2]?'، '+esc(x[2]):''}</b><small>${esc(fmt(x[0].slice(0,10),{day:'numeric',month:'long'}))}، ${t12(toM(x[0].slice(11)))}${x[3]?`، ليوم ${esc(fmt(x[3],{day:'numeric',month:'long'}))}`:''}</small>${x[4]?`<small>قبل: ${esc(x[4])}</small>`:''}<small>بعد: ${esc(x[5])}</small></div>`).join('')||'<p class="hint">لا توجد تعديلات بعد.</p>'}<div class="acts" style="margin-top:18px"><button class="go" id="lx">إغلاق</button></div>`;$('lx').onclick=$('dx').onclick=()=>g.close();g.showModal();g.scrollTop=0},'','جارٍ التحميل');
+  $('lg').onclick=()=>run(async()=>{const L=(await api('audit')).log,g=$('dlg');g.innerHTML=`${dhx('آخر التعديلات')}${L.map(x=>`<div class="au"><b>${esc(x[1])}${x[2]?'، '+esc(x[2]):''}</b><small>${esc(fmt(x[0].slice(0,10),{day:'numeric',month:'long'}))}، ${t12(toM(x[0].slice(11)))}${x[3]?`، ليوم ${esc(fmt(x[3],{day:'numeric',month:'long'}))}`:''}</small>${x[4]?`<small>كان: ${esc(x[4])}</small>`:''}<small>${x[4]?'أصبح: ':x[1]==='إضافة موظف'?'الدوام: ':''}${esc(x[5])}</small></div>`).join('')||'<p class="hint">لا توجد تعديلات بعد.</p>'}<div class="acts" style="margin-top:18px"><button class="go" id="lx">إغلاق</button></div>`;$('lx').onclick=$('dx').onclick=()=>g.close();g.showModal();g.scrollTop=0},'','جارٍ التحميل');
   $('h_d').onchange=()=>{const a=$('h_d').value;$('h_t').min=a;if(a&&(!$('h_t').value||$('h_t').value<a)){$('h_t').value=a;dtS($('h_t'))}};
   $('hf').onsubmit=e=>{e.preventDefault();const d=$('h_d').value,to=$('h_t').value;if(to<d)return toast('تاريخ النهاية قبل البداية.');if((Date.parse(to)-Date.parse(d))/864e5>=60)return toast('العطلة الواحدة 60 يومًا كحد أقصى.');put({holidays:[...(S.holidays||[]).filter(h=>h.d!==d),{d,...(to>d?{to}:{}),n:$('h_n').value.trim()}].sort((a,b)=>a.d<b.d?-1:1)},'أُضيفت العطلة.')};
   $('view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>put({holidays:S.holidays.filter((_,i)=>i!=b.dataset.h)},'حُذفت العطلة.'));
@@ -726,17 +726,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
