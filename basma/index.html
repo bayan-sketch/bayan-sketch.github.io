@@ -482,12 +482,12 @@ const dayBox=(sel)=>`<fieldset class="days"><legend>أيام الدوام</legen
 const base=s=>`<div class="two"><label>يُكتب «متأخر» بعد (دقائق)<input id="s_grace" type="number" min="0" max="120" required value="${s.grace}"></label></div>${dayBox(s.days)}`;
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value);if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}return{org:NAME,grace:+$('s_grace').value,days}};
 
-const PINF=()=>`<label>رمز إدارة غرس وبيان<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label><label class="kp"><input type="checkbox" id="f_k">${CB}<span>تذكّر هذا الجهاز 30 يومًا</span></label>`,pinIn=async()=>{const ok=await run(async()=>{const m=today().slice(0,7),keep=$('f_k').checked,r=await api('admin',{pin:$('f_pin').value,m,keep});hold(r.at,keep);open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)};
+const PINF=()=>`<label>رمز إدارة غرس وبيان<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label>${PC?'':`<label class="kp"><input type="checkbox" id="f_k">${CB}<span>تذكّر هذا الجهاز 30 يومًا</span></label>`}`,pinIn=async()=>{const ok=await run(async()=>{const m=today().slice(0,7),keep=!!$('f_k')?.checked,r=await api('admin',{pin:$('f_pin').value,m,keep});hold(r.at,keep);open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)};
 const TABS={day:['اليوم',I.day],rep:['التقرير',I.rep],ppl:['الموظفون',I.ppl],set:['الإعدادات',I.set]};
 $('toAdmin').onclick=async()=>{if(at&&loaded[today().slice(0,7)]){go(true);need(today().slice(0,7),true);return}if(at){const b=$('toAdmin');b.classList.add('spin');try{return await enterAdmin()}catch(e){if(e.err!=='auth')return toast(why(e))}finally{b.classList.remove('spin')}}form('دخول الإدارة',PINF(),'دخول',pinIn)};
 function go(a){pick=null;ss.set('basma.o',a?'1':null);if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a)draw();else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
 function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)){if(S&&open&&emp&&$('lgb')&&!$('dlg').open)logBox();return}if(emp&&$('lgb')&&(dirty||document.querySelector('.bx[open]')))return logBox();draw()}
-function draw(){$('lock').innerHTML=I.finger+'شاشة البصمة';$('lock').onclick=()=>go(false);
+function draw(){const xo=PC&&!me;$('lock').innerHTML=xo?'خروج':I.finger+'شاشة البصمة';$('lock').onclick=()=>xo?signOut({}):go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
 /* من نسي الانصراف من بداية الشهر الحالي: يُعتمد له وقت نهاية فترته بضغطة، أو يُعدَّل */
 let msA=false;const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d>=today()||!R.p.some(x=>x.o==null)||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),i=R.p.findIndex(x=>x.o==null),x=R.p[i],y=R.p[i+1],g=c.w.find((g,j)=>x.i<g.e&&(c.w.length<2||(j===1)===(x.i>=c.w[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
@@ -715,23 +715,12 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
 
 if(NA){$('toAdmin').hidden=true;$('pin').innerHTML=I.add+'أضف البصمة إلى شاشتك';$('pin').onclick=()=>NA.pin();if(MINI){document.documentElement.classList.add('mn');quiet(true,3500);document.addEventListener('click',e=>{if(!$('dlg').open&&st!=='scan'&&performance.now()>1500&&!e.target.closest('#stage,#dlg'))NA.close()});$('dlg').addEventListener('close',()=>{if(st==='idle')setTimeout(()=>{if(st==='idle'&&!$('dlg').open)NA.close()},300)})}}
 side();tick();face('idle');
-at=ls.get('basma.a')||ss.get('basma.a')||null;const back0=at&&(ss.get('basma.o')||!tok);if(PC&&at)side();
+/* الكمبيوتر يطلب الرمز كل مرة، ولا يتذكّر الجهاز */if(PC)ls.set('basma.a');at=ls.get('basma.a')||ss.get('basma.a')||null;const back0=at&&(ss.get('basma.o')||!tok);if(PC&&at)side();
 let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
