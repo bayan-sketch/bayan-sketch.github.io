@@ -250,6 +250,8 @@ const slotsOf=(v,d)=>['am','pm'].filter(k=>v[k]).map(k=>({k,...span(v[k],d)}));
 /* دوام خاص بالتاريخ، ثم وقت السبت، ثم المعتاد */
 const shifts=(e,d,r=rec(e,d))=>{const v=verOn(e,d);return slotsOf(r?.sh||(dow(d)===6&&v.sat)||v,d)};
 const span=(v,d)=>{if(v.pr==null){const s=toM(v.s),e=toM(v.e);return{s,e:e<=s?e+1440:e}}const t=pray(d,S);return{s:t.asr+v.pr,e:t.isha+(v.po||0)}},first=v=>v.pr==null?toM(v.s):v.pr+Math.min(...Array.from({length:73},(_,i)=>pray(iso(new Date(Date.UTC(+today().slice(0,4),0,1+i*5))),S).asr));
+/* الجمعة والسبت بلا فترات: بصمة حضور ثم بصمة انصراف وهكذا، في أي وقت */
+const opW=(e,d)=>dow(d)>4?[]:shifts(e,d);
 const cutOf=w=>Math.max((w[0].e+w[1].s)/2,w[1].s-60),eve=(w,x)=>x.i>=w[0].e&&!(x.o!=null&&x.o<=cutOf(w));
 /* من نسي انصراف الصباحي ثم عاد وقت المسائي يُسجَّل له حضور جديد لا انصراف (مطابق للخادم) */
 const isOpen=(w,p,t)=>{const l=p?.at(-1);return!!l&&l.o==null&&!(w.length>1&&l.i<w[0].e&&t>=cutOf(w)&&t<(w[1].s+w[1].e)/2)};
@@ -266,9 +268,9 @@ function calc(e,d,r=rec(e,d)||{}){
   p.forEach((x,i)=>{const on=x.o==null&&live&&i===p.length-1;if(x.o==null&&!on)o.miss++;o.tw+=Math.max(0,(x.o??(on?n:x.i))-x.i)});
   o.open=live&&!!p.length&&p.at(-1).o==null;
   if(work)w.forEach((g,j)=>{
-    const c=p.filter(x=>!two||(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&isOpen(w,p,n)):x.i<w[0].e)),x={...g,late:0};
+    const c=p.filter(x=>!two||(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e)),x={...g,late:0};
     if(c.length){x.st='in';x.nul=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.first=c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;if(r.leave!=='perm'&&!free&&a>g.s+cfgOn(d).grace)x.late=a-g.s}
-    else x.st=r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
+    else x.st=dow(d)>4?'off':r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
     o.late+=x.late;if(x.nul)o.rv++;else o.tg+=x.tg;o.sh.push(x)});
   if(free)o.rv=fin?o.miss:0;
@@ -347,14 +349,14 @@ async function run(f,ok,t='جارٍ الحفظ'){if(busy)return;busy=true;const 
 $('ticks').innerHTML=Array.from({length:72},(_,i)=>`<path d="M50 .5v${i%6?2:4}" transform="rotate(${i*5} 50 50)"/>`).join('');
 $('logo2').innerHTML=document.querySelector('#stage .logos').innerHTML;$('toAdmin').innerHTML=I.lock;$('toAdmin').ariaLabel='دخول المدير';$('mine').innerHTML=I.rep+'سجلي';$('mine').onclick=()=>{mm=per(today());openMine()};
 const rec0=()=>me?months[today().slice(0,7)+'_'+me.id]?.days?.[today().slice(8)]:null,yd=()=>addD(today(),-1),inNt=()=>!!me&&!rec0()?.p?.length&&nightOf(yd(),rec(me,yd())?.p),/* طلب نسيان بانتظار المدير: تمشي الشاشة على أنه صحيح */
-wIn=()=>{const l=rec0()?.p?.at(-1);return req?.st==='معلّق'&&req.d===today()&&req.inn&&(!l||(l.o??l.i)<req.t)},isIn=()=>{if(!me)return true;if(inNt())return false;const l=rec0()?.p?.at(-1),op=isOpen(shifts(me,today()),rec0()?.p,mins());if(!op&&wIn())return false;return!op||req?.st==='معلّق'&&req.d===today()&&!req.inn&&l.i<req.t};
+wIn=()=>{const l=rec0()?.p?.at(-1);return req?.st==='معلّق'&&req.d===today()&&req.inn&&(!l||(l.o??l.i)<req.t)},isIn=()=>{if(!me)return true;if(inNt())return false;const l=rec0()?.p?.at(-1),op=isOpen(opW(me,today()),rec0()?.p,mins());if(!op&&wIn())return false;return!op||req?.st==='معلّق'&&req.d===today()&&!req.inn&&l.i<req.t};
 const say=(h,p='')=>$('say').innerHTML=`<h1>${h}</h1><p>${p}</p>`;
 function face(s){st=s;clearTimeout(back);if(s!=='done')dir=isIn()?'in':'out';$('fp').className=(s==='idle'?'':s)+' '+dir;$('gs2').setAttribute('stop-color',dir==='in'?'#2fd3dc':'#FDB515');if(s==='done'||s==='bad')back=setTimeout(()=>{face('idle');idle()},s==='done'?5e3:7e3)}
 /* الطلب المعلّق يظهر في فترته فقط، ثم يبقى في «سجلي» */
 const reqT=()=>req?.st==='معلّق'&&req.d===today()?`طلب ${req.inn?'حضور':'انصراف'} ${t12(req.t)} بانتظار المدير`:'';
 function idle(){if(!me){say('حضورك ببصمتك','أدخل رمز التفعيل مرة واحدة، ثم سجّل من جوالك كل يوم.');return}
   if(needKey()){say('اضغط لربط بصمة جوالك',`${BIO}، مرة واحدة فقط`);return}
-  const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),two=w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=l&&(!two||(eve(w,l)?1:0)===j),first=[p.find(x=>!two||!eve(w,x)),two&&p.find(x=>eve(w,x))].filter(Boolean);
+  const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),fr=dow(today())>4,two=!fr&&w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=!fr&&l&&(!two||(eve(w,l)?1:0)===j),first=fr?p:[p.find(x=>!two||!eve(w,x)),two&&p.find(x=>eve(w,x))].filter(Boolean);
   say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:first.length?`حضورك اليوم ${first.map(x=>t12(x.i)).join(' و')}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(!p.length||!two||(req?.t>=cutOf(w)?1:0)===j?reqT():'').filter(Boolean).join('<br>')||esc(me.name));$('forgot').hidden=true}
 /* داخل تطبيق الأندرويد: التوقيع من مفتاح محفوظ في عتاد الجوال لا يُفتح إلا ببصمة صاحبه، والموقع من النظام مباشرة */
 const naP={};let naN=0;self.__na=(i,v)=>{const f=naP[i];delete naP[i];f?.(v)};
@@ -532,7 +534,7 @@ async function repPdf(R){
     const H=214+44*(L.length+1)+34*L.filter(l=>l[1].r.note).length;if(one||y+Math.min(H,PH-240)>PH-90)page();else y+=44;one=false;
     const nm=more=>{dia(X-9,y+20,9,BC.o);const w=T(o.e.name+(more?'، تابع':''),X-32,y+21,28);const z=[o.e.role,pgN(o.e.prog)].filter(Boolean).join('، ');if(z)T(z,X-32-w-20,y+22,20,BC.g);y+=52;head(C2)};nm();
     L.forEach(([d,c],i)=>{if(y+44>PH-90){page();nm(1)}
-      const has=c.sh.some(x=>x.st==='in'),cell=pm=>(x,w,m)=>{const s=has?c.sh.filter(z=>z.st==='in'&&(z.k==='pm')===pm).map(z=>[z.first,z.out]):c.p.filter(z=>(z.i>=720)===pm).map(z=>[z.i,z.o]);
+      const has=!c.free&&c.sh.some(x=>x.st==='in'),cell=pm=>(x,w,m)=>{const s=has?c.sh.filter(z=>z.st==='in'&&(z.k==='pm')===pm).map(z=>[z.first,z.out]):c.p.filter(z=>(z.i>=720)===pm).map(z=>[z.i,z.o]);
         if(!s.length)return T('–',x-w/2,m,20,'#A9B1C0','center');const a=s[0][0],b=s.at(-1)[1];g.drawImage(ic[pm?6:5],x-34,m-12,22,22);T(tx(a)+' – '+(b!=null?tx(b):c.open?'الآن':'؟'),x-w/2-12,m,19,BC.n,'center')};
       const t=stat(c),col=c.k==='abs'||t[1]==='warn'?BC.r:c.k==='leave'?BC.o:BC.t,s=c.why&&c.p.length&&!c.miss?c.why:c.k==='in'&&!t[1]&&!c.open?'حضر':c.k==='in'&&t[1]?(L=>L.find(x=>x.startsWith('لم'))||L.find(x=>x.startsWith('غا'))||L[0])(t[0].split('، ')):t[0];
       row(C2,[fmt(d,{weekday:'long',day:'numeric',month:'long'}),cell(false),cell(true),(x,w,m)=>{dia(x-22,m-1,6,col);T(s,x-38,m,s.length>16?16:19,BC.n,'right',w-44)},hr(c.tg),hr(c.tw),c.rv?['مراجعة',BC.r]:c.ot?['إضافي '+hr(c.ot),BC.t]:c.no?['نقص '+hr(c.no),BC.r]:c.fin&&c.tg?'مكتمل':'–'],44,i%2);
@@ -677,17 +679,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
