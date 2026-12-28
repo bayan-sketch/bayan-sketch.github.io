@@ -489,6 +489,7 @@ textarea.miss,.cm.miss input.nm{border-color:var(--red)!important;background:#FD
   <div class="fin-logo" id="finLogo"><span class="fin-img"><img src="assets/logo.png" alt="بيان"></span><span class="fin-ok" aria-hidden="true">✓</span></div>
   <p class="fin-say" id="finSay" aria-live="polite"></p><ol class="steps" id="finSteps"></ol><div class="pbar"><b id="finBar"></b></div><small id="finMsg"></small><div class="mdlg-act" id="finAct"></div></div></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
+<script src="../ishraf/last.js"></script>
 <script>
 /* رابط الخادم (Apps Script) لجدول المقابلات. ما دام فارغاً تعمل الصفحة نسخة معاينة: تُجهّز التقرير ولا ترسل شيئاً. */
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RJNO7yrbkqE_n_8ybu299xjwyD9d7-qfWoJ-LBL9wci4Sy_WRS_90oCba9QS5HOC/exec";
@@ -662,14 +663,17 @@ addEventListener("beforeunload",e=>{if(BUSY) e.preventDefault();});
 const FIN={open(st){BUSY=true; $("#finLogo").classList.remove("done"); $("#finSteps").innerHTML=st.map((t,i)=>`<li data-s="${i}"><i></i>${t}</li>`).join(""); $("#finAct").innerHTML=""; $("#finMsg").className=""; $("#finMsg").textContent="تبقى هذه الصفحة مفتوحة حتى الاكتمال."; $("#fin").hidden=false;}, step(i,c){$(`#finSteps [data-s="${i}"]`).className=c;}, bar(p){$("#finBar").style.width=p+"%";}, say(t){$("#finSay").textContent=t;}, close(){$("#fin").hidden=true; BUSY=false;},
  fail(i,t){BUSY=false; this.step(i,"fail"); this.say("لم يكتمل"); $("#finMsg").className="bad"; $("#finMsg").textContent=t; $("#finAct").innerHTML='<button type="button" class="btn p" id="fR">إعادة المحاولة</button><button type="button" class="btn g" id="fC">إغلاق</button>'; $("#fR").onclick=finish; $("#fC").onclick=()=>this.close();}};
 async function finish(){ const live=!!SCRIPT_URL; FIN.open(live?["تجهيز تقرير المقابلة","إرسال المقابلة إلى إدارة بيان"]:["تجهيز تقرير المقابلة"]); FIN.say("جارٍ تجهيز التقرير"); FIN.step(0,"run"); FIN.bar(15); await sleep(200);
-  let pdf; try{pdf=await makePdf();}catch(e){console.error(e); return FIN.fail(0,"تعذّر تجهيز التقرير على هذا الجهاز، والاستمارة محفوظة.");}
+  let pdf, kept=true; try{pdf=await makePdf();}catch(e){console.error(e); return FIN.fail(0,"تعذّر تجهيز التقرير على هذا الجهاز، والاستمارة محفوظة.");}
   FIN.step(0,"done"); FIN.bar(live?50:100);
   if(live){ FIN.step(1,"run"); FIN.say("جارٍ الإرسال"); const p=payload(); p.committee=p.committee.map(c=>({name:c.name,date:c.date})); const j=await post(Object.assign(p,{pdf}));
     if(j&&j.error==="code"){ FIN.close(); codeOk=false; paintCode("الكود غير صحيح. يُرجى التواصل مع إدارة بيان لمعرفته.","bad"); show("info",true); return update(); }
     if(!j||!j.ok) return FIN.fail(1,"تعذّر الإرسال، والاستمارة محفوظة على الجهاز.");
-    if(!j.reportOk){ const q=await post({action:"report",no:j.no,pdf}); if(!q||!q.ok) toast("وصلت بيانات المقابلة، ولم تُحفظ نسخة التقرير لدى إدارة بيان. يُحمَّل التقرير من هنا ويُرسل لها.",9000); }
+    if(!j.reportOk){ const q=await post({action:"report",no:j.no,pdf}); if(!q||!q.ok){ kept=false; toast("وصلت بيانات المقابلة، ولم تُحفظ نسخة التقرير لدى إدارة بيان. يُحمَّل التقرير من هنا ويُرسل لها.",9000); } }
     FIN.step(1,"done"); FIN.bar(100); }
-  $("#finLogo").classList.add("done"); FIN.say("تم بحمد الله ✓"); S.sentFp=fp(); await sleep(900); FIN.close(); update(); lastPdf=pdf; }
+  $("#finLogo").classList.add("done"); FIN.say("تم بحمد الله ✓"); S.sentFp=fp();
+  /* يُحفظ التقرير لزر التحميل أعلى الصفحة، ثم تُفتح مقابلة جديدة فارغة وتبقى صفة المُدخِل وكوده وحدهما */
+  if(live&&kept){ try{ await LAST.put({pdf,name:("استمارة مقابلة - "+S.info.name.trim()).replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf",label:S.info.name.trim()}); await sleep(900); BUSY=false; const k=S; S=blank(); ["code","sup","supName"].forEach(x=>S[x]=k[x]); const n=isE()?S.supName.trim():codeName; if(n) S.cm[0].name=S.auto=n; persist(); location.reload(); return; }catch(e){} }
+  await sleep(900); FIN.close(); update(); lastPdf=pdf; }
 $("#bSave").onclick=()=>{ const R=compute(); let k;
   if(infoMiss().length){SHOW.add("info"); update(); show("info",true); return toast("بيانات المعلم/ـة غير مكتملة");}
   if(R.un){SHOW.add("items"); renderSecs(); $$(".pane").forEach(p=>p.querySelector(".pager")||0); $$("#domains .pager").length||repager(); k=SECS.find(s=>R.left[s.k]).k; show(k,false); const m=$(`.pane[data-pane="${k}"] .item.miss`); if(m) m.scrollIntoView({block:"center",behavior:"smooth"}); return toast("بعض البنود غير مكتملة");}
@@ -687,7 +691,7 @@ function boot(){ renderInfo(); renderSecs(); renderDec(); renderCms(); renderTab
 $("#bSaveT").textContent=SCRIPT_URL?"حفظ وإرسال المقابلة":"إنهاء المقابلة وتجهيز التقرير"; $("#okT").textContent=SCRIPT_URL?"✓ تم إرسال المقابلة":"✓ التقرير جاهز (معاينة، لم يُرسل شيء)";
 $("#saveHint").textContent=SCRIPT_URL?"يستغرق التجهيز والإرسال نحو 10 إلى 20 ثانية.":"";
 if(!SCRIPT_URL) document.body.insertAdjacentHTML("afterbegin",'<div class="pv">نسخة معاينة: تعمل كاملة، ولا ترسل البيانات إلى أي جهة</div>');
-boot();
+boot(); LAST.init("muqabala","تقرير مقابلة");
 </script>
 <script>
 /* عدّاد الزيارات — داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).

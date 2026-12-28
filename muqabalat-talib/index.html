@@ -563,6 +563,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 </div></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
 
+<script src="../ishraf/last.js"></script>
 <script>
 /* عنوان خادم الحفظ (Apps Script) الخاص باستمارة المقابلة */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJO-qGOgmy6tXTlwoKTRMj_d4v4lvuaUoplWBmOsVFOR2fP5XdY5ylarDqMnrhGyH6xQ/exec";
@@ -790,6 +791,8 @@ async function finishEval(){
   FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); FIN.say("جارٍ حفظ التقرير"); await sleep(450);
   FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100); FIN.ok();
   S.sentFp=fp(); S.sentNo=j.no; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
+  /* اكتمل كل شيء: يُحفظ التقرير لزر التحميل أعلى الصفحة، ثم يُفتح نموذج جديد فارغ. وإن تعذّر حفظه هنا يبقى النموذج كما هو بزر التحميل */
+  if(SCRIPT_URL&&pdf&&j.reportOk){ try{ await LAST.put({pdf,name:reportFileName(),label:[S.info.student,S.info.entity].filter(has).join(" - ")}); await sleep(1200); busy(false); const nx=blank(); S=nx; persist(); try{history.replaceState(null,"","#info");}catch(e){} location.reload(); return; }catch(e){} }
   await sleep(1200); FIN.close(); refreshSent();
   toast(SCRIPT_URL?`تم إرسال مقابلة «${S.info.student||""}» ✓`:"هذه نسخة معاينة: لم تُرسل أي بيانات",6000);
   setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
@@ -922,7 +925,7 @@ function boot(){
   update(); showPane("info");
 }
 
-load(); boot();
+load(); boot(); LAST.init("muqabalat-talib","تقرير مقابلة");
 
 </script>
 <script>

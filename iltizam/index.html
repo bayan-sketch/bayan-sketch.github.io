@@ -328,6 +328,7 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="rep" aria-hidden="true"></div>
 
+<script src="../ishraf/last.js"></script>
 <script>
 /* رابط خادم الاستقبال (Apps Script في حساب بيان). ما دام فارغًا تعمل الصفحة كمعاينة ولا تُرسل شيئًا. */
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzfzldyipuliXXPX7Y1nIRbS3m5mAkNxI2Yf6PSWVTjanX8y9ormizNYH4QGptJEgzv/exec";
@@ -475,6 +476,8 @@ async function send(){
       modal("جارٍ إرسال الخطاب",70);
       let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",id:S.id,ack:S.ack,supOrg:supOrg(),period:v("period"),name:v("name"),district:v("district"),sup:v("sup"),supTel:tel(v("supTel")),tea:v("tea"),teaTel:tel(v("teaTel")),count:+digits(v("count")),days:v("days"),mgr:v("mgr"),date:hijri(),pdf})}); j=await r.json(); }catch(e){}
       if(!j||!j.ok){ toast("تعذّر الإرسال. البيانات محفوظة على هذا الجهاز، ويمكن إعادة المحاولة."); return; }
+      /* يُحفظ الخطاب لزر التحميل أعلى الصفحة، ثم تُفتح الصفحة من جديد فارغة. وإن تعذّر حفظه هنا تظهر رسالة الوصول بزر التحميل */
+      try{ await LAST.put({pdf,name:("خطاب التزام - "+v("name")).replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf",label:v("name"),note:(j.no?"رقم الطلب: "+j.no+". ":"")+NOTE}); S=blank(); localStorage.removeItem(KEY); BUSY=false; history.replaceState(null,"",location.pathname); location.reload(); return; }catch(e){}
       $("#doneT").textContent="وصل الخطاب إلى إدارة برنامج بيان"; $("#doneP").innerHTML=(j.no?`<b style="color:var(--navy)">رقم الطلب: <bdi>${esc(j.no)}</bdi></b><br>`:"")+NOTE; $("#bEdit").hidden=true;
       try{ localStorage.removeItem(KEY); }catch(e){}
     } else { $("#doneT").textContent="الخطاب جاهز"; $("#doneP").textContent="هذه نسخة للمعاينة، ولم يُرسل الخطاب إلى أي جهة. بعد النشر تظهر هنا رسالة تأكيد الوصول."; }
@@ -494,7 +497,7 @@ $$("[data-seg] button").forEach(b=>{ b.setAttribute("aria-pressed","false"); b.o
 $("#bSend").onclick=send; $("#bPdf").onclick=save;
 $("#bEdit").onclick=()=>{ $("#done").hidden=true; $("#form3").hidden=false; drawSig(); };
 $("#bNew").onclick=()=>{ S=blank(); PDF=null; tried={}; $$("[data-t]").forEach(e=>delete e.dataset.t); $("#done").hidden=true; $("#form3").hidden=false; $("#bEdit").hidden=false; fill(); drawSig(); go("info"); };
-fill(); go(["info","org","letter"].includes(location.hash.slice(1))?location.hash.slice(1):"info",false);
+LAST.init("iltizam","خطاب الالتزام","تحميل الخطاب PDF"); fill(); go(["info","org","letter"].includes(location.hash.slice(1))?location.hash.slice(1):"info",false);
 </script>
 <script>
 /* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).

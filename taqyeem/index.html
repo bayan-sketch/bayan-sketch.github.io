@@ -471,6 +471,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 </div></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
 
+<script src="../ishraf/last.js"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzkNBN8fc9XdRSi3W3qk2upiZK5Ocg07kqS0O1d8MYqMYp1vzyQldRtVWxrNRvD_6X/exec";
 
@@ -937,6 +938,8 @@ async function finishEval(){
   FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); FIN.say("جارٍ حفظ التقرير"); await sleep(450);
   FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100); FIN.ok();
   S.sentFp=fp(); S.sentNo=j.no; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
+  /* اكتمل كل شيء: يُحفظ التقرير لزر التحميل أعلى الصفحة، ثم يُفتح نموذج جديد فارغ وتبقى صفة المقيّم وكوده وحدهما. وإن تعذّر حفظه هنا يبقى النموذج كما هو بزر التحميل */
+  if(SCRIPT_URL&&pdf&&j.reportOk){ try{ await LAST.put({pdf,name:reportFileName(),label:[S.info.teacher,S.info.mosque].filter(x=>String(x||"").trim()).join(" - ")}); await sleep(1200); busy(false); const nx=blank(); ["supType","code","halaqaSup"].forEach(k=>{ if(S.info[k]!=null) nx.info[k]=S.info[k]; }); S=nx; persist(); try{history.replaceState(null,"","#info");}catch(e){} location.reload(); return; }catch(e){} }
   await sleep(1200); FIN.close(); refreshSent();
   toast(`تم إرسال تقييم «${S.info.teacher||""}» ✓`,5000);
   setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
@@ -1085,7 +1088,7 @@ function boot(){
   relabel(); update(); const h=(location.hash||"").slice(1)||CUR; showPane(missingInfo().length?"info":h); refreshSent();
   if(S.info.supType===SUP_T.b && latinD(S.info.code).length>=4) checkCode();
 }
-load(); boot();
+load(); boot(); LAST.init("taqyeem","تقرير تقويم");
 
 </script>
 <script>

@@ -421,14 +421,6 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 .rep .rep-notes{border-radius:0;border-top:0;font-size:9.5pt;overflow-wrap:anywhere}
 .rep table.pf th{white-space:nowrap}.rep-sign{margin-top:14px!important}.rep-sign .ln{height:52px}.rep-sign .ln img{max-height:50px}
 @media (max-width:640px){#revBody .rep-info{grid-template-columns:repeat(2,1fr)!important}#revBody table.pf td.nt{width:26%}#revBody .rep-res{flex-wrap:wrap}#revBody table.pf .hm{display:none}#revBody .mo{display:block}#revBody table.pf td.st{width:66px}}
-
-/* ---------- تقرير آخر نموذج أُرسل ---------- */
-.last{max-width:1180px;margin:20px auto 0;padding:0 24px}.last[hidden]{display:none}
-.last-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--teal);border-radius:var(--r-md);padding:12px 16px}
-.last-in>div{flex:1;min-width:200px;line-height:1.6}.last-in small{display:block;color:#2F7A5B;font-size:13px;font-weight:600}.last-in b{color:var(--navy)}
-.last-x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:8px}
-@media (max-width:900px){.last{padding:0 14px;margin-top:14px}}@media (max-width:640px){.last-in>div{flex:1 1 calc(100% - 70px);min-width:0}.last-x{order:1}.last-in .btn{order:2;flex:1 1 100%;justify-content:center}}
-@media print{.last{display:none}}
 </style>
 </head>
 <body>
@@ -459,7 +451,6 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
     <div><h1>نموذج الزيارة الميدانية وتقييم الجاهزية</h1></div>
   </div>
 </header>
-<div class="last" id="lastBox" hidden><div class="last-in"><div><small>✓ تم الإرسال</small>تقرير الحلقة: <b id="lastT"></b></div><button type="button" class="btn p" id="bLast"><svg class="ic"><use href="#i-doc"/></svg><span>تحميل التقرير PDF</span></button><button type="button" class="last-x" id="bLastX" aria-label="إخفاء">×</button></div></div>
 <div class="shell">
 <nav class="tabs" aria-label="أقسام النموذج"><div class="tabs-h">أقسام النموذج</div><div class="tabs-in" id="tabs" role="tablist"></div></nav>
 <main class="wrap">
@@ -520,6 +511,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 </div></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
 
+<script src="../ishraf/last.js"></script>
 <script>
 /* عنوان خادم الحفظ (Apps Script) الخاص بنموذج الزيارة */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfqUlYlxM1ukU0WaDCPruy3NG3c6mtCOgjQfOfFJTA_yQ7j83irjrbUYCmi7TrTVT2/exec";
@@ -717,14 +709,6 @@ async function saveFile(pdf,name){
   const url=URL.createObjectURL(file), a=document.createElement("a");
   a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-/* ---------- تقرير آخر نموذج أُرسل: يبقى على هذا الجهاز يوماً واحداً، ويظهر أعلى النموذج الجديد ---------- */
-const LAST={
-  db:()=>new Promise((ok,no)=>{const r=indexedDB.open("bayan-last-ziyarah",1); r.onupgradeneeded=()=>r.result.createObjectStore("r"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);}),
-  async run(mode,fn){const d=await this.db(); try{ return await new Promise((ok,no)=>{const t=d.transaction("r",mode),q=fn(t.objectStore("r")); t.oncomplete=()=>ok(q.result); t.onerror=t.onabort=()=>no(t.error);}); }finally{ d.close(); }},
-  put(o){return this.run("readwrite",s=>s.put(o,"last"));}, del(){return this.run("readwrite",s=>s.delete("last"));},
-  async show(){ let o=null; try{ o=await this.run("readonly",s=>s.get("last")); if(o&&Date.now()-o.at>864e5){ await this.del(); o=null; } }catch(e){} const b=$("#lastBox"); if(!o){ b.hidden=true; return; }
-    $("#lastT").textContent=o.label; b.hidden=false; $("#bLast").onclick=()=>saveFile(o.pdf,o.name); $("#bLastX").onclick=()=>{ this.del().catch(()=>{}); b.hidden=true; }; } };
-
 $("#bPdf").onclick=savePdf;
 $("#bRetry").onclick=()=>retryReport();
 
@@ -796,8 +780,8 @@ async function finishEval(){
   FIN.step(1,"done"); FIN.bar(94); FIN.step(2,"run"); FIN.say("جارٍ حفظ التقرير"); await sleep(450);
   FIN.step(2,j.reportOk?"done":"fail"); FIN.bar(100); FIN.ok();
   S.sentFp=fp(); S.sentNo=j.no; S.reportOk=!!j.reportOk; lastPdf=pdf; persist();
-  /* اكتمل كل شيء: يُحفظ التقرير لزر التحميل أعلى الصفحة، ثم تُفتح زيارة جديدة فارغة. وإن تعذّر حفظه هنا يبقى النموذج كما هو بزر التحميل */
-  if(pdf&&j.reportOk){ try{ await LAST.put({pdf,name:reportFileName(),label:[S.info.teacher,S.info.entity].filter(has).join(" - "),at:Date.now()}); await sleep(1200); busy(false); S=blank(); persist(); try{history.replaceState(null,"","#info");}catch(e){} location.reload(); return; }catch(e){} }
+  /* اكتمل كل شيء: يُحفظ التقرير لزر التحميل أعلى الصفحة، ثم تُفتح زيارة جديدة فارغة وتبقى صفة المقيّم وكوده وحدهما. وإن تعذّر حفظه هنا يبقى النموذج كما هو بزر التحميل */
+  if(pdf&&j.reportOk){ try{ await LAST.put({pdf,name:reportFileName(),label:[S.info.teacher,S.info.entity].filter(has).join(" - ")}); await sleep(1200); busy(false); const nx=blank(); ["supType","code","halaqaSup"].forEach(k=>{ if(S.info[k]!=null) nx.info[k]=S.info[k]; }); S=nx; persist(); try{history.replaceState(null,"","#info");}catch(e){} location.reload(); return; }catch(e){} }
   await sleep(1200); FIN.close(); refreshSent();
   toast(`تم إرسال زيارة «${S.info.entity||""}» ✓`,5000);
   setTimeout(()=>{const p=$("#pdfBox"); if(p) p.scrollIntoView({block:"center",behavior:"smooth"});},200);
@@ -936,7 +920,7 @@ function boot(){
   if(isB()&&latinD(S.info.code).length>=4) checkCode();
 }
 
-load(); boot(); LAST.show();
+load(); boot(); LAST.init("ziyarah","تقرير الحلقة");
 
 </script>
 <script>
