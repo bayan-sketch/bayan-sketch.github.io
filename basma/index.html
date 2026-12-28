@@ -238,7 +238,7 @@ const addM=(m,n)=>iso(new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1))).slice
 const perN=m=>`${fmt(pA(m),{day:'numeric',month:'long',...(m.endsWith('-01')?{year:'numeric'}:{})})} – ${fmt(pZ(m),{day:'numeric',month:'long',year:'numeric'})}`;
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(36).padStart(2,'0')).join('');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
-const dl=self===top,NA=self.BasmaApp||null,MINI=!!NA&&location.hash==='#mini';
+const dl=self===top,NA=self.BasmaApp||null,MINI=!!NA&&location.hash==='#mini',/* الكمبيوتر للإدارة فقط، والتفعيل والتسجيل من الجوال */PC=!NA&&!/Android|Mobile/i.test(navigator.userAgent)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* من فعّل جواله في صفحة التجربة ينتقل تفعيله كما هو */
 if(ls.get('basman.t')||ls.get('basman.a'))for(const k of['t','c','g','a']){ls.set('basma.'+k,ls.get('basman.'+k));ls.set('basman.'+k)}
 let S=null,staff={},months={},loaded={},got={},tab='day',day=today(),month=per(today()),open=false,q='',busy=false,at=null,tok=ls.get('basma.t'),me=null,emp=null,dirty=false,all=false,st='idle',back,dir='in',ch='',pend=0,last=null,req=null,reqs={};
@@ -339,7 +339,7 @@ const nextSat=()=>{let d=today();while(dow(d)!==6)d=addD(d,1);return d};
 const tms=L=>L.map(g=>`<span class="tm">${ico(g.k==='pm')}${t12(g.s)} – ${t12(g.e)}</span>`).join(''),wtimes=(e,d=today())=>tms(slotsOf(verOn(e,d),d)),satT=e=>{const v=verOn(e,today());return v.sat&&daysFor(e,today()).includes(6)?`<small><span class="tm">السبت</span>${tms(slotsOf(v.sat,nextSat()))}</small>`:''};
 
 /* ───── الخادم ───── */
-const MSG={code:'رمز التفعيل غير صحيح أو سبق استخدامه.',pin:'رمز المدير غير صحيح.',wait:'محاولات كثيرة. أعد المحاولة بعد عشر دقائق.',busy:'الخادم مشغول. أعد المحاولة.',mock:'جوالك يستخدم تطبيقًا يغيّر الموقع. أوقفه ثم أعد المحاولة.',off:'شغّل الموقع في جوالك ثم أعد المحاولة.',newkey:'تغيّرت بصمات هذا الجوال. اطلب رمزًا جديدًا من المدير.',noenr:'فعّل بصمة الإصبع في إعدادات جوالك أولًا.',locked:'هذا الشهر معتمد. افتحه من صفحة التقرير أولًا.',auth:'انتهت جلسة المدير. ادخل بالرمز من جديد.',login:'هذا الجوال غير مفعّل. اطلب رمز تفعيل من المدير.',net:'لا يوجد اتصال. لم يُسجَّل شيء، أعد المحاولة.',nosite:'لم يعتمد المدير موقع الدوام بعد.',state:'سُجّلت هذه الحركة من قبل. حدّثنا حالتك.',soon:'سجّلت قبل لحظات. انتظر دقيقتين.',weak:'إشارة الموقع ضعيفة. اقترب من نافذة أو مكان مفتوح ثم أعد المحاولة.',bio:'لم يكتمل التحقق ببصمة الجوال أو الوجه. أعد المحاولة.',push:'تعذّر الإرسال الآن. أعد المحاولة بعد قليل.',nobio:'هذا المتصفح لا يدعم بصمة الجوال. افتح الرابط من سفاري أو كروم، وفعّل قفل الشاشة.',nokey:'اضغط البصمة لربط بصمة جوالك أولًا.',haskey:'هذا الحساب مربوط ببصمة من قبل. اطلب رمزًا جديدًا من المدير.',chal:'انتهت مهلة الصفحة وحدّثناها. اضغط مرة أخرى.',pending:'لديك طلب سابق بانتظار المدير.',limit:'وصلت الحد الشهري لطلبات النسيان. راجع المدير.',time:'راجع الوقت والسبب: الوقت بعد آخر تسجيل وقبل الآن.',conflict:'تغيّر سجل الموظف بعد الطلب. عدّل يومه يدويًا.',done:'سبق البت في هذا الطلب.',denied:'الموقع محجوب عن هذه الصفحة. اسمح به من إعدادات المتصفح ثم أعد المحاولة.'};
+const MSG={code:'رمز التفعيل غير صحيح أو سبق استخدامه.',pin:'رمز الإدارة غير صحيح.',wait:'محاولات كثيرة. أعد المحاولة بعد عشر دقائق.',busy:'الخادم مشغول. أعد المحاولة.',mock:'جوالك يستخدم تطبيقًا يغيّر الموقع. أوقفه ثم أعد المحاولة.',off:'شغّل الموقع في جوالك ثم أعد المحاولة.',newkey:'تغيّرت بصمات هذا الجوال. اطلب رمزًا جديدًا من المدير.',noenr:'فعّل بصمة الإصبع في إعدادات جوالك أولًا.',locked:'هذا الشهر معتمد. افتحه من صفحة التقرير أولًا.',auth:'انتهت جلسة المدير. ادخل بالرمز من جديد.',login:'هذا الجوال غير مفعّل. اطلب رمز تفعيل من المدير.',net:'لا يوجد اتصال. لم يُسجَّل شيء، أعد المحاولة.',nosite:'لم يعتمد المدير موقع الدوام بعد.',state:'سُجّلت هذه الحركة من قبل. حدّثنا حالتك.',soon:'سجّلت قبل لحظات. انتظر دقيقتين.',weak:'إشارة الموقع ضعيفة. اقترب من نافذة أو مكان مفتوح ثم أعد المحاولة.',bio:'لم يكتمل التحقق ببصمة الجوال أو الوجه. أعد المحاولة.',push:'تعذّر الإرسال الآن. أعد المحاولة بعد قليل.',nobio:'هذا المتصفح لا يدعم بصمة الجوال. افتح الرابط من سفاري أو كروم، وفعّل قفل الشاشة.',nokey:'اضغط البصمة لربط بصمة جوالك أولًا.',haskey:'هذا الحساب مربوط ببصمة من قبل. اطلب رمزًا جديدًا من المدير.',chal:'انتهت مهلة الصفحة وحدّثناها. اضغط مرة أخرى.',pending:'لديك طلب سابق بانتظار المدير.',limit:'وصلت الحد الشهري لطلبات النسيان. راجع المدير.',time:'راجع الوقت والسبب: الوقت بعد آخر تسجيل وقبل الآن.',conflict:'تغيّر سجل الموظف بعد الطلب. عدّل يومه يدويًا.',done:'سبق البت في هذا الطلب.',denied:'الموقع محجوب عن هذه الصفحة. اسمح به من إعدادات المتصفح ثم أعد المحاولة.'};
 const why=e=>MSG[e?.err]||'تعذّر التنفيذ. أعد المحاولة.';
 let bg=0;async function api(a,d={}){let r;$('net').hidden=!++pend;const c=new AbortController(),t=setTimeout(()=>c.abort(),3e4);
   try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({a,at,t:tok,...d}),signal:c.signal,keepalive:true})).json()}catch{throw{err:'net'}}finally{clearTimeout(t);$('net').hidden=!--pend}
@@ -367,7 +367,7 @@ async function run(f,ok,t='جارٍ الحفظ'){if(busy)return;busy=true;const 
 
 /* ───── البصمة ───── */
 $('ticks').innerHTML=Array.from({length:72},(_,i)=>`<path d="M50 .5v${i%6?2:4}" transform="rotate(${i*5} 50 50)"/>`).join('');
-$('logo2').innerHTML=document.querySelector('#stage .logos').innerHTML;$('toAdmin').innerHTML=I.lock;$('toAdmin').ariaLabel='دخول المدير';$('mine').innerHTML=I.rep+'سجلي';$('mine').onclick=()=>{mm=per(today());openMine()};
+$('logo2').innerHTML=document.querySelector('#stage .logos').innerHTML;$('toAdmin').innerHTML=I.lock;$('toAdmin').ariaLabel='دخول الإدارة';$('mine').innerHTML=I.rep+'سجلي';$('mine').onclick=()=>{mm=per(today());openMine()};
 const rec0=()=>me?months[today().slice(0,7)+'_'+me.id]?.days?.[today().slice(8)]:null,yd=()=>addD(today(),-1),inNt=()=>!!me&&!rec0()?.p?.length&&nightOf(yd(),rec(me,yd())?.p),/* طلب نسيان بانتظار المدير: تمشي الشاشة على أنه صحيح */
 wIn=()=>{const l=rec0()?.p?.at(-1);return req?.st==='معلّق'&&req.d===today()&&req.inn&&(!l||(l.o??l.i)<req.t)},isIn=()=>{if(!me)return true;if(inNt())return false;const l=rec0()?.p?.at(-1),op=isOpen(opW(me,today()),rec0()?.p,mins());if(!op&&wIn())return false;return!op||req?.st==='معلّق'&&req.d===today()&&!req.inn&&l.i<req.t};
 /* المربع المصغّر: لا نعرض إلا بصمة الجوال ثم النتيجة. وإن طال الانتظار ظهرت البطاقة */
@@ -376,7 +376,7 @@ const say=(h,p='')=>$('say').innerHTML=`<h1>${h}</h1><p>${p}</p>`;
 function face(s){st=s;clearTimeout(back);if(s!=='done')dir=isIn()?'in':'out';$('fp').className=(s==='idle'?'':s)+' '+dir;$('gs2').setAttribute('stop-color',dir==='in'?'#2fd3dc':'#FDB515');if(MINI){if(s!=='idle')NA.dial?.(s==='scan'?1:s==='done'?dir==='in'?2:3:0);if(s!=='scan')quiet(s==='idle'&&!!me)}if(s==='done'||s==='bad')back=setTimeout(()=>{if(MINI&&!$('dlg').open)return NA.close();face('idle');idle()},s==='done'?5e3:7e3)}
 /* الطلب المعلّق يظهر في فترته فقط، ثم يبقى في «سجلي» */
 const reqT=()=>req?.st==='معلّق'&&req.d===today()?`طلب ${req.inn?'حضور':'انصراف'} ${t12(req.t)} بانتظار المدير`:'';
-function idle(){if(!me){say('حضورك ببصمتك','أدخل رمز التفعيل مرة واحدة، ثم سجّل من جوالك كل يوم.');return}
+function idle(){if(!me){say('حضورك ببصمتك',PC?'التسجيل من الجوال، والمتابعة من هنا.':'أدخل رمز التفعيل مرة واحدة، ثم سجّل من جوالك كل يوم.');return}
   if(needKey()){say('اضغط لربط بصمة جوالك',`${BIO}، مرة واحدة فقط`);return}
   const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),fr=dow(today())>4,two=!fr&&w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=!fr&&l&&(!two||(eve(w,l)?1:0)===j),first=fr?p:[p.find(x=>!two||!eve(w,x)),two&&p.find(x=>eve(w,x))].filter(Boolean);
   say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:first.length?`حضورك اليوم ${first.map(x=>t12(x.i)).join(' و')}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(!p.length||!two||(req?.t>=cutOf(w)?1:0)===j?reqT():'').filter(Boolean).join('<br>')||esc(me.name));$('forgot').hidden=true}
@@ -415,7 +415,7 @@ addEventListener('online',()=>settle());
 /* ينصرف وعليه نقص: نذكّره بالمطلوب وما داومه، ويختار أن يكمل أو يؤكد */
 function askOut(k){const g=$('dlg');if(MINI)NA.dial?.(0);g.innerHTML=`<h2>${k.am?'لم تكمل دوام الصباح':'لم تكمل دوامك اليوم'}</h2><div class="lk"><p><span>المطلوب</span><b>${dur(k.tg)}</b></p><p><span>داومت</span><b>${dur(k.tw)}</b></p><p class="m"><span>باقي عليك</span><b>${dur(k.no)}</b></p></div><div class="acts" style="margin-top:18px"><button class="go" id="lk_n">أكمل دوامي</button><button class="alt warn" id="lk_y">تأكيد الانصراف</button></div>`;
   $('lk_n').onclick=()=>g.close();$('lk_y').onclick=()=>{g.close();punch(true)};if(!g.open)g.showModal();$('lk_n').focus()}
-async function punch(sure){if(st==='scan')return;if(lost)return settle();$('forgot').hidden=true;if(!me){$('code')?.focus();return}
+async function punch(sure){if(st==='scan')return;if(lost)return settle();$('forgot').hidden=true;if(!me){($('code')||$('f_pin'))?.focus();return}
   if(!ch&&ready){face('scan');say(wt('لحظات'),'');await ready;if(!me||!ch){st='idle';if(me)face('bad');else if(MINI)tok?quiet(false):NA.open();return}}
   if(needKey())return link();
   const inn=isIn(),pd=inNt()?yd():today(),was0=JSON.stringify(rec(me,pd)?.p||[]);if(!inn&&sure!==true){const k=lack(me,pd);if(k)return askOut(k)}let bio,g=null,sent=false;face('scan');
@@ -429,7 +429,7 @@ $('forgot').onclick=()=>{const inn=isIn();clearTimeout(back);form(inn?'نسيت 
 $('dlg').addEventListener('close',()=>{if(!open&&st==='bad'){face('idle');idle()}});for(const[k,v]of[['pointerdown',1],['pointerup',0],['pointerleave',0],['pointercancel',0]])$('fp').addEventListener(k,()=>{$('fp').classList.toggle('press',!!v);if(v&&st!=='scan')try{navigator.vibrate?.(15)}catch{}});
 /* الآيفون: أيقونة ثانية للتنبيهات، تُربط بالموظف برقم مؤقت */
 const iAl=()=>run(async()=>{const {n}=await api('alq');ls.set('basma.al','1');location.href='alerts.html?n='+n},'','لحظات');
-function side(){$('pin').hidden=!me||MINI||(NA?!NA.canPin():!IOS||HOME||!!ls.get('basma.al'));if(!NA&&IOS){$('pin').innerHTML=I.bell+'تفعيل التنبيهات';$('pin').onclick=iAl}$('emp').classList.toggle('solo',!!me);$('side').hidden=!!me;$('mine').hidden=!me;if(!me){$('side').innerHTML=`<h2>تفعيل هذا الجوال</h2><p>يعطيك المدير رمزًا من 6 أرقام. يعمل مرة واحدة ويربط حسابك بهذا الجوال.</p><form id="lf" style="margin-top:20px"><label>رمز التفعيل<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" title="6 أرقام" required></label><p class="ferr" role="alert" hidden></p><button class="go">${I.phone}تفعيل الجوال</button></form>`;
+function side(){$('pin').hidden=!me||MINI||(NA?!NA.canPin():!IOS||HOME||!!ls.get('basma.al'));if(!NA&&IOS){$('pin').innerHTML=I.bell+'تفعيل التنبيهات';$('pin').onclick=iAl}$('emp').classList.toggle('solo',!!me);$('side').hidden=!!me;$('mine').hidden=!me;if(!NA)$('toAdmin').hidden=PC&&!me;if(!me){if(PC){$('side').innerHTML=at?`<h2>لوحة الإدارة</h2><button class="go" id="op" style="margin-top:20px">فتح اللوحة</button>`:`<h2>دخول الإدارة</h2><form id="lf" style="margin-top:20px">${PINF()}<p class="ferr" role="alert" hidden></p><button class="go">دخول</button></form>`;if(at)$('op').onclick=()=>run(async()=>{try{await enterAdmin()}catch(e){if(e.err==='auth')side();throw e}},'','لحظات');else $('lf').onsubmit=async e=>{e.preventDefault();document.querySelector('#lf .ferr').hidden=true;await pinIn()};return}$('side').innerHTML=`<h2>تفعيل هذا الجوال</h2><p>يعطيك المدير رمزًا من 6 أرقام. يعمل مرة واحدة ويربط حسابك بهذا الجوال.</p><form id="lf" style="margin-top:20px"><label>رمز التفعيل<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" title="6 أرقام" required></label><p class="ferr" role="alert" hidden></p><button class="go">${I.phone}تفعيل الجوال</button></form>`;
     /* لصق الرمز بفراغات أو نص أو أرقام عربية: نأخذ الأرقام الستة فقط */
     $('code').oninput=e=>{const v=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,6);if(v!==e.target.value)e.target.value=v};
     $('lf').onsubmit=async e=>{e.preventDefault();document.querySelector('#lf .ferr').hidden=true;await run(async()=>{const r=await api('login',{code:$('code').value});tok=r.t;ls.set('basma.t',tok);enter(r)},'فُعّل جوالك.','جارٍ التحقق')};return}$('side').innerHTML=''}
@@ -469,12 +469,12 @@ function tick(){const m=mins(),d=today();if(me&&!open&&st==='idle'&&dir!==(isIn(
 setInterval(tick,1e3);setInterval(()=>{if(open&&!$('dlg').open)tab==='rep'||emp?needP(month,true):need(day.slice(0,7),true)},6e4);
 addEventListener('beforeunload',e=>{if(fly)e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden||open)return;if(lost)settle();else if(st==='idle'){refresh();fresh()}});
 
-/* ───── لوحة المدير ───── */
+/* ───── لوحة الإدارة ───── */
 /* الجلسة تبقى في هذا التبويب، وتبقى 30 يومًا في الجهاز الذي اختير تذكّره */
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
 const hold=(t,keep)=>{at=t;ss.set('basma.a',t&&!keep?t:null);ls.set('basma.a',t&&keep?t:null)},kept=()=>!!ls.get('basma.a');
 async function enterAdmin(){const m=today().slice(0,7),r=await api('month',{m});open=true;loaded={};load(m,r);go(true)}
-const signOut=q=>run(async()=>{await api('out',q);hold(null);ss.set('basma.o');loaded={};go(false)},'خرجت من لوحة المدير.','جارٍ الخروج');
+const signOut=q=>run(async()=>{await api('out',q);hold(null);ss.set('basma.o');loaded={};go(false)},'خرجت من لوحة الإدارة.','جارٍ الخروج');
 function form(t,body,btn,cb,extra=''){const g=$('dlg');/* المتصفح الأقدم يحسب موضع النافذة عند فتحها فقط، فنفتحها من جديد */if(g.open&&g.classList.contains('rec'))g.close();g.classList.remove('rec');g.innerHTML=`<h2>${t}</h2><form>${body}<p class="ferr" role="alert" hidden></p><div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
   g.querySelector('[data-x]').onclick=()=>g.close();g.querySelector('form').onsubmit=async e=>{e.preventDefault();g.querySelector(".ferr").hidden=true;if(await cb()!==false)g.close()};if(!g.open)g.showModal()}
 $('dlg').addEventListener('close',()=>soft());
@@ -482,8 +482,9 @@ const dayBox=(sel)=>`<fieldset class="days"><legend>أيام الدوام</legen
 const base=s=>`<div class="two"><label>يُكتب «متأخر» بعد (دقائق)<input id="s_grace" type="number" min="0" max="120" required value="${s.grace}"></label></div>${dayBox(s.days)}`;
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value);if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}return{org:NAME,grace:+$('s_grace').value,days}};
 
+const PINF=()=>`<label>رمز إدارة غرس وبيان<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label><label class="kp"><input type="checkbox" id="f_k">${CB}<span>تذكّر هذا الجهاز 30 يومًا</span></label>`,pinIn=async()=>{const ok=await run(async()=>{const m=today().slice(0,7),keep=$('f_k').checked,r=await api('admin',{pin:$('f_pin').value,m,keep});hold(r.at,keep);open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)};
 const TABS={day:['اليوم',I.day],rep:['التقرير',I.rep],ppl:['الموظفون',I.ppl],set:['الإعدادات',I.set]};
-$('toAdmin').onclick=async()=>{if(at&&loaded[today().slice(0,7)]){go(true);need(today().slice(0,7),true);return}if(at){const b=$('toAdmin');b.classList.add('spin');try{return await enterAdmin()}catch(e){if(e.err!=='auth')return toast(why(e))}finally{b.classList.remove('spin')}}form('دخول المدير',`<label>رمز المدير<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" required></label><label class="kp"><input type="checkbox" id="f_k">${CB}<span>تذكّر هذا الجهاز 30 يومًا</span></label>`,'دخول',async()=>{const ok=await run(async()=>{const m=today().slice(0,7),keep=$('f_k').checked,r=await api('admin',{pin:$('f_pin').value,m,keep});hold(r.at,keep);open=true;loaded={};load(m,r)},'','جارٍ التحقق');if(!ok){open=false;return false}go(true)})};
+$('toAdmin').onclick=async()=>{if(at&&loaded[today().slice(0,7)]){go(true);need(today().slice(0,7),true);return}if(at){const b=$('toAdmin');b.classList.add('spin');try{return await enterAdmin()}catch(e){if(e.err!=='auth')return toast(why(e))}finally{b.classList.remove('spin')}}form('دخول الإدارة',PINF(),'دخول',pinIn)};
 function go(a){pick=null;ss.set('basma.o',a?'1':null);if(a){day=today();month=per(day);emp=null}open=a;$('admin').hidden=!a;$('emp').hidden=a;if(a)draw();else{if(me)refresh();side();face('idle');idle()}scrollTo(0,0)}
 function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)){if(S&&open&&emp&&$('lgb')&&!$('dlg').open)logBox();return}if(emp&&$('lgb')&&(dirty||document.querySelector('.bx[open]')))return logBox();draw()}
 function draw(){$('lock').innerHTML=I.finger+'شاشة البصمة';$('lock').onclick=()=>go(false);
@@ -694,8 +695,8 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   <h2>التحقق من الهوية</h2><label>بصمة الجوال أو الوجه عند كل تسجيل<select id="s_bio"><option value="1">مطلوبة</option><option value="" ${S.bio?'':'selected'}>غير مطلوبة</option></select></label><label style="margin-top:14px">طلبات «نسيت أبصم» لكل موظف شهريًا<select id="s_fg">${[0,1,2,3,4,5,8,10].map(n=>`<option value="${n}" ${S.forgot===n?'selected':''}>${n||'موقوفة'}</option>`).join('')}</select></label>
   <h2>الدوام</h2><form id="sf">${base(S)}<div><button class="go">حفظ الدوام</button></div></form>
   <h2>العطل الرسمية</h2><p class="hint" style="margin-bottom:10px">لا يُحسب فيها غياب على أحد.</p><form id="hf"><label>المناسبة<input id="h_n" required maxlength="40"></label><div class="two"><label>من<span class="dtw"><input id="h_d" type="date" required><span class="dtv" aria-hidden="true">${dtT('')}</span></span></label><label>إلى<span class="dtw"><input id="h_t" type="date" required><span class="dtv" aria-hidden="true">${dtT('')}</span></span></label></div><div><button class="alt">${I.add}إضافة عطلة</button></div></form>${(S.holidays||[]).map((h,i)=>{const n=h.to?(Date.parse(h.to)-Date.parse(h.d))/864e5+1:1,o={day:'numeric',month:'long',year:'numeric'};return`<div class="hl"><span><b>${esc(h.n)}</b><small>${esc(h.to?fmt(h.d,{day:'numeric',month:'long'})+' – '+fmt(h.to,o):fmt(h.d,o))}، ${n===1?'يوم واحد':n===2?'يومان':n<11?n+' أيام':n+' يومًا'}</small></span><button class="alt warn" data-h="${i}" aria-label="حذف ${esc(h.n)}">${I.bin}حذف</button></div>`}).join('')}
-  <h2>رمز المدير</h2><form id="pf" class="two" style="align-items:end"><label>رمز جديد<input id="n_pin" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="6 أرقام فأكثر" autocomplete="new-password" required></label><button class="alt">تغيير الرمز</button></form>
-  <h2>دخول المدير</h2><p>${kept()?'هذا الجهاز متذكَّر، ويبقى دخولك 30 يومًا من آخر استخدام.':'يبقى دخولك حتى تغلق الصفحة.'}</p><div class="acts" style="margin-top:10px"><button class="alt" id="o1">خروج</button><button class="alt warn" id="o2">خروج من كل الأجهزة</button></div>
+  <h2>رمز الإدارة</h2><form id="pf" class="two" style="align-items:end"><label>رمز جديد<input id="n_pin" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="6 أرقام فأكثر" autocomplete="new-password" required></label><button class="alt">تغيير الرمز</button></form>
+  <h2>دخول الإدارة</h2><p>${kept()?'هذا الجهاز متذكَّر، ويبقى دخولك 30 يومًا من آخر استخدام.':'يبقى دخولك حتى تغلق الصفحة.'}</p><div class="acts" style="margin-top:10px"><button class="alt" id="o1">خروج</button><button class="alt warn" id="o2">خروج من كل الأجهزة</button></div>
   ${bak?`<h2>النسخة الاحتياطية</h2><p>آخر نسخة: ${esc(fmt(bak.slice(0,10),{weekday:'long',day:'numeric',month:'long'}))}، ${t12(toM(bak.slice(11)))}</p>`:''}
   <h2>سجل التعديلات</h2><button class="alt" id="lg">${I.edit}عرض آخر التعديلات</button></div>`;
   fold();
@@ -710,27 +711,16 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   $('h_d').onchange=()=>{const a=$('h_d').value;$('h_t').min=a;if(a&&(!$('h_t').value||$('h_t').value<a)){$('h_t').value=a;dtS($('h_t'))}};
   $('hf').onsubmit=e=>{e.preventDefault();const d=$('h_d').value,to=$('h_t').value;if(to<d)return toast('تاريخ النهاية قبل البداية.');if((Date.parse(to)-Date.parse(d))/864e5>=60)return toast('العطلة الواحدة 60 يومًا كحد أقصى.');put({holidays:[...(S.holidays||[]).filter(h=>h.d!==d),{d,...(to>d?{to}:{}),n:$('h_n').value.trim()}].sort((a,b)=>a.d<b.d?-1:1)},'أُضيفت العطلة.')};
   $('view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>put({holidays:S.holidays.filter((_,i)=>i!=b.dataset.h)},'حُذفت العطلة.'));
-  $('pf').onsubmit=async e=>{e.preventDefault();if(await run(async()=>{const k=kept();hold((await api('pin',{pin:$('n_pin').value})).at,k)},'تغيّر رمز المدير، وخرجت الأجهزة الأخرى.'))draw()}}
+  $('pf').onsubmit=async e=>{e.preventDefault();if(await run(async()=>{const k=kept();hold((await api('pin',{pin:$('n_pin').value})).at,k)},'تغيّر رمز الإدارة، وخرجت الأجهزة الأخرى.'))draw()}}
 
 if(NA){$('toAdmin').hidden=true;$('pin').innerHTML=I.add+'أضف البصمة إلى شاشتك';$('pin').onclick=()=>NA.pin();if(MINI){document.documentElement.classList.add('mn');quiet(true,3500);document.addEventListener('click',e=>{if(!$('dlg').open&&st!=='scan'&&performance.now()>1500&&!e.target.closest('#stage,#dlg'))NA.close()});$('dlg').addEventListener('close',()=>{if(st==='idle')setTimeout(()=>{if(st==='idle'&&!$('dlg').open)NA.close()},300)})}}
 side();tick();face('idle');
-at=ls.get('basma.a')||ss.get('basma.a')||null;const back0=at&&(ss.get('basma.o')||!tok);
+at=ls.get('basma.a')||ss.get('basma.a')||null;const back0=at&&(ss.get('basma.o')||!tok);if(PC&&at)side();
 let old=null;try{old=JSON.parse(ls.get('basma.c')||'null')}catch{}
 if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=refresh().finally(()=>ready=null)}else if(tok){$('side').innerHTML='<h2>نحدّث سجلك…</h2>';say(wt('نفتح حسابك'),'');refresh()}else idle();
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
-if(!NA&&back0){say(wt('نفتح لوحة المدير'),'');enterAdmin().catch(e=>{if(!me)idle();if(e.err!=='auth')toast(why(e))})}
+if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
