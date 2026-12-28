@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24385F">
+<link rel="icon" href="../ishraf/assets/favicon.png">
+<title>نموذج الزيارة المشتركة لتقييم المشرف التعليمي | بيان</title>
+<link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ishraf/style.css?v=1">
+</head>
+<body>
+<script src="../ishraf/last.js?v=1"></script>
+<script src="../ishraf/engine.js?v=1"></script>
+<script>
+/* الحساب كما في «نموذج الزيارة المشتركة لتقييم المشرف التعليمي»: دقة 40، مداولة 40، مهنية 20 */
+const AXS=["الكفاءة القرآنية والتجويد","التسلسل المنهجي (المربعات الأربعة)","المعالجة الفورية","التحضير والكتابية","إدارة البيئة الصفية","نتائج العيّنة"];
+const EX=["لا يوجد","لحن جلي","عامية","ترديد صوري"], G4=["1","2","3","4"], G2=["0","1","2"], NY=["لا",["نعم","no"]];
+const DL=["يفتتح بثناء صادق محدد","يتيح للمعلم النقد الذاتي بأسئلة مفتوحة","يواجه بالشاهد المكتوب بالدقيقة لا بالانطباع","يتفق مع المعلم على خطوة محددة وموعد","يتعامل مع المقاومة بهدوء","يلتزم حدود صلاحيته ويحترم حضور مشرف بيان","يستخدم لغة مهنية بالفصحى","ينهي في 15 دقيقة"];
+const PR=["يعلل تقديره بالشاهد المدوّن لا بالانطباع","يتقبل الملاحظة ويغيّر رأيه عند ظهور الدليل، ويثبت عليه عند صحته","يقيّم مداولته ذاتيًا بدقة (يرى ما رآه مشرف بيان من قوة وقصور)","يحدد لنفسه خطوة تطوير واضحة قبل الزيارة القادمة"];
+const LV=["غير مرضٍ","يحتاج تحسين","متمكن","متميز"], REDO="تُعاد الزيارة المشتركة";
+const ref=(v,k)=>v[k+"c"]||v[k+"b"]||null, ptsOf=d=>d==null?null:d===0?1:d===1?.5:0;
+const cat=(g,x)=>{ if(g.some(y=>y==null)||!x) return null; const p=rnd(sum(g)/24,3); return x!=="لا يوجد"||g.includes(1)?"غير مرضٍ":p>=.9?"متميز":p>=.8?"متمكن":p>=.7?"يحتاج تحسين":"غير مرضٍ"; };
+const trio=(k,o,l)=>[{id:k+"a",label:"تقدير المشرف التعليمي",type:"opts",opts:o,lg:l},{id:k+"b",label:"تقدير مشرف بيان الصامت",type:"opts",opts:o,lg:l},{id:k+"c",label:"تعديل بعد المطابقة (اختياري)",type:"opts",opts:o,lg:l,opt:1,when:v=>v[k+"a"]&&v[k+"b"]&&v[k+"a"]!==v[k+"b"]||v[k+"c"]}];
+const two=(L,k,ph)=>L.map((t,i)=>({n:i+1,t,badge:v=>v[k+i]==null?null:[v[k+i]+" من 2",v[k+i]==="0"],fields:[{id:k+i,label:"الدرجة",type:"opts",opts:G2},{id:k+i+"n",label:ph,type:"text",opt:1}]}));
+start({key:"ziyarah-mushtaraka",title:"نموذج الزيارة المشتركة لتقييم المشرف التعليمي",sub:"منهج بيان · يعبئه مشرف بيان",who:"code",codeField:"bayan",max:100,infoT:"بيانات الزيارة",
+ guide:"<b>ترتيب الزيارة:</b> 1. تقييم صامت مستقل. 2. تسليم المشرف التعليمي استمارته قبل المداولة. 3. المداولة مع المعلم. 4. اجتماع المطابقة دون المعلم (20–30 دقيقة). 5. التقييم والتوثيق.",
+ info:[{id:"org",label:"الجهة الشريكة",type:"text"},{id:"level",label:"الحلقة / المستوى",type:"text"},{id:"sup",label:"المشرف التعليمي",type:"text"},{id:"bayan",label:"مشرف بيان",type:"text"},{id:"tch",label:"المعلم/ـة",type:"text"},{id:"lesson",label:"الدرس / القاعدة",type:"text"},{id:"date",label:"التاريخ",type:"date"},{id:"stu",label:"عدد الطلاب الحاضرين",type:"num",min:0},{id:"type",label:"نوع الزيارة",type:"opts",opts:["أولية","دورية","ختامية"]},{id:"no",label:"رقمها لهذا المشرف",type:"opts",opts:["الأولى","الثانية","الثالثة فأكثر"]},{id:"note3",label:"إشعار الجهة قبل 3 أيام",type:"opts",opts:["تم",["لم يتم","no"]]},{id:"shift",label:"الفترة",type:"text",opt:1}],
+ secs:[
+ {k:"a",c:"a",i:"d",title:"مطابقة تقييم المعلم",subt:"دقة تقييم المشرف التعليمي: التقدير من 1 إلى 4",note:"النقاط: تطابق تام 1 · فرق درجة 0.5 · فرق درجتين فأكثر 0. والمرجع تقدير مشرف بيان، ما لم يُعدَّل بشاهد مدوّن.",
+  live:(v,R)=>`<div class="res"><div class="main"><small>نقاط الدقة</small><b>${R.acc==null?"—":R.acc+" من 8"}</b></div><div><small>مستوى المطابقة</small><b>${R.match||"—"}</b></div><div><small>التقييم المعتمد للمعلم</small><b>${R.ce?`${R.te} من 24 · ${R.ce}`:"—"}</b></div></div>`,
+  items:[...AXS.map((t,i)=>({n:i+1,t,badge:(v,R)=>R.pt[i]==null?null:["النقاط "+R.pt[i],R.pt[i]===0],fields:[...trio("x"+i,G4),{id:"x"+i+"w",label:"شاهد المشرف مدوّن بالدقيقة؟",type:"opts",opts:["نعم","لا"]},{id:"x"+i+"r",label:"سبب الفرق كما ظهر في اجتماع المطابقة",type:"text",opt:1,wide:1,when:(v)=>v["x"+i+"a"]&&v["x"+i+"b"]&&v["x"+i+"a"]!==v["x"+i+"b"]}]})),
+   {n:7,t:"الشرط الإقصائي",d:"الشرط الإقصائي أو الدرجة 1 في أي محور = «غير مرضٍ» للمعلم",badge:(v,R)=>R.ex==null?null:["النقاط "+R.ex,!R.ex],fields:trio("ex",EX,1)}]},
+ {k:"b",c:"b",i:"dec",title:"ملاحظة المداولة",subt:"يرصدها مشرف بيان صامتًا",note:"0 لم يتحقق · 1 تحقق جزئيًا · 2 تحقق كاملًا",live:(v,R)=>`<div class="res"><div class="main"><small>المجموع</small><b>${R.dl==null?"—":R.dl+" من 16"}</b></div><div><small>المستوى</small><b>${R.dlv||"—"}</b></div></div>`,
+  items:[...two(DL,"d","الشاهد"),{t:"هل ناقش مع المعلم أهم جوانب القصور التي رصدها في استمارته؟",d:"للتغذية الراجعة، ولا يدخل في الدرجة",fields:[{id:"talk",type:"opts",opts:["نعم","جزئيًا","لا"]}]},{t:"تدخّل مشرف بيان أثناء المداولة",fields:[{id:"inter",type:"opts",lg:1,opts:["لم يتدخل","تدخل لتصحيح خطأ منهجي"]}]}]},
+ {k:"c",c:"c",i:"sb",title:"المهنية في اجتماع المطابقة",tab:"اجتماع المطابقة",subt:"0 لم يتحقق · 1 جزئيًا · 2 كاملًا",items:two(PR,"p","ملاحظة")},
+ {k:"g",c:"d",i:"sa",title:"الشروط الحاكمة",subt:"تتقدم على المجموع",items:[{t:"هدّد المعلم أو أهانه، أو تجاوز صلاحيته بقرار يملكه بيان",d:"إن كان «نعم» فالفئة «غير مرضٍ» ويُرفع لإدارة بيان",fields:[{id:"g1",type:"opts",opts:NY}]},{t:"اطّلع على تقييم مشرف بيان قبل التسليم، أو عدّل استمارته بعده",d:"إن كان «نعم» يُلغى جزء الدقة وتُعاد الزيارة المشتركة",fields:[{id:"g2",type:"opts",opts:NY}]}],
+  live:(v,R)=>`<div class="alert">إغفال شرط إقصائي وقع فعلًا في الحصة (آليًا): <b>${R.miss||"—"}</b><br>صفر في أحد بنود المداولة 1–4 (آليًا): <b>${R.zero||"—"}</b><br>«نعم» في أيٍّ منهما: لا تتجاوز الفئة «يحتاج تحسين».</div>`},
+ {k:"f",c:"b",i:"sd",title:"النتيجة والمتابعة",subt:"النتيجة آلية، والقرار لمشرف بيان",live:(v,R)=>`<div class="res"><div class="main"><small>المجموع</small><b>${R.full?rnd(R.total):"—"}</b></div><div><small>الفئة النهائية</small><b>${R.cls||"لم يكتمل"}</b></div><div><small>القرار المقترح</small><b style="font-size:15px">${R.sug||"—"}</b></div></div>${R.why?`<div class="alert">${R.why}</div>`:""}`,
+  items:[{t:"القرار المتخذ",fields:[{id:"dec",type:"opts",lg:1,opts:["يواصل الإشراف مستقلًا","زيارة مشتركة أخرى","خطة تحسين للمشرف","رفع لإدارة بيان","إعادة الزيارة المشتركة"]}]},
+   {t:"المتابعة",fields:[{id:"st",label:"أبرز نقاط القوة",type:"area"},{id:"im",label:"أولوية التحسين (واحدة أو اثنتان بالشاهد)",type:"area"},{id:"step",label:"الخطوة التطويرية المتفق عليها وموعدها",type:"area"},{id:"sup2",label:"الدعم المطلوب من بيان",type:"sel",opts:["زيارة مشتركة أخرى","حضور مداولة نموذجية","معايرة على مقطع مسجل","لا يلزم"]},{id:"next",label:"موعد الزيارة المشتركة القادمة",type:"text",opt:1}]}]}],
+ calc(v){ const g=s=>AXS.map((_,i)=>v["x"+i+s]?+v["x"+i+s]:null), a=g("a"), b=g("b"), e=AXS.map((_,i)=>{const r=ref(v,"x"+i); return r?+r:null;}), xe=ref(v,"ex");
+  const df=a.map((x,i)=>x==null||e[i]==null?null:Math.abs(x-e[i])), pt=df.map(ptsOf), ex=v.exa&&xe?+(v.exa===xe):null, ca=cat(a,v.exa), cb=cat(b,v.exb), ce=cat(e,xe), cm=ca&&ce?+(ca===ce):null;
+  const acc=pt.some(x=>x==null)||ex==null||cm==null?null:sum(pt)+ex+cm, match=acc==null?"":Math.max(...df)>=2||!ex?"متباين":df.filter(x=>x===0).length>=5&&cm?"متطابق":"مقارب";
+  const q=(L,k)=>L.some((_,i)=>v[k+i]==null)?null:sum(L.map((_,i)=>+v[k+i])), dl=q(DL,"d"), pr=q(PR,"p"), dlv=dl==null?"":dl>=15?"متميز":dl>=12?"متمكن":dl>=8?"نامٍ":"مبتدئ";
+  const miss=v.exa&&xe?(xe!=="لا يوجد"&&v.exa==="لا يوجد"?"نعم":"لا"):"", zero=[0,1,2,3].some(i=>v["d"+i]==null)?"":[0,1,2,3].some(i=>v["d"+i]==="0")?"نعم":"لا";
+  const redo=v.g2==="نعم", w=[acc==null?null:redo?0:rnd(acc/8*40),dl==null?null:rnd(dl/16*40),pr==null?null:rnd(pr/8*20)], total=sum(w), full=w.every(x=>x!=null)&&!!v.g1&&!!v.g2;
+  let cls="",why="",sug="",base=""; if(full){ const k=total>=90?4:total>=80?3:total>=70?2:1, cap=v.g1==="نعم"?1:miss==="نعم"||zero==="نعم"?2:4; base=redo?"—":LV[k-1]; cls=redo?REDO:LV[Math.min(k,cap)-1];
+   why=redo?"أُلغي جزء الدقة لإخلال باستقلال التقييم.":cap===1?"قُيّدت بـ«غير مرضٍ»: تهديد أو إهانة أو تجاوز صلاحية، ويُرفع لإدارة بيان.":cap===2?(k>2?"قُيّدت بـ«يحتاج تحسين»: ":"شرط حاكم قائم ولم يغيّر الفئة: ")+[miss==="نعم"&&"إغفال شرط إقصائي",zero==="نعم"&&"صفر في أحد بنود المداولة 1–4"].filter(Boolean).join("، ")+".":"";
+   sug=redo?"إعادة الزيارة المشتركة باستقلال تام":cls==="متميز"||cls==="متمكن"?"يواصل الإشراف مستقلًا":cls==="يحتاج تحسين"?"زيارة مشتركة أخرى خلال شهر مع خطوة تطويرية محددة":"خطة تحسين للمشرف ورفع لإدارة بيان"; }
+  const T=x=>x.some(y=>y==null)?null:sum(x);
+  return {df,pt,ex,ca,cb,ce,cm,acc,match,dl,dlv,pr,miss,zero,w,total,full,cls,why,sug,base,ta:T(a),tb:T(b),te:T(e),e,xe,ev:AXS.filter((_,i)=>v["x"+i+"w"]==="نعم").length}; },
+ report(v,R){ const d=x=>x==null||x===""?"—":x, p=x=>x==null?"—":`${x} (${rnd(x/24*100)}%)`;
+  return `<div class="rep-kpi">${kpi("الفئة النهائية",R.cls||"لم يكتمل",R.full?rnd(R.total)+" من 100":"",R.cls?BAND[R.cls]||"#C05648":"#24385F")}${kpi("دقة تقييم المعلم",d(R.w[0]),"من 40")}${kpi("جودة المداولة",d(R.w[1]),"من 40")}${kpi("المهنية",d(R.w[2]),"من 20")}</div>${R.why?`<div class="rep-warn">${R.why}</div>`:""}
+  <h3>مطابقة تقييم المعلم</h3>${tbl(["المحور",["المشرف","58px"],["بيان","58px"],["المرجع","58px"],["الفرق","46px"],["النقاط","46px"],["شاهد","54px"],"سبب الفرق"],[...AXS.map((t,i)=>tr([[`${i+1}. ${t}`,"r"],d(v["x"+i+"a"]),d(v["x"+i+"b"]),d(R.e[i]),d(R.df[i]),d(R.pt[i]),d(v["x"+i+"w"]),[esc(d(v["x"+i+"r"])),"r"]])),tr([["الشرط الإقصائي","r"],d(v.exa),d(v.exb),d(R.xe),"—",d(R.ex),"",""]),tr([["المجموع من 24","r"],p(R.ta),p(R.tb),p(R.te),"","","",""]),tr([["فئة المعلم","r"],d(R.ca),d(R.cb),d(R.ce),"",d(R.cm),"",""]),tr(["نقاط الدقة","","","","",d(R.acc)+" من 8",R.ev+" من 6","المطابقة: "+d(R.match)],"tot")])}
+  <h3>ملاحظة المداولة</h3>${tbl(["البند",["الدرجة","56px"],"الشاهد"],[...DL.map((t,i)=>tr([[`${i+1}. ${t}`,"r"],d(v["d"+i]),[esc(d(v["d"+i+"n"])),"r"]])),tr(["المجموع",d(R.dl)+" من 16",d(R.dlv)],"tot")])}
+  <div class="rep-crit">ناقش أهم جوانب القصور: ${d(v.talk)} · مشرف بيان: ${d(v.inter)}</div>
+  <h3>المهنية في اجتماع المطابقة</h3>${tbl(["البند",["الدرجة","56px"],"ملاحظة"],[...PR.map((t,i)=>tr([[`${i+1}. ${t}`,"r"],d(v["p"+i]),[esc(d(v["p"+i+"n"])),"r"]])),tr(["المجموع",d(R.pr)+" من 8",""],"tot")])}
+  <h3>الشروط الحاكمة</h3>${tbl(["الشرط",["وقع؟","60px"]],[["أغفل شرطًا إقصائيًا وقع فعلًا في الحصة",R.miss],["صفر في أحد بنود المداولة 1–4",R.zero],["هدّد المعلم أو أهانه، أو تجاوز صلاحيته",v.g1],["اطّلع على تقييم مشرف بيان قبل التسليم، أو عدّل استمارته بعده",v.g2]].map(([t,x])=>tr([[t,"r"],[d(x),x==="نعم"?"badt":""]])))}
+  <h3>القرار والمتابعة</h3>${notes([["القرار المتخذ",v.dec],["القرار المقترح آليًا",R.sug],["أبرز نقاط القوة",v.st],["أولوية التحسين",v.im],["الخطوة التطويرية وموعدها",v.step],["الدعم المطلوب من بيان",v.sup2],["موعد الزيارة القادمة",v.next]])}`; },
+ subject:v=>[v.sup,v.org,v.date].filter(has).join(" - "),
+ cols:(v,R)=>[["الجهة الشريكة",v.org],["الحلقة / المستوى",v.level],["المشرف التعليمي",v.sup],["مشرف بيان",v.bayan],["المعلم/ـة",v.tch],["الدرس / القاعدة",v.lesson],["التاريخ",v.date],["عدد الطلاب",N(v.stu)],["نوع الزيارة",v.type],["رقم الزيارة",v.no],["إشعار الجهة",v.note3],["المجموع",R.full?rnd(R.total):""],["الفئة النهائية",R.cls],["دقة التقييم (40)",R.w[0]],["المداولة (40)",R.w[1]],["المهنية (20)",R.w[2]],["نقاط الدقة (8)",R.acc],["مستوى المطابقة",R.match],["تقييم المعلم المعتمد (24)",R.te],["فئة المعلم",R.ce],["ملاحظة المداولة (16)",R.dl],["مستوى المداولة",R.dlv],["ناقش جوانب القصور",v.talk],["تدخل مشرف بيان",v.inter],["أثر الشروط",R.why],["القرار المتخذ",v.dec],["نقاط القوة",v.st],["أولوية التحسين",v.im],["الخطوة وموعدها",v.step],["الدعم المطلوب",v.sup2],["الزيارة القادمة",v.next]],
+ sigs:[{k:"b",t:"مشرف بيان",req:1,from:"bayan"},{k:"s",t:"المشرف التعليمي (اطّلعت)",from:"sup"}]});
+</script>
+</body></html>

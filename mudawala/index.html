@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24385F">
+<link rel="icon" href="../ishraf/assets/favicon.png">
+<title>بطاقة ملاحظة مداولة المشرف التعليمي مع المعلم | بيان</title>
+<link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ishraf/style.css?v=1">
+</head>
+<body>
+<script src="../ishraf/last.js?v=1"></script>
+<script src="../ishraf/engine.js?v=1"></script>
+<script>
+const DL=["يفتتح بثناء صادق محدد","يتيح للمعلم النقد الذاتي بأسئلة مفتوحة","يواجه بالشاهد المكتوب بالدقيقة لا بالانطباع","يتفق مع المعلم على خطوة محددة وموعد","يتعامل مع المقاومة بهدوء دون تهديد","يلتزم حدود صلاحيته ويحترم حضور مشرف بيان","يستخدم لغة مهنية بالفصحى","ينهي في 15 دقيقة"];
+const mins=v=>{ if(!v.t1||!v.t2) return null; const m=x=>{const [h,k]=x.split(":"); return +h*60+ +k;}; let d=m(v.t2)-m(v.t1); return d<0?null:d; };
+start({key:"mudawala",title:"بطاقة ملاحظة مداولة المشرف التعليمي مع المعلم",sub:"منهج بيان · يعبئها مشرف بيان صامتًا",who:"code",codeField:"bayan",max:16,
+ guide:"<b>المستوى المطلوب:</b> «متمكن» فأعلى، ولا صفر في أيٍّ من البنود 1–4. وتُناقش البطاقة مع المشرف التعليمي في اجتماع المطابقة دون حضور المعلم.",
+ info:[{id:"sup",label:"المشرف التعليمي",type:"text"},{id:"org",label:"الجهة",type:"text"},{id:"tch",label:"المعلم/ـة",type:"text"},{id:"level",label:"الحلقة / المستوى",type:"text"},{id:"bayan",label:"مشرف بيان الملاحظ",type:"text"},{id:"date",label:"التاريخ",type:"date"},{id:"t1",label:"بداية المداولة",type:"time"},{id:"t2",label:"نهايتها",type:"time",err:(x,v)=>v.t1&&x<v.t1?"قبل وقت البداية":""}],
+ secs:[{k:"a",c:"a",i:"se",title:"بنود الملاحظة",subt:"0 لم يتحقق · 1 تحقق جزئيًا · 2 تحقق كاملًا",
+   items:DL.map((t,i)=>({n:i+1,t,badge:v=>v["d"+i]==null?null:[v["d"+i]+" من 2",v["d"+i]==="0"],auto:v=>i===7&&mins(v)!=null?"مدة المداولة: "+mins(v)+" دقيقة":"",warn:v=>i<4&&v["d"+i]==="0"?"صفر في أحد البنود 1–4: لا يتحقق المستوى المطلوب.":"",fields:[{id:"d"+i,label:"الدرجة",type:"opts",opts:["0","1","2"]},{id:"n"+i,label:"الشاهد",type:"text",opt:1}]}))},
+  {k:"b",c:"b",i:"dec",title:"اتساق المداولة مع التقييم",tab:"الاتساق والمتابعة",live:(v,R)=>`<div class="res"><div class="main"><small>المجموع</small><b>${R.total} من 16</b></div><div><small>المستوى</small><b>${R.cls||"لم يكتمل"}</b></div><div><small>المستوى المطلوب</small><b>${R.ok==null?"—":R.ok?"متحقق":"غير متحقق"}</b></div></div>`,
+   items:[{t:"هل ناقش أهم جوانب القصور التي رصدها في استمارته؟",fields:[{id:"talk",type:"opts",opts:["نعم","جزئيًا","لا"]}]},{t:"تدخّل مشرف بيان",fields:[{id:"inter",label:"التدخل",type:"opts",lg:1,wide:1,opts:["لم يتدخل","تدخل لتصحيح خطأ منهجي جوهري"]},{id:"idesc",label:"وصف التدخل",type:"area",when:v=>/^تدخل/.test(v.inter||"")}]},
+    {t:"ما بعد المداولة",fields:[{id:"st",label:"أبرز نقطة قوة",type:"area"},{id:"im",label:"أولوية التحسين",type:"area"},{id:"step",label:"الخطوة المتفق عليها وموعدها",type:"area"}]}]}],
+ calc(v){ const g=DL.map((_,i)=>v["d"+i]==null?null:+v["d"+i]), full=g.every(x=>x!=null), total=sum(g), cls=!full?"":total>=15?"متميز":total>=12?"متمكن":total>=8?"نامٍ":"مبتدئ"; return {total,full,cls,ok:full?total>=12&&!g.slice(0,4).includes(0):null}; },
+ report(v,R){ const d=x=>has(x)?x:"—"; return `<div class="rep-kpi">${kpi("المستوى",R.cls||"لم يكتمل","",R.cls?BAND[R.cls]||"#C05648":"#24385F")}${kpi("المجموع",R.total,"من 16")}${kpi("المستوى المطلوب",R.ok==null?"—":R.ok?"متحقق":"غير متحقق")}${kpi("مدة المداولة",mins(v)??"—","دقيقة")}</div>
+  <h3>بنود الملاحظة</h3>${tbl([["م","30px"],"البند",["الدرجة","60px"],"الشاهد"],[...DL.map((t,i)=>tr([i+1,[t,"r"],[d(v["d"+i]),v["d"+i]==="0"?"badt":""],[esc(d(v["n"+i])),"r"]])),tr(["","المجموع",R.total+" من 16",R.cls],"tot")])}
+  <div class="rep-crit">متميز 15–16 · متمكن 12–14 · نامٍ 8–11 · مبتدئ أقل من 8. المستوى المطلوب: «متمكن» فأعلى، ولا صفر في أيٍّ من البنود 1–4.</div>
+  <h3>اتساق المداولة مع التقييم</h3>${notes([["ناقش أهم جوانب القصور التي رصدها",v.talk],["تدخّل مشرف بيان",v.inter],["وصف التدخل",/^تدخل/.test(v.inter||"")?v.idesc:""]])}
+  <h3>ما بعد المداولة</h3>${notes([["أبرز نقطة قوة",v.st],["أولوية التحسين",v.im],["الخطوة المتفق عليها وموعدها",v.step]])}`; },
+ subject:v=>[v.sup,v.tch,v.date].filter(has).join(" - "),
+ cols:(v,R)=>[["المشرف التعليمي",v.sup],["الجهة",v.org],["المعلم/ـة",v.tch],["الحلقة / المستوى",v.level],["مشرف بيان الملاحظ",v.bayan],["التاريخ",v.date],["المدة (دقيقة)",mins(v)],["المجموع (16)",R.total],["المستوى",R.cls],["المستوى المطلوب",R.ok==null?"":R.ok?"متحقق":"غير متحقق"],...DL.map((t,i)=>[i+1+". "+t,v["d"+i]==null?"":+v["d"+i]]),["ناقش جوانب القصور",v.talk],["تدخل مشرف بيان",v.inter],["وصف التدخل",v.idesc],["نقطة القوة",v.st],["أولوية التحسين",v.im],["الخطوة وموعدها",v.step]],
+ sigs:[{k:"b",t:"مشرف بيان",req:1,from:"bayan"},{k:"s",t:"المشرف التعليمي (اطّلعت)",from:"sup"}]});
+</script>
+</body></html>

@@ -428,6 +428,14 @@ textarea.miss,.cm.miss input.nm{border-color:var(--red)!important;background:#FD
  #revBody .rep-info,#revBody .rep-kpi{grid-template-columns:1fr 1fr!important}#revBody .rep-info div:first-child{grid-column:1/-1}
  .pager{flex-wrap:wrap}.pager button{flex:1;justify-content:center;padding:11px 10px;font-size:14px}
 }
+.with-ref{display:flex;align-items:center;gap:14px 20px}.with-ref>:first-child{flex:1;min-width:0}
+.ref{display:flex;align-items:center;gap:12px;min-width:250px;padding:9px 12px;border:1.5px solid color-mix(in srgb,var(--acc) 28%,var(--line));border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.ref:hover{border-color:var(--acc);box-shadow:0 6px 18px rgba(36,56,95,.10);transform:translateY(-1px)}
+.ref-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--acc-t);color:var(--acc);flex:none}.ref-i svg.ic{width:24px;height:24px}
+.ref-t{flex:1;line-height:1.45}.ref-t b{display:block;font-size:14px;font-weight:600;color:var(--navy)}.ref-t small{font-size:12.5px;color:var(--acc);font-weight:600}
+.ref-o{width:17px!important;height:17px!important;color:var(--muted)}
+.with-ref .scale{grid-template-columns:repeat(6,minmax(0,58px))}
+@media (max-width:640px){.with-ref{flex-direction:column;align-items:stretch}.with-ref .scale{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}}@media print{.ref{display:none}}
 .codef{max-width:420px;margin-bottom:18px}.codef[hidden],#infoGrid[hidden]{display:none}#i_code{text-align:center;letter-spacing:6px;font-weight:700}
 .codef .seg{display:flex;width:max-content;max-width:100%}.codef .seg button{white-space:nowrap}.codef input[hidden]{display:none}#i_code{max-width:220px;display:block}.codef #i_code[hidden]{display:none}#i_code::placeholder{letter-spacing:0;font-weight:500}.codef.miss .seg{box-shadow:0 0 0 2px var(--red)}
 @media(max-width:400px){.codef .seg button{padding:8px 12px;font-size:13.5px}}
@@ -453,6 +461,8 @@ textarea.miss,.cm.miss input.nm{border-color:var(--red)!important;background:#FD
  <symbol id="i-sc" viewBox="0 0 24 24"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5v13c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6v13"/></symbol>
  <symbol id="i-sd" viewBox="0 0 24 24"><path d="M12 4 2.500 8.500 12 13l9.500-4.500z"/><path d="M6.500 10.500V16c1.600 1.600 3.400 2.300 5.500 2.300s3.900-.7 5.500-2.300v-5.500M21.500 8.500V14"/></symbol>
  <symbol id="i-se" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="2.500"/><path d="M8 8.500h8M8 12h8M8 15.500h4.500"/></symbol>
+ <symbol id="i-quran" viewBox="0 0 24 24"><path d="M12 5.500C9.500 4 6.500 3.800 3.500 4.500v11c3-.7 6-.5 8.500 1 2.500-1.500 5.500-1.700 8.500-1v-11c-3-.7-6-.5-8.500 1z"/><path d="M12 5.500v11"/><path d="M4.500 19.500 12 16.500l7.500 3"/></symbol>
+ <symbol id="i-tuhfa" viewBox="0 0 24 24"><path d="M6 3.500h10a2 2 0 0 1 2 2V18H8a2 2 0 0 0-2 2z"/><path d="M6 20a2 2 0 0 0 2 1.500h10V18M6 20V3.500"/><path d="M9.500 8H11M13 8h1.500M9.500 11H11M13 11h1.500M9.500 14H11M13 14h1.500"/></symbol>
  <symbol id="i-dec" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.4-3.700 3-6 6.500-6 1.700 0 3.200.5 4.300 1.500"/><path d="m14.500 18 2.300 2.300L21.500 15"/></symbol>
  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.500 3.500 4 6v5h2.500v9.500h11V11H20V6l-4.500-2.500"/><path d="M8.500 3.500c.6 1.900 1.800 2.900 3.500 2.900s2.900-1 3.500-2.900M12 6.400V12"/></symbol>
 </svg>
@@ -497,6 +507,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const latin=v=>String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 /* type: cond شرط أساسي · pick خيارات بدرجات · scale درجة مباشرة · err كل خطأ بدرجة */
+/* مراجع يفتحها المُدخِل أثناء المقابلة (من مجلد «منهج بيان» في Drive) */
+const REFS={quran:["مصحف المدينة النبوية","فتح المصحف","https://drive.google.com/file/d/1SHoBEum9aJGJgqZWt1Q2NdHuFQMYcygF/view"],tuhfa:["منظومة تحفة الأطفال","فتح التحفة","https://drive.google.com/file/d/1A1HSTspJeCy3aN_J_HEjiEs3cXcAFR_S/view"]};
 const YRS=[["لا توجد",0],["سنة",3],["سنتان",5],["3 سنوات فأكثر",7]];
 const SECS=[
  {k:"a",c:"e",title:"الشروط الأساسية",sub:"لا درجة عليها، ويلزم تحققها",items:[
@@ -508,16 +520,16 @@ const SECS=[
   {n:5,cat:"المنهجية",t:"الحصول على شهادة اجتياز برنامج «ركائز»",type:"pick",max:10,must:true,copy:"تم استلام صورة من الشهادة",opts:[["غير حاصل/ـة",0],["حاصل/ـة على الشهادة",10]]}]},
  {k:"c",c:"b",title:"القرآن والتهجي",sub:"الحفظ والتلاوة ومهارة التهجي",items:[
   {n:6,cat:"حفظ القرآن",t:"عدد الأجزاء المحفوظة",d:"الحد الأدنى 3 أجزاء",type:"pick",max:10,min:3,opts:[["أقل من 3 أجزاء",0],["3 أجزاء",3],["5 أجزاء",5],["7 أجزاء",7],["أكثر من 7 أجزاء",10]]},
-  {n:7,cat:"التلاوة",t:"ضبط التلاوة (تطبيقي)",d:"كل خطأ بدرجة، والحد الأدنى 8 درجات",type:"err",max:10,min:8},
+  {n:7,cat:"التلاوة",t:"ضبط التلاوة (تطبيقي)",d:"كل خطأ بدرجة، والحد الأدنى 8 درجات",type:"err",max:10,min:8,ref:"quran"},
   {n:8,cat:"مهارة التهجي",t:"التمكّن من مهارة التهجي (يتهجّى سطراً)",d:"كل خطأ بدرجة، والحد الأدنى 8 درجات",type:"err",max:10,min:8}]},
  {k:"d",c:"c",title:"الخبرة والتطوير",sub:"التعليم والناشئة والدورات",items:[
   {n:9,cat:"الخبرة",t:"خبرة سابقة في تعليم «بيان» أو «نور البيان»",type:"pick",max:7,opts:YRS},
   {n:10,cat:"الناشئة",t:"تجربة سابقة في التعامل مع الناشئة من سن (5 – 9) سنوات",type:"pick",max:7,opts:YRS},
   {n:11,cat:"التطوير",t:"حضور دورات تدريبية قرآنية أو تربوية",type:"pick",max:6,opts:[["لا توجد",0],["دورة واحدة",3],["دورتان فأكثر",6]]}]},
  {k:"e",c:"d",title:"التجويد والتحفة",sub:"الأسئلة النظرية وتحفة الأطفال",items:[
-  {n:12,cat:"التجويد",t:"الإلمام بأحكام التجويد نظرياً",d:"5 أسئلة نظرية: تُختار عدد الإجابات الصحيحة",type:"scale",max:5},
-  {n:13,cat:"تحفة الأطفال",t:"حفظ متن تحفة الأطفال",d:"تسميع 5 أبيات من موضعين مختلفين",type:"scale",max:5},
-  {n:14,cat:"تحفة الأطفال",t:"القدرة على شرح التحفة",d:"شرح بيتين",type:"scale",max:5}]}];
+  {n:12,cat:"التجويد",t:"الإلمام بأحكام التجويد نظرياً",d:"5 أسئلة نظرية: تُختار عدد الإجابات الصحيحة",type:"scale",max:5,ref:"quran"},
+  {n:13,cat:"تحفة الأطفال",t:"حفظ متن تحفة الأطفال",d:"تسميع 5 أبيات من موضعين مختلفين",type:"scale",max:5,ref:"tuhfa"},
+  {n:14,cat:"تحفة الأطفال",t:"القدرة على شرح التحفة",d:"شرح بيتين",type:"scale",max:5,ref:"tuhfa"}]}];
 const ITEMS=SECS.flatMap(s=>s.items);
 const STAGES=["الحروف","الحركات","المدود","التنوينات","السكون","الشدات","أحكام التلاوة"];
 const INFO=[["name","الاسم رباعياً","text","name"],["phone","الجوال","tel","tel"],["nat","الجنسية","text","off"]];
@@ -555,11 +567,12 @@ function ctl(it){ const v=S.v[it.n];
   if(it.type==="cond"||it.type==="pick") return `<div class="opts" role="group" aria-label="${it.cat}">${it.opts.map((o,i)=>`<button type="button" class="op ${it.type==="cond"&&!o[1]?"no":""}" data-set="${it.n}" data-v="${i}" aria-pressed="${v===i}"><span>${o[0]}</span>${it.type==="pick"?`<i>${o[1]}</i>`:""}</button>`).join("")}</div>`;
   if(it.type==="scale") return `<div class="scale" role="group" aria-label="درجة ${it.cat}">${Array.from({length:it.max+1},(_,i)=>`<button type="button" class="op" data-set="${it.n}" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join("")}</div>`;
   return `<div class="cnt"><button type="button" class="cb er" data-err="${it.n}" ${v>=it.max?"disabled":""}>+ خطأ</button><output aria-live="polite">${v==null?"لم يبدأ":v===0?"بلا أخطاء":"الأخطاء: "+v}</output><button type="button" class="cb" data-und="${it.n}" ${v?"":"disabled"}>تراجع</button><button type="button" class="cb" data-zero="${it.n}" aria-pressed="${v===0}">بلا أخطاء</button></div>`; }
+const refHTML=([t,a,u],k)=>`<a class="ref" href="${u}" target="_blank" rel="noopener"><span class="ref-i"><svg class="ic"><use href="#i-${k}"/></svg></span><span class="ref-t"><b>${t}</b><small>${a}</small></span><svg class="ic ref-o" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></a>`;
 function itemHTML(it){ const r=score(it), cond=it.type==="cond", low=r.f&&(cond||it.must?!r.s:(it.min!=null&&r.s<it.min));
   const nocopy=it.n===1&&S.v[1]!==0&&S.v[1]!=null&&it.opts[S.v[1]][0]==="سعودي/ـة";
   const badge=r.f?`<div class="sc val ${low?"bad":""}">${cond?(r.s?"✓":"✕"):r.s+" من "+it.max}</div>`:"";
   return `<div class="item ${r.f?"done":""} ${SHOW.has("items")&&!r.f?"miss":""}" data-item="${it.n}"><div class="item-h"><div class="num">${it.n}</div><div class="item-t"><span class="cat">${it.cat}:</span> ${it.t}<span class="req" aria-hidden="true">*</span><span class="mx">${it.must?"شرط أساسي · ":""}${cond?"شرط أساسي":it.max+(it.max>10?" درجة":" درجات")}</span>${it.d?`<small>${it.d}</small>`:""}</div>${badge}</div>
-  <div class="row">${ctl(it)}</div>${it.copy&&!nocopy?`<label class="chk"><input type="checkbox" data-copy="${it.n}" ${S.copy[it.n]?"checked":""}>${it.copy}</label>`:""}${low?`<p class="warnl">${cond||it.must?"هذا شرط أساسي ولم يتحقق.":"الدرجة دون الحد الأدنى ("+it.min+")."}</p>`:""}</div>`; }
+  <div class="row ${it.ref?"with-ref":""}">${ctl(it)}${it.ref?refHTML(REFS[it.ref],it.ref):""}</div>${it.copy&&!nocopy?`<label class="chk"><input type="checkbox" data-copy="${it.n}" ${S.copy[it.n]?"checked":""}>${it.copy}</label>`:""}${low?`<p class="warnl">${cond||it.must?"هذا شرط أساسي ولم يتحقق.":"الدرجة دون الحد الأدنى ("+it.min+")."}</p>`:""}</div>`; }
 function paintItem(n){const e=$(`[data-item="${n}"]`); if(e) e.outerHTML=itemHTML(ITEMS.find(x=>x.n===+n));}
 function renderInfo(){ $("#infoGrid").innerHTML=INFO.map(([k,l,t,a])=>`<div class="f" data-f="${k}"><label for="i_${k}">${l}<span class="req" aria-hidden="true">*</span></label><input id="i_${k}" data-info="${k}" type="${t}" ${t==="tel"?'inputmode="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx"':""} autocomplete="off" value="${esc(S.info[k])}"><small class="fld-msg"></small></div>`).join(""); }
 const CODE_HINT="يُكتب كود التحقق الخاص بمشرف/ـة بيان.";

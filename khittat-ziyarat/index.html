@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24385F">
+<link rel="icon" href="../ishraf/assets/favicon.png">
+<title>خطة الزيارات الإشرافية | بيان</title>
+<link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ishraf/style.css?v=1">
+</head>
+<body>
+<script src="../ishraf/last.js?v=1"></script>
+<script src="../ishraf/engine.js?v=1"></script>
+<script>
+const V=[1,2,3], NM=["الأولى","الثانية","الثالثة"];
+const TR=r=>{ const g=V.map(i=>r["g"+i]).filter(has).map(N), avg=g.length?rnd(sum(g)/g.length):null, late=has(r.name)?V.filter(i=>r["p"+i]&&!r["a"+i]&&r["p"+i]<today()).length:0;
+ return {avg,cls:g.length<3?"":avg>=90?"متميز":avg>=80?"متمكن":avg>=70?"يحتاج إلى تحسين":"غير مرضٍ",extra:!g.length?"":Math.min(...g)<70?(r.x?"محددة":"مطلوبة"):"لا",late}; };
+start({key:"khittat-ziyarat",title:"خطة الزيارات الإشرافية",sub:"منهج بيان · يعدّها المشرف التعليمي في بداية كل فصل",who:"name",byField:"sup",land:true,
+ resume:"يُفتح به النموذج من أي جهاز لإضافة تواريخ التنفيذ والدرجات خلال الفصل، ثم يُعاد إرساله فيُحدَّث السجل نفسه. ومن يصله الرابط يرى الخطة ويعدّلها.",
+ guide:"<b>ضوابط الخطة:</b> لا تقل زيارات تقييم المعلم عن ثلاث في الفصل، والتقييم النهائي متوسطها. وتُجرى زيارة إضافية عند تقييم «غير مرضٍ» (أقل من 70). وتُناقش الخطة في الاجتماع الدوري مع المعلمين.",
+ info:[{id:"org",label:"الجهة",type:"text"},{id:"sup",label:"المشرف التعليمي",type:"text"},{id:"term",label:"الفصل",type:"opts",opts:["الأول","الثاني"]},{id:"year",label:"العام الدراسي",type:"text",ph:"1448 هـ"}],
+ secs:[{k:"a",c:"b",i:"c",title:"الزيارات",subt:"المواعيد المخططة في بداية الفصل، والتنفيذ والدرجة بعد كل زيارة",items:[{rep:"tch",one:"المعلم/ـة",add:"إضافة معلم/ـة",min:1,max:25,rt:"name",
+   auto:r=>{const x=TR(r); return [x.avg!=null&&"المتوسط: "+x.avg,x.cls&&"التصنيف: "+x.cls,x.extra&&x.extra!=="لا"&&"زيارة إضافية: "+x.extra,x.late&&"زيارات متأخرة: "+x.late].filter(Boolean).join(" · ");},
+   fields:[{id:"name",label:"المعلم/ـة",type:"text"},{id:"level",label:"الحلقة / المستوى",type:"text"},...V.flatMap(i=>[{id:"p"+i,label:`الزيارة ${NM[i-1]}: المخطط`,type:"date",err:(x,v,r)=>i>1&&r["p"+(i-1)]&&x<r["p"+(i-1)]?"قبل موعد الزيارة السابقة":""},{id:"a"+i,label:`الزيارة ${NM[i-1]}: المنفّذ`,type:"date",opt:1,need:(v,r)=>has(r["g"+i])},{id:"g"+i,label:`الزيارة ${NM[i-1]}: الدرجة`,type:"num",min:0,max:100,int:false,opt:1}]),{id:"x",label:"تاريخ الزيارة الإضافية",type:"date",opt:1,when:(v,r)=>r.x||TR(r).extra==="مطلوبة"}]}]},
+  {k:"b",c:"c",i:"b",title:"الاجتماعات الدورية مع المعلمين",tab:"الاجتماعات الدورية",subt:"تُناقش فيها خطة الزيارات ونتائج الطلاب وخطط التحسين",items:[{rep:"mt",one:"الاجتماع",add:"إضافة اجتماع",min:3,max:10,fields:[{id:"d",label:"التاريخ",type:"date",opt:1},{id:"t",label:"محاور الاجتماع",type:"area",opt:1},{id:"r",label:"ما اتُّفق عليه",type:"area",opt:1}]}]}],
+ calc(v,t){ const X=t.tch.map(TR); return {X,plan:sum(t.tch.map(r=>V.filter(i=>r["p"+i]).length)),done:sum(t.tch.map(r=>V.filter(i=>r["a"+i]).length)),late:sum(X.map(x=>x.late)),need:X.filter(x=>x.extra==="مطلوبة").length}; },
+ report(v,R,t){ const d=x=>gDate(x)||"—"; return `<div class="rep-kpi">${kpi("الزيارات المخططة",R.plan,"","#24385F")}${kpi("المنفّذة",R.done)}${kpi("المتأخرة",R.late)}${kpi("زيارات إضافية مطلوبة",R.need)}</div>
+  <h3>الزيارات</h3><div class="tw"><table class="g"><thead><tr><th rowspan="2">م</th><th rowspan="2">المعلم/ـة</th><th rowspan="2">الحلقة / المستوى</th>${NM.map(x=>`<th colspan="3">الزيارة ${x}</th>`).join("")}<th rowspan="2">المتوسط</th><th rowspan="2">التصنيف</th><th rowspan="2">زيارة إضافية</th></tr><tr>${NM.map(()=>"<th>المخطط</th><th style='text-align:center'>المنفّذ</th><th>الدرجة</th>").join("")}</tr></thead><tbody>${t.tch.map((r,i)=>tr([i+1,[esc(r.name||"—"),"r"],[esc(r.level||"—"),"r"],...V.flatMap(k=>[d(r["p"+k]),d(r["a"+k]),val({type:"num"},r["g"+k])]),R.X[i].avg??"—",R.X[i].cls||"—",r.x?d(r.x):R.X[i].extra||"—"])).join("")}</tbody></table></div>
+  <h3>الاجتماعات الدورية مع المعلمين</h3>${tbl([["م","30px"],["التاريخ","90px"],"محاور الاجتماع","ما اتُّفق عليه"],t.mt.map((r,i)=>tr([i+1,d(r.d),[esc(r.t||"—"),"r"],[esc(r.r||"—"),"r"]])))}`; },
+ subject:v=>[v.sup,v.org,v.term&&"الفصل "+v.term,v.year].filter(has).join(" - "),
+ cols:(v,R,t)=>[["الجهة",v.org],["المشرف التعليمي",v.sup],["الفصل",v.term],["العام الدراسي",v.year],["عدد المعلمين",t.tch.length],["الزيارات المخططة",R.plan],["المنفّذة",R.done],["المتأخرة",R.late],["زيارات إضافية مطلوبة",R.need],["الخطة",t.tch.map((r,i)=>`${r.name||""} (${r.level||""}): `+V.map(k=>`${gDate(r["p"+k])}${r["a"+k]?" ← نُفذت "+gDate(r["a"+k]):""}${has(r["g"+k])?" = "+latin(r["g"+k]):""}`).join(" | ")+(R.X[i].cls?" · "+R.X[i].cls:"")).join("\n")],["الاجتماعات",t.mt.filter(r=>r.d).map(r=>gDate(r.d)+": "+(r.t||"")).join("\n")]],
+ sigs:[{k:"s",t:"إعداد: المشرف التعليمي",req:1,from:"sup"},{k:"g",t:"مشورة: إدارة الجهة"},{k:"b",t:"اعتماد: مشرف بيان"}]});
+</script>
+</body></html>
