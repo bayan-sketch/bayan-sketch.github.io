@@ -35,7 +35,7 @@ function bad(f,p){ const row=rowOf(p), v=get(p); if(!vis(f,row)) return "";
 const itemPaths=i=>i.rep?S.t[i.rep].flatMap((_,k)=>i.fields.map(f=>[f,`t.${i.rep}.${k}.${f.id}`])):(i.fields||[]).map(f=>[f,"v."+f.id]);
 const secMiss=s=>s.items.filter(i=>vis(i)).flatMap(i=>itemPaths(i).filter(([f,p])=>bad(f,p)).map(x=>x[1]));
 const infoMiss=()=>(accessOk()?[]:["code"]).concat(F.info.filter(f=>bad(f,"v."+f.id)).map(f=>"v."+f.id));
-const sigMiss=()=>F.sigs.flatMap(g=>{const c=S.sig[g.k],n=has(c.name); return (g.req||n||c.sig)?[!n&&"n"+g.k,!c.sig&&"s"+g.k].filter(Boolean):[];});
+const sigMiss=()=>F.sigs.flatMap(g=>{const c=S.sig[g.k],n=has(c.name),m=n&&c.name!==c.auto; return (g.req||m||c.sig)?[!n&&"n"+g.k,!c.sig&&"s"+g.k].filter(Boolean):[];});
 const needCode=()=>F.who==="code"&&!!SCRIPT_URL, accessOk=()=>!needCode()||codeOk;
 
 /* ---------- الرسم ---------- */
