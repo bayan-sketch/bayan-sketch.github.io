@@ -524,7 +524,7 @@ const DOMAINS=[
     [11,"مناسبة مستوى الطلاب","مستوى واحد ولا يوجد خلط"],[12,"مناسبة عدد الطلاب في الحلقة/الفصل","12 – 15"]]},
 ];
 const NEEDS=[
-  [1,"كراسي وطاولات للطلاب",1,"12 – 15"],[2,"طاولة وكرسي للمعلم/ـة",1,"1"],[3,"سبورة ذكية مع بروجكتور / شاشة تفاعلية",1,"1"],
+  [1,"كراسي وطاولات للطلاب",1,"12 – 15","أدنى المطلوب: طاولة بلاستيك صغيرة يوضع عليها الكتاب"],[2,"طاولة وكرسي للمعلم/ـة",1,"1"],[3,"سبورة ذكية مع بروجكتور / شاشة تفاعلية",1,"1"],
   [4,"جهاز حاسوب مكتبي أو محمول للمعلم/ـة",1,"1"],[5,"كتب الطلاب ووسائل التحفيز",1,"بعدد الطلاب"],
   [6,"سبورة بيضاء / وسائل تعليمية / لوحات جدارية / دهانات أو ورق جدران برسوم طفولية",0,"–"],
 ];
@@ -623,13 +623,13 @@ function renderDomains(){
   const head=(k,c,t,s)=>`<section class="block pane ${c}" data-pane="${k}"><div class="block-h"><div class="dom"><svg class="ic"><use href="#i-${k}"/></svg></div><h2>${t}<small>${s}</small></h2></div><div class="block-b">`;
   $("#domains").innerHTML=DOMAINS.map(d=>head(d.k,d.c,d.title,d.sub)+d.items.map(([n,t,x])=>`<div class="item" data-crit="${n}"><div class="item-h"><div class="num">${n}</div><div class="item-t">${t}<span class="req" aria-hidden="true">*</span>${x?`<small>${x}</small>`:""}</div><div class="sc hide">✓</div></div>
     <div class="row">${chips(ST,S.sel[n],`data-id="${n}"`,t)}</div>${evBox(n)}</div>`).join("")+`</div></section>`).join("")
-  +head("needs","c-e","احتياجات وتجهيزات الفصل","العدد المتوفر من كل تجهيز")+NEEDS.map(([n,t,b,q])=>{const v=S.need[n]||{};
-    return `<div class="item" data-need="${n}"><div class="item-h"><div class="num">${n}</div><div class="item-t">${t}${b?'<span class="req" aria-hidden="true">*</span>':""}<div class="need-m"><span class="tag ${b?"":"opt"}">${b?"أساسي":"اختياري"}</span>${b?`<span>المطلوب: <b>${q}</b></span>`:""}</div></div><div class="sc hide">✓</div></div>
-    <div class="need-r"><div class="f"><label for="q_${n}">العدد المتوفر</label><input id="q_${n}" data-nq="${n}" type="number" min="0" inputmode="numeric" value="${esc(v.q??"")}"></div><div class="f"><label for="n_${n}">ملاحظات</label><input id="n_${n}" data-nn="${n}" type="text" autocomplete="off" value="${esc(v.n||"")}"></div></div></div>`;}).join("")+`</div></section>`;
+  +head("needs","c-e","احتياجات وتجهيزات الفصل","يُكتب العدد المتوفر فعلًا، ولو كان أقل من المطلوب أو أكثر")+NEEDS.map(([n,t,b,q,m])=>{const v=S.need[n]||{};
+    return `<div class="item" data-need="${n}"><div class="item-h"><div class="num">${n}</div><div class="item-t">${t}${b?'<span class="req" aria-hidden="true">*</span>':""}<div class="need-m"><span class="tag ${b?"":"opt"}">${b?"أساسي":"اختياري"}</span>${b?`<span>المطلوب: <b>${q}</b></span>`:""}</div>${m?`<small>${m}</small>`:""}</div><div class="sc hide">✓</div></div>
+    <div class="need-r"><div class="f"><label for="q_${n}">العدد المتوفر</label><input id="q_${n}" data-nq="${n}" type="text" maxlength="6" autocomplete="off" inputmode="numeric" value="${esc(v.q??"")}"></div><div class="f"><label for="n_${n}">ملاحظات</label><input id="n_${n}" data-nn="${n}" type="text" autocomplete="off" value="${esc(v.n||"")}"></div></div></div>`;}).join("")+`</div></section>`;
   $("#resCh").innerHTML=chips(RES,S.result,"data-res","النتيجة العامة");
 }
 const critLeft=d=>d.items.filter(([n])=>!S.sel[n]).length;
-const needOk=n=>{const q=(S.need[n]||{}).q; return has(q)&&+q>=0;};
+const needOk=n=>{const q=(S.need[n]||{}).q; return has(q)&&/^\d+$/.test(latin(q).trim());};
 const needLeft=()=>NEEDS.filter(([n,,b])=>b&&!needOk(n)).length;
 const eduLeft=()=>!isE()&&!has(S.info.eduSup);
 function sigMissing(){ const m=[]; if(!S.sig) m.push("sig"); if(!isE()&&!S.sig2) m.push("sig2"); return m; }
@@ -676,7 +676,7 @@ function payload(){
   const info=Object.assign({},S.info); delete info.code; info.mobile=latinD(info.mobile); info.date=latin(info.date); if(isE()) info.eduSup="";
   return {form:"ziyarah",info,code:isB()?latinD(S.info.code):"",sigs:{sup:S.sig||"",edu:isE()?"":S.sig2||""},
     criteria:DOMAINS.flatMap(d=>d.items.map(([n,t])=>({no:n,group:d.title,item:t,status:S.sel[n]||"",note:(S.ev[n]||"").trim()}))),
-    needs:NEEDS.map(([n,t,b,q])=>({no:n,item:t,priority:b?"أساسي":"اختياري",required:q,available:String((S.need[n]||{}).q??""),note:((S.need[n]||{}).n||"").trim()})),
+    needs:NEEDS.map(([n,t,b,q])=>({no:n,item:t,priority:b?"أساسي":"اختياري",required:q,available:latin((S.need[n]||{}).q??"").trim(),note:((S.need[n]||{}).n||"").trim()})),
     counts:compute().c,result:S.result,recommendations:S.recommendations,submittedAt:new Date().toISOString()};
 }
 function toast(m,ms=3200){const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),ms);}
