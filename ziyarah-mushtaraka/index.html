@@ -62,4 +62,15 @@ start({key:"ziyarah-mushtaraka",title:"نموذج الزيارة المشترك�
  cols:(v,R)=>[["الجهة الشريكة",v.org],["الحلقة / المستوى",v.level],["المشرف التعليمي",v.sup],["مشرف بيان",v.bayan],["المعلم/ـة",v.tch],["الدرس / القاعدة",v.lesson],["التاريخ",v.date],["عدد الطلاب",N(v.stu)],["نوع الزيارة",v.type],["رقم الزيارة",v.no],["إشعار الجهة",v.note3],["المجموع",R.full?rnd(R.total):""],["الفئة النهائية",R.cls],["دقة التقييم (40)",R.w[0]],["المداولة (40)",R.w[1]],["المهنية (20)",R.w[2]],["نقاط الدقة (8)",R.acc],["مستوى المطابقة",R.match],["تقييم المعلم المعتمد (24)",R.te],["فئة المعلم",R.ce],["ملاحظة المداولة (16)",R.dl],["مستوى المداولة",R.dlv],["ناقش جوانب القصور",v.talk],["تدخل مشرف بيان",v.inter],["أثر الشروط",R.why],["القرار المتخذ",v.dec],["نقاط القوة",v.st],["أولوية التحسين",v.im],["الخطوة وموعدها",v.step],["الدعم المطلوب",v.sup2],["الزيارة القادمة",v.next]],
  sigs:[{k:"b",t:"مشرف بيان",req:1,from:"bayan"},{k:"s",t:"المشرف التعليمي (اطّلعت)",from:"sup"}]});
 </script>
+<script>
+/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
+(function(){try{
+  var S="ziyarah-mushtaraka",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
+  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
+  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  fetch(U+q).catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>
