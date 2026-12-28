@@ -88,6 +88,9 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .q-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
 .num{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:500;display:grid;place-items:center;flex:none}
 .q h3{margin:0;font-size:16.5px;font-weight:500;color:var(--navy);line-height:1.6;padding-top:2px}
+.g-h{display:flex;align-items:center;gap:12px;margin:26px 2px 12px;color:var(--navy);font-size:18px;font-weight:500;scroll-margin-top:84px}.g-h:first-child{margin-top:4px}.g-h::after{content:"";flex:1;height:2px;background:linear-gradient(to left,var(--teal),var(--line))}.g-h small{color:var(--muted);font-size:13px;font-weight:400;order:0}
+.p-h{margin:0 0 14px;color:var(--navy);font-size:16px;font-weight:500}.parts{display:grid;gap:12px}.parts>div{display:grid;grid-template-columns:130px 1fr 70px;gap:14px;align-items:center}.parts b{font-weight:500}.parts small{color:var(--muted);text-align:left}.pb{height:9px;border-radius:9px;background:var(--line2);overflow:hidden}.pb i{display:block;height:100%;border-radius:9px;background:var(--teal)}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:12px}.more a{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:var(--navy)}.more a:hover{border-color:var(--teal)}.more b{display:block;font-weight:500}.more span{color:var(--muted);font-size:13.5px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;display:flex;gap:11px;align-items:center;line-height:1.5;min-height:52px;transition:border-color .15s,background .15s}
 .opt:hover:not(:disabled){border-color:var(--teal)}
@@ -122,7 +125,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 }
 @media (max-width:640px){
   .opts,.rules{grid-template-columns:minmax(0,1fr)}
-  .q{padding:14px}
+  .q{padding:14px}.more{grid-template-columns:1fr}.parts>div{grid-template-columns:104px 1fr 62px;gap:10px}
   .bar{gap:10px;padding:9px 12px}.acts .btn{flex:1;justify-content:center}
   .res{justify-content:center;text-align:center}
 }
@@ -138,6 +141,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
   .rep-i div{padding:10px 14px;border-bottom:1px solid var(--line2)}.rep small{display:block;color:var(--muted);font-size:9pt}.rep-i b{font-weight:500;font-size:11.5pt}
   .rep-s{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rep-s div{border-radius:12px;padding:14px 18px;background:var(--navy);color:#fff}.rep-s small{color:#fff}.rep-s b{font-size:20pt;font-weight:500;line-height:1.4}
   .rep-s div+div{background:#2A6E52}.rep-s.no div+div{background:var(--red)}
+  .rep-p{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.rep-p div{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.rep-p b{font-weight:500;font-size:12pt;color:var(--navy)}
   .rep-f{text-align:center;color:var(--muted);font-size:8.5pt;margin-top:16px}
 }
 </style>
@@ -180,9 +184,9 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
     <section class="block">
       <div class="block-h"><div class="dom" style="background:var(--teal-t);color:var(--teal)"><svg class="ic"><use href="#i-list"/></svg></div><h2>تعليمات الاختبار</h2></div>
       <div class="block-b"><ul class="rules">
-        <li><svg class="ic"><use href="#i-list"/></svg><span><b>10 أسئلة</b><span>إجابة واحدة لكل سؤال، ويمكن تغييرها قبل الإنهاء</span></span></li>
-        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>الزمن 15 دقيقة</b><span>يُنهى الاختبار تلقائياً عند انتهائها</span></span></li>
-        <li><svg class="ic"><use href="#i-star"/></svg><span><b>الاجتياز من 8 درجات</b><span>الدرجة الكاملة 10</span></span></li>
+        <li><svg class="ic"><use href="#i-list"/></svg><span><b>20 سؤالًا</b><span>في الإشراف التعليمي ومنهج بيان وبرنامج ركائز. إجابة واحدة لكل سؤال، ويمكن تغييرها قبل الإنهاء</span></span></li>
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>الزمن 25 دقيقة</b><span>يُنهى الاختبار تلقائياً عند انتهائها</span></span></li>
+        <li><svg class="ic"><use href="#i-star"/></svg><span><b>الاجتياز من 16 درجة</b><span>الدرجة الكاملة 20</span></span></li>
         <li><svg class="ic"><use href="#i-check"/></svg><span><b>محاولة واحدة</b><span>لا يمكن إعادة الاختبار بعد بدئه</span></span></li>
       </ul></div>
     </section>
@@ -195,9 +199,11 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
   </div>
   <div class="pane" data-pane="result">
     <section class="block res">
-      <div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/><circle id="arc" cx="66" cy="66" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div><b id="score"></b><small>من 10</small></div></div>
+      <div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="58"/><circle id="arc" cx="66" cy="66" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div><b id="score"></b><small>من 20</small></div></div>
       <div><span class="badge" id="rB"></span><h2 id="rName"></h2><p id="rOrg"></p><p id="rMeta"></p></div>
     </section>
+    <section class="block" style="padding:20px 24px"><h3 class="p-h">الدرجة في كل قسم</h3><div class="parts" id="parts"></div></section>
+    <section class="block" style="padding:20px 24px"><h3 class="p-h">للتعرّف أكثر</h3><div class="more"><a href="../bayan-program/levels.html" target="_blank" rel="noopener"><b>منهج بيان</b><span>المستويات والمراحل</span></a><a href="../rakaez/" target="_blank" rel="noopener"><b>برنامج ركائز</b><span>المحتوى والشروط والشهادة</span></a></div></section>
     <div class="acts"><button class="btn p" id="pdf"><svg class="ic"><use href="#i-doc"/></svg><span>حفظ التقرير PDF</span></button></div>
   </div>
 </main></div>
@@ -209,16 +215,28 @@ const Q=[
 ["اختلف مدير الجهة ومشرف بيان في تشغيل المربعات الأربعة. رأي من يُقدَّم؟","مشرف بيان","مدير الجهة","المشرف التعليمي","يُؤجَّل القرار"],
 ["أي المعلمين يُكلَّف بالتدريس في منهج بيان؟","من اجتاز ركائز","من لديه خبرة سنتين فقط","من رشحه المدير","كل معلمي الجهة"],
 ["اختبر مشرف 5 طلاب مؤهلين في غياب المعلم. ما الحكم؟","صحيح","لا يصح؛ يُختبر الطلاب بحضور المعلم","صحيح إن وثّق النتائج","لا يصح؛ يجب اختبار 10"],
-["معلم نسبته 88%، وثبت عليه لحن جلي. ما فئته؟","كفء","يحتاج تحسين","غير مرضٍ (شرط إقصائي)","متميز"],
+["معلم نسبته 88%، وثبت عليه لحن جلي. ما فئته؟","متمكن","يحتاج تحسين","غير مرضٍ (شرط إقصائي)","متميز"],
 ["ما المرحلة التي تلي النقد الذاتي للمعلم في المداولة؟","الثناء","المواجهة بالشاهد","التوثيق","إنهاء المداولة"],
 ["استلم المشرف الفيديو العلاجي من المعلم. ما مهلة رده؟","72 ساعة عمل من الاستلام","10 أيام عمل","أسبوعان","نهاية الفصل"],
-["حلقة من 14 طالبًا: استُبعد اثنان غير مؤهلين، وتعثّر 3 من الباقين. ما نسبة الفاقد؟","21.4%","18.8%","25%","30%"],
+["عند حساب نسبة المتعثرين في الحلقة، من الطلاب الذين يدخلون في الحساب؟","جميع المسجلين في الحلقة","المؤهلون فقط، دون المنقطع والمستجد","من حضر يوم الزيارة فقط","المتعثرون فقط"],
 ["تراجعت نتائج حلقة رغم خطة التحسين. ما الإجراء؟","يرفعه لمشرف بيان لتدخل فني","يغيّر المعلم بنفسه","يتجاهله حتى نهاية الفصل","ينقل الطلاب"],
-["نشر زميل مقطعًا لطفل في مجموعة واتساب عامة. ما الإجراء؟","لا شيء","يطلب حذفه فورًا، ويذكّر بميثاق التصوير","يعيد نشره للفائدة","يحفظه في جهازه"]];
-const L=["أ","ب","ج","د"], MIN=15, PASS=8, KEY="mushrif_final";
+["نشر زميل مقطعًا لطفل في مجموعة واتساب عامة. ما الإجراء؟","لا شيء","يطلب حذفه فورًا، ويذكّر بميثاق التصوير","يعيد نشره للفائدة","يحفظه في جهازه"],
+["ما الترتيب الصحيح لهذه المراحل في منهج بيان؟","الحروف، ثم المدود، ثم الحركات، ثم التنوينات","الحروف، ثم الحركات، ثم المدود، ثم التنوينات","الحركات، ثم الحروف، ثم السكون، ثم المدود","الحروف، ثم الحركات، ثم الشدات، ثم المدود"],
+["بأي مربع يبدأ المعلم درسه في المربعات الأربعة؟","القاعدة الجديدة","لعبة الوصل","المراجعة","القاعدة مع مثال"],
+["كيف يتهجّى الطالب كلمة «خَلَقَ» بطريقة بيان؟","خَلَقَ / خَ / لَ / قَ","خَ / لَ / قَ / خَلَقَ","خَ / خَلَقَ / لَ / قَ","خَ / لَ / خَلَ / قَ / خَلَقَ"],
+["شرح معلم تنوين الفتح والكسر والضم في حصة واحدة. ما المبدأ الذي خالفه؟","تصغير الهدف التعليمي إلى أصغر جزء","دمج التعليم بالتربية والقيم","جعل المفردة القرآنية محورًا للتعلم","توظيف اللعب والأناشيد في الدرس"],
+["كتب المعلم كلمات الآية بلا تشكيل بعد تهجيها، ثم استحضر الطلاب حركاتها حرفًا حرفًا. ماذا يسمى هذا؟","الإملاء","لعبة الوصل","الإسقاط","المراجعة"],
+["ما الهدف من برنامج ركائز؟","تحفيظ الطلاب متن تحفة الأطفال","تأهيل مديري الجهات الشريكة","تنظيم مسابقة بين الجهات المطبقة","إعداد معلمي منهج بيان وتأهيلهم"],
+["ما الركيزتان اللتان يقوم عليهما برنامج ركائز؟","التجويد والحفظ","التهجي والمهاري","الإملاء والخط","القراءة والتفسير"],
+["معلم حصل على 72% في الاختبار القبلي للتجويد في ركائز. ما وضعه؟","لا يُسمح له بالحضور","يحضر ويُمنح الشهادة كغيره","يحضر مستمعًا دون شهادة","يعيد الاختبار حتى يجتاز"],
+["معلم حضر 70% من برنامج ركائز، وسلّم مهماته كاملة. هل يدخل الاختبار النهائي؟","لا؛ يلزم حضور 80% على الأقل","نعم؛ لأنه سلّم المهمات","نعم؛ بموافقة مدير جهته","نعم؛ ويُخصم من درجته"],
+["انتهى الاعتماد الأول لشهادة ركائز لدى أحد معلميك. ما المطلوب لتجديدها؟","لا شيء؛ الشهادة دائمة","إعادة البرنامج من بدايته","خطاب من أولياء الأمور","شهادة ممارسة من الجهة المشغّلة"]];
+/* أقسام الاختبار: العنوان، وأول سؤال، وعدد الأسئلة */
+const G=[["الإشراف التعليمي",0,10],["منهج بيان",10,5],["برنامج ركائز",15,5]], N=Q.length;
+const L=["أ","ب","ج","د"], MIN=25, PASS=16, KEY="mushrif_final_20";
 const URL_S="https://script.google.com/macros/s/AKfycbywU8CEAr_WZTB5SOjUitOJ1WBeSkRJvee3UB9V4Ac-87sdtXqXFQOz84Dcu9eOwjML/exec";
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fresh=()=>({name:"",org:"",tel:"",a:Array(10).fill(null),start:0,end:0,rid:"",res:null});
+const fresh=()=>({name:"",org:"",tel:"",a:Array(N).fill(null),start:0,end:0,rid:"",res:null});
 let S=fresh(), cur="info";
 /* المحاولة الجارية تبقى على الجهاز حتى تُرسل، والنتيجة تبقى في هذه الصفحة فقط */
 try{S=Object.assign(S,JSON.parse(sessionStorage.getItem(KEY)||localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -233,16 +251,16 @@ const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStar
 
 const T=[["info","البيانات الأساسية","i-info","--navy"],["test","الاختبار","i-test","--red"],["result","النتيجة","i-res","--teal"]];
 $("#tabs").innerHTML=T.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" style="--tc:var(${t[3]})"><span class="tl"><svg class="ic"><use href="#${t[2]}"/></svg></span><span><b>${t[1]}</b><small></small></span></button>`).join("");
-$("#qs").innerHTML=Q.map((q,i)=>`<section class="q" id="q${i}"><div class="q-h"><span class="num">${i+1}</span><h3 id="h${i}">${q[0]}</h3></div><div class="opts" role="radiogroup" aria-labelledby="h${i}">${L.map((l,j)=>`<button class="opt" role="radio" data-q="${i}" data-o="${j}"><i>${l}</i><span>${q[j+1]}</span></button>`).join("")}</div></section>`).join("");
+$("#qs").innerHTML=Q.map((q,i)=>(g=>g?`<h2 class="g-h">${g[0]}<small>${g[2]} أسئلة</small></h2>`:"")(G.find(g=>g[1]===i))+`<section class="q" id="q${i}"><div class="q-h"><span class="num">${i+1}</span><h3 id="h${i}">${q[0]}</h3></div><div class="opts" role="radiogroup" aria-labelledby="h${i}">${L.map((l,j)=>`<button class="opt" role="radio" data-q="${i}" data-o="${j}"><i>${l}</i><span>${q[j+1]}</span></button>`).join("")}</div></section>`).join("");
 $("#map div").innerHTML=Q.map((_,i)=>`<button data-go="${i}" aria-label="السؤال ${i+1}">${i+1}</button>`).join("");
 
 function draw(){
-  const n=done(), sub={info:S.start?"مكتملة":"الاسم والجهة والجوال",test:S.end?"تم الإنهاء":S.start?`${n} من 10`:"10 أسئلة",result:S.res?`${S.res.score} من 10`:"بعد الإنهاء"};
+  const n=done(), sub={info:S.start?"مكتملة":"الاسم والجهة والجوال",test:S.end?"تم الإنهاء":S.start?`${n} من ${N}`:N+" سؤالًا",result:S.res?`${S.res.score} من ${N}`:"بعد الإنهاء"};
   document.querySelectorAll(".tab").forEach(b=>{const t=b.dataset.t;b.setAttribute("aria-selected",t===cur);b.querySelector("small").textContent=sub[t];b.disabled=(t==="test"&&!S.start)||(t==="result"&&!S.res)});
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===cur));
   document.querySelectorAll(".opt").forEach(o=>{o.setAttribute("aria-checked",S.a[+o.dataset.q]===+o.dataset.o);o.disabled=!!S.end});
   S.a.forEach((x,i)=>{const q=$("#q"+i);q.classList.toggle("done",x!==null);if(x!==null||S.end)q.classList.remove("miss");$(`[data-go="${i}"]`).classList.toggle("on",x!==null)});
-  $("#map").hidden=!S.start; $("#prog").style.width=n*10+"%"; $("#cnt").textContent=`${n} من 10`;
+  $("#map").hidden=!S.start; $("#prog").style.width=n*100/N+"%"; $("#cnt").textContent=`${n} من ${N}`;
   $("#name").readOnly=$("#org").readOnly=$("#tel").readOnly=!!S.start; $("#start").hidden=!!S.end; $("#finish").hidden=!!S.end;
   $("#start span").textContent=S.start?"متابعة الاختبار":"بدء الاختبار";
   $("#date").value=hijri(S.start||Date.now());
@@ -257,19 +275,20 @@ async function end(){if(!S.end){S.end=Math.min(Date.now(),S.start+MIN*60000);sav
 let busy=false;
 async function send(){
   if(busy)return;busy=true;wait("جارٍ إرسال الإجابات…","تبقى الصفحة مفتوحة حتى تظهر النتيجة.");
-  const j=await post({action:"submit",rid:S.rid,a:S.a});busy=false;close();
-  if(j&&j.ok){S.res={score:j.score,pass:j.pass,sec:j.sec};save();return go("result")}
+  const j=await post({action:"submit",v:2,rid:S.rid,a:S.a});busy=false;close();
+  if(j&&j.ok){S.res={score:j.score,pass:j.pass,sec:j.sec,parts:j.parts};save();return go("result")}
   if(j&&j.error==="none"){S=fresh();try{localStorage.removeItem(KEY)}catch(e){}["name","org","tel"].forEach(k=>$("#"+k).value="");go("info");tick();return ask("المحاولة غير موجودة","يُتواصل مع إدارة بيان لإعادة فتح الاختبار.","حسناً","",null)}
   ask("تعذّر إرسال الإجابات","الإجابات محفوظة على هذا الجهاز. يُتحقق من الاتصال بالإنترنت ثم يُعاد الإرسال.","إعادة الإرسال","",send)}
 function showRes(){
-  const {score:s,pass:ok,sec}=S.res;
-  $("#score").textContent=s;requestAnimationFrame(()=>requestAnimationFrame(()=>$("#arc").style.strokeDashoffset=364.4*(1-s/10)));
+  const {score:s,pass:ok,sec,parts=[]}=S.res;
+  $("#parts").innerHTML=G.map((g,i)=>`<div><b>${g[0]}</b><span class="pb"><i style="width:${(parts[i]||0)*100/g[2]}%"></i></span><small>${parts[i]??"—"} من ${g[2]}</small></div>`).join("");
+  $("#score").textContent=s;requestAnimationFrame(()=>requestAnimationFrame(()=>$("#arc").style.strokeDashoffset=364.4*(1-s/N)));
   $("#arc").style.visibility=s?"":"hidden";
   $("#rName").textContent=S.name;$("#rOrg").textContent=S.org;$("#rMeta").textContent=`${hijri(S.start)} · الزمن المستغرق ${fmt(sec)}`;
   $("#rB").textContent=ok?"مجتاز":"لم يجتز";$("#rB").classList.toggle("no",!ok);
   $("#rep").innerHTML=`<div class="rep-hd"><img src="${$(".logo").src}" alt=""><span class="sep"></span><div><h1>تقرير اختبار المشرف التعليمي النهائي</h1><p>برنامج المشرف التعليمي · منهج بيان</p></div></div>
-  <div class="rep-i">${[["الاسم",esc(S.name)],["الجهة",esc(S.org)],["رقم الجوال",`<span dir="ltr">${west(S.tel)}</span>`],["التاريخ",hijri(S.start)],["الزمن المستغرق",fmt(sec)],["درجة الاجتياز",`${PASS} من 10`]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>
-  <div class="rep-s ${ok?"":"no"}"><div><small>الدرجة</small><b>${s} من 10</b></div><div><small>النتيجة</small><b>${ok?"مجتاز":"لم يجتز"}</b></div></div><p class="rep-f">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</p>`;
+  <div class="rep-i">${[["الاسم",esc(S.name)],["الجهة",esc(S.org)],["رقم الجوال",`<span dir="ltr">${west(S.tel)}</span>`],["التاريخ",hijri(S.start)],["الزمن المستغرق",fmt(sec)],["درجة الاجتياز",`${PASS} من ${N}`]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>
+  <div class="rep-s ${ok?"":"no"}"><div><small>الدرجة</small><b>${s} من ${N}</b></div><div><small>النتيجة</small><b>${ok?"مجتاز":"لم يجتز"}</b></div></div><div class="rep-p">${G.map((g,i)=>`<div><small>${g[0]}</small><b>${parts[i]??"—"} من ${g[2]}</b></div>`).join("")}</div><p class="rep-f">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</p>`;
 }
 let yes=null;
 function ask(t,p,y,n,f){$("#dT").textContent=t;$("#dP").textContent=p;$("#dY").textContent=y;$("#dN").textContent=n;$("#dN").hidden=!n;$("#dY").hidden=false;yes=f;$("#dlg").hidden=false;$(n?"#dN":"#dY").focus()}
@@ -288,10 +307,10 @@ $("#start").onclick=()=>{
   const miss=["name","org","tel"].filter(k=>k==="tel"?!okTel():!S[k]);miss.forEach(k=>$("#"+k).parentNode.classList.add("miss"));
   if(miss.length)return $("#"+miss[0]).focus();
   if(S.start)return go("test");
-  ask("بدء الاختبار؟","محاولة واحدة فقط، ويبدأ حساب الوقت (15 دقيقة) مباشرة.","بدء الاختبار","رجوع",begin)};
+  ask("بدء الاختبار؟","محاولة واحدة فقط، ويبدأ حساب الوقت (25 دقيقة) مباشرة.","بدء الاختبار","رجوع",begin)};
 async function begin(){
   if(busy)return;busy=true;wait("جارٍ بدء الاختبار…","");S.rid=S.rid||newId();save();
-  const j=await post({action:"start",rid:S.rid,name:S.name,org:S.org,tel:west(S.tel),date:hijri(Date.now()).slice(0,10)});busy=false;close();
+  const j=await post({action:"start",v:2,rid:S.rid,name:S.name,org:S.org,tel:west(S.tel),date:hijri(Date.now()).slice(0,10)});busy=false;close();
   if(j&&j.ok){S.start=Date.now()-j.elapsed*1000;save();go("test");return tick()}
   if(j&&j.error==="used")return ask("سبق أداء الاختبار بهذا الرقم","المحاولة واحدة فقط. للاستفسار يُتواصل مع إدارة بيان.","حسناً","",null);
   ask("تعذّر بدء الاختبار","يُتحقق من الاتصال بالإنترنت ثم تُعاد المحاولة.","إعادة المحاولة","إلغاء",begin)}
