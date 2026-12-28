@@ -52,4 +52,15 @@ start({key:"muqabalat-talib",title:"استمارة مقابلة طالب/ـة",s
  cols:(v,R)=>[["اسم الطالب/ـة",v.name],["الشريحة العمرية",v.age],["المرحلة",v.stage],["المعلم/ـة",v.tch],["الحلقة / المجموعة",v.grp],["المشرف/ـة",v.sup],["تاريخ التقييم",v.date],...SC.map((x,k)=>[`${k+1}. ${x} (5)`,R.g[k]]),["نسبة الإتقان %",R.pct],["قرار الانتقال",R.dec],["يحتاج تدريباً في",R.need],["ملاحظات",R.s<0?"":SC.map((x,k)=>has(v[f(R.s,k)+"n"])?`${x}: ${v[f(R.s,k)+"n"]}`:"").filter(Boolean).join("\n")]],
  sigs:[{k:"s",t:"المشرف/ـة",req:1,from:"sup"},{k:"t",t:"المعلم/ـة",from:"tch"}]});
 </script>
+<script>
+/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
+   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
+(function(){try{
+  var S="muqabalat-talib",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
+  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
+  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
+  fetch(U+q).catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>
