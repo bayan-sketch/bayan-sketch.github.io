@@ -455,7 +455,7 @@ function mDay(d,c){const T=d===today(),rv=c.p.some((x,i)=>x.o==null&&!(c.open&&i
   return`<div class="rc-c ${T?'rc-now':''}"><div class="rc-d"><b>${T?'اليوم':esc(fmt(d,{weekday:'long'}))}<small>${esc(fmt(d,{day:'numeric',month:'long'}))}</small></b><span class="rc-g ${k}">${g}</span></div>${R}${c.p.length?`<div class="rc-r t"><span class="k">الإجمالي</span><span class="v">${c.why?`<small>${esc(c.why)}</small>`:''}</span><b>${dur(c.tw)}</b></div>`:''}</div>`}
 function mineView(){const o=sum(me,mm),L=daysOf(mm).filter(d=>d<=today()).reverse().map(d=>[d,calc(me,d)]).filter(([,c])=>c.k!=='off'||c.p.length),[n,v,k]=res3(o),pc=o.B?Math.min(100,Math.round(o.F/o.B*100)):0,V=mAll?L:L.slice(0,6);
   return`<div class="rc-h"><div class="rc-t"><h2>سجلي</h2><button id="mx2" aria-label="إغلاق">${I.x}</button></div><div class="rc-m"><button id="m_p" aria-label="الشهر السابق" ${pA(mm)<=me.since?'disabled':''}>${I.r}</button><b>${esc(fmt(pA(mm),{day:'numeric',month:'long'}))} – ${esc(fmt(pZ(mm),{day:'numeric',month:'long',year:'numeric'}))}</b><button id="m_n" aria-label="الشهر التالي" ${mm>=per(today())?'disabled':''}>${I.l}</button></div></div>
-  <div class="rc-b"><div class="rc-c"><div class="rc-s"><div><span>المطلوب منك لهذا الشهر</span><b>${o.M?dur(o.M):0}</b></div><div><span>داومت</span><b>${o.F?dur(o.F):0}</b></div><div class="${k}"><span>${n==='المتبقي'?'تبقى لديك':n}</span><b>${v}</b></div></div><div class="rc-p"><i style="width:${pc}%"></i></div></div>
+  <div class="rc-b"><div class="rc-c"><div class="rc-s"><div><span>المطلوب منك</span><b>${o.M?dur(o.M):0}</b></div><div><span>داومت</span><b>${o.F?dur(o.F):0}</b></div><div class="${k}"><span>${n==='المتبقي'?'تبقى لديك':n}</span><b>${v}</b></div></div><div class="rc-p"><i style="width:${pc}%"></i></div></div>
   ${mm===per(today())&&reqT()?`<p class="rc-q">${reqT()}</p>`:''}${V.map(x=>mDay(...x)).join('')||'<p class="rc-q">لا توجد أيام دوام بعد في هذا الشهر.</p>'}${L.length>V.length?`<button class="alt rc-a" id="m_a">عرض كل الأيام (${L.length})</button>`:''}${NA?.vn?`<p class="rc-v">إصدار التطبيق ${NA.vn()}</p>`:''}</div>
   <div class="rc-f"><button class="go" id="mx">إغلاق</button>${NA?.vn?`<button class="alt" id="upd">البحث عن تحديث</button>`:IOS&&!NA&&!HOME?`<button class="alt" id="ial">${I.bell}التنبيهات</button>`:''}</div>`}
 self.chkU=m=>chkU(m);
@@ -742,17 +742,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
