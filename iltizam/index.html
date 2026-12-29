@@ -356,7 +356,7 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzfzldyipuliXXPX7Y1nIR
 const KEY="bayan-iltizam-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const NOTE="يُعدّ الخطاب طلبَ انضمام لا اعتمادًا نهائيًا للحلقة، ويخضع لدراسة إدارة البرنامج، ويُبلَّغ مقدّمه بالقبول أو الاعتذار.";
+const NOTE="يُعدّ الخطاب طلبَ انضمام لا اعتمادًا نهائيًا للحلقة، ويخضع لدراسة إدارة البرنامج.";
 const CRIT=[
  ["ألّا تكون الحلقة/الفصل قد استفادت من الباقة المجانية خلال الفصلين الماضيين."],
  ["اجتياز المعلم للبرنامج التدريبي «ركائز» وحصوله على شهادة الاجتياز."],
@@ -546,7 +546,7 @@ bind(document); $("#bAddT").onclick=addT; $("#teachers").addEventListener("click
 $("#bSend").onclick=send; $("#bPdf").onclick=save;
 $("#bEdit").onclick=()=>{ $("#done").hidden=true; $("#form3").hidden=false; drawSig(); };
 $("#bNew").onclick=()=>{ S=blank(); PDF=null; tried={}; $$("[data-t]").forEach(e=>delete e.dataset.t); $("#done").hidden=true; $("#form3").hidden=false; $("#bEdit").hidden=false; fill(); drawSig(); go("info"); };
-LAST.init("iltizam","خطاب الالتزام","تحميل الخطاب PDF"); fill(); go(["info","org","letter"].includes(location.hash.slice(1))?location.hash.slice(1):"info",false);
+LAST.init("iltizam","خطاب الالتزام","تحميل الخطاب PDF").then(()=>{ const p=$("#lastBox p"); p.textContent=p.textContent.replace(/، [^،.]*بالقبول أو الاعتذار/,""); }); fill(); go(["info","org","letter"].includes(location.hash.slice(1))?location.hash.slice(1):"info",false);
 </script>
 <script>
 /* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
