@@ -404,8 +404,8 @@ const ORG=()=>["supOrg","period","name","district","sup","supTel",...TS().flatMa
 const bad=ks=>ks.filter(k=>RULES[k]());
 
 const telOf=k=>telErr(k)?v(k):tel(v(k)), cntOf=x=>digits(v("count"+x))||"لم يُحدد بعد";
-const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب",cntOf(""),"عدد أيام الدراسة",v("days")]])];
-const teaTable=(L=TS())=>S.n>1?`<table class="tt"><tr><th class="no">م</th><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب</th><th>أيام الدراسة</th></tr>${L.map(i=>{ const x=sx(i); return `<tr><td class="no">${i+1}</td><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
+const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب المتوقع",cntOf(""),"عدد أيام الدراسة",v("days")]])];
+const teaTable=(L=TS())=>S.n>1?`<table class="tt"><tr><th class="no">م</th><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب المتوقع</th><th>أيام الدراسة</th></tr>${L.map(i=>{ const x=sx(i); return `<tr><td class="no">${i+1}</td><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
 
 function paper(){
   $("#paper").innerHTML=`<h3>خطاب التزام من الجهة المطبِّقة</h3><div class="to"><span>السادة / جمعية غِراس</span><span>وفقهم الله</span></div>
@@ -432,7 +432,7 @@ function renderT(){
    return `<fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة${many?" "+(i+1):""}${many?`<button type="button" class="rm" data-rm="${i}">حذف</button>`:""}</legend><div class="grid">
    <div class="f" data-f="tea${x}"><label for="i_tea${x}">اسم المعلم/ـة<span class="req">*</span></label><input id="i_tea${x}" data-k="tea${x}" maxlength="70"><div class="er"></div></div>
    <div class="f" data-f="teaTel${x}"><label for="i_teaTel${x}">رقم الجوال<span class="req">*</span></label><input id="i_teaTel${x}" data-k="teaTel${x}" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
-   <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب (اختياري)</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div>
+   <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب المتوقع</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div>
    <div class="f" data-f="days${x}"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days${x}"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div></div></fieldset>`; }).join("");
   $("#bAddT").hidden=S.n>=MAXT; $("#addL").textContent=S.n>1?`إضافة معلم/ـة (العدد الآن: ${S.n})`:"إضافة معلم/ـة آخر"; bind($("#teachers"));
 }
