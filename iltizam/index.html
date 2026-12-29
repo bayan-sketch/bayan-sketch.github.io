@@ -219,10 +219,19 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 .last .last-in{border-color:var(--teal)}.last .last-in b{color:var(--navy)}.last .last-b,.last .last-b:hover{background:var(--navy)}
 .tab small.ok{color:var(--navy)!important}
 #teachers{margin-top:22px;padding-top:20px;border-top:1px solid var(--line2)}
+.tl1{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--r-md);background:#FAFBFD;margin-bottom:8px;padding-inline-end:10px}
+.tl1 .op{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:9px 12px;text-align:start;cursor:pointer;border-radius:var(--r-md)}
+.tl1 i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.tl1 span{flex:1;min-width:0}.tl1 b{display:block;color:var(--navy);line-height:1.5;overflow-wrap:anywhere}.tl1 small{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}
+.tl1 em{font-style:normal;color:var(--navy);font-size:13.5px;font-weight:500}
+.tl1 .rm{border:0;background:none;color:var(--red);font-size:13.5px;font-weight:500;cursor:pointer;padding:10px 4px}
+.tl1.bad{border-color:var(--red);background:#FDF3F2}.tl1.bad small{color:var(--red)}
+#teachers .fs{margin:0 0 8px!important;padding:0!important;border:0!important}#teachers .tl1+.fs,#teachers .fs:not(:only-child){border:1px solid var(--line)!important;border-radius:var(--r-md);padding:14px!important}
 .addT{width:100%;margin-top:18px;border-style:dashed}
 .fs legend .rm{margin-inline-start:auto;border:0;background:none;color:var(--red);font-size:13.5px;font-weight:500;cursor:pointer;padding:6px 4px}
 .tt{width:100%;border-collapse:collapse;margin:-6px 0 18px}
 .tt th,.tt td{border:1px solid #C9D1DE;padding:8px 10px;text-align:center;overflow-wrap:anywhere}
+.tt .no{width:40px;padding-inline:4px}
 .tt th{background:var(--navy-t);font-weight:600;font-size:14px}.tt td{color:var(--ink);font-weight:600}
 .pg.many .fm{margin:10px 0 10px}.pg.many .fm td{height:38px;padding:4px 14px}.pg.many .tx{line-height:1.8;margin-bottom:8px}.pg.many .to{margin:8px 0 10px}
 .pg.many .sg{margin-top:14px}.pg.many .sg .bx{height:78px}.pg.many .sg img{max-height:76px}
@@ -299,7 +308,7 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
           <div class="f" data-f="supTel"><label for="i_supTel">رقم الجوال<span class="req">*</span></label><input id="i_supTel" data-k="supTel" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
         </div></fieldset>
         <div id="teachers"></div>
-        <button type="button" class="btn g addT" id="bAddT"><svg class="ic"><use href="#i-plus"/></svg><span>إضافة معلم/ـة</span></button>
+        <button type="button" class="btn g addT" id="bAddT"><svg class="ic"><use href="#i-plus"/></svg><span id="addL">إضافة معلم/ـة</span></button>
       </div>
     </section>
     <div class="pager"><button type="button" class="btn g" data-go="info">المعايير</button><button type="button" class="btn p nx" data-go="letter">خطاب الالتزام</button></div>
@@ -381,17 +390,19 @@ const RULES={
   sig:()=>S.sig?"":"التوقيع مطلوب."
 };
 /* المعلمون: للأول الحقول tea وteaTel وcount وdays، ولمن بعده الأسماء نفسها برقم ترتيبه (tea2…) */
-const MAXT=5, sx=i=>i?String(i+1):"", TS=()=>Array.from({length:S.n||1},(_,i)=>i);
+const MAXT=30, ONEPAGE=5, PERPAGE=20, sx=i=>i?String(i+1):"", TS=()=>Array.from({length:S.n||1},(_,i)=>i);
 for(let i=0;i<MAXT;i++){ const x=sx(i);
   RULES["tea"+x]=()=>v("tea"+x)?"":"اسم المعلم/ـة مطلوب."; RULES["teaTel"+x]=()=>telErr("teaTel"+x);
   RULES["count"+x]=()=>{ const n=digits(v("count"+x)); return n&&!/^\d+$/.test(n)?"يُكتب العدد بالأرقام.":""; };
   RULES["days"+x]=()=>v("days"+x)?"":"عدد أيام الدراسة مطلوب."; }
+let OPEN=0;   /* المعلم المفتوح للتعبئة، والبقية تنطوي كل واحد في سطر */
+const teaBad=i=>["tea","teaTel","count","days"].some(k=>RULES[k+sx(i)]());
 const ORG=()=>["supOrg","period","name","district","sup","supTel",...TS().flatMap(i=>["tea","teaTel","days"].map(k=>k+sx(i)))], OPT=()=>TS().map(i=>"count"+sx(i)), LET=["mgr","sig"];
 const bad=ks=>ks.filter(k=>RULES[k]());
 
 const telOf=k=>telErr(k)?v(k):tel(v(k)), cntOf=x=>digits(v("count"+x))||"لم يُحدد بعد";
 const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب",cntOf(""),"عدد أيام الدراسة",v("days")]])];
-const teaTable=()=>S.n>1?`<table class="tt"><tr><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب</th><th>أيام الدراسة</th></tr>${TS().map(i=>{ const x=sx(i); return `<tr><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
+const teaTable=(L=TS())=>S.n>1?`<table class="tt"><tr><th class="no">م</th><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب</th><th>أيام الدراسة</th></tr>${L.map(i=>{ const x=sx(i); return `<tr><td class="no">${i+1}</td><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
 
 function paper(){
   $("#paper").innerHTML=`<h3>خطاب التزام من الجهة المطبِّقة</h3><div class="to"><span>السادة / جمعية غِراس</span><span>وفقهم الله</span></div>
@@ -412,16 +423,20 @@ function status(){
 }
 function sync(){ paper(); marks(); status(); persist(); }
 function renderT(){
-  $("#teachers").innerHTML=TS().map(i=>{ const x=sx(i), many=S.n>1; return `<fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة${many?" "+(i+1):""}${many?`<button type="button" class="rm" data-rm="${i}">حذف</button>`:""}</legend><div class="grid">
+  if(S.n<=1||OPEN>=S.n) OPEN=S.n<=1?0:-1;
+  $("#teachers").innerHTML=TS().map(i=>{ const x=sx(i), many=S.n>1;
+   if(many&&i!==OPEN){ const e=teaBad(i); return `<div class="tl1${e?" bad":""}"><button type="button" class="op" data-op="${i}" aria-expanded="false"><i>${i+1}</i><span><b>${esc(v("tea"+x))||"بلا اسم"}</b><small>${e?"بيانات ناقصة، تُستكمل بالضغط هنا":`<bdi>${esc(telOf("teaTel"+x))}</bdi> · ${digits(v("count"+x))?"الطلاب: "+esc(cntOf(x)):"الطلاب: لم يُحدد"} · ${esc(v("days"+x))}`}</small></span><em>تعديل</em></button><button type="button" class="rm" data-rm="${i}">حذف</button></div>`; }
+   return `<fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة${many?" "+(i+1):""}${many?`<button type="button" class="rm" data-rm="${i}">حذف</button>`:""}</legend><div class="grid">
    <div class="f" data-f="tea${x}"><label for="i_tea${x}">اسم المعلم/ـة<span class="req">*</span></label><input id="i_tea${x}" data-k="tea${x}" maxlength="70"><div class="er"></div></div>
    <div class="f" data-f="teaTel${x}"><label for="i_teaTel${x}">رقم الجوال<span class="req">*</span></label><input id="i_teaTel${x}" data-k="teaTel${x}" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
    <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب (اختياري)</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div>
    <div class="f" data-f="days${x}"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days${x}"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div></div></fieldset>`; }).join("");
-  $("#bAddT").hidden=S.n>=MAXT; bind($("#teachers"));
+  $("#bAddT").hidden=S.n>=MAXT; $("#addL").textContent=S.n>1?`إضافة معلم/ـة (العدد الآن: ${S.n})`:"إضافة معلم/ـة آخر"; bind($("#teachers"));
 }
 function resign(){ PDF=null; if(S.sig){ S.sig=""; drawSig(); toast("تغيّرت بيانات الخطاب، فيلزم التوقيع من جديد"); } }
-function addT(){ if(S.n>=MAXT) return; S.n++; resign(); tried.org=false; fill(); $("#i_tea"+sx(S.n-1)).focus(); }
-function rmT(i){ const K=["tea","teaTel","count","days"]; for(let a=i;a<S.n-1;a++) K.forEach(k=>S.f[k+sx(a)]=S.f[k+sx(a+1)]||""); K.forEach(k=>delete S.f[k+sx(S.n-1)]); S.n--; resign(); fill(); }
+function addT(){ if(S.n>=MAXT) return; S.n++; OPEN=S.n-1; resign(); tried.org=false; fill(); $("#i_tea"+sx(S.n-1)).focus(); }
+function rmT(i){ const K=["tea","teaTel","count","days"]; for(let a=i;a<S.n-1;a++) K.forEach(k=>S.f[k+sx(a)]=S.f[k+sx(a+1)]||""); K.forEach(k=>delete S.f[k+sx(S.n-1)]); S.n--; OPEN=OPEN===i?-1:OPEN>i?OPEN-1:OPEN; resign(); fill(); }
+function openT(i){ OPEN=i; fill(); const e=$("#i_tea"+sx(i)); e.focus({preventScroll:true}); e.closest(".fs").scrollIntoView({block:"nearest",behavior:"smooth"}); }
 function fill(){
   renderT();
   $("#ack").checked=S.ack;
@@ -455,16 +470,19 @@ let rw=innerWidth; addEventListener("resize",()=>{ if(innerWidth!==rw){ rw=inner
 const loadJs=src=>new Promise((ok,no)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=()=>no(new Error(src)); document.head.appendChild(t); });
 function buildRep(){
   const hd=`<img class="bg" src="assets/gheras-paper.png" alt=""><div class="m" style="top:77px">${hijri()}</div><div class="m" style="top:99px">خطاب التزام</div><div class="bd">`;
-  const ft=n=>`</div><div class="ft">صفحة ${n} من 2</div>`;
-  const R=rows();
-  $("#rep").innerHTML=`<div class="pg${S.n>1?" many":""}">${hd}<h1>خطاب التزام من الجهة المطبِّقة</h1><div class="bar"></div>
+  const ft=n=>`</div><div class="ft">صفحة ${n} من ${2+(S.n>ONEPAGE?Math.ceil(S.n/PERPAGE):0)}</div>`;
+  /* حتى 5 معلمين في صفحة الخطاب نفسها، وما زاد يأتي في كشف مرفق بعدها */
+  const R=rows(), far=S.n>ONEPAGE, L=TS(), K=[]; if(far){ R.push(["عدد المعلمين",S.n+" (بياناتهم في الكشف المرفق)"]); for(let i=0;i<L.length;i+=PERPAGE) K.push(L.slice(i,i+PERPAGE)); }
+  const all=2+K.length;
+  $("#rep").innerHTML=`<div class="pg${S.n>1&&!far?" many":""}">${hd}<h1>خطاب التزام من الجهة المطبِّقة</h1><div class="bar"></div>
    <div class="to"><span>السادة / جمعية<i>غِراس</i></span><span>وفقهم الله</span></div><p class="tx">السلام عليكم ورحمة الله وبركاته، وبعد:</p><p class="tx">${TXT}</p>
-   <table class="fm">${R.map(r=>`<tr><td class="k">${r[0]}</td><td class="v"${r.length<3?' colspan="3"':""}>${esc(r[1])}</td>${r.length>2?`<td class="k k2">${r[2]}</td><td class="v">${esc(r[3])}</td>`:""}</tr>`).join("")}</table>${teaTable()}
+   <table class="fm">${R.map(r=>`<tr><td class="k">${r[0]}</td><td class="v"${r.length<3?' colspan="3"':""}>${esc(r[1])}</td>${r.length>2?`<td class="k k2">${r[2]}</td><td class="v">${esc(r[3])}</td>`:""}</tr>`).join("")}</table>${far?"":teaTable()}
    <p class="tx" style="text-align:center">${END1}<br>${END2}</p>
    <div class="sg"><div><b>مدير المجمع / المدرسة</b><div class="bx">${esc(v("mgr"))}</div></div><div><b>التوقيع</b><div class="bx"><img src="${S.sig}" alt=""></div></div><div><b>التاريخ</b><div class="bx">${hijri()}</div></div></div>${ft(1)}</div>
+  ${K.map((l,q)=>`<div class="pg many">${hd}<h1>كشف المعلمين المرشحين</h1><div class="bar"></div><p class="tx" style="text-align:center">${esc(v("name"))}</p>${teaTable(l)}${ft(2+q)}</div>`).join("")}
   <div class="pg">${hd}<h1>معايير منح الباقات للحلقات والدور النسائية</h1><div class="bar"></div><div class="cst"><span>التكلفة</span><span>مجاناً</span></div>
    <table class="cr">${CRIT.map((c,i)=>`<tr><td class="n">${i+1}</td><td>${c.length>1?c.map(x=>"– "+x).join("<br>"):c[0]}${i===6?`<small>* ${NOTE}</small>`:""}</td></tr>`).join("")}</table>
-   <div class="wr"><b>تنويه</b>${WARN}</div>${ft(2)}</div>`;
+   <div class="wr"><b>تنويه</b>${WARN}</div>${ft(all)}</div>`;
 }
 async function makePdf(){
   if(PDF) return PDF;
@@ -491,7 +509,7 @@ async function send(){
   if(BUSY) return;
   tried={info:true,org:true,letter:true}; marks();
   const first=!S.ack?["info","#ackBox"]:bad([...ORG(),...OPT()]).length?["org",`[data-f="${bad([...ORG(),...OPT()])[0]}"]`]:bad(LET).length?["letter",`[data-f="${bad(LET)[0]}"]`]:null;
-  if(first){ go(first[0],false); toast(first[0]==="info"?"يلزم تأكيد الاطلاع على المعايير":first[0]==="org"?"بيانات الجهة غير مكتملة":"بيانات الاعتماد غير مكتملة"); setTimeout(()=>{ const e=$(first[1]); e.scrollIntoView({block:"center"}); const i=e.querySelector("input,select,button"); if(i) i.focus({preventScroll:true}); },60); return; }
+  if(first){ const m=/^\[data-f="(?:tea|teaTel|count|days)(\d*)"\]$/.exec(first[1]); if(m){ OPEN=m[1]?m[1]-1:0; fill(); } go(first[0],false); toast(first[0]==="info"?"يلزم تأكيد الاطلاع على المعايير":first[0]==="org"?"بيانات الجهة غير مكتملة":"بيانات الاعتماد غير مكتملة"); setTimeout(()=>{ const e=$(first[1]); e.scrollIntoView({block:"center"}); const i=e.querySelector("input,select,button"); if(i) i.focus({preventScroll:true}); },60); return; }
   BUSY=true;
   try{
     modal("جارٍ تجهيز الخطاب",30); await new Promise(r=>setTimeout(r,80));
@@ -520,7 +538,7 @@ root.querySelectorAll("[data-k]").forEach(i=>{ i.addEventListener("input",()=>{ 
   i.addEventListener("blur",()=>{ if(i.value.trim()){ i.closest("[data-f]").dataset.t="1"; marks(); } }); });
 root.querySelectorAll("[data-seg] button").forEach(b=>{ b.setAttribute("aria-pressed","false"); b.onclick=()=>{ const s=b.parentNode; s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); change(s.dataset.seg,b.textContent); }; });
 }
-bind(document); $("#bAddT").onclick=addT; $("#teachers").addEventListener("click",e=>{ const b=e.target.closest("[data-rm]"); if(b) rmT(+b.dataset.rm); });
+bind(document); $("#bAddT").onclick=addT; $("#teachers").addEventListener("click",e=>{ const b=e.target.closest("[data-rm]"); if(b) return rmT(+b.dataset.rm); const o=e.target.closest("[data-op]"); if(o) openT(+o.dataset.op); });
 $("#bSend").onclick=send; $("#bPdf").onclick=save;
 $("#bEdit").onclick=()=>{ $("#done").hidden=true; $("#form3").hidden=false; drawSig(); };
 $("#bNew").onclick=()=>{ S=blank(); PDF=null; tried={}; $$("[data-t]").forEach(e=>delete e.dataset.t); $("#done").hidden=true; $("#form3").hidden=false; $("#bEdit").hidden=false; fill(); drawSig(); go("info"); };
