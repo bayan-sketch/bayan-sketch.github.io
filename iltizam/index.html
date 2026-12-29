@@ -306,9 +306,10 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
           <div class="f" data-f="name"><label for="i_name">اسم الجهة<span class="req">*</span></label><input id="i_name" data-k="name" maxlength="90" autocomplete="organization"><div class="er"></div></div>
           <div class="f" data-f="district"><label for="i_district">الحي<span class="req">*</span></label><input id="i_district" data-k="district" maxlength="50"><div class="er"></div></div>
         </div></fieldset>
-        <fieldset class="fs"><legend><svg class="ic"><use href="#i-user"/></svg>المشرف/ـة</legend><div class="grid">
+        <fieldset class="fs"><legend><svg class="ic"><use href="#i-user"/></svg>المشرف/ـة وأيام الدراسة</legend><div class="grid">
           <div class="f" data-f="sup"><label for="i_sup">اسم المشرف/ـة<span class="req">*</span></label><input id="i_sup" data-k="sup" maxlength="70"><div class="er"></div></div>
           <div class="f" data-f="supTel"><label for="i_supTel">رقم الجوال<span class="req">*</span></label><input id="i_supTel" data-k="supTel" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
+          <div class="f" data-f="days"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div>
         </div></fieldset>
         <div id="teachers"></div>
         <button type="button" class="btn g addT" id="bAddT"><svg class="ic"><use href="#i-plus"/></svg><span id="addL">إضافة معلم/ـة</span></button>
@@ -389,23 +390,23 @@ const RULES={
   name:()=>v("name")?"":"اسم الجهة مطلوب.",
   district:()=>v("district")?"":"الحي مطلوب.",
   sup:()=>v("sup")?"":"اسم المشرف/ـة مطلوب.", supTel:()=>telErr("supTel"),
+  days:()=>v("days")?"":"عدد أيام الدراسة مطلوب.",
   mgr:()=>v("mgr")?"":"اسم مدير المجمع / المدرسة مطلوب.",
   sig:()=>S.sig?"":"التوقيع مطلوب."
 };
-/* المعلمون: للأول الحقول tea وteaTel وcount وdays، ولمن بعده الأسماء نفسها برقم ترتيبه (tea2…) */
+/* المعلمون: للأول الحقول tea وteaTel وcount، ولمن بعده الأسماء نفسها برقم ترتيبه (tea2…) */
 const MAXT=30, ONEPAGE=5, PERPAGE=20, sx=i=>i?String(i+1):"", TS=()=>Array.from({length:S.n||1},(_,i)=>i);
 for(let i=0;i<MAXT;i++){ const x=sx(i);
   RULES["tea"+x]=()=>v("tea"+x)?"":"اسم المعلم/ـة مطلوب."; RULES["teaTel"+x]=()=>telErr("teaTel"+x);
-  RULES["count"+x]=()=>{ const n=digits(v("count"+x)); return n&&!/^\d+$/.test(n)?"يُكتب العدد بالأرقام.":""; };
-  RULES["days"+x]=()=>v("days"+x)?"":"عدد أيام الدراسة مطلوب."; }
+  RULES["count"+x]=()=>{ const n=digits(v("count"+x)); return n&&!/^\d+$/.test(n)?"يُكتب العدد بالأرقام.":""; }; }
 let OPEN=0;   /* المعلم المفتوح للتعبئة، والبقية تنطوي كل واحد في سطر */
-const teaBad=i=>["tea","teaTel","count","days"].some(k=>RULES[k+sx(i)]());
-const ORG=()=>["supOrg","period","name","district","sup","supTel",...TS().flatMap(i=>["tea","teaTel","days"].map(k=>k+sx(i)))], OPT=()=>TS().map(i=>"count"+sx(i)), LET=["mgr","sig"];
+const teaBad=i=>["tea","teaTel","count"].some(k=>RULES[k+sx(i)]());
+const ORG=()=>["supOrg","period","name","district","sup","supTel","days",...TS().flatMap(i=>["tea","teaTel"].map(k=>k+sx(i)))], OPT=()=>TS().map(i=>"count"+sx(i)), LET=["mgr","sig"];
 const bad=ks=>ks.filter(k=>RULES[k]());
 
 const telOf=k=>telErr(k)?v(k):tel(v(k)), cntOf=x=>digits(v("count"+x))||"لم يُحدد بعد";
-const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب المتوقع",cntOf(""),"عدد أيام الدراسة",v("days")]])];
-const teaTable=(L=TS())=>S.n>1?`<table class="tt"><tr><th class="no">م</th><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب المتوقع</th><th>أيام الدراسة</th></tr>${L.map(i=>{ const x=sx(i); return `<tr><td class="no">${i+1}</td><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
+const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period"),"أيام الدراسة",v("days")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب المتوقع",cntOf("")]])];
+const teaTable=(L=TS())=>S.n>1?`<table class="tt"><tr><th class="no">م</th><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب المتوقع</th></tr>${L.map(i=>{ const x=sx(i); return `<tr><td class="no">${i+1}</td><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td></tr>`; }).join("")}</table>`:"";
 
 function paper(){
   $("#paper").innerHTML=`<h3>خطاب التزام من الجهة المطبِّقة</h3><div class="to"><span>السادة / جمعية غِراس</span><span>وفقهم الله</span></div>
@@ -428,17 +429,16 @@ function sync(){ paper(); marks(); status(); persist(); }
 function renderT(){
   if(S.n<=1||OPEN>=S.n) OPEN=S.n<=1?0:-1;
   $("#teachers").innerHTML=TS().map(i=>{ const x=sx(i), many=S.n>1;
-   if(many&&i!==OPEN){ const e=teaBad(i); return `<div class="tl1${e?" bad":""}"><button type="button" class="op" data-op="${i}" aria-expanded="false"><i>${i+1}</i><span><b>${esc(v("tea"+x))||"بلا اسم"}</b><small>${e?"بيانات ناقصة، تُستكمل بالضغط هنا":`<bdi>${esc(telOf("teaTel"+x))}</bdi> · ${digits(v("count"+x))?"الطلاب: "+esc(cntOf(x)):"الطلاب: لم يُحدد"} · ${esc(v("days"+x))}`}</small></span><em>تعديل</em></button><button type="button" class="rm" data-rm="${i}">حذف</button></div>`; }
+   if(many&&i!==OPEN){ const e=teaBad(i); return `<div class="tl1${e?" bad":""}"><button type="button" class="op" data-op="${i}" aria-expanded="false"><i>${i+1}</i><span><b>${esc(v("tea"+x))||"بلا اسم"}</b><small>${e?"بيانات ناقصة، تُستكمل بالضغط هنا":`<bdi>${esc(telOf("teaTel"+x))}</bdi> · ${digits(v("count"+x))?"الطلاب: "+esc(cntOf(x)):"الطلاب: لم يُحدد"}`}</small></span><em>تعديل</em></button><button type="button" class="rm" data-rm="${i}">حذف</button></div>`; }
    return `<fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة${many?" "+(i+1):""}${many?`<button type="button" class="rm" data-rm="${i}">حذف</button>`:""}</legend><div class="grid">
    <div class="f" data-f="tea${x}"><label for="i_tea${x}">اسم المعلم/ـة<span class="req">*</span></label><input id="i_tea${x}" data-k="tea${x}" maxlength="70"><div class="er"></div></div>
    <div class="f" data-f="teaTel${x}"><label for="i_teaTel${x}">رقم الجوال<span class="req">*</span></label><input id="i_teaTel${x}" data-k="teaTel${x}" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
-   <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب المتوقع</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div>
-   <div class="f" data-f="days${x}"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days${x}"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div></div></fieldset>`; }).join("");
+   <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب المتوقع</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div></div></fieldset>`; }).join("");
   $("#bAddT").hidden=S.n>=MAXT; $("#addL").textContent=S.n>1?`إضافة معلم/ـة (العدد الآن: ${S.n})`:"إضافة معلم/ـة آخر"; bind($("#teachers"));
 }
 function resign(){ PDF=null; if(S.sig){ S.sig=""; drawSig(); toast("تغيّرت بيانات الخطاب، فيلزم التوقيع من جديد"); } }
 function addT(){ if(S.n>=MAXT) return; S.n++; OPEN=S.n-1; resign(); tried.org=false; fill(); $("#i_tea"+sx(S.n-1)).focus(); }
-function rmT(i){ const K=["tea","teaTel","count","days"]; for(let a=i;a<S.n-1;a++) K.forEach(k=>S.f[k+sx(a)]=S.f[k+sx(a+1)]||""); K.forEach(k=>delete S.f[k+sx(S.n-1)]); S.n--; OPEN=OPEN===i?-1:OPEN>i?OPEN-1:OPEN; resign(); fill(); }
+function rmT(i){ const K=["tea","teaTel","count"]; for(let a=i;a<S.n-1;a++) K.forEach(k=>S.f[k+sx(a)]=S.f[k+sx(a+1)]||""); K.forEach(k=>delete S.f[k+sx(S.n-1)]); S.n--; OPEN=OPEN===i?-1:OPEN>i?OPEN-1:OPEN; resign(); fill(); }
 function openT(i){ OPEN=i; fill(); const e=$("#i_tea"+sx(i)); e.focus({preventScroll:true}); e.closest(".fs").scrollIntoView({block:"nearest",behavior:"smooth"}); }
 function fill(){
   renderT();
@@ -512,14 +512,14 @@ async function send(){
   if(BUSY) return;
   tried={info:true,org:true,letter:true}; marks();
   const first=!S.ack?["info","#ackBox"]:bad([...ORG(),...OPT()]).length?["org",`[data-f="${bad([...ORG(),...OPT()])[0]}"]`]:bad(LET).length?["letter",`[data-f="${bad(LET)[0]}"]`]:null;
-  if(first){ const m=/^\[data-f="(?:tea|teaTel|count|days)(\d*)"\]$/.exec(first[1]); if(m){ OPEN=m[1]?m[1]-1:0; fill(); } go(first[0],false); toast(first[0]==="info"?"يلزم تأكيد الاطلاع على المعايير":first[0]==="org"?"بيانات الجهة غير مكتملة":"بيانات الاعتماد غير مكتملة"); setTimeout(()=>{ const e=$(first[1]); e.scrollIntoView({block:"center"}); const i=e.querySelector("input,select,button"); if(i) i.focus({preventScroll:true}); },60); return; }
+  if(first){ const m=/^\[data-f="(?:tea|teaTel|count)(\d*)"\]$/.exec(first[1]); if(m){ OPEN=m[1]?m[1]-1:0; fill(); } go(first[0],false); toast(first[0]==="info"?"يلزم تأكيد الاطلاع على المعايير":first[0]==="org"?"بيانات الجهة غير مكتملة":"بيانات الاعتماد غير مكتملة"); setTimeout(()=>{ const e=$(first[1]); e.scrollIntoView({block:"center"}); const i=e.querySelector("input,select,button"); if(i) i.focus({preventScroll:true}); },60); return; }
   BUSY=true;
   try{
     modal("جارٍ تجهيز الخطاب",30); await new Promise(r=>setTimeout(r,80));
     let pdf; try{ pdf=await makePdf(); }catch(e){ toast("تعذّر تجهيز الخطاب على هذا الجهاز، ولم يُرسل شيء"); return; }
     if(SCRIPT_URL){
       modal("جارٍ إرسال الخطاب",70);
-      let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",id:S.id,ack:S.ack,supOrg:supOrg(),period:v("period"),name:v("name"),district:v("district"),sup:v("sup"),supTel:tel(v("supTel")),teachers:TS().map(i=>{ const x=sx(i); return {name:v("tea"+x),tel:tel(v("teaTel"+x)),count:+digits(v("count"+x)),days:v("days"+x)}; }),mgr:v("mgr"),date:hijri(),pdf})}); j=await r.json(); }catch(e){}
+      let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",id:S.id,ack:S.ack,supOrg:supOrg(),period:v("period"),name:v("name"),district:v("district"),sup:v("sup"),supTel:tel(v("supTel")),teachers:TS().map(i=>{ const x=sx(i); return {name:v("tea"+x),tel:tel(v("teaTel"+x)),count:+digits(v("count"+x)),days:v("days")}; }),days:v("days"),mgr:v("mgr"),date:hijri(),pdf})}); j=await r.json(); }catch(e){}
       if(!j||!j.ok){ toast("تعذّر الإرسال. البيانات محفوظة على هذا الجهاز، ويمكن إعادة المحاولة."); return; }
       /* يُحفظ الخطاب لزر التحميل أعلى الصفحة، ثم تُفتح الصفحة من جديد فارغة. وإن تعذّر حفظه هنا تظهر رسالة الوصول بزر التحميل */
       try{ await LAST.put({pdf,name:("خطاب التزام - "+v("name")).replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf",label:v("name"),note:(j.no?"رقم الطلب: "+j.no+". ":"")+NOTE}); S=blank(); localStorage.removeItem(KEY); BUSY=false; history.replaceState(null,"",location.pathname); location.reload(); return; }catch(e){}
