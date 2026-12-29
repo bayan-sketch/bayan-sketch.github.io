@@ -1359,7 +1359,7 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
       $("#dnP").textContent=fem?`حيّاكِ الله ${nm.split(" ")[0]}، تبقّت خطوة أخيرة: انضمّي إلى مجموعة الدفعة (قسم ${sec})، ففيها تُنشر مواعيد الاختبار القبلي وروابط التدريب وكل ما يخص البرنامج.`:`حيّاك الله ${nm.split(" ")[0]}، تبقّت خطوة أخيرة: انضمّ إلى مجموعة الدفعة (قسم ${sec})، ففيها تُنشر مواعيد الاختبار القبلي وروابط التدريب وكل ما يخص البرنامج.`;
       $("#grpTxt").textContent=`${fem?"انضمّي":"انضمّ"} إلى مجموعة ركائز ${COHORT} · ${sec}`;
       if(g){$("#grpBtn").href=atob(g);$("#grpBtn").hidden=false}else $("#grpBtn").hidden=true;
-      steps.forEach(x=>x.classList.remove("on"));$("#rnav").style.display="none";$("#rdone").classList.add("on");
+      steps.forEach(x=>x.classList.remove("on"));$("#rnav").style.display="none";$("#rdone").classList.add("on");$("#reg").scrollIntoView({behavior:"smooth",block:"start"});
       $("#rbar").style.width="100%";lis.forEach(l=>{l.classList.remove("on");l.classList.add("done")});
     }catch(e){$("#rerr").style.display="block"}
     finally{btn.classList.remove("busy");btn.disabled=false}

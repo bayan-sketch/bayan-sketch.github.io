@@ -186,8 +186,8 @@ async function finish(){ const live=!!SCRIPT_URL; FIN.open(live?["تجهيز ا�
     if(!j.reportOk){ const q=await post({action:"report",no:j.no,pdf}); if(!q||!q.ok){ kept=false; toast("وصلت البيانات، ولم تُحفظ نسخة التقرير لدى إدارة بيان. يُحمَّل التقرير من هنا ويُرسل لها.",9000); } }
     FIN.step(1,"done"); FIN.bar(100); }
   $("#finLogo").classList.add("done"); FIN.say("تم بحمد الله ✓"); S.sentFp=fp();
-  /* بعد الإرسال يُفتح نموذج جديد فارغ ويبقى التقرير أعلى الصفحة؛ إلا الخطة لأنها تُستكمل خلال الفصل */
-  if(live&&!F.resume&&kept){ try{ await LAST.put({pdf,name:fileName(),label:F.subject(S.v)}); await sleep(900); BUSY=false; const c=S.code; S=blank(); S.code=c; persist(); location.reload(); return; }catch(e){} }
+  /* بعد الإرسال تُفتح الصفحة من أعلاها وفيها زر التقرير، والنموذج فارغ؛ إلا الخطة فتبقى بياناتها لأنها تُستكمل خلال الفصل */
+  if(live&&kept){ try{ await LAST.put({pdf,name:fileName(),label:F.subject(S.v),note:F.resume?"بيانات الخطة باقية للاستكمال. رابط المتابعة في قسم «المراجعة والتوقيع».":""}); await sleep(900); BUSY=false; if(!F.resume){ const c=S.code; S=blank(); S.code=c; } persist(); location.reload(); return; }catch(e){} }
   await sleep(900); FIN.close(); refresh(); lastPdf=pdf; }
 function wire(){
  $("#bSave").onclick=()=>{ if(infoMiss().length){SHOW.add("info"); refresh(); show("info",true); return toast("البيانات الأساسية غير مكتملة");}
