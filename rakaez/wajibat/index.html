@@ -102,13 +102,18 @@ main{margin-top:-42px;padding-bottom:48px;position:relative}
 .note{background:#fbeee9;border-radius:14px;padding:10px 14px;font-size:14px}
 #toast{position:fixed;inset-inline:16px;top:14px;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:#fff;border-radius:16px;padding:12px 20px;z-index:12;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 
-.pb.ld{animation:bl .8s infinite alternate}@keyframes bl{to{opacity:.35}}
+@keyframes bl{to{opacity:.35}}
 .sk{background:#fff;border-radius:22px;height:120px;margin-bottom:12px;animation:bl .9s infinite alternate}
 .ic2{display:flex;align-items:center;justify-content:center;gap:12px}.ic2 span{width:56px;height:56px;border-radius:18px;background:var(--soft);color:var(--teal);display:grid;place-items:center;font-size:21px}.ic2 i{width:1px;height:30px;background:var(--line)}#ph::placeholder{direction:rtl;color:var(--mute);font-size:16px;font-weight:400}
 .rimg{width:100%;max-height:40vh;overflow-y:auto;border-radius:16px;background:var(--soft);-webkit-overflow-scrolling:touch}.rimg img{display:block;width:100%}.sh{max-height:100dvh;overflow-y:auto}
+.dots{display:inline-flex;gap:4px;align-items:center;margin-inline-start:6px}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.btn.go,.lnk.go{opacity:1}#bar{position:fixed;inset-inline:0;top:0;height:4px;z-index:20;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}.net #bar{opacity:1}#bar i{position:absolute;inset-block:0;width:40%;border-radius:4px;background:var(--terra);animation:br 1.1s infinite ease-in-out}@keyframes br{from{right:-40%}to{right:100%}}
+#app.ent>*{animation:up .35s both cubic-bezier(.2,.7,.3,1)}#app.ent>*:nth-child(2){animation-delay:.05s}#app.ent>*:nth-child(3){animation-delay:.1s}#app.ent>*:nth-child(n+4){animation-delay:.14s}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.m.nw{opacity:.8}.ldg{text-align:center;margin-bottom:12px;font-weight:500}.iml{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--teal)}
+.pb.ld{position:relative}.pb.ld svg{opacity:.3}.pb.ld::after{content:"";position:absolute;inset:3px;border-radius:50%;border:3px solid #ffffff40;border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 .lnk{min-height:44px;font-size:14px;color:var(--teal)}.lnk:disabled{color:var(--mute)}
 .tg{min-height:44px;border-radius:99px;padding:0 18px;background:var(--soft);display:inline-flex;gap:8px;align-items:center}.tg.on{background:var(--teal);color:#fff}
-</style></head><body>
+</style></head><body><div id="bar" role="progressbar" aria-label="جارٍ التحميل"><i></i></div>
 <header id="head"></header><main class="w" id="app"></main>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="التسجيل الصوتي"></div><input type="file" id="fi" accept="image/*" hidden><div id="toast" role="status"></div>
 <script>{
@@ -128,10 +133,13 @@ const URLS={},track={},ld={};let S={},V=null,Q=[],failed=false;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 S.seen??={};S.tab??='ans';S.flt='all';S.open=null;S.step=0;S.edit=0;
 const save=()=>{try{const{tok,role,id,srv,coh,tab,seen}=S;localStorage.setItem(KEY,JSON.stringify({tok,role,id,srv,coh,tab,seen}))}catch{}};
-async function api(b,tries=3){for(let k=0;k<tries;k++){if(k)await new Promise(r=>setTimeout(r,2000*k));
-  try{const c=new AbortController,t=setTimeout(()=>c.abort(),90000),r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:c.signal});const j=await r.json();clearTimeout(t);
+let act=0;const bar=n=>{act+=n;document.body.classList.toggle('net',act>0)};
+async function api(b,tries=3,quiet){if(!quiet)bar(1);try{return await api0(b,tries)}finally{if(!quiet)bar(-1)}}
+async function api0(b,tries){for(let k=0;k<tries;k++){if(k)await new Promise(r=>setTimeout(r,2000*k));
+  try{const c=new AbortController,t=setTimeout(()=>c.abort(),b.action=='remind'?330000:90000),r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:c.signal});const j=await r.json();clearTimeout(t);
    if(j.code=='auth'){if(S.tok&&b.tok==S.tok){bye();toast('انتهت الجلسة، ويلزم الدخول من جديد')}return j}if(j.code!='error'&&j.code!='busy')return j}catch{}}return null}
 const b64=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.onerror=j;f.readAsDataURL(b)});
+const DOTS='<span class="dots"><i></i><i></i><i></i></span>',load=(e,t)=>{if(!e)return;e.disabled=true;e.classList.add('go');e.innerHTML=t+DOTS};
 const uuid=()=>'m'+(crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''));
 /* قائمة الإرسال: تبقى في الجهاز حتى يؤكد الخادم الاستلام */
 let dbp;const db=()=>dbp??=new Promise(r=>{try{const o=indexedDB.open('rakaez-wajibat',1);o.onupgradeneeded=()=>o.result.createObjectStore('q',{keyPath:'id'});o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch{r(null)}});
@@ -141,28 +149,29 @@ async function loadQ(){const a=await dbop('readonly',s=>s.getAll())||[];const h=
 async function enqueue(o){o={id:uuid(),own:own(),coh:S.coh,t:Date.now(),...o};if(o.blob)URLS[o.id]=URL.createObjectURL(o.blob);Q.push(o);merge();await dbop('readwrite',s=>s.put(o));flush()}
 let busy=false;
 async function flush(){if(busy||!S.tok)return;busy=true;let done=0;
- try{while(Q.length&&S.tok){const o=Q[0],{blob,own:_,t:__,...b}=o;b.tok=S.tok;b.action='post';if(blob)b.b64=await b64(blob);const j=await api(b,2);
-  if(!j||j.code=='auth'){failed=!!Q.length;break}
-  failed=false;Q.shift();await dbop('readwrite',s=>s.delete(o.id));done++;
-  if(j.ok){if(S.role=='t'&&o.kind=='hw')toast('تم الاستلام');else if(S.role!='t'&&!o.quiet&&!j.dup)toast(j.mailed?'وصل إيميل للمتدرب':'حُفظ، وتعذّر إرسال الإيميل')}
+ try{let o;while(S.tok&&(o=Q.find(q=>!q.sent))){const{blob,own:_,t:__,...b}=o;b.tok=S.tok;b.action='post';if(blob)b.b64=await b64(blob);const j=await api(b,2);
+  if(!j||j.code=='auth'){failed=true;break}
+  failed=false;if(j.ok)o.sent=1;else Q=Q.filter(q=>q!=o);merge();await dbop('readwrite',s=>s.delete(o.id));done++;
+  if(j.ok){if(S.role=='t')toast(o.kind=='hw'?'تم الاستلام':'أُرسلت الرسالة');else if(S.role!='t'&&!o.quiet&&!j.dup)toast(j.mailed?'وصل إيميل للمتدرب':'حُفظ، وتعذّر إرسال الإيميل')}
   else toast({already:'الواجب مُرسَل مسبقًا',type:'صيغة الملف غير مدعومة',long:'المقطع أطول من 3 دقائق',big:'حجم الملف كبير',closed:'الواجبات مغلقة لهذا البرنامج',nohw:'لم يصل الواجب بعد'}[j.code]||'تعذّر الإرسال')}}
- finally{busy=false}merge();if(done)refresh()}
+ finally{busy=false}merge();if(done)refresh(1)}
 /* ---------- الحالة ---------- */
 const stat=d=>{if(d.s)return d.s;let s='none';for(const m of d.m){if(m.k=='hw')s=m.pend&&S.role=='t'?'wait':'sent';if(m.k=='v')s=m.v}return s};
 const cnt=p=>p.days.filter(d=>stat(d)=='done').length,P=id=>V.P.find(p=>p.id==id);
 function merge(){const j=S.srv;if(!j){V=null;return render()}
  const L=j.role=='t'?(j.me?[j.me]:[]):j.people,sk=S.seen;
- V={P:L.map(p=>({...p,coh:j.coh,days:p.days.map((m,d)=>{const h=new Set(m.map(x=>x.id)),q=Q.filter(o=>o.coh==j.coh&&o.day==d&&(j.role=='t'||o.to==p.id)&&!h.has(o.id)).map(o=>({id:o.id,f:j.role=='t'?'t':'s',k:o.kind,v:o.v,x:o.x,dur:o.dur,n:o.kind=='hw'?m.filter(x=>x.k=='hw').length+1:0,t:o.t,pend:1}));
+ V={P:L.map(p=>({...p,coh:j.coh,days:p.days.map((m,d)=>{const h=new Set(m.map(x=>x.id)),q=Q.filter(o=>o.coh==j.coh&&o.day==d&&(j.role=='t'||o.to==p.id)&&!h.has(o.id)).map(o=>({id:o.id,f:j.role=='t'?'t':'s',k:o.kind,v:o.v,x:o.x,dur:o.dur,n:o.kind=='hw'?m.filter(x=>x.k=='hw').length+1:0,t:o.t,pend:o.sent?0:1}));
    const oth=m.filter(x=>j.role=='t'?x.f=='s':x.f=='t'&&x.k!='hw').at(-1);return{m:[...m,...q],nw:!!oth&&oth.t>(sk[p.id+d]||0)}})}))};
  V.W=(j.women||[]).map(w=>({name:w.name,g:'f',days:w.st.map(s=>({s,m:[]}))}));render()}
 const grp=()=>V.P,grpOf=g=>g==S.role?V.P:V.W;
 let rf=false;
-async function refresh(){if(!S.tok||rf)return;rf=true;const j=await api({action:'state',tok:S.tok,coh:S.want||S.coh});rf=false;if(!j||!j.ok)return;
- const same=JSON.stringify(j)==JSON.stringify(S.srv);S.srv=j;S.role=j.role;S.coh=j.coh;S.want=null;save();if(!same||!V)merge();
+async function refresh(quiet){if(!S.tok||rf)return;rf=true;const j=await api({action:'state',tok:S.tok,coh:S.want||S.coh},3,quiet);rf=false;if(!j||!j.ok)return;
+ const same=JSON.stringify(j)==JSON.stringify(S.srv);S.srv=j;S.role=j.role;S.coh=j.coh;S.want=null;save();{const h=new Set((j.role=='t'?(j.me?[j.me]:[]):j.people).flatMap(p=>p.days.flat().map(m=>m.id)));Q=Q.filter(q=>!(q.sent&&h.has(q.id)))}if(!same||!V)merge();
  if(S.role=='t'&&j.me&&S.go!=null){const d=S.go;S.go=null;A.open({p:j.me.id,d})}}
 function bye(){hush();S={seen:{},tab:'ans',flt:'all',step:0};V=null;Q=[];try{localStorage.removeItem(KEY)}catch{}render(1)}
 /* ---------- الصوت والصور ---------- */
 async function media(id){if(URLS[id])return URLS[id];return ld[id]??=(async()=>{const j=await api({action:'media',tok:S.tok,id});delete ld[id];if(!j||!j.ok)throw j?.code||'net';const u=Uint8Array.from(atob(j.b64),c=>c.charCodeAt());return URLS[id]=URL.createObjectURL(new Blob([u],{type:j.mime}))})()}
+const rdy=k=>{const id=S.srv?.imgs?.[k];return!id||!!URLS[id]};
 const im=k=>{const id=S.srv?.imgs?.[k];if(!id)return'';if(URLS[id])return URLS[id];media(id).then(u=>{document.querySelectorAll('.rimg img').forEach(e=>e.src=u);render()}).catch(()=>{});return'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="260"%3E%3Crect width="400" height="260" fill="%23eaf0f2"/%3E%3C/svg%3E'};
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const au=new Audio();let cur=null,rate=1;
@@ -181,25 +190,25 @@ function tick(){paint();if(!au.paused)requestAnimationFrame(tick)}au.onended=()=
 const hush=()=>{au.pause();cur=null};
 let tt;const toast=x=>{const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)};
 const lab=s=>s=='wait'&&!failed&&navigator.onLine?['جارٍ الإرسال','up']:ST[s];
-const badge=s=>`<span class="st ${s}">${i(lab(s)[1])}${lab(s)[0]}</span>`;
+const badge=s=>`<span class="st ${s}">${lab(s)[1]=='up'?'':i(lab(s)[1])}${lab(s)[0]}${lab(s)[1]=='up'?DOTS:''}</span>`;
 function render(top){save();const sup=S.role=='m'||S.role=='f',a=document.activeElement,keep=a&&a.id&&/^(tx|wm|ph|cd)$/.test(a.id)?[a.id,a.value,a.selectionStart]:null,cs=S.srv?.cohs||[];
  $('#head').innerHTML=`<div class="w"><div class="row sp"><a class="lg" href="../" aria-label="موقع ركائز"><img src="${LOGO}" alt="بيان"><i></i><img src="${RAK}" alt="ركائز"></a>${S.tok?`<button class="out" data-a="out">${i('out')}خروج</button>`:''}</div><h1>الواجبات</h1>${S.tok&&(sup||cs.length>1)?`<div class="sel" style="margin-top:12px">${cs.map(c=>`<button data-a="coh" data-v="${c}" class="${(S.want||S.coh)==c?'on':''}">ركائز ${c}</button>`).join('')}</div>`:''}</div>`;
- $('#app').innerHTML=!S.tok?login():!V?'<div class="sk"></div><div class="sk"></div><div class="sk"></div>':S.srv.closed?`<section class="card empty">${i('lock')}<span>لم تُفتح واجبات برنامجك بعد</span></section>`:S.open&&P(S.open.p)?thread(P(S.open.p)):S.role=='t'?home(V.P[0]):panel();
+ $('#app').innerHTML=!S.tok?login():!V?`<div class="ldg card">جارٍ التحميل${DOTS}</div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`:S.srv.closed?`<section class="card empty">${i('lock')}<span>لم تُفتح واجبات برنامجك بعد</span></section>`:S.open&&P(S.open.p)?thread(P(S.open.p)):S.role=='t'?home(V.P[0]):panel();
  if(keep&&$('#'+keep[0])){const e=$('#'+keep[0]);e.value=keep[1];e.focus({preventScroll:true});try{e.setSelectionRange(keep[2],keep[2])}catch{}}
- if(cur)paint();if(top)scrollTo(0,0);if(S.open?.end){delete S.open.end;$('.cmp')?.scrollIntoView({block:'end'})}}
+ if(cur)paint();if(top){scrollTo(0,0);const a=$('#app');a.classList.remove('ent');void a.offsetWidth;a.classList.add('ent')}else $('#app').classList.remove('ent');if(S.open?.end){delete S.open.end;$('.cmp')?.scrollIntoView({block:'end'})}}
 const rimg=()=>R.kind=='hw'&&S.open&&im(S.open.d)?`<div class="rimg"><img src="${im(S.open.d)}" alt="صورة الواجب"></div>`:'';
 function login(){return S.step?`<form class="card login" data-f="code"><div class="ic">${i('lock')}</div><h2>رمز التحقق</h2><p class="mut">أُرسل الرمز إلى<br><bdi>${esc(S.to)}</bdi></p><input class="in" id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="رمز التحقق" style="font-size:24px"><div class="err" id="er" role="alert"></div><button class="btn full" id="go">دخول ${i('next')}</button><div class="row sp"><button type="button" class="lnk" data-a="again" id="ag" disabled>إعادة الإرسال</button><button type="button" class="lnk" data-a="lback">رجوع</button></div><p class="mut">قد يصل الرمز إلى البريد غير المرغوب فيه</p></form>`
  :`<form class="card login" data-f="id"><div class="ic2"><span>${i('phone')}</span><i></i><span>${i('mail')}</span></div><h2>تسجيل الدخول</h2><input class="in" id="ph" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="رقم الجوال أو الإيميل" aria-label="رقم الجوال أو الإيميل" value="${esc(S.id||'')}"><div class="err" id="er" role="alert"></div><button class="btn full" id="go">متابعة ${i('next')}</button></form>`}
 function home(p){const s=p.days.map(d=>stat(d)),n=s.filter(x=>x=='done').length;return`<section class="card"><div class="row sp wrap"><h2>${esc(p.name)}</h2><div class="row"><span class="chip">${G[p.g]}</span><span class="chip">ركائز ${p.coh}</span></div></div><div class="prog">${s.map(x=>`<i class="${x=='wait'?'sent':x}"></i>`).join('')}</div><p style="margin-top:8px">${n} من 4 متقن</p></section>${n==4?`<section class="card ok row">${i('check')}<b>اكتملت الواجبات</b></section>`:''}<div class="days">${p.days.map((d,k)=>`<button class="day ${s[k]}" data-a="open" data-p="${p.id}" data-d="${k}"><span class="row sp"><span class="n">اليوم ${k+1}</span><span class="ico ${s[k]}">${i(s[k]=='none'?'mic':lab(s[k])[1])}</span></span><span class="row sp">${badge(s[k])}${d.nw?`<span class="bdg" title="رد جديد">1</span>`:''}</span></button>`).join('')}</div>`}
 function thread(p){const k=S.open.d,d=p.days[k],sup=S.role!='t',s=stat(d),ms=d.m;S.seen[p.id+k]=Math.max(0,...ms.filter(m=>!m.pend).map(m=>m.t));d.nw=false;
- const body=ms.map(m=>{const me=sup==(m.f=='s');if(m.k=='v')return`<div class="vd ${m.v}">${i(ST[m.v][1])}${ST[m.v][0]}</div>`;
+ const body=ms.map(m=>{const me=sup==(m.f=='s');if(m.k=='v')return`<div class="vd ${m.v} ${m.pend?'nw':''}">${i(ST[m.v][1])}${ST[m.v][0]}${m.pend?DOTS:''}</div>`;
   const ttl=m.k=='hw'?`${i('book')}${m.n>1?`الواجب · إعادة ${m.n-1}`:'الواجب'}`:m.f=='s'?'إدارة ركائز':me?'':esc(p.name);
-  return`<div class="m ${me?'me':''}">${ttl?`<div class="h">${ttl}</div>`:''}${m.k=='text'?`<p>${esc(m.x)}</p>`:m.gone?`<p class="mut">حُذف المقطع بعد انتهاء مدة حفظه</p>`:player(m.id,m.dur,1)}<div class="tm">${m.pend?(failed||!navigator.onLine?i('wifi')+'محفوظ في الجوال، ويُرسل عند عودة الشبكة':i('up')+'جارٍ الإرسال'):when(m.t)}</div></div>`}).join('');
+  return`<div class="m ${me?'me':''} ${m.pend?'nw':''}">${ttl?`<div class="h">${ttl}</div>`:''}${m.k=='text'?`<p>${esc(m.x)}</p>`:m.gone?`<p class="mut">حُذف المقطع بعد انتهاء مدة حفظه</p>`:player(m.id,m.dur,1)}<div class="tm">${m.pend?(failed||!navigator.onLine?i('wifi')+'محفوظ في الجوال، ويُرسل عند عودة الشبكة':'جارٍ الإرسال'+DOTS):when(m.t)}</div></div>`}).join('');
  const box=`<div class="row" style="align-items:flex-end"><textarea class="tx" id="tx" rows="1" maxlength="1500" placeholder="${sup?'ملاحظة للمتدرب':'رسالة للمشرف'}" aria-label="${sup?'ملاحظة للمتدرب':'رسالة للمشرف'}">${esc(S.open.x||'')}</textarea><button class="rd" data-a="rec" data-v="voice" aria-label="تسجيل ملاحظة صوتية">${i('mic')}</button><button class="rd send" data-a="text" aria-label="إرسال">${i('send')}</button></div>`;
  const nx=sup&&s!='sent'&&nextW();
  const act=sup?(s=='none'?'':`<div class="two"><button class="btn e" data-a="v" data-v="done" ${s=='done'?'disabled':''}>${i('check')}متقن</button><button class="btn r" data-a="v" data-v="redo" ${s=='redo'?'disabled':''}>${i('redo')}يحتاج إعادة</button></div>`)+(nx?`<button class="btn g full" data-a="next">الجواب التالي ${i('next')}</button>`:'')
   :s=='none'||s=='redo'?`<div style="display:grid;grid-template-columns:1fr auto;gap:10px"><button class="btn t" data-a="rec" data-v="hw">${i('mic')}${s=='redo'?'إعادة الواجب':'تسجيل الواجب'}</button><button class="btn g" data-a="upl" style="padding:0 18px" aria-label="رفع مقطع صوتي">${i('up')}رفع</button></div>`:'';
- return`<section class="card thr"><header><button class="back" data-a="close" aria-label="رجوع">${i('back')}</button><div style="flex:1"><h2 style="font-size:19px;line-height:1.3">${sup?esc(p.name):`اليوم ${k+1}`}</h2>${sup?`<span class="mut">اليوم ${k+1}</span>`:''}</div>${badge(s)}</header>${im(k)?`<button class="hwi" data-a="zoom" data-d="${k}" aria-label="تكبير صورة الواجب"><img src="${im(k)}" alt="صورة واجب اليوم ${k+1}"></button>`:''}<div class="msgs">${body||`<div class="empty">${i('mic')}<span>${sup?'لم يصل الواجب بعد':'لا يوجد تسجيل بعد'}</span></div>`}</div><div class="cmp">${ms.length||sup?(sup?box+act:act+box):act}</div></section><input type="file" id="fl" accept="audio/*,.m4a,.ogg,.opus,.mp3,.wav" hidden>`}
+ return`<section class="card thr"><header><button class="back" data-a="close" aria-label="رجوع">${i('back')}</button><div style="flex:1"><h2 style="font-size:19px;line-height:1.3">${sup?esc(p.name):`اليوم ${k+1}`}</h2>${sup?`<span class="mut">اليوم ${k+1}</span>`:''}</div>${badge(s)}</header>${im(k)?`<button class="hwi" data-a="zoom" data-d="${k}" aria-label="تكبير صورة الواجب"><img src="${im(k)}" alt="صورة واجب اليوم ${k+1}">${rdy(k)?'':`<span class="iml">جارٍ تحميل الصورة${DOTS}</span>`}</button>`:''}<div class="msgs">${body||`<div class="empty">${i('mic')}<span>${sup?'لم يصل الواجب بعد':'لا يوجد تسجيل بعد'}</span></div>`}</div><div class="cmp">${ms.length||sup?(sup?box+act:act+box):act}</div></section><input type="file" id="fl" accept="audio/*,.m4a,.ogg,.opus,.mp3,.wav" hidden>`}
 
 const nextW=()=>{for(const p of grp())for(let d=0;d<4;d++)if(stat(p.days[d],1)=='sent')return{p:p.id,d}};
 function panel(){const L=grp(),all=L.flatMap(p=>p.days.map(d=>stat(d,1)));
@@ -227,7 +236,7 @@ const digits=x=>x.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).repla
 let tm;function wait(){clearInterval(tm);let s=60;tm=setInterval(()=>{const b=$('#ag');s--;if(!b||s<=0){clearInterval(tm);if(b){b.disabled=false;b.textContent='إعادة الإرسال'}}else b.textContent=`إعادة الإرسال (${s})`},1000)}
 const BAD={none:'غير مسجّل في ركائز',nomail:'لا يوجد إيميل صحيح في تسجيلك، ويلزم التواصل مع إدارة ركائز',many:'محاولات كثيرة، تُتاح المحاولة بعد ساعة',mail:'تعذّر إرسال الرمز، تُتاح المحاولة لاحقًا',expired:'انتهت صلاحية الرمز',locked:'تجاوزت عدد المحاولات، ويلزم رمز جديد',invalid:'الإيميل غير صحيح'};
 const A={
- out(){bye()},lback(){S.step=0;render()},async again(){$('#ag').disabled=true;const j=await api({action:'send',id:S.id});if(j?.ok){toast('أُعيد إرسال الرمز');wait()}else $('#er').textContent=j?BAD[j.code]:'تعذّر الاتصال'},
+ out(){bye()},lback(){S.step=0;render()},async again(){load($('#ag'),'جارٍ الإرسال');const j=await api({action:'send',id:S.id});if(j?.ok){toast('أُعيد إرسال الرمز');wait()}else $('#er').textContent=j?BAD[j.code]:'تعذّر الاتصال'},
  coh(e){hush();S.want=e.v;S.open=null;S.flt='all';V=null;render(1);S.srv=null;refresh().then(()=>V||(S.srv=null))},tab(e){S.tab=e.v;S.edit=0;render()},flt(e){S.flt=e.v;render()},
  open(e){hush();S.open={p:e.p,d:+e.d};const d=P(e.p)?.days[+e.d];if(!d)return;d.nw=false;render(1);d.m.filter(m=>m.dur&&!m.gone).slice(-3).forEach(m=>media(m.id).catch(()=>{}))},
  close(){hush();S.open=null;render(1)},next(){const n=nextW();if(n)A.open(n)},
@@ -237,14 +246,15 @@ const A={
  text(){const x=(S.open.x||'').trim();if(!x)return $('#tx').focus();S.open.x='';$('#tx').value='';A.post({kind:'text',x})},
  v(e){hush();const x=(S.open.x||'').trim();S.open.x='';$('#tx').value='';if(x)A.post({kind:'text',x,quiet:1});A.post({kind:'v',v:e.v,note:x})},
  rec(e){hush();record(e.v)},upl(){$('#fl').click()},
- iup(e){$('#fi').dataset.d=e.d;$('#fi').click()},async idel(e){const j=await api({action:'img',tok:S.tok,coh:S.coh,day:+e.d,del:1});toast(j?.ok?'حُذفت الصورة':'تعذّر الحذف');refresh()},
+ iup(e){$('#fi').dataset.d=e.d;$('#fi').click()},async idel(e,_,b){b.disabled=true;b.innerHTML=DOTS;const j=await api({action:'img',tok:S.tok,coh:S.coh,day:+e.d,del:1});toast(j?.ok?'حُذفت الصورة':'تعذّر الحذف');refresh()},
  zoom(e){$('#sheet').hidden=false;$('#sheet').innerHTML=`<div class="sh lb"><img src="${im(+e.d)}" alt="صورة واجب اليوم ${+e.d+1}"><button class="btn g s" data-a="zx">${i('x')}إغلاق</button></div>`;$('#sheet .btn').focus()},zx(){$('#sheet').hidden=true},
  cpy(e){copy(`ركائز ${S.coh} · واجب اليوم ${+e.d+1}\n\nإرسال الجواب الصوتي:\n${LINK}`)},
  cpr(e){const k=+e.d;copy(`تذكير بواجب اليوم ${k+1}\n\n${grp().filter(p=>stat(p.days[k])=='none').map(p=>'• '+p.name).join('\n')}\n\nإرسال الجواب الصوتي:\n${LINK}`)},
- async rem(e,_,b){b.disabled=true;const j=await api({action:'remind',tok:S.tok,coh:S.coh,day:+e.d},1);b.disabled=false;toast(j?.ok?`أُرسل التذكير إلى ${j.n}`:{recent:'أُرسل التذكير قبل أقل من ساعة',quota:'اكتمل حد الإيميلات اليومي'}[j?.code]||'تعذّر الإرسال')},
+ rem(e){const n=grp().filter(p=>stat(p.days[+e.d])=='none').length,w=n==1?'متدرب واحد':n==2?'متدربَين':n<11?n+' متدربين':n+' متدربًا';$('#sheet').hidden=false;$('#sheet').innerHTML=`<div class="sh"><div class="ic2"><span>${i('mail')}</span></div><h2>إرسال التذكير إلى ${w}؟</h2><p class="mut">واجب اليوم ${+e.d+1}${S.srv.imgs?.[e.d]?' مع صورة الواجب':''}</p><div class="two full"><button class="btn t" data-a="remy" data-d="${e.d}">${i('send')}إرسال</button><button class="btn g" data-a="zx">إلغاء</button></div></div>`;$('#sheet [data-a=zx]').focus()},
+ async remy(e,_,b){load(b,'جارٍ الإرسال');$('#sheet [data-a=zx]').disabled=true;const j=await api({action:'remind',tok:S.tok,coh:S.coh,day:+e.d},1);$('#sheet').hidden=true;toast(j?.ok?`أُرسل التذكير إلى ${j.n}`:{recent:'أُرسل التذكير قبل أقل من ساعة',quota:'اكتمل حد الإيميلات اليومي'}[j?.code]||'تعذّر التأكد من الإرسال')},
  async opn(e){const o=S.srv.open,n=o.includes(e.v)?o.filter(c=>c!=e.v):[...o,e.v];S.srv.open=n;render();const j=await api({action:'admin',tok:S.tok,open:n});if(!j?.ok)toast('تعذّر الحفظ');refresh()},
- wed(){S.edit=1;render();$('#wm').focus()},wcan(){S.edit=0;render()},async wdel(){const j=await api({action:'admin',tok:S.tok,wm:''});toast(j?.ok?'أُوقف دخول المشرفة':'تعذّر الحفظ');refresh()},
- pdf(e){pdf(e.v).catch(()=>toast('تعذّر تنزيل الملف'))},
+ wed(){S.edit=1;render();$('#wm').focus()},wcan(){S.edit=0;render()},async wdel(e,_,b){load(b,'جارٍ الإيقاف');const j=await api({action:'admin',tok:S.tok,wm:''});toast(j?.ok?'أُوقف دخول المشرفة':'تعذّر الحفظ');refresh()},
+ async pdf(e,_,b){const h=b.innerHTML;load(b,'جارٍ التجهيز');await new Promise(r=>setTimeout(r,60));try{await pdf(e.v)}catch{toast('تعذّر تنزيل الملف')}b.disabled=false;b.classList.remove('go');b.innerHTML=h},
  rstop(){R.stop()},rx(){R.cancel()},ragain(){hush();record(R.kind)},rsend(){hush();$('#sheet').hidden=true;A.post({kind:R.kind,dur:R.dur,blob:R.blob})}
 };
 
@@ -286,19 +296,19 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
 document.addEventListener('input',e=>{if(e.target.id=='tx'){S.open.x=e.target.value;e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+3+'px'}if(e.target.id=='cd'&&digits(e.target.value).length==6)e.target.form.requestSubmit()});
 let sub=false;
 document.addEventListener('submit',async ev=>{ev.preventDefault();if(sub)return;const f=ev.target.dataset.f,er=t=>{const e=$('#er');if(e)e.textContent=t||''},g=$('#go');er();
- const run=async b=>{sub=true;g.disabled=true;const j=await api(b);sub=false;const n=$('#go');if(n)n.disabled=false;if(!j)er('تعذّر الاتصال، والإنترنت مطلوب للمتابعة');return j};
- if(f=='id'){const v=$('#ph').value.trim().toLowerCase();if(!v.includes('@')&&digits(v).length<9)return er('رقم الجوال غير مكتمل');S.id=v.includes('@')?v:digits(v).slice(-9);const j=await run({action:'send',id:S.id});if(!j)return;if(!j.ok)return er((j.code=='none'?(v.includes('@')?'الإيميل ':'الرقم '):'')+(BAD[j.code]||'تعذّر الإرسال').replace(/^غير مسجّل في ركائز$/,v.includes('@')?'غير مسجّل في ركائز، ويمكن الدخول برقم الجوال':'غير مسجّل في ركائز'));S.to=j.to;S.step=1;render(1);$('#cd').focus();wait()}
- if(f=='code'){const c=digits($('#cd').value);if(c.length!=6)return er('الرمز من 6 أرقام');const j=await run({action:'verify',id:S.id,code:c});if(!j)return;if(!j.ok){$('#cd').value='';return er(j.code=='wrong'?`الرمز غير صحيح. المتبقي ${j.left}`:BAD[j.code]||'تعذّر التحقق')}S.tok=j.tok;S.role=j.role;S.step=0;S.srv=null;V=null;render(1);await loadQ();await refresh();flush()}
- if(f=='wm'){const v=$('#wm').value.trim();const j=await run({action:'admin',tok:S.tok,wm:v});if(!j)return;if(!j.ok)return er(BAD[j.code]||'تعذّر الحفظ');S.edit=0;toast(j.mailed===false?'حُفظ، وتعذّر إرسال الإيميل':'تم الحفظ');await refresh();render()}});
+ const run=async(b,t)=>{sub=true;const h=g.innerHTML;load(g,t);const j=await api(b);sub=false;g.disabled=false;g.classList.remove('go');g.innerHTML=h;if(!j)er('تعذّر الاتصال، والإنترنت مطلوب للمتابعة');return j};
+ if(f=='id'){const v=$('#ph').value.trim().toLowerCase();if(!v.includes('@')&&digits(v).length<9)return er('رقم الجوال غير مكتمل');S.id=v.includes('@')?v:digits(v).slice(-9);const j=await run({action:'send',id:S.id},'جارٍ إرسال الرمز');if(!j)return;if(!j.ok)return er((j.code=='none'?(v.includes('@')?'الإيميل ':'الرقم '):'')+(BAD[j.code]||'تعذّر الإرسال').replace(/^غير مسجّل في ركائز$/,v.includes('@')?'غير مسجّل في ركائز، ويمكن الدخول برقم الجوال':'غير مسجّل في ركائز'));S.to=j.to;S.step=1;render(1);$('#cd').focus();wait()}
+ if(f=='code'){const c=digits($('#cd').value);if(c.length!=6)return er('الرمز من 6 أرقام');const j=await run({action:'verify',id:S.id,code:c},'جارٍ الدخول');if(!j)return;if(!j.ok){$('#cd').value='';return er(j.code=='wrong'?`الرمز غير صحيح. المتبقي ${j.left}`:BAD[j.code]||'تعذّر التحقق')}S.tok=j.tok;S.role=j.role;S.step=0;S.srv=null;V=null;await loadQ();if(j.st?.ok){S.srv=j.st;S.coh=j.st.coh;merge();render(1);if(S.role=='t'&&j.st.me&&S.go!=null){const d=S.go;S.go=null;A.open({p:j.st.me.id,d})}}else{render(1);await refresh()}flush()}
+ if(f=='wm'){const v=$('#wm').value.trim();const j=await run({action:'admin',tok:S.tok,wm:v},'جارٍ الحفظ');if(!j)return;if(!j.ok)return er(BAD[j.code]||'تعذّر الحفظ');S.edit=0;toast(j.mailed===false?'حُفظ، وتعذّر إرسال الإيميل':'تم الحفظ');await refresh();render()}});
 document.addEventListener('change',async ev=>{if(ev.target.id!='fl')return;const f=ev.target.files[0];if(!f)return;const u=URL.createObjectURL(f),a=new Audio();a.preload='metadata';
  const d=await new Promise(r=>{a.onloadedmetadata=()=>r(a.duration);a.onerror=()=>r(0);setTimeout(()=>r(0),8000);a.src=u});ev.target.value='';
  if(!d||!isFinite(d))return toast('الملف ليس مقطعًا صوتيًا صالحًا');if(d>MAX+2)return toast('المقطع أطول من 3 دقائق');if(f.size>12e6)return toast('حجم الملف كبير');R.kind='hw';R.blob=f;ready(u,Math.min(d,MAX))});
 /* صورة الواجب بدقتها الكاملة */
-$('#fi').onchange=async ev=>{let f=ev.target.files[0];const k=+ev.target.dataset.d;ev.target.value='';if(!f)return;toast('جارٍ رفع الصورة');
+$('#fi').onchange=async ev=>{let f=ev.target.files[0];const k=+ev.target.dataset.d;ev.target.value='';if(!f)return;load(document.querySelector(`.btn[data-a=iup][data-d="${k}"]`),'جارٍ الرفع');const end=()=>render();
  try{if(!/^image\/(jpeg|png|webp)$/.test(f.type)){const u=URL.createObjectURL(f),m=await img(u),c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);f=await new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
-  if(f.size>15e6)return toast('الصورة أكبر من 15 ميجابايت');const j=await api({action:'img',tok:S.tok,coh:S.coh,day:k,b64:await b64(f)},2);toast(j?.ok?'حُفظت الصورة':'تعذّر رفع الصورة');refresh()}catch{toast('تعذّر فتح الصورة')}};
+  if(f.size>15e6){end();return toast('الصورة أكبر من 15 ميجابايت')}const j=await api({action:'img',tok:S.tok,coh:S.coh,day:k,b64:await b64(f)},2);toast(j?.ok?'حُفظت الصورة':'تعذّر رفع الصورة');await refresh();end()}catch{end();toast('تعذّر فتح الصورة')}};
 {const h=location.hash,d=h.match(/^#d([1-4])$/),e=h.match(/^#e=(.+)$/);if(d)S.go=d[1]-1;if(e&&!S.tok)try{S.id=decodeURIComponent(e[1])}catch{}if(h)history.replaceState(null,'',location.pathname)}
-const live=()=>{if(document.visibilityState=='visible'&&S.tok){flush();if($('#sheet').hidden)refresh()}};
+const live=()=>{if(document.visibilityState=='visible'&&S.tok){flush();if($('#sheet').hidden)refresh(1)}};
 addEventListener('online',live);addEventListener('offline',()=>merge());document.addEventListener('visibilitychange',live);setInterval(live,40000);
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 if(S.srv&&S.tok)merge();else render();if(S.tok)loadQ().then(()=>{merge();live()});
