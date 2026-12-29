@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#24385F">
+<meta name="theme-color" content="#1C3B76">
 <meta name="description" content="معايير منح الباقات المجانية للحلقات والدور النسائية، وخطاب التزام الجهة المطبِّقة لبرنامج بيان">
 <link rel="icon" href="assets/favicon.png">
-<title>معايير الباقات المجانية وخطاب الالتزام | بيان</title>
+<title>معايير الباقات المجانية وخطاب الالتزام | جمعية غراس</title>
 <style>
 @font-face{font-family:"DIN Next Arabic";src:url("din-next-arabic.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"TS Al-Burda";src:url("ts-alburda.woff2") format("woff2");font-display:swap}
 :root{
-  --navy:#24385F;--teal:#457C8A;--red:#C05648;--peach:#D89478;
-  --navy-t:#EAEEF5;--teal-t:#E6F0F2;--red-t:#F8E8E5;--peach-t:#FAEEE8;
+  --navy:#1C3B76;--teal:#25B2C2;--red:#DE4A52;--green:#71B741;
+  --navy-t:#E8EDF6;--teal-t:#E3F5F7;--red-t:#FCE9EA;--peach-t:#FFF4DA;
   --bg:#F3F5F9;--ink:#1F2B42;--muted:#5F6A7E;--line:#E1E6EE;--line2:#EEF1F6;
-  --ui:"DIN Next Arabic",system-ui,sans-serif;--ttl:"TS Al-Burda","DIN Next Arabic",serif;
+  --ui:"DIN Next Arabic",system-ui,sans-serif;--ttl:var(--ui);
   --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
@@ -27,11 +26,11 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 
 .pv{background:var(--peach-t);color:#8A4A2D;text-align:center;font-size:13.5px;padding:8px 16px}
 .hero{background:#fff;border-bottom:1px solid var(--line);position:relative}
-.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:3px;background:linear-gradient(90deg,var(--green) 0 33%,var(--teal) 33% 66%,var(--navy) 66%)}
 .hero-in{max-width:1180px;margin:auto;padding:18px 24px;display:flex;gap:22px;align-items:center}
 .logo{height:46px;width:auto;flex:none}
 .hero .sep{width:1px;align-self:stretch;background:var(--line);margin:4px 0}
-.hero h1{font-family:var(--ttl);font-weight:400;font-size:clamp(21px,2.8vw,29px);margin:0;line-height:1.4;color:var(--navy)}
+.hero h1{font-family:var(--ttl);font-weight:700;font-size:clamp(21px,2.8vw,29px);margin:0;line-height:1.4;color:var(--navy)}
 .hero p{margin:0;color:var(--muted);font-size:13.5px}
 
 .shell{max-width:1180px;margin:auto;padding:26px 24px 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
@@ -53,7 +52,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .block{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:20px;overflow:hidden}
 .block-h{display:flex;align-items:center;gap:14px;padding:20px 24px}
 .dom{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--navy-t);color:var(--navy)}
-.dom.t{background:var(--teal-t);color:var(--teal)}.dom.r{background:var(--red-t);color:var(--red)}
+.dom.t{background:var(--teal-t);color:var(--navy)}.dom.r{background:var(--red-t);color:var(--red)}
 .dom svg.ic{width:23px;height:23px}
 .block-h h2{margin:0;font-size:19px;font-weight:700;line-height:1.45;color:var(--navy);flex:1;min-width:0}
 .block-h h2 small{display:block;color:var(--muted);font-size:13.5px;font-weight:400}
@@ -72,7 +71,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .crit .ic{width:23px;height:23px;color:var(--teal);margin-top:5px}
 .crit p{margin:0;padding-top:3px;font-weight:500;color:var(--navy);line-height:1.8}
 .crit p+p{padding-top:2px}
-.crit p.nt{font-size:13.5px;font-weight:400;color:#35636F}
+.crit p.nt{font-size:13.5px;font-weight:400;color:var(--navy)}
 
 .warn{display:flex;gap:14px;background:#fff;border:1px solid #EBCBC5;border-radius:var(--r-lg);padding:18px 22px;margin-bottom:20px}
 .warn .dom{width:42px;height:42px}
@@ -93,8 +92,8 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .f>label,.f>.lb{display:block;font-size:13.5px;font-weight:500;color:var(--muted);margin-bottom:6px}
 .req{color:var(--red);font-weight:700;margin-inline-start:4px}
 .f input,.f select{width:100%;min-height:46px;border:1.5px solid var(--line);background:#FAFBFD;border-radius:var(--r-sm);padding:9px 13px;outline:none;transition:border-color .2s,box-shadow .2s;font-size:16px}
-.f select{appearance:none;-webkit-appearance:none;padding-left:36px;background:#FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324385F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 13px center}
-.f input:focus,.f select:focus{border-color:var(--teal);background-color:#fff;box-shadow:0 0 0 4px rgba(69,124,138,.14)}
+.f select{appearance:none;-webkit-appearance:none;padding-left:36px;background:#FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231C3B76' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 13px center}
+.f input:focus,.f select:focus{border-color:var(--teal);background-color:#fff;box-shadow:0 0 0 4px rgba(37,178,194,.18)}
 .f input.ltr{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .f #i_supOrgOther{margin-top:8px}
 .er{display:none;color:var(--red);font-size:13px;margin-top:5px}
@@ -108,15 +107,15 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .btn{border:0;border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:background .2s,transform .15s}
 .btn:active{transform:scale(.98)}
 .btn svg.ic{width:18px;height:18px}
-.btn.p{background:var(--navy);color:#fff}.btn.p:hover{background:#1B2C4C}
+.btn.p{background:var(--navy);color:#fff}.btn.p:hover{background:#142C5A}
 .btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}.btn.g:hover{background:var(--line2)}
 .pager{display:flex;justify-content:space-between;gap:10px}
 .pager .nx{margin-inline-start:auto}
 
 /* الخطاب على الشاشة */
 .paper{padding:8px 34px 30px;color:var(--navy);font-weight:500}
-.paper h3{font-family:var(--ttl);font-weight:400;font-size:27px;text-align:center;margin:10px 0 0;line-height:1.5}
-.paper h3::after{content:"";display:block;width:84px;height:3px;background:var(--peach);margin:8px auto 18px}
+.paper h3{font-family:var(--ttl);font-weight:700;font-size:27px;text-align:center;margin:10px 0 0;line-height:1.5}
+.paper h3::after{content:"";display:block;width:84px;height:3px;background:var(--green);margin:8px auto 18px}
 .paper .to{font-size:17px;font-weight:700;margin:0 0 10px;display:flex;gap:6px 26px;flex-wrap:wrap}
 .paper p{margin:0 0 10px;line-height:2}
 .lt{display:grid;grid-template-columns:132px minmax(0,1.3fr) 118px minmax(0,1fr);border:1px solid #C9D1DE;border-width:1px 0 0 1px;margin:14px 0 18px;border-radius:4px;overflow:hidden}
@@ -135,7 +134,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .sig-clr{background:none;border:0;color:var(--red);cursor:pointer;padding:6px 0;font-size:13.5px}
 .dt{margin-top:16px}
 .dt output{display:block;font-weight:600;color:var(--navy);font-size:16px}
-.nt2{display:flex;gap:10px;background:var(--teal-t);color:#2B5561;border-radius:var(--r-md);padding:13px 16px;margin:20px 0 18px;font-size:14.5px}
+.nt2{display:flex;gap:10px;background:var(--teal-t);color:var(--navy);border-radius:var(--r-md);padding:13px 16px;margin:20px 0 18px;font-size:14.5px}
 .nt2 .ic{margin-top:3px}
 .send .btn{width:100%;padding:15px;font-size:16.5px}
 .done{text-align:center;padding:34px 24px}
@@ -186,25 +185,24 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 /* صفحات PDF (A4) */
 #rep{display:none}
 body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
-.pg{position:relative;width:794px;height:1123px;background:#fff;padding:44px 54px 0;font-family:var(--ui);color:var(--navy);font-size:15px;line-height:1.75;direction:rtl;overflow:hidden}
-.pg .hd{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1.5px solid var(--navy)}
-.pg .hd img{height:58px;width:auto}
-.pg .hd div{text-align:left;font-size:13px;line-height:1.65;color:var(--muted)}
-.pg .hd b{color:var(--navy);font-size:14.5px;display:block}
-.pg h1{font-family:var(--ttl);font-weight:400;font-size:33px;text-align:center;margin:22px 0 0;line-height:1.4}
-.pg .bar{width:96px;height:4px;background:var(--peach);margin:9px auto 16px}
-.pg .cst{width:236px;margin:0 auto 16px;display:flex;border:1.5px solid var(--teal);text-align:center;font-weight:600;font-size:16px}
+.pg{position:relative;width:794px;height:1123px;background:#fff;padding:140px 66px 0;font-family:var(--ui);color:var(--navy);font-size:15px;line-height:1.75;direction:rtl;overflow:hidden}
+.pg .bg{position:absolute;inset:0;width:794px;height:1123px}
+.pg .m{position:absolute;left:88px;width:102px;text-align:center;font-size:11.5px;line-height:14px;white-space:nowrap}
+.pg .bd{position:relative}
+.pg h1{font-family:var(--ttl);font-weight:700;font-size:25px;text-align:center;margin:0;line-height:1.4}
+.pg .bar{width:96px;height:4px;background:var(--green);margin:7px auto 13px}
+.pg .cst{width:236px;margin:0 auto 13px;display:flex;border:1.5px solid var(--teal);text-align:center;font-weight:600;font-size:16px}
 .pg .cst span{flex:1;padding:4px 0}
 .pg .cst span:first-child{background:var(--teal);color:#fff}
 .pg .cst span:last-child{background:var(--teal-t)}
 .pg table{width:100%;border-collapse:collapse}
-.pg td{border:1px solid #BFC8D6;padding:8px 14px;font-weight:500;vertical-align:middle}
+.pg td{border:1px solid #BFC8D6;background:#fff;padding:7px 14px;font-weight:500;vertical-align:middle}
 .pg .cr td{font-size:14.5px;line-height:1.7}
 .pg .cr td.n{width:46px;text-align:center;font-weight:700;background:var(--navy-t);padding:8px 0}
-.pg .cr small{display:block;font-size:12.5px;color:#35636F}
+.pg .cr small{display:block;font-size:12.5px;color:var(--navy)}
 .pg .wr{margin-top:18px;background:var(--red-t);border-right:6px solid var(--red);padding:12px 20px 14px;text-align:center;color:#6B2F26;font-weight:500}
 .pg .wr b{display:block;color:var(--red);font-size:17px}
-.pg .ft{position:absolute;right:54px;left:54px;bottom:26px;border-top:1px solid #C9D1DE;padding-top:10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.pg .ft{position:absolute;right:300px;left:300px;bottom:68px;text-align:center;font-size:12px;line-height:16px}
 .pg .to{font-size:19px;font-weight:700;margin:14px 0 20px}
 .pg .to span{margin-left:34px}.pg .to i{font-style:normal;margin-right:15px}
 .pg .tx{font-size:16.5px;line-height:2.05;margin:0 0 12px;font-weight:500}
@@ -218,6 +216,18 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 .pg .sg b{display:block;font-size:16px;margin-bottom:8px}
 .pg .sg .bx{height:92px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--ink)}
 .pg .sg img{max-height:90px;max-width:200px}
+.last .last-in{border-color:var(--teal)}.last .last-in b{color:var(--navy)}.last .last-b,.last .last-b:hover{background:var(--navy)}
+.tab small.ok{color:var(--navy)!important}
+#teachers{margin-top:22px;padding-top:20px;border-top:1px solid var(--line2)}
+.addT{width:100%;margin-top:18px;border-style:dashed}
+.fs legend .rm{margin-inline-start:auto;border:0;background:none;color:var(--red);font-size:13.5px;font-weight:500;cursor:pointer;padding:6px 4px}
+.tt{width:100%;border-collapse:collapse;margin:-6px 0 18px}
+.tt th,.tt td{border:1px solid #C9D1DE;padding:8px 10px;text-align:center;overflow-wrap:anywhere}
+.tt th{background:var(--navy-t);font-weight:600;font-size:14px}.tt td{color:var(--ink);font-weight:600}
+.pg.many .fm{margin:10px 0 10px}.pg.many .fm td{height:38px;padding:4px 14px}.pg.many .tx{line-height:1.8;margin-bottom:8px}.pg.many .to{margin:8px 0 10px}
+.pg.many .sg{margin-top:14px}.pg.many .sg .bx{height:78px}.pg.many .sg img{max-height:76px}
+.pg .tt{margin:0 0 14px}.pg .tt th,.pg .tt td{height:34px;padding:3px 8px;border-color:#BFC8D6;font-size:14.5px}.pg .tt td{background:#fff}
+@media (max-width:640px){.tt th,.tt td{padding:7px 5px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -231,6 +241,7 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></symbol>
  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 2.500L12.500 21z"/><path d="m10 13.500 4-4"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4.500 20h15"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
  <symbol id="c1" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/><path d="M12 8v4.500l3 1.500"/></symbol>
  <symbol id="c2" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="m8.500 13.500-1.500 7 5-2.500 5 2.500-1.500-7M9.800 9l1.600 1.600L14.300 7.600"/></symbol>
@@ -247,7 +258,7 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 
 <div class="pv" id="pv" hidden>نسخة للمعاينة: الإرسال غير مفعّل، ولا تصل أي بيانات إلى أي جهة.</div>
 <header class="hero"><div class="hero-in">
-  <img class="logo" src="assets/logo.png" alt="بيان" width="122" height="46">
+  <img class="logo" src="assets/gheras.png" alt="جمعية غراس لتنمية الطفل" width="138" height="46">
   <span class="sep" aria-hidden="true"></span>
   <div><h1>معايير الباقات المجانية وخطاب الالتزام</h1><p>برنامج بيان لتعليم القراءة – جمعية غراس لتنمية الطفل</p></div>
 </div></header>
@@ -255,8 +266,8 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 <div class="shell">
 <nav class="tabs" aria-label="أقسام الصفحة"><div class="tabs-in" role="tablist" id="tabs">
   <button type="button" class="tab" role="tab" data-tab="info" style="--tc:var(--navy);--tt:var(--navy-t)"><span class="tl"><svg class="ic"><use href="#i-list"/></svg></span><span><b>المعايير</b><small></small></span></button>
-  <button type="button" class="tab" role="tab" data-tab="org" style="--tc:var(--teal);--tt:var(--teal-t)"><span class="tl"><svg class="ic"><use href="#i-org"/></svg></span><span><b>بيانات الجهة</b><small></small></span></button>
-  <button type="button" class="tab" role="tab" data-tab="letter" style="--tc:var(--red);--tt:var(--red-t)"><span class="tl"><svg class="ic"><use href="#i-letter"/></svg></span><span><b>خطاب الالتزام</b><small></small></span></button>
+  <button type="button" class="tab" role="tab" data-tab="org" style="--tc:var(--navy);--tt:var(--navy-t)"><span class="tl"><svg class="ic"><use href="#i-org"/></svg></span><span><b>بيانات الجهة</b><small></small></span></button>
+  <button type="button" class="tab" role="tab" data-tab="letter" style="--tc:var(--navy);--tt:var(--navy-t)"><span class="tl"><svg class="ic"><use href="#i-letter"/></svg></span><span><b>خطاب الالتزام</b><small></small></span></button>
 </div></nav>
 
 <main class="wrap">
@@ -287,12 +298,8 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
           <div class="f" data-f="sup"><label for="i_sup">اسم المشرف/ـة<span class="req">*</span></label><input id="i_sup" data-k="sup" maxlength="70"><div class="er"></div></div>
           <div class="f" data-f="supTel"><label for="i_supTel">رقم الجوال<span class="req">*</span></label><input id="i_supTel" data-k="supTel" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
         </div></fieldset>
-        <fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة</legend><div class="grid">
-          <div class="f" data-f="tea"><label for="i_tea">اسم المعلم/ـة<span class="req">*</span></label><input id="i_tea" data-k="tea" maxlength="70"><div class="er"></div></div>
-          <div class="f" data-f="teaTel"><label for="i_teaTel">رقم الجوال<span class="req">*</span></label><input id="i_teaTel" data-k="teaTel" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
-          <div class="f" data-f="count"><label for="i_count">عدد الطلاب<span class="req">*</span></label><input id="i_count" data-k="count" class="ltr" inputmode="numeric" maxlength="3" placeholder="12 فأكثر"><div class="er"></div></div>
-          <div class="f" data-f="days"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div>
-        </div></fieldset>
+        <div id="teachers"></div>
+        <button type="button" class="btn g addT" id="bAddT"><svg class="ic"><use href="#i-plus"/></svg><span>إضافة معلم/ـة</span></button>
       </div>
     </section>
     <div class="pager"><button type="button" class="btn g" data-go="info">المعايير</button><button type="button" class="btn p nx" data-go="letter">خطاب الالتزام</button></div>
@@ -324,7 +331,7 @@ body.cap #rep{display:block;position:absolute;left:-12000px;top:0}
 </div>
 <footer class="foot"><span>جمعية غراس لتنمية الطفل – ترخيص رقم 1198</span><span>الرياض – السويدي الغربي</span><a href="tel:0555432555" dir="ltr">0555432555</a><a href="mailto:info@gheras.sa">info@Gheras.sa</a></footer>
 
-<div class="mdl" id="mdl" hidden><div class="mdl-in" role="dialog" aria-modal="true" aria-labelledby="mT"><img src="assets/logo.png" alt="بيان"><h3 id="mT"></h3><p>تبقى الصفحة مفتوحة حتى يكتمل الإرسال.</p><div class="pbar"><b id="mB"></b></div></div></div>
+<div class="mdl" id="mdl" hidden><div class="mdl-in" role="dialog" aria-modal="true" aria-labelledby="mT"><img src="assets/gheras.png" alt=""><h3 id="mT"></h3><p>تبقى الصفحة مفتوحة حتى يكتمل الإرسال.</p><div class="pbar"><b id="mB"></b></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="rep" aria-hidden="true"></div>
 
@@ -356,7 +363,7 @@ const END1="آملين منكم اتخاذ الإجراءات اللازمة ل�
 function hijri(){ try{ const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Riyadh"}).formatToParts(new Date()), g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")} هـ`; }catch(e){ return ""; } }
 const digits=s=>String(s||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 const tel=s=>{ let d=digits(s).replace(/\D/g,""); d=d.replace(/^00966/,"0").replace(/^966/,"0"); if(/^5\d{8}$/.test(d)) d="0"+d; return d; };
-const blank=()=>({id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),ack:false,f:{},sig:""});
+const blank=()=>({id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),ack:false,n:1,f:{},sig:""});
 let S=blank(), tried={org:false,letter:false,info:false}, PDF=null;
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.f) S=Object.assign(blank(),s); }catch(e){}
 const persist=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
@@ -370,36 +377,53 @@ const RULES={
   name:()=>v("name")?"":"اسم الجهة مطلوب.",
   district:()=>v("district")?"":"الحي مطلوب.",
   sup:()=>v("sup")?"":"اسم المشرف/ـة مطلوب.", supTel:()=>telErr("supTel"),
-  tea:()=>v("tea")?"":"اسم المعلم/ـة مطلوب.", teaTel:()=>telErr("teaTel"),
-  count:()=>{ const n=digits(v("count")); return !n?"عدد الطلاب مطلوب.":!/^\d+$/.test(n)?"يُكتب العدد بالأرقام.":+n<12?"الحد الأدنى 12 طالبًا في الفصل وفق المعايير.":""; },
-  days:()=>v("days")?"":"عدد أيام الدراسة مطلوب.",
   mgr:()=>v("mgr")?"":"اسم مدير المجمع / المدرسة مطلوب.",
   sig:()=>S.sig?"":"التوقيع مطلوب."
 };
-const ORG=["supOrg","period","name","district","sup","supTel","tea","teaTel","count","days"], LET=["mgr","sig"];
+/* المعلمون: للأول الحقول tea وteaTel وcount وdays، ولمن بعده الأسماء نفسها برقم ترتيبه (tea2…) */
+const MAXT=5, sx=i=>i?String(i+1):"", TS=()=>Array.from({length:S.n||1},(_,i)=>i);
+for(let i=0;i<MAXT;i++){ const x=sx(i);
+  RULES["tea"+x]=()=>v("tea"+x)?"":"اسم المعلم/ـة مطلوب."; RULES["teaTel"+x]=()=>telErr("teaTel"+x);
+  RULES["count"+x]=()=>{ const n=digits(v("count"+x)); return n&&!/^\d+$/.test(n)?"يُكتب العدد بالأرقام.":""; };
+  RULES["days"+x]=()=>v("days"+x)?"":"عدد أيام الدراسة مطلوب."; }
+const ORG=()=>["supOrg","period","name","district","sup","supTel",...TS().flatMap(i=>["tea","teaTel","days"].map(k=>k+sx(i)))], OPT=()=>TS().map(i=>"count"+sx(i)), LET=["mgr","sig"];
 const bad=ks=>ks.filter(k=>RULES[k]());
 
-const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telErr("supTel")?v("supTel"):tel(v("supTel"))],["اسم المعلم/ـة",v("tea"),"رقم الجوال",telErr("teaTel")?v("teaTel"):tel(v("teaTel"))],["عدد الطلاب",digits(v("count")),"عدد أيام الدراسة",v("days")]];
+const telOf=k=>telErr(k)?v(k):tel(v(k)), cntOf=x=>digits(v("count"+x))||"لم يُحدد بعد";
+const rows=()=>[["الجهة الإشرافية",supOrg()],["الفترة",v("period")],["اسم الجهة",v("name"),"الحي",v("district")],["اسم المشرف/ـة",v("sup"),"رقم الجوال",telOf("supTel")],...(S.n>1?[]:[["اسم المعلم/ـة",v("tea"),"رقم الجوال",telOf("teaTel")],["عدد الطلاب",cntOf(""),"عدد أيام الدراسة",v("days")]])];
+const teaTable=()=>S.n>1?`<table class="tt"><tr><th>المعلم/ـة</th><th>رقم الجوال</th><th>عدد الطلاب</th><th>أيام الدراسة</th></tr>${TS().map(i=>{ const x=sx(i); return `<tr><td>${esc(v("tea"+x))||"—"}</td><td><bdi>${esc(telOf("teaTel"+x))||"—"}</bdi></td><td>${esc(cntOf(x))}</td><td>${esc(v("days"+x))||"—"}</td></tr>`; }).join("")}</table>`:"";
 
 function paper(){
   $("#paper").innerHTML=`<h3>خطاب التزام من الجهة المطبِّقة</h3><div class="to"><span>السادة / جمعية غِراس</span><span>وفقهم الله</span></div>
-  <p>السلام عليكم ورحمة الله وبركاته، وبعد:</p><p>${TXT}</p><div class="lt">${rows().map(r=>`<div class="k">${r[0]}</div><div class="v${r.length<3?" w":""}">${esc(r[1])}</div>${r.length>2?`<div class="k">${r[2]}</div><div class="v">${esc(r[3])}</div>`:""}`).join("")}</div>
+  <p>السلام عليكم ورحمة الله وبركاته، وبعد:</p><p>${TXT}</p><div class="lt">${rows().map(r=>`<div class="k">${r[0]}</div><div class="v${r.length<3?" w":""}">${esc(r[1])}</div>${r.length>2?`<div class="k">${r[2]}</div><div class="v">${esc(r[3])}</div>`:""}`).join("")}</div>${teaTable()}
   <p>${END1}<br>${END2}</p>`;
 }
 function marks(){
-  const show=[...(tried.org?ORG:[]),...(tried.letter?LET:[])];
+  const show=[...(tried.org?[...ORG(),...OPT()]:[]),...(tried.letter?LET:[])];
   $$("[data-f]").forEach(el=>{ const k=el.dataset.f, e=show.includes(k)||el.dataset.t?RULES[k]():""; el.classList.toggle("miss",!!e); el.querySelector(".er").textContent=e; const i=el.querySelector("input,select"); if(i) i.setAttribute("aria-invalid",e?"true":"false"); });
   $("#ackBox").classList.toggle("miss",tried.info&&!S.ack);
 }
 function status(){
   const set=(t,x,ok)=>{ const e=$(`[data-tab="${t}"] small`); e.textContent=x; e.classList.toggle("ok",!!ok); };
-  const o=bad(ORG).length, l=bad(LET).length;
+  const o=bad(ORG()).length, l=bad(LET).length;
   set("info",S.ack?"تم الاطلاع":"11 معيارًا",S.ack);
-  set("org",o?`المتبقي ${o} من ${ORG.length}`:"مكتملة",!o);
+  set("org",o?`المتبقي ${o} من ${ORG().length}`:"مكتملة",!o);
   set("letter",l?"بانتظار التوقيع":"موقّع",!l);
 }
 function sync(){ paper(); marks(); status(); persist(); }
+function renderT(){
+  $("#teachers").innerHTML=TS().map(i=>{ const x=sx(i), many=S.n>1; return `<fieldset class="fs"><legend><svg class="ic"><use href="#c8"/></svg>المعلم/ـة${many?" "+(i+1):""}${many?`<button type="button" class="rm" data-rm="${i}">حذف</button>`:""}</legend><div class="grid">
+   <div class="f" data-f="tea${x}"><label for="i_tea${x}">اسم المعلم/ـة<span class="req">*</span></label><input id="i_tea${x}" data-k="tea${x}" maxlength="70"><div class="er"></div></div>
+   <div class="f" data-f="teaTel${x}"><label for="i_teaTel${x}">رقم الجوال<span class="req">*</span></label><input id="i_teaTel${x}" data-k="teaTel${x}" class="ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="05XXXXXXXX"><div class="er"></div></div>
+   <div class="f" data-f="count${x}"><label for="i_count${x}">عدد الطلاب (اختياري)</label><input id="i_count${x}" data-k="count${x}" class="ltr" inputmode="numeric" maxlength="3" placeholder="يُترك فارغًا إن لم يُعرف بعد"><div class="er"></div></div>
+   <div class="f" data-f="days${x}"><span class="lb">عدد أيام الدراسة<span class="req">*</span></span><div class="seg" data-seg="days${x}"><button type="button">4 أيام بالأسبوع</button><button type="button">5 أيام بالأسبوع</button></div><div class="er"></div></div></div></fieldset>`; }).join("");
+  $("#bAddT").hidden=S.n>=MAXT; bind($("#teachers"));
+}
+function resign(){ PDF=null; if(S.sig){ S.sig=""; drawSig(); toast("تغيّرت بيانات الخطاب، فيلزم التوقيع من جديد"); } }
+function addT(){ if(S.n>=MAXT) return; S.n++; resign(); tried.org=false; fill(); $("#i_tea"+sx(S.n-1)).focus(); }
+function rmT(i){ const K=["tea","teaTel","count","days"]; for(let a=i;a<S.n-1;a++) K.forEach(k=>S.f[k+sx(a)]=S.f[k+sx(a+1)]||""); K.forEach(k=>delete S.f[k+sx(S.n-1)]); S.n--; resign(); fill(); }
 function fill(){
+  renderT();
   $("#ack").checked=S.ack;
   $$("[data-k]").forEach(i=>i.value=S.f[i.dataset.k]||"");
   $("#i_supOrgOther").hidden=v("supOrg")!=="other";
@@ -415,7 +439,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* التوقيع */
 const cv=$("#sig"), cx=cv.getContext("2d"); let pen=null, moved=false;
-function drawSig(){ const r=cv.getBoundingClientRect(); if(r.width){ const d=Math.max(2,window.devicePixelRatio||1); cv.width=r.width*d; cv.height=r.height*d; cx.setTransform(d,0,0,d,0,0); cx.lineWidth=2.4; cx.lineCap=cx.lineJoin="round"; cx.strokeStyle="#1B2C4C"; if(S.sig){ const im=new Image(), src=S.sig; im.onload=()=>{ if(S.sig!==src) return; const f=Math.min(1/d,r.width/im.width,r.height/im.height); cx.drawImage(im,(r.width-im.width*f)/2,(r.height-im.height*f)/2,im.width*f,im.height*f); }; im.src=src; } } $("#sigBox").classList.toggle("has",!!S.sig); }
+function drawSig(){ const r=cv.getBoundingClientRect(); if(r.width){ const d=Math.max(2,window.devicePixelRatio||1); cv.width=r.width*d; cv.height=r.height*d; cx.setTransform(d,0,0,d,0,0); cx.lineWidth=2.4; cx.lineCap=cx.lineJoin="round"; cx.strokeStyle="#142C5A"; if(S.sig){ const im=new Image(), src=S.sig; im.onload=()=>{ if(S.sig!==src) return; const f=Math.min(1/d,r.width/im.width,r.height/im.height); cx.drawImage(im,(r.width-im.width*f)/2,(r.height-im.height*f)/2,im.width*f,im.height*f); }; im.src=src; } } $("#sigBox").classList.toggle("has",!!S.sig); }
 /* يُقص الفراغ حول التوقيع ليظهر بحجم واضح في الخطاب */
 function trim(){ const w=cv.width,h=cv.height,a=cx.getImageData(0,0,w,h).data; let x0=w,y0=h,x1=0,y1=0; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>10){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
   const p=12,c=document.createElement("canvas"); x0=Math.max(0,x0-p); y0=Math.max(0,y0-p); c.width=Math.min(w,x1+p)-x0; c.height=Math.min(h,y1+p)-y0; c.getContext("2d").drawImage(cv,-x0,-y0); return c.toDataURL("image/png"); }
@@ -430,12 +454,12 @@ let rw=innerWidth; addEventListener("resize",()=>{ if(innerWidth!==rw){ rw=inner
 /* PDF */
 const loadJs=src=>new Promise((ok,no)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=()=>no(new Error(src)); document.head.appendChild(t); });
 function buildRep(){
-  const hd=`<div class="hd"><img src="${$(".logo").src}" alt=""><div><b>جمعية غراس لتنمية الطفل</b>برنامج بيان لتعليم القراءة<br>ترخيص رقم: 1198</div></div>`;
-  const ft=n=>`<div class="ft"><span>الرياض – السويدي الغربي</span><span>0555432555</span><span>info@Gheras.sa</span><span>www.Gheras.sa</span><span>الصفحة ${n} من 2</span></div>`;
+  const hd=`<img class="bg" src="assets/gheras-paper.png" alt=""><div class="m" style="top:77px">${hijri()}</div><div class="m" style="top:99px">خطاب التزام</div><div class="bd">`;
+  const ft=n=>`</div><div class="ft">صفحة ${n} من 2</div>`;
   const R=rows();
-  $("#rep").innerHTML=`<div class="pg">${hd}<h1>خطاب التزام من الجهة المطبِّقة</h1><div class="bar"></div>
+  $("#rep").innerHTML=`<div class="pg${S.n>1?" many":""}">${hd}<h1>خطاب التزام من الجهة المطبِّقة</h1><div class="bar"></div>
    <div class="to"><span>السادة / جمعية<i>غِراس</i></span><span>وفقهم الله</span></div><p class="tx">السلام عليكم ورحمة الله وبركاته، وبعد:</p><p class="tx">${TXT}</p>
-   <table class="fm">${R.map(r=>`<tr><td class="k">${r[0]}</td><td class="v"${r.length<3?' colspan="3"':""}>${esc(r[1])}</td>${r.length>2?`<td class="k k2">${r[2]}</td><td class="v">${esc(r[3])}</td>`:""}</tr>`).join("")}</table>
+   <table class="fm">${R.map(r=>`<tr><td class="k">${r[0]}</td><td class="v"${r.length<3?' colspan="3"':""}>${esc(r[1])}</td>${r.length>2?`<td class="k k2">${r[2]}</td><td class="v">${esc(r[3])}</td>`:""}</tr>`).join("")}</table>${teaTable()}
    <p class="tx" style="text-align:center">${END1}<br>${END2}</p>
    <div class="sg"><div><b>مدير المجمع / المدرسة</b><div class="bx">${esc(v("mgr"))}</div></div><div><b>التوقيع</b><div class="bx"><img src="${S.sig}" alt=""></div></div><div><b>التاريخ</b><div class="bx">${hijri()}</div></div></div>${ft(1)}</div>
   <div class="pg">${hd}<h1>معايير منح الباقات للحلقات والدور النسائية</h1><div class="bar"></div><div class="cst"><span>التكلفة</span><span>مجاناً</span></div>
@@ -448,7 +472,7 @@ async function makePdf(){
   if(!window.jspdf) await loadJs("vendor/jspdf.umd.min.js");
   buildRep(); document.body.classList.add("cap");
   try{
-    await Promise.all(['400 16px "DIN Next Arabic"','700 16px "DIN Next Arabic"','32px "TS Al-Burda"'].map(f=>document.fonts.load(f,"بيان"))); await document.fonts.ready;
+    await Promise.all(['400 16px "DIN Next Arabic"','700 16px "DIN Next Arabic"'].map(f=>document.fonts.load(f,"بيان"))); await document.fonts.ready;
     await Promise.all($$("#rep img").map(im=>im.decode?im.decode().catch(()=>{}):0));
     const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}); pdf.setProperties({title:"خطاب التزام - "+v("name")});
     let n=0; for(const pg of $$("#rep .pg")){ const c=await html2canvas(pg,{scale:2.6,backgroundColor:"#ffffff",logging:false}); if(n++) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",.93),"JPEG",0,0,210,297); }
@@ -466,7 +490,7 @@ let BUSY=false;
 async function send(){
   if(BUSY) return;
   tried={info:true,org:true,letter:true}; marks();
-  const first=!S.ack?["info","#ackBox"]:bad(ORG).length?["org",`[data-f="${bad(ORG)[0]}"]`]:bad(LET).length?["letter",`[data-f="${bad(LET)[0]}"]`]:null;
+  const first=!S.ack?["info","#ackBox"]:bad([...ORG(),...OPT()]).length?["org",`[data-f="${bad([...ORG(),...OPT()])[0]}"]`]:bad(LET).length?["letter",`[data-f="${bad(LET)[0]}"]`]:null;
   if(first){ go(first[0],false); toast(first[0]==="info"?"يلزم تأكيد الاطلاع على المعايير":first[0]==="org"?"بيانات الجهة غير مكتملة":"بيانات الاعتماد غير مكتملة"); setTimeout(()=>{ const e=$(first[1]); e.scrollIntoView({block:"center"}); const i=e.querySelector("input,select,button"); if(i) i.focus({preventScroll:true}); },60); return; }
   BUSY=true;
   try{
@@ -474,7 +498,7 @@ async function send(){
     let pdf; try{ pdf=await makePdf(); }catch(e){ toast("تعذّر تجهيز الخطاب على هذا الجهاز، ولم يُرسل شيء"); return; }
     if(SCRIPT_URL){
       modal("جارٍ إرسال الخطاب",70);
-      let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",id:S.id,ack:S.ack,supOrg:supOrg(),period:v("period"),name:v("name"),district:v("district"),sup:v("sup"),supTel:tel(v("supTel")),tea:v("tea"),teaTel:tel(v("teaTel")),count:+digits(v("count")),days:v("days"),mgr:v("mgr"),date:hijri(),pdf})}); j=await r.json(); }catch(e){}
+      let j=null; try{ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",id:S.id,ack:S.ack,supOrg:supOrg(),period:v("period"),name:v("name"),district:v("district"),sup:v("sup"),supTel:tel(v("supTel")),teachers:TS().map(i=>{ const x=sx(i); return {name:v("tea"+x),tel:tel(v("teaTel"+x)),count:+digits(v("count"+x)),days:v("days"+x)}; }),mgr:v("mgr"),date:hijri(),pdf})}); j=await r.json(); }catch(e){}
       if(!j||!j.ok){ toast("تعذّر الإرسال. البيانات محفوظة على هذا الجهاز، ويمكن إعادة المحاولة."); return; }
       /* يُحفظ الخطاب لزر التحميل أعلى الصفحة، ثم تُفتح الصفحة من جديد فارغة. وإن تعذّر حفظه هنا تظهر رسالة الوصول بزر التحميل */
       try{ await LAST.put({pdf,name:("خطاب التزام - "+v("name")).replace(/[\\/:*?"<>|#%]+/g,"-")+".pdf",label:v("name"),note:(j.no?"رقم الطلب: "+j.no+". ":"")+NOTE}); S=blank(); localStorage.removeItem(KEY); BUSY=false; history.replaceState(null,"",location.pathname); location.reload(); return; }catch(e){}
@@ -491,9 +515,12 @@ $("#tanwih").textContent=WARN; $("#nt7").textContent=NOTE; $("#pv").hidden=!!SCR
 $$("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#ack").onchange=e=>{ S.ack=e.target.checked; marks(); status(); persist(); };
-$$("[data-k]").forEach(i=>{ i.addEventListener("input",()=>{ change(i.dataset.k,i.value); if(i.id==="i_supOrg") $("#i_supOrgOther").hidden=i.value!=="other"; });
+function bind(root){
+root.querySelectorAll("[data-k]").forEach(i=>{ i.addEventListener("input",()=>{ change(i.dataset.k,i.value); if(i.id==="i_supOrg") $("#i_supOrgOther").hidden=i.value!=="other"; });
   i.addEventListener("blur",()=>{ if(i.value.trim()){ i.closest("[data-f]").dataset.t="1"; marks(); } }); });
-$$("[data-seg] button").forEach(b=>{ b.setAttribute("aria-pressed","false"); b.onclick=()=>{ const s=b.parentNode; s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); change(s.dataset.seg,b.textContent); }; });
+root.querySelectorAll("[data-seg] button").forEach(b=>{ b.setAttribute("aria-pressed","false"); b.onclick=()=>{ const s=b.parentNode; s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); change(s.dataset.seg,b.textContent); }; });
+}
+bind(document); $("#bAddT").onclick=addT; $("#teachers").addEventListener("click",e=>{ const b=e.target.closest("[data-rm]"); if(b) rmT(+b.dataset.rm); });
 $("#bSend").onclick=send; $("#bPdf").onclick=save;
 $("#bEdit").onclick=()=>{ $("#done").hidden=true; $("#form3").hidden=false; drawSig(); };
 $("#bNew").onclick=()=>{ S=blank(); PDF=null; tried={}; $$("[data-t]").forEach(e=>delete e.dataset.t); $("#done").hidden=true; $("#form3").hidden=false; $("#bEdit").hidden=false; fill(); drawSig(); go("info"); };
