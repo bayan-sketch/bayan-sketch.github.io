@@ -7,19 +7,22 @@
 <link rel="icon" href="../ishraf/assets/favicon.png">
 <title>نموذج تقييم أداء المشرف التعليمي | بيان</title>
 <link rel="preload" href="../ishraf/din-next-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../ishraf/style.css?v=5">
+<link rel="stylesheet" href="../ishraf/style.css?v=6">
 </head>
 <body>
 <script src="../ishraf/last.js?v=6"></script>
-<script src="../ishraf/engine.js?v=6"></script>
+<script src="../ishraf/engine.js?v=7"></script>
 <script>
 /* المؤشرات والأوزان كما في «نموذج تقييم أداء المشرف التعليمي – منهج بيان» (النواتج 60، الممارسة 25، الانضباط 15) */
 const YN=["نعم","لا"], LV=["غير مرضٍ","يحتاج إلى تحسين","متمكن","متميز"], ST=["متحققة بإتقان","متحققة جزئياً","غير متحققة"];
 const n0=(id,label,x={})=>({id,label,type:"num",min:0,...x});
 const IND=[["اجتياز المستوى",20,"o"],["العلاج بعد اختبار الوحدة",10,"o"],["جودة التشخيص والتدخل العلاجي وأثره",10,"o"],["نمو أداء المعلمين بين الزيارة 1 والزيارة 3",14,"o"],["تطبيق أدوات المنهج الست",6,"o"],["دقة التقييم في الزيارة المشتركة",5,"p"],["جودة المداولة الإشرافية",8,"p"],["الزيارات وإجراءاتها",5,"p"],["أخلاقيات الإشراف",2,"p"],["تقييم المعلمين (استبانة المعلمين)",5,"p"],["خطة الإشراف ولقاءاتها",2,"q"],["رفع التقارير الشهرية في مواعيدها",3,"q"],["الملف الإشرافي لكل معلم",3,"q"],["تنظيم البيئة التعليمية",2,"q"],["التعاون والتصعيد",2,"q"],["تواصل أولياء الأمور",3,"q"]];
 const NUM=i=>i<9?i+1:i===9?"9م":i, AX=[["النواتج","o"],["جودة الممارسة الإشرافية","p"],["الانضباط الإداري","q"]];
+/* الأدوات الست كما في «سجل القرارات والتعديلات»، القرار 18 */
+const TOOLS=["التهجي","المهاري","الإسقاط","الخطة الدراسية","تحديد المستوى","آلية الاختبار"], NOTOOL="لم تُطبَّق أي أداة";
+const toolsOf=r=>TOOLS.filter(t=>picks(r.tl).includes(t));
 const share=(L,k)=>{const y=L.filter(x=>x[k]==="نعم").length,z=L.filter(x=>x[k]==="لا").length; return y+z?y/(y+z):null;};
-const TR=r=>({growth:has(r.p1)&&has(r.p3)?(N(r.p3)-N(r.p1)>=5||(N(r.p1)>=90&&N(r.p3)>=90)?"نعم":"لا"):"",done:has(r.name)&&has(r.vis)?(N(r.vis)>=(r.low==="نعم"?4:3)?"نعم":"لا"):"",tool:has(r.tools)?(N(r.tools)===6?1:N(r.tools)>=4&&r.spell==="نعم"?.5:0):null});
+const TR=r=>({growth:has(r.p1)&&has(r.p3)?(N(r.p3)-N(r.p1)>=5||(N(r.p1)>=90&&N(r.p3)>=90)?"نعم":"لا"):"",done:has(r.name)&&has(r.vis)?(N(r.vis)>=(r.low==="نعم"?4:3)?"نعم":"لا"):"",tool:has(r.tl)?(L=>L.length===6?1:L.length>=4&&L.includes("التهجي")&&L.includes("المهاري")?.5:0)(toolsOf(r)):null});
 const badge=i=>(v,R)=>R.s[i]==null?null:R.s[i]==="x"?"لا يُحتسب":[R.s[i]+" من "+IND[i][1],R.s[i]<IND[i][1]*.6];
 start({key:"taqyeem-mushrif",title:"نموذج تقييم أداء المشرف التعليمي",sub:"منهج بيان · يعبّئه مشرف بيان، وتُسلَّم نتيجته لإدارة الجهة",who:"code",codeField:"rater",max:100,
  guide:"تُدخل البيانات فقط، والدرجات والتصنيف تُحسب تلقائياً. حدود التصنيف: متميز 90 فأكثر · متمكن 80–89 · يحتاج إلى تحسين 70–79 · غير مرضٍ أقل من 70.",
@@ -41,8 +44,8 @@ start({key:"taqyeem-mushrif",title:"نموذج تقييم أداء المشرف 
   {n:14,t:"التعاون والتصعيد: عدد مرات الخلل المرصودة",mx:"2 درجة",d:"حالة مثل ترك المعلم لم تُرفع خلال أسبوع، أو تغيّب عن اجتماع مواءمة دون عذر، أو تأخر في الرد على متابعة بيان أكثر من 3 أيام عمل. لا شيء = 0.",badge:badge(14),fields:[n0("esc","")]},
   {n:15,t:"تواصل أولياء الأمور: الاستجابات على استبانة بيان الموحدة",mx:"3 درجات",d:"يُحتسب في الفصل الثاني فقط: استجابة 30% فأكثر من الطلاب المعتمدين = 3، وأقل = 2.",when:v=>v.term!=="الأول",badge:badge(15),fields:[n0("par","",{when:v=>v.term!=="الأول"})]}]},
  {k:"t",c:"e",i:"b",title:"بيانات المعلمين",tab:"المعلمون",subt:"للمؤشرات 4 و5 و7 و8 و12",items:[{rep:"tch",one:"المعلم/ـة",add:"إضافة معلم/ـة",min:1,max:20,rt:"name",d:"إجراءات الزيارة والملف والسجل: من ملف زيارة واحد لكل معلم يُختار عشوائياً.",
-   auto:r=>{const x=TR(r); return [x.growth&&"النمو متحقق: "+x.growth,x.done&&"مستوفٍ للزيارات: "+x.done,x.tool!=null&&"رصيد الأدوات: "+x.tool].filter(Boolean).join(" · ");},
-   fields:[{id:"name",label:"اسم المعلم/ـة",type:"text"},n0("p1","نسبة الزيارة 1",{max:100,pct:1,opt:1}),n0("p3","نسبة الزيارة 3",{max:100,pct:1,opt:1}),n0("vis","عدد الزيارات الموثقة"),{id:"low",label:"تقديره «دون المستوى»؟",type:"opts",opts:YN},n0("tools","أدوات المنهج المطبقة (0–6)",{max:6}),{id:"spell",label:"التهجي والمهاري مطبقان؟",type:"opts",opts:YN},n0("proc","بنود إجراءات الزيارة المتحققة (0–3)",{max:3}),n0("fneed","مكونات الملف المطلوبة (3 أو 4)",{min:3,max:4}),n0("fhave","مكونات الملف الموجودة",{max:4,err:(x,v,r)=>has(r.fneed)&&N(x)>N(r.fneed)?"أكثر من المطلوبة":""}),{id:"log",label:"سجل المداولة مكتمل (الخطوتان 3 و4)؟",type:"opts",opts:YN}]}]},
+   auto:r=>{const x=TR(r); return [x.growth&&"النمو متحقق: "+x.growth,x.done&&"مستوفٍ للزيارات: "+x.done,x.tool!=null&&`الأدوات المطبقة: ${toolsOf(r).length} من 6 (الرصيد ${x.tool})`].filter(Boolean).join(" · ");},
+   fields:[{id:"name",label:"اسم المعلم/ـة",type:"text"},n0("p1","نسبة الزيارة 1",{max:100,pct:1,opt:1}),n0("p3","نسبة الزيارة 3",{max:100,pct:1,opt:1}),n0("vis","عدد الزيارات الموثقة"),{id:"low",label:"تقديره «دون المستوى»؟",type:"opts",opts:YN},{id:"tl",label:"أدوات المنهج الست: ما يطبقه المعلم/ـة منها",type:"multi",opts:TOOLS,none:NOTOOL,wide:1,hint:"يُؤشَّر على كل أداة مطبقة، والعدد يُحسب تلقائياً. الست = الرصيد كاملاً، و4–5 منها التهجي والمهاري = نصفه."},n0("proc","بنود إجراءات الزيارة المتحققة (0–3)",{max:3}),n0("fneed","مكونات الملف المطلوبة (3 أو 4)",{min:3,max:4}),n0("fhave","مكونات الملف الموجودة",{max:4,err:(x,v,r)=>has(r.fneed)&&N(x)>N(r.fneed)?"أكثر من المطلوبة":""}),{id:"log",label:"سجل المداولة مكتمل (الخطوتان 3 و4)؟",type:"opts",opts:YN}]}]},
  {k:"g",c:"d",i:"sa",title:"الشرطان الحاكمان",subt:"يتقدمان على المجموع",live:(v,R)=>`<div class="res"><div class="main"><small>المجموع</small><b>${rnd(R.total)}</b></div><div><small>التصنيف النهائي</small><b>${R.cls||"لم يكتمل"}</b></div>${AX.map(([t,k])=>`<div><small>${t}</small><b>${rnd(R[k])} من ${R.mx[k]}</b></div>`).join("")}</div>${R.why?`<div class="alert">${R.why}</div>`:""}`,items:[
   {n:1,t:"هل يدرّس في الجهة معلم غير معتمد في ركائز دون عذر مقبول؟",d:"«نعم» = لا يتجاوز التصنيف «يحتاج إلى تحسين». العذر المقبول: معلم عيّنته الجهة ووثّق المشرف إبلاغه ومتابعته، أو بديل طارئ بشروطه الثلاثة.",fields:[{id:"c1",type:"opts",opts:[["نعم","no"],"لا"]}]},
   {n:2,t:"هل ثبت رفع بيانات غير صحيحة إلى بيان؟",d:"«نعم» = التقييم «غير مرضٍ» مباشرة.",fields:[{id:"c2",type:"opts",opts:[["نعم","no"],"لا"]}]}]},
@@ -73,7 +76,8 @@ start({key:"taqyeem-mushrif",title:"نموذج تقييم أداء المشرف 
  report(v,R,t){ const f=i=>R.s[i]==null?"—":R.s[i]==="x"?"لا يُحتسب":R.s[i];
   return `<div class="rep-kpi">${kpi("المجموع",rnd(R.total),"من 100 · "+(R.cls||"لم يكتمل"),R.cls?BAND[R.cls]||"#C05648":"#24385F")}${AX.map(([a,k])=>kpi(a,rnd(R[k]),"من "+R.mx[k])).join("")}</div>${R.why?`<div class="rep-warn">${R.why}</div>`:""}
   <h3>الدرجات</h3>${tbl([["م","34px"],"المؤشر",["العظمى","60px"],["الدرجة","74px"]],AX.flatMap(([a,k])=>[tr([["","hd"],[a,"hd r"],[R.mx[k],"hd"],[rnd(R[k]),"hd"]]),...IND.map((x,i)=>x[2]===k?tr([NUM(i),[x[0],"r"],x[1],f(i)]):"").filter(Boolean)]).concat(tr(["","المجموع",100,rnd(R.total)],"tot")))}${R.nc?'<div class="rep-crit">حُسب من 95 وحُوِّل إلى 100 لقلة المجيبين على الاستبانة.</div>':""}
-  <h3>بيانات المعلمين</h3>${tbl([["م","24px"],"الاسم","زيارة 1","زيارة 3","الزيارات","النمو","الأدوات","الإجراءات","الملف","السجل"],t.tch.map((r,i)=>{const x=TR(r),p={type:"num",pct:1}; return tr([i+1,[esc(r.name),"r"],val(p,r.p1),val(p,r.p3),val({type:"num"},r.vis),x.growth||"—",val({type:"num"},r.tools),val({type:"num"},r.proc),has(r.fhave)?`${latin(r.fhave)} من ${latin(r.fneed)}`:"—",r.log||"—"]);}))}
+  <h3>بيانات المعلمين</h3>${tbl([["م","24px"],"الاسم","زيارة 1","زيارة 3","الزيارات","النمو","الأدوات","الإجراءات","الملف","السجل"],t.tch.map((r,i)=>{const x=TR(r),p={type:"num",pct:1}; return tr([i+1,[esc(r.name),"r"],val(p,r.p1),val(p,r.p3),val({type:"num"},r.vis),x.growth||"—",has(r.tl)?toolsOf(r).length+" من 6":"—",val({type:"num"},r.proc),has(r.fhave)?`${latin(r.fhave)} من ${latin(r.fneed)}`:"—",r.log||"—"]);}))}
+  <div class="rep-crit">أدوات المنهج الست: ${TOOLS.join("، ")}.${t.tch.filter(r=>has(r.tl)&&toolsOf(r).length<6).map(r=>`<br>غير المطبق عند ${esc(r.name)}: ${TOOLS.filter(x=>!toolsOf(r).includes(x)).join("، ")}.`).join("")}</div>
   <h3>البيانات المساندة</h3><div class="rep-notes" style="min-height:0">المعتمدون <b>${val({type:"num"},v.reg)}</b>، المجتازون <b>${val({type:"num"},v.pass)}</b> · المتعثرون <b>${val({type:"num"},v.weak)}</b>، عولج منهم <b>${val({type:"num"},v.fixed)}</b> · فرق الزيارة المشتركة <b>${R.diff==null?"—":rnd(R.diff)}</b> · ملاحظة المداولة <b>${R.dl==null?"—":R.dl+" من 8"}</b> · المخالفات الأخلاقية <b>${val({type:"num"},v.eth)}</b></div>
   ${(x=>x?`<h3>المبادرات والمداولة</h3>${x}`:"")(notes([["المبادرات وأفضل الممارسات",v.iw],["نقاط القوة",v.st],["تقييم المشرف التعليمي لأدائه",v.sf],["التوصيات ومدتها",v.rc]]))}
   ${t.imp.some(r=>has(r.i))?`<h3>خطة التحسين</h3>${tbl(["البند","الوسيلة","الموعد","مؤشر التحقق"],t.imp.filter(r=>has(r.i)).map(r=>tr([[esc(r.i),"r"],[esc(r.w||"—"),"r"],gDate(r.d)||"—",[esc(r.k||"—"),"r"]])))}`:""}

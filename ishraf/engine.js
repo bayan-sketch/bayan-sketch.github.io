@@ -38,15 +38,21 @@ const infoMiss=()=>(accessOk()?[]:["code"]).concat(F.info.filter(f=>bad(f,"v."+f
 const sigMiss=()=>F.sigs.flatMap(g=>{const c=S.sig[g.k],n=has(c.name),m=n&&c.name!==c.auto; return (g.req||m||c.sig)?[!n&&"n"+g.k,!c.sig&&"s"+g.k].filter(Boolean):[];});
 const needCode=()=>F.who==="code"&&!!SCRIPT_URL, accessOk=()=>!needCode()||codeOk;
 
+/* اختيار متعدد: تُحفظ القيم نصاً مفصولاً بفاصلة عربية */
+const picks=v=>has(v)?String(v).split("، "):[];
+function pick(p,o){ const f=FD.get(p), L=picks(get(p)); if(o===f.none) return put(p,L.includes(o)?null:o);
+  const n=L.includes(o)?L.filter(x=>x!==o):L.concat(o); put(p,f.opts.filter(x=>n.includes(x)).join("، ")||null); }
+
 /* ---------- الرسم ---------- */
 function ctl(f,p){ const v=get(p), id="i_"+p.replace(/\./g,"_");
   if(f.type==="opts") return `<div class="opts ${f.lg?"lg":""}" ${f.opts.every(o=>String(o).length<2)?`style="grid-template-columns:repeat(${f.opts.length},minmax(0,1fr))"`:""} role="group" aria-label="${esc(f.label||f.id)}">${f.opts.map(o=>{const [l,c]=[].concat(o); return `<button type="button" class="op ${c||""}" data-set="${p}" data-v="${esc(l)}" aria-pressed="${v===l}">${esc(l)}</button>`;}).join("")}</div>`;
+  if(f.type==="multi"){ const L=picks(v); return `<div class="opts multi" role="group" aria-label="${esc(f.label||f.id)}">${f.opts.concat(f.none||[]).map(o=>`<button type="button" class="op ck ${o===f.none?"non":""}" data-multi="${p}" data-v="${esc(o)}" aria-pressed="${L.includes(o)}">${esc(o)}</button>`).join("")}</div>`; }
   if(f.type==="sel") return `<select id="${id}" data-in="${p}"><option value="">—</option>${f.opts.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
   if(f.type==="area") return `<textarea id="${id}" data-in="${p}" maxlength="2000" placeholder="${esc(f.ph||"")}">${esc(v)}</textarea>`;
   if(f.type==="cnt") return `<div class="stp"><button type="button" data-step="-1" data-p="${p}" aria-label="إنقاص">−</button><output data-out="${p}" aria-live="polite">${v||0}</output><button type="button" data-step="1" data-p="${p}" aria-label="زيادة">+</button></div>`;
   const t=f.type==="date"||f.type==="time"?f.type:"text", inp=`<input id="${id}" data-in="${p}" type="${t}" ${f.type==="num"?'inputmode="decimal"':""} maxlength="200" autocomplete="off" placeholder="${esc(f.ph||"")}" value="${esc(v)}">`;
   return f.pct||f.unit?`<div class="inu">${inp}<span>${f.pct?"%":f.unit}</span></div>`:inp; }
-function fieldHTML(f,p,solo){ FD.set(p,f); const o=f.type==="opts"||f.type==="cnt";
+function fieldHTML(f,p,solo){ FD.set(p,f); const o=f.type==="opts"||f.type==="cnt"||f.type==="multi";
   return `<div class="f ${f.wide||f.type==="area"?"w":""}" data-f="${p}">${f.label&&!solo?`<label ${o?"":`for="i_${p.replace(/\./g,"_")}"`}>${f.label}${f.opt||f.type==="cnt"?"":'<span class="req" aria-hidden="true">*</span>'}</label>`:""}${ctl(f,p)}${f.hint?`<small class="hint">${f.hint}</small>`:""}<small class="fld-msg"></small></div>`; }
 function itemHTML(i,key){
   if(i.sub) return `<p class="sub-t" data-item="${key}">${i.sub}</p>`;
@@ -86,6 +92,7 @@ function autoNames(){ if(codeName&&F.codeField&&!has(S.v[F.codeField])){S.v[F.co
 function refresh(){ R=F.calc(S.v,S.t); autoNames();
   FD.forEach((f,p)=>{ const e=$(`[data-f="${p}"]`), a=p.split("."); if(a[0]==="t"&&!S.t[a[1]][+a[2]]) return;
     if(f.type==="opts") $$(`[data-set="${p}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===get(p)));
+    if(f.type==="multi"){const L=picks(get(p)); $$(`[data-multi="${p}"]`).forEach(b=>b.setAttribute("aria-pressed",L.includes(b.dataset.v)));}
     if(f.type==="cnt"){const o=$(`[data-out="${p}"]`),v=get(p)||0; o.textContent=v; o.previousElementSibling.disabled=!v;}
     if(!e) return; e.hidden=!vis(f,rowOf(p)); const m=bad(f,p), show=m&&(has(get(p))||SHOW.has(CURSEC(p))); e.classList.toggle("miss",!!show); e.querySelector(".fld-msg").textContent=show?m:""; });
   F.secs.forEach(s=>{ const L=s.live&&$(`.pane[data-pane="${s.k}"] .live`); if(L) L.innerHTML=s.live(S.v,R,S.t);
@@ -116,6 +123,7 @@ async function checkCode(){ const code=latin(S.code).replace(/\D/g,""), seq=++co
 /* ---------- الأحداث ---------- */
 document.addEventListener("click",e=>{ const q=s=>e.target.closest(s); let b;
   if(b=q("[data-set]")){ const p=b.dataset.set; put(p,get(p)===b.dataset.v?null:b.dataset.v); return changed(); }
+  if(b=q("[data-multi]")){ pick(b.dataset.multi,b.dataset.v); return changed(); }
   if(b=q("[data-step]")){ const p=b.dataset.p,v=Math.min(99,Math.max(0,(get(p)||0)+(+b.dataset.step))); put(p,v||null); return changed(); }
   if(b=q("[data-add]")){ S.t[b.dataset.add].push({}); reRep(b.dataset.add); const L=$$(`[data-rep="${b.dataset.add}"] .rowc`); const x=L[L.length-1].querySelector("input,select"); if(x) x.focus(); return changed(); }
   if(b=q("[data-rm]")){ const [r,k]=b.dataset.rm.split("."), row=S.t[r][+k]; if(Object.keys(row).length&&!b._sure){ b._sure=1; b.textContent="تأكيد الحذف"; b.style.fontSize="13px"; setTimeout(()=>{b._sure=0; b.textContent="×"; b.style.fontSize="";},3000); return; } S.t[r].splice(+k,1); reRep(r); return changed(); }
