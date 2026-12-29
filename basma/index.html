@@ -67,7 +67,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 #fp::before{content:"";position:absolute;top:9%;right:9%;bottom:9%;left:9%;border-radius:50%;background:radial-gradient(circle at 50% 32%,#3f50a6,#222b66 72%);box-shadow:0 18px 44px #0d123866,inset 0 1px 0 #ffffff40,inset 0 -10px 26px #10163f80;transition:transform .2s}
 #fp:active::before{transform:scale(.97)}
 #fp .ring{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible}
-#ticks{stroke:#ffffff52;stroke-width:1.4}#prog{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%}
+#ticks{stroke:#ffffff52;stroke-width:1.4}#prog{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:102;transform:rotate(-90deg);transform-origin:50% 50%}
 .wave{position:absolute;top:9%;right:9%;bottom:9%;left:9%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:wave 3.6s ease-out infinite}.wave.b{animation-delay:1.2s}.wave.c{animation-delay:2.4s}
 @keyframes wave{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.42);opacity:0}}
 #print{position:absolute;top:22%;right:25%;bottom:20%;left:25%;width:50%;height:58%;fill:none;stroke-linecap:round;stroke-width:8.500;overflow:visible}
@@ -89,7 +89,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 .burst{position:absolute;top:9%;right:9%;bottom:9%;left:9%;border-radius:50%;border:3px solid var(--c);opacity:0;pointer-events:none}
 .done.in .burst{animation:gather .7s ease-in}.done.out .burst{animation:leave .9s ease-out}
 @keyframes gather{0%{transform:scale(1.7);opacity:0}70%{opacity:1}100%{transform:scale(1);opacity:0}}@keyframes leave{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
-#say{text-align:center;min-height:86px}#say h1{font-size:clamp(23px,3vw,30px)}#say p{color:#d6dbf5;margin-top:4px;max-width:44ch}
+#wk{margin-top:12px;padding:7px 20px;border-radius:99px;background:#ffffff14;color:#d6dbf5;font-size:16px;white-space:nowrap}#wk[hidden],.mn #wk{display:none!important}#wk b{color:#fff;font-weight:400;font-size:18px;margin-inline-start:6px}#emp.solo .hw #fp{width:min(300px,74vw,39vh);height:min(300px,74vw,39vh);width:min(300px,74vw,39svh);height:min(300px,74vw,39svh)}#emp.solo .hw #say{min-height:0}#ticks .on{stroke:var(--c);stroke-width:1.8}#say{text-align:center;min-height:86px}#say h1{font-size:clamp(23px,3vw,30px)}#say p{color:#d6dbf5;margin-top:4px;max-width:44ch}
 
 #emp.solo{grid-template-columns:minmax(0,1fr)}#emp.solo #stage{min-height:100vh;min-height:100svh}#emp.solo #fp{width:min(320px,78vw,44vh);height:min(320px,78vw,44vh);width:min(320px,78vw,44svh);height:min(320px,78vw,44svh)}#stage>header #toAdmin{border:0;padding:0;width:44px;opacity:.65}#forgot{background:#fff;color:#283370;margin-top:10px}#mine{color:#d6dbf5;border:1.5px solid #ffffff3d;font-size:15px;margin-top:10px}
 #side{padding:clamp(24px,4vw,52px);align-self:center;width:100%;max-width:560px;margin:auto}
@@ -111,6 +111,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
       <svg id="tick" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M18 54l22 22 44-50"/></svg><i id="beam"></i><i class="burst"></i>
     </button>
     <div id="say" role="status"><h1>هذه معاينة فقط</h1><p>لتجربة البصمة: زر المشاركة، ثم فتح الملف في المتصفح.</p></div>
+    <div id="wk" hidden></div>
     <button id="forgot" hidden></button>
     <button id="mine" hidden></button>
     <button id="pin" hidden></button>
@@ -384,6 +385,10 @@ function idle(){if(!me){say('حضورك ببصمتك',PC?'التسجيل من ا
   if(needKey()){say('اضغط لربط بصمة جوالك',`${BIO}، مرة واحدة فقط`);return}
   const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),fr=dow(today())>4,two=!fr&&w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=!fr&&l&&(!two||(eve(w,l)?1:0)===j),first=fr?p:[p.find(x=>!two||!eve(w,x)),two&&p.find(x=>eve(w,x))].filter(Boolean);
   say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:first.length?`حضورك اليوم ${first.map(x=>t12(x.i)).join(' و')}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(reqT(x=>!p.length||!two||(x.t>=cutOf(w)?1:0)===j)).filter(Boolean).join('<br>')||esc(me.name));$('forgot').hidden=true}
+/* ما داومه اليوم حتى الآن. والدائرة تمتلئ مع المطلوب */
+function wk(){const B=$('wk');if(!B)return;const c=me&&!inNt()?calc(me,today()):null,on=c&&c.p.length&&st==='idle',T=document.querySelectorAll('#ticks path');
+  const full=c?c.sh.reduce((a,x)=>a+x.tg,0):0,k=on&&full?Math.min(72,Math.round(c.tw/full*72)):0;T.forEach((x,i)=>x.classList.toggle('on',i<k));B.hidden=!on;$('stage').classList.toggle('hw',!!on&&!MINI);if(!on)return;
+  const h=`داومت اليوم <b>${dur(c.tw)}</b>`;if(B.innerHTML!==h)B.innerHTML=h}
 /* داخل تطبيق الأندرويد: التوقيع من مفتاح محفوظ في عتاد الجوال لا يُفتح إلا ببصمة صاحبه، والموقع من النظام مباشرة */
 const naP={};let naN=0;self.__na=(i,v)=>{const f=naP[i];delete naP[i];f?.(v)};
 const naC=(m,...a)=>new Promise((y,n)=>{const i='n'+ ++naN;naP[i]=v=>v.err?n({err:v.err}):y(v);NA[m](...a,i)});
@@ -469,7 +474,7 @@ let pgAt=Date.now();async function fresh(){if(!NA||MINI||Date.now()-pgAt<3e5)ret
 let ready=null;async function naP_(){if(!NA?.push||!tok||!me)return;const k=NA.push();if(!k||ls.get('basma.p')===tok.slice(0,16)+k)return;try{await api('push',{k});ls.set('basma.p',tok.slice(0,16)+k)}catch{}}
 function enter(r,old){if(!old){setTimeout(naP_,1500);setTimeout(()=>{const h=location.hash==='#upd';if(h)history.replaceState(null,'',location.pathname);chkU(h)},1200)}if(!old)ls.set('basma.c',JSON.stringify({emp:r.emp,cfg:r.cfg,recs:r.recs,recs0:r.recs0,req:r.req,reqs:r.reqs,d:today()}));me=r.emp;rqs=r.reqs||(r.req?[r.req]:[]);S=r.cfg;staff[me.id]=me;putMonth(today().slice(0,7),r.recs);if(r.recs0)putMonth(addM(today().slice(0,7),-1),r.recs0);side();face('idle');idle();naS()}
 async function refresh(){if(!tok||open)return;if(lost)return settle();try{enter(await api('me'))}catch(e){if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side();idle();naS()}else{side();say('تعذّر الاتصال',why(e))}}}
-function tick(){const m=mins(),d=today();if(me&&!open&&st==='idle'&&dir!==(isIn()?'in':'out')){face('idle');idle()}$('clock').textContent=`${(m/60|0)%12||12}:${p2(m%60)}`;const dt=`${long(d)}|${hij(d)}|${m<720}`;if($('date').dataset.v!==dt){$('date').dataset.v=dt;$('date').innerHTML=`<span>${m<720?'صباحًا':'مساءً'}، ${esc(long(d))}،&nbsp;</span><span>${esc(hij(d))}</span>`}}
+function tick(){const m=mins(),d=today();if(me&&!open&&st==='idle'&&dir!==(isIn()?'in':'out')){face('idle');idle()}wk();$('clock').textContent=`${(m/60|0)%12||12}:${p2(m%60)}`;const dt=`${long(d)}|${hij(d)}|${m<720}`;if($('date').dataset.v!==dt){$('date').dataset.v=dt;$('date').innerHTML=`<span>${m<720?'صباحًا':'مساءً'}، ${esc(long(d))}،&nbsp;</span><span>${esc(hij(d))}</span>`}}
 setInterval(tick,1e3);setInterval(()=>{if(open&&!$('dlg').open)tab==='rep'||emp?needP(month,true):need(day.slice(0,7),true)},6e4);
 addEventListener('beforeunload',e=>{if(fly)e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden||open)return;if(lost)settle();else if(st==='idle'){refresh();fresh()}});
 
@@ -726,17 +731,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
