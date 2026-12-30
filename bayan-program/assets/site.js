@@ -284,11 +284,13 @@
     const steps = $$('.jstep', jf), prog = $$('.jprog li', jf), prev = $('#prevBtn'), next = $('#nextBtn'), send = $('#sendBtn'), err = $('#ferr');
     const tWrap = $('#teachers'), tTpl = $('#tTpl'), addT = $('#addTeacher');
     const KEY = 'bayan-join-draft-v1', MAXT = 3;
-    let cur = 0, file = null;
+    let cur = 0, file = null; const certs = new WeakMap(), CMAX = 5;
     const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
 
     const normPhone = v => { let d = (v || '').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05')) d = '966' + d.slice(1); else if (d.startsWith('5') && d.length === 9) d = '966' + d; return d; };
     const phoneOk = v => /^9665\d{8}$/.test(normPhone(v));
+
+    const fileErr = (f, mb) => f.size > mb * 1024 * 1024 ? `حجم الملف أكبر من ${mb} ميجابايت` : !/^(application\/pdf|image\/)/.test(f.type) ? 'يُقبل ملف PDF أو صورة فقط' : '';
 
     const addTeacher = (data) => {
       if ($$('.tcard', tWrap).length >= MAXT) return;
@@ -296,6 +298,14 @@
       tWrap.appendChild(n);
       if (data) $$('[data-k]', n).forEach(i => { if (data[i.dataset.k] != null) i.value = data[i.dataset.k]; });
       $('.tdel', n).addEventListener('click', () => { n.remove(); renum(); save(); });
+      const ci = $('[data-cert]', n), cd = ci.closest('.drop'), ct = $('.tct', n);
+      ci.addEventListener('change', () => {
+        const f = ci.files[0]; if (!f) return;
+        const m = fileErr(f, CMAX); if (m) { ci.value = ''; err.textContent = m; err.hidden = false; return; }
+        certs.set(ci, f); ct.textContent = '✓ ' + f.name + ' (' + Math.ceil(f.size / 1024) + ' ك.ب)'; cd.classList.add('ok'); cd.classList.remove('bad'); err.hidden = true;
+      });
+      ['dragover', 'dragenter'].forEach(ev => cd.addEventListener(ev, () => cd.classList.add('over')));
+      ['dragleave', 'drop'].forEach(ev => cd.addEventListener(ev, () => cd.classList.remove('over')));
       renum();
     };
     const renum = () => { const cs = $$('.tcard', tWrap); cs.forEach((c, i) => { $('.tn', c).textContent = i + 1; $('.tdel', c).hidden = cs.length === 1; }); addT.hidden = cs.length >= MAXT; };
@@ -338,21 +348,22 @@
       const st = steps[i]; let bad = null;
       $$('input,select,textarea', st).forEach(el => {
         el.classList.remove('bad');
-        if (el.disabled || el.closest('[hidden]') || el.type === 'file' && i !== 4) return;
+        if (el.disabled || el.closest('[hidden]') || el.type === 'file' && i !== 4 && !el.hasAttribute('data-cert')) return;
         let ok = true;
         if (el.type === 'radio') { ok = !el.required || !!$(`[name="${el.name}"]:checked`, jf); }
         else if (el.type === 'checkbox') { ok = !el.required || el.checked; }
+        else if (el.hasAttribute('data-cert')) ok = certs.has(el);
         else if (el.type === 'file') { ok = !!file; }
         else if (el.required && !el.value.trim()) ok = false;
         else if (el.value && el.type === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
         else if (el.value && el.type === 'url') ok = /^https?:\/\/\S+/.test(el.value.trim());
         else if (el.value && el.hasAttribute('data-phone')) ok = phoneOk(el.value);
         else if (el.value && el.type === 'number') { const n = +el.value; ok = n >= +el.min && n <= +el.max; }
-        if (!ok) { (el.type === 'radio' || el.type === 'checkbox' ? el.closest('.seg,.checks') : el.type === 'file' ? $('#drop') : el).classList.add('bad'); bad = bad || el; }
+        if (!ok) { (el.type === 'radio' || el.type === 'checkbox' ? el.closest('.seg,.checks') : el.type === 'file' ? el.closest('.drop') : el).classList.add('bad'); bad = bad || el; }
       });
       if (bad) {
-        err.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : bad.type === 'number' ? 'عدد الطلاب يجب أن يكون بين 12 و15' : bad.type === 'email' ? 'البريد الإلكتروني غير صحيح' : bad.type === 'url' ? 'رابط الموقع غير صحيح — يُنسخ من خرائط Google' : bad.type === 'file' ? 'يرجى إرفاق اتفاقية الالتزام الموقّعة' : 'يرجى تعبئة الحقول المطلوبة المعلّمة';
-        err.hidden = false; (bad.type === 'file' ? $('#drop') : bad).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); try { bad.focus({ preventScroll: true }); } catch (e) {}
+        err.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : bad.type === 'number' ? 'عدد الطلاب يجب أن يكون بين 12 و15' : bad.type === 'email' ? 'البريد الإلكتروني غير صحيح' : bad.type === 'url' ? 'رابط الموقع غير صحيح — يُنسخ من خرائط Google' : bad.hasAttribute('data-cert') ? 'يرجى إرفاق شهادة ركائز لكل معلم' : bad.type === 'file' ? 'يرجى إرفاق اتفاقية الالتزام الموقّعة' : 'يرجى تعبئة الحقول المطلوبة المعلّمة';
+        err.hidden = false; (bad.type === 'file' ? bad.closest('.drop') : bad).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); try { bad.focus({ preventScroll: true }); } catch (e) {}
         return false;
       }
       err.hidden = true; return true;
@@ -428,6 +439,8 @@
       send.disabled = true; const label = send.innerHTML; send.textContent = 'جارٍ الإرسال…';
       try {
         o.file = { name: file.name, type: file.type, data: await toB64(file) };
+        const cf = $$('[data-cert]', tWrap).map(i => certs.get(i));
+        for (let i = 0; i < o.teachers.length; i++) if (cf[i]) o.teachers[i].cert = { name: cf[i].name, type: cf[i].type, data: await toB64(cf[i]) };
         const r = await fetch(ep, { method: 'POST', body: JSON.stringify(o) });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'failed');

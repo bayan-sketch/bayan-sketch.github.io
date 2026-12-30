@@ -302,6 +302,8 @@ html[data-theme="dark"] .rq-ctx .lc b,html[data-theme="dark"] .rq-ctx .k svg,htm
 .rqbar{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;border-top:1px dashed var(--line);padding-top:.95rem}
 .rqgr{border:1px solid var(--line);border-radius:16px;padding:.75rem .85rem .85rem;display:grid;gap:.5rem;align-content:start}.rqgr h5{margin:0 0 .1rem;font-size:.82rem;font-weight:700;color:var(--teal)}html[data-theme="dark"] .rqgr h5{color:var(--d-teal)}.rqgr .pill{justify-self:start;white-space:normal}
 .rqrow2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.rqrow2.one{grid-template-columns:1fr}
+.cpb{font:inherit;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:9px;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .2s,color .2s}.cpb:hover{background:var(--teal-soft);color:var(--teal)}.cpb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cpb .c2,.cpb.ok .c1{display:none}.cpb.ok .c2{display:inline}.cpb.ok{color:#2FA36B}
+.cpb.all{width:auto;margin-inline-start:auto;padding:0 .6rem;gap:.35rem;font-size:.8rem;font-weight:700;height:30px;margin-block:-.4rem}.rq-f:has(>.cpb){display:grid;grid-template-columns:minmax(0,auto) 32px;column-gap:.25rem;justify-content:start;align-items:center}.rq-f:has(>.cpb)>span{grid-column:1/-1}.rq-t li .cpb{margin-inline-start:-.2rem}.rq-t li{flex-wrap:wrap}.rq-t li>b{flex:1 1 auto}.rq-doc.tcl{font-size:.8rem;flex-basis:100%;justify-content:center}.tcm{font-style:normal;font-size:.8rem;color:var(--brick);flex-basis:100%}
 .rqb{font:inherit;font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:none;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}.rqb:hover{background:var(--teal-soft);border-color:var(--teal)}.rqb:disabled{opacity:.55;cursor:progress}
 .rqb svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rqb.wa svg{color:#2FA36B}.rqb.mut{color:var(--muted)}.rqb.pri{background:var(--terra);border-color:var(--terra);color:#fff}.rqb.pri:hover{background:color-mix(in srgb,var(--terra) 88%,#000)}
 .rqbar>.rqtxt.del{grid-column:1/-1;justify-self:end;padding-block:.1rem}
@@ -1060,6 +1062,7 @@ function rqDupBox(r, f) {
   b = $('[data-d=h]', d); if (b) b.onclick = function () { var b = this; b.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_HIDE + o.Ref }).then(function () { var x = $('[data-x]', $('#modal')); if (x) x.click(); return rqAfter(null, 'أُخفي الطلب المكرر'); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); };
   b = $('[data-d=s]', d); if (b) b.onclick = function () { var b = this; b.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_SHOW }).then(function () { return rqAfter(r.Ref, 'أُعيد إظهار الطلب'); }).catch(function (e) { toast(e.message, true); b.disabled = false; }); };
 }
+var CPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="c1" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="c2" d="M20 6 9 17l-5-5"/></svg>';
 function rqOpen(r) {
   if (!r) return;
   var X = Object.assign({}, r.Extra || {}), take = function (k) { var v = X[k]; delete X[k]; return v; };
@@ -1067,17 +1070,21 @@ function rqOpen(r) {
   var lnk = function (v) { return /^https?:\/\//.test(v || '') ? '<a class="rq-lnk" href="' + esc(v) + '" target="_blank" rel="noopener">فتح الموقع على الخريطة ↗</a>' : esc(v); };
   var lk = function (v, t) { var n = 0; return esc(v).replace(/https?:\/\/[^\s،,]+/g, function (u) { n++; return '<a class="rq-doc" href="' + u + '" target="_blank" rel="noopener">' + t + (n > 1 ? ' ' + n : '') + ' ↗</a>'; }); };
   var mosque = take('اسم المسجد / الجامع'), site = take('رابط الموقع'), fol = take('المشرف المتابع'), folP = take('جوال المشرف المتابع'),
-    per = take('فترة العمل'), days = take('أيام الدراسة'), exp = take('عدد الطلاب المتوقع'), agr = take('اتفاقية الالتزام'), ack = take('الإقرارات');
-  var sec = function (t, items, cls) { items = items.filter(function (x) { return x[1]; }); if (!items.length) return '';
-    return '<section class="rq-sec' + (cls ? ' ' + cls : '') + '"><h4>' + t + '</h4><div class="rq-g">' + items.map(function (x) { return '<div class="rq-f' + (x[2] ? ' wide' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div></section>'; };
-  var SH = rqShared(r), tch = rqTch(r).map(function (t) { var sh = SH.some(function (x) { return x.n === t.n; }); return '<li><b>' + esc(t.n) + '</b>' + (sh ? '<em class="tsh">مرشح في طلب آخر</em>' : '') + (t.p ? '<span dir="ltr">' + esc(t.p) + '</span>' : '') + '</li>'; }).join('');
+    per = take('فترة العمل'), days = take('أيام الدراسة'), exp = take('عدد الطلاب المتوقع'), agr = take('اتفاقية الالتزام'), ack = take('الإقرارات'), crt = {};
+  String(take('شهادات ركائز') || '').split('\n').forEach(function (l) { var m = l.match(/^\s*(\d+)\)\s*([\s\S]*?):\s*(https?:\/\/\S+)?/); if (m) crt[m[1]] = m[3] || '-'; });
+  var cp = function (v, t) { return v ? '<button type="button" class="cpb" data-cp="' + esc(v) + '" aria-label="نسخ ' + t + '" title="نسخ">' + CPI + '</button>' : ''; };
+  var cpAll = function (a) { a = a.filter(function (x) { return x[1]; }); return a.length > 1 ? '<button type="button" class="cpb all" data-cp="' + esc(a.map(function (x) { return x[0] ? x[0] + ': ' + x[1] : x[1]; }).join('\n')) + '">' + CPI + '<span>نسخ الكل</span></button>' : ''; };
+  var sec = function (t, items, cls, all) { items = items.filter(function (x) { return x[1]; }); if (!items.length) return '';
+    return '<section class="rq-sec' + (cls ? ' ' + cls : '') + '"><h4>' + t + (all || '') + '</h4><div class="rq-g">' + items.map(function (x) { return '<div class="rq-f' + (x[2] ? ' wide' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b>' + (x[3] ? cp(x[3], x[0]) : '') + '</div>'; }).join('') + '</div></section>'; };
+  var SH = rqShared(r), TL = rqTch(r), tch = TL.map(function (t, i) { var c = crt[i + 1], sh = SH.some(function (x) { return x.n === t.n; }); return '<li><b>' + esc(t.n) + '</b>' + (sh ? '<em class="tsh">مرشح في طلب آخر</em>' : '') + (t.p ? '<span dir="ltr">' + esc(t.p) + '</span>' : '') + cp(t.n + (t.p ? '\n' + t.p : ''), 'اسم المعلم وجواله') + (c ? (c === '-' ? '<em class="tcm">تعذّر حفظ الشهادة</em>' : '<a class="rq-doc tcl" href="' + esc(c) + '" target="_blank" rel="noopener">شهادة ركائز ↗</a>') : '') + '</li>'; }).join('');
   var rest = Object.keys(X).filter(function (k) { return X[k]; }).map(function (k) { return [esc(k), lk(X[k], 'عرض المرفق'), String(X[k]).length > 40]; });
   var dl = '<div class="rq-sum"><span>رقم الطلب <b dir="ltr">' + esc(r.Ref) + '</b></span><span>' + esc(r.Time || '') + '</span><span>' + (r.Track === 'new' ? 'أول مشاركة' : 'مشاركة سابقة') + '</span></div>' +
     '<div class="rq-cols">' +
     sec('الجهة', [['نوع الجهة', esc(r.Kind)], ['الجمعية', esc(r.Assoc)], ['اسم المسجد / الجامع', esc(mosque)], ['المدينة', esc(r.City)], ['الحي', esc(r.Hood)], ['الموقع', lnk(site)]]) +
-    sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact)], ['الجوال', ph(r.Phone)], ['المشرف المتابع', esc(fol)], ['جوال المشرف المتابع', ph(folP)], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1]]) +
+    sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact), 0, r.Contact], ['الجوال', ph(r.Phone), 0, r.Phone], ['المشرف المتابع', esc(fol), 0, fol], ['جوال المشرف المتابع', ph(folP), 0, folP], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1, r.Email]], '',
+      cpAll([['الجهة', r.Entity], [r.Track === 'new' ? 'المسؤول' : 'المشرف العام', r.Contact], ['الجوال', r.Phone], ['المشرف المتابع', fol], ['جوال المشرف المتابع', folP], ['البريد', r.Email]])) +
     sec('الدراسة', [['فترة العمل', esc(per)], ['أيام الدراسة', esc(days)], ['الطلاب المتوقعون', esc(exp)], ['عدد المرشحين', esc(rqTCnt(r))]]) +
-    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + '</h4><ol class="rq-t">' + tch + '</ol></section>' : '') +
+    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol></section>' : '') +
     '</div>' +
     sec('الالتزام والإقرارات', [['اتفاقية الالتزام', lk(agr, 'عرض الاتفاقية الموقّعة'), 1], ['الإقرارات', lk(ack, 'عرض المرفق'), 1]], 'full') +
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
@@ -1106,6 +1113,7 @@ function rqOpen(r) {
   $('.mbox', $('#modal')).classList.add('rq-box');
   rqDupBox(r, f);
   rqCtxBox(r, f, site);
+  $$('[data-cp]', f).forEach(function (b) { b.onclick = function () { var done = function () { b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('ok'); }, 1400); toast('نُسخ'); }; if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cp).then(done, function () { toast('تعذّر النسخ', true); }); else toast('تعذّر النسخ', true); }; });
   var cb = $('[data-a=close]', f); if (cb) cb.onclick = function () { rqClose(r); };
   var db = $('[data-a=del]', f); if (db) db.onclick = function () { rqDel(r); };
   var ob = $('[data-a=reopen]', f); if (ob) ob.onclick = function () { ob.disabled = true; api('reqNote', { ref: r.Ref, outcome: '', note: RQ_OPEN }).then(function () { return rqAfter(r.Ref, 'أُعيد فتح الطلب'); }).catch(function (e) { toast(e.message, true); ob.disabled = false; }); };

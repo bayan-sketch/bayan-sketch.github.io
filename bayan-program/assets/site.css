@@ -525,9 +525,10 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 .agree b{color:var(--navy)}
 .drop{margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1.4rem;border:2px dashed var(--line);border-radius:16px;color:var(--muted);cursor:pointer;text-align:center;transition:.25s;position:relative}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.drop svg{width:24px;height:24px}
+.drop svg{width:24px;height:24px;flex:none}
 .drop.over{border-color:var(--teal);background:var(--teal-soft)}
 .drop.ok{border-style:solid;border-color:var(--teal);color:var(--teal);font-weight:700}
+.drop.tcert{margin-top:0;padding:.85rem 1rem}.drop.tcert .tct{min-width:0;overflow-wrap:anywhere}.drop.bad{border-color:var(--brick)}
 .checks{display:grid;gap:.5rem;border-radius:14px}
 .checks label{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .8rem;border-radius:12px;background:var(--bg);cursor:pointer}
 .checks a{color:var(--teal);text-decoration:underline;font-weight:700}
