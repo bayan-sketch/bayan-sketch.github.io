@@ -394,7 +394,8 @@ html[data-theme="dark"] .fx-hero img{background:#fff}
 @media (max-width:520px){.tbl.hist th{font-size:.78rem}.tbl.hist th .mo{display:none}.tbl.hist th,.tbl.hist td{padding:.5rem .15rem}.tbl.hist td.hn{max-width:8.5rem;font-size:.88rem}}
 .tbl td .acts{flex-wrap:nowrap}
 /* الطلبات: على الشاشات المتوسطة يلتف السطر الفرعي ليظهر الجدول كاملاً بلا تمرير */
-@media (min-width:1000px) and (max-width:1500px){.rqtbl th,.rqtbl td{padding-inline:.5rem}.rqtbl td:first-child .sub{white-space:normal}.rqtbl .rqlast{max-width:190px}}
+@media (min-width:1000px){.rqtbl th,.rqtbl td{padding-inline:.5rem}.rqtbl .c-ent,.rqtbl .c-ent .sub,.rqtbl .c-ent b,.rqtbl .c-who,.rqtbl .c-st,.rqtbl .c-last .rqlast{white-space:normal}.rqtbl .rqlast{max-width:190px;overflow-wrap:anywhere}.rqtbl .c-st .pill{white-space:nowrap}.rqtbl .c-who .sub{white-space:nowrap}}
+@media (min-width:1000px) and (max-width:1400px){.rqtbl th,.rqtbl td{padding-inline:.38rem}.rqtbl select.pksel{min-width:0;width:100px;padding-inline:.4rem}.rqtbl select.persel{width:88px}.rqtbl .rqlast{max-width:140px}.rqth{gap:.2rem;padding-inline:.25rem;margin-inline:-.25rem}}
 /* رأس جدول الطلبات ثابت أسفل الشريط العلوي أثناء النزول */
 @media (min-width:1240px){.scroll:has(>.rqtbl){overflow:visible}.rqtbl thead th{position:sticky;top:var(--topb,0px);z-index:6;background:var(--card);padding-block:.75rem}.rqtbl thead th:first-child{border-start-start-radius:19px}.rqtbl thead th:last-child{border-start-end-radius:19px}}
 .arow select.st{max-width:48%}
