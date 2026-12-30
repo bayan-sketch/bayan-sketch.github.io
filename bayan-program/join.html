@@ -151,8 +151,6 @@
       </button>
     </div>
 
-    <datalist id="cityList"><option value="الرياض"><option value="الخرج"><option value="الدرعية"><option value="المزاحمية"><option value="الدلم"><option value="حريملاء"><option value="ضرما"><option value="رماح"></datalist>
-
     <form id="quickForm" class="jform card" novalidate hidden data-endpoint="https://script.google.com/macros/s/AKfycbztl4i9UwBpS0lie7HqxvaOIQE6khn_znYqMzk-wn168voaeJ1FWkRrOoZSkkCK-LU-4g/exec">
       <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="qhead"><b>تسجيل مختصر</b><button type="button" class="tswitch" data-track-link="old">التسجيل الكامل</button></div>
@@ -166,7 +164,8 @@
             <label><input type="radio" name="kind" value="مجمع قرآني / مسجد / جامع"><b>مجمع قرآني / مسجد / جامع</b></label>
           </div></div>
         <label class="f"><span>اسم الجهة <em>*</em></span><input name="entity" required></label>
-        <label class="f"><span>المدينة <em>*</em></span><input name="city" required list="cityList" autocomplete="address-level2"></label>
+        <label class="f"><span>المدينة <em>*</em></span><select name="city" required><option value="">اختر…</option><option>الرياض</option><option>الخرج</option><option>الدرعية</option><option>المزاحمية</option><option>الدلم</option><option>حريملاء</option><option>ضرما</option><option>رماح</option><option>وادي الدواسر</option><option>مكة المكرمة</option><option>المدينة المنورة</option><option>جدة</option><option>الطائف</option><option>الدمام</option><option>الخبر</option><option>الظهران</option><option>الأحساء</option><option>الجبيل</option><option>حفر الباطن</option><option>بريدة</option><option>عنيزة</option><option>حائل</option><option>تبوك</option><option>سكاكا</option><option>عرعر</option><option>ينبع</option><option>الباحة</option><option>أبها</option><option>خميس مشيط</option><option>جازان</option><option>نجران</option><option value="__other">مدينة أخرى</option></select></label>
+        <label class="f" data-show="city=__other"><span>اسم المدينة <em>*</em></span><input name="cityOther" required></label>
         <label class="f"><span>الحي <em>*</em></span><input name="hood" required></label>
         <label class="f"><span>اسم المسؤول <em>*</em></span><input name="name" required autocomplete="name"></label>
         <label class="f"><span>رقم الجوال <em>*</em></span><input name="phone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone autocomplete="tel"></label>
@@ -203,7 +202,8 @@
             </div></div>
           <label class="f"><span>اسم الجهة <em>*</em></span><input name="entity" required placeholder="حسب ترخيص الجمعية"></label>
           <label class="f" data-show="kind!=مدرسة نسائية / دار نسائية"><span>اسم المسجد / الجامع <em>*</em></span><input name="mosque" required></label>
-          <label class="f"><span>المدينة <em>*</em></span><input name="city" required list="cityList" autocomplete="address-level2"></label>
+          <label class="f"><span>المدينة <em>*</em></span><select name="city" required><option value="">اختر…</option><option>الرياض</option><option>الخرج</option><option>الدرعية</option><option>المزاحمية</option><option>الدلم</option><option>حريملاء</option><option>ضرما</option><option>رماح</option><option>وادي الدواسر</option><option>مكة المكرمة</option><option>المدينة المنورة</option><option>جدة</option><option>الطائف</option><option>الدمام</option><option>الخبر</option><option>الظهران</option><option>الأحساء</option><option>الجبيل</option><option>حفر الباطن</option><option>بريدة</option><option>عنيزة</option><option>حائل</option><option>تبوك</option><option>سكاكا</option><option>عرعر</option><option>ينبع</option><option>الباحة</option><option>أبها</option><option>خميس مشيط</option><option>جازان</option><option>نجران</option><option value="__other">مدينة أخرى</option></select></label>
+        <label class="f" data-show="city=__other"><span>اسم المدينة <em>*</em></span><input name="cityOther" required></label>
         <label class="f"><span>الحي <em>*</em></span><input name="hood" required></label>
           <label class="f full"><span>رابط موقع الجهة في خرائط Google <em>*</em></span>
             <div class="inrow"><input name="map" type="url" required placeholder="https://maps.app.goo.gl/…" dir="ltr"><button type="button" class="btn sm ghost" id="geoBtn"><svg class="ico"><use href="#i-pin"/></svg>موقعي الحالي</button></div>
@@ -309,7 +309,7 @@
     <div id="mBody"></div>
   </div>
 </div>
-<script src="assets/site.js?v=0a587e54"></script>
+<script src="assets/site.js?v=6b0b1650"></script>
 <script>
 /* عدّاد الزيارات — نفس عدّاد موقع ركائز (Apps Script في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية).
    زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. الطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */

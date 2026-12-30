@@ -310,6 +310,9 @@
       });
     };
 
+    /* مسودة قديمة كُتبت فيها المدينة نصاً: تُختار من القائمة أو تُنقل إلى خانة «مدينة أخرى» */
+    const fixCity = d => { const s = jf.elements.city; if (d && d.city && d.city !== '__other' && s && s.options && ![...s.options].some(o => o.value === d.city)) { d.cityOther = d.city; d.city = '__other'; } return d; };
+
     const collect = () => {
       const fd = new FormData(jf), o = {};
       for (const [k, v] of fd.entries()) { if (k === 'agreement' || k === '_hp') continue; if (k === 'cond') (o.cond = o.cond || []).push(v); else o[k] = v; }
@@ -318,7 +321,7 @@
     };
     const save = () => store.set(collect());
     const restore = () => {
-      const d = store.get();
+      const d = fixCity(store.get());
       if (d) {
         Object.entries(d).forEach(([k, v]) => {
           if (k === 'teachers' || k === 'cond') return;
@@ -360,7 +363,7 @@
       const assoc = o.assoc === '__other' ? o.assocOther : o.assoc;
       $('#review').innerHTML = `<b>مراجعة سريعة</b><dl>
         <dt>الجهة</dt><dd>${esc(o.entity)} — ${esc(o.kind)}</dd><dt>الجمعية</dt><dd>${esc(assoc)}</dd>
-        <dt>المدينة / الحي</dt><dd>${esc(o.city)} — ${esc(o.hood)}</dd><dt>الفترة</dt><dd>${esc(o.period)} · ${esc(o.days)}</dd>
+        <dt>المدينة / الحي</dt><dd>${esc(o.city === '__other' ? o.cityOther : o.city)} — ${esc(o.hood)}</dd><dt>الفترة</dt><dd>${esc(o.period)} · ${esc(o.days)}</dd>
         <dt>المعلمون</dt><dd>${o.teachers.map(t => esc(t.name) + ' — ' + esc(t.students) + ' طالباً').join('<br>')}</dd></dl>`;
     };
 
@@ -421,6 +424,7 @@
       o.teachers = o.teachers.map(t => ({ ...t, phone: normPhone(t.phone) }));
       o.gsPhone = normPhone(o.gsPhone); o.csPhone = normPhone(o.csPhone);
       if (o.assoc === '__other') o.assoc = o.assocOther;
+      if (o.city === '__other') o.city = (o.cityOther || '').trim(); delete o.cityOther;
       send.disabled = true; const label = send.innerHTML; send.textContent = 'جارٍ الإرسال…';
       try {
         o.file = { name: file.name, type: file.type, data: await toB64(file) };
@@ -456,7 +460,7 @@
     const qAddRow = d => { if ($$('.qcand', qWrap).length >= QMAX) return; const n = qTpl.content.firstElementChild.cloneNode(true); qWrap.appendChild(n); if (d) { $('[data-q=n]', n).value = d.name || ''; $('[data-q=p]', n).value = d.phone || ''; } $('.qdel', n).addEventListener('click', () => { n.remove(); qRenum(); qsave(); }); $('[data-q=p]', n).addEventListener('blur', e => { if (phoneOk(e.target.value)) e.target.value = '0' + normPhone(e.target.value).slice(3); }); qRenum(); };
     qAdd.addEventListener('click', () => { qAddRow(); qsave(); $$('.qcand [data-q=n]', qWrap).pop().focus(); });
     const qsave = () => { try { const o = {}; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = v; }); o.cands = cands(); localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) {} };
-    let qd = null; try { qd = JSON.parse(localStorage.getItem(QKEY) || 'null'); } catch (e) {}
+    let qd = null; try { qd = fixCity(JSON.parse(localStorage.getItem(QKEY) || 'null')); } catch (e) {}
     ((qd && qd.cands && qd.cands.length) ? qd.cands : [null, null]).forEach(c => qAddRow(c));
     try { const d = qd; if (d) Object.entries(d).forEach(([k, v]) => { if (k === 'cands') return; const el = qf.elements[k]; if (!el) return; if (el.length && el[0] && el[0].type === 'radio') $$(`[name="${k}"]`, qf).forEach(r => r.checked = r.value === v); else el.value = v; }); } catch (e) {}
     showIf(qf);
@@ -486,7 +490,7 @@
         const assoc = g('assoc') === '__other' ? g('assocOther') : g('assoc');
         const ts = cands().filter(c => c.name).map((c, i) => `${i + 1}) ${c.name}${c.phone ? ' — ' + normPhone(c.phone) : ''}`).join('\n');
         const msg = ['السلام عليكم، طلب تسجيل جهة جديدة في برنامج بيـان:', '',
-          'الجمعية: ' + assoc, 'نوع الجهة: ' + kind, 'اسم الجهة: ' + g('entity'), 'المدينة: ' + g('city') + ' — الحي: ' + g('hood'),
+          'الجمعية: ' + assoc, 'نوع الجهة: ' + kind, 'اسم الجهة: ' + g('entity'), 'المدينة: ' + (g('city') === '__other' ? g('cityOther') : g('city')) + ' — الحي: ' + g('hood'),
           'المسؤول: ' + g('name'), 'الجوال: ' + normPhone(g('phone')), '', 'المرشحون لركائز:', ts || '—']
           .concat(g('notes') ? ['', 'ملاحظات: ' + g('notes')] : []).join('\n');
         const wa = 'https://wa.me/966559550064?text=' + encodeURIComponent(msg);
@@ -502,6 +506,7 @@
       }
       const o = { track: 'new' }; new FormData(qf).forEach((v, k) => { if (k !== '_hp') o[k] = String(v).trim(); });
       if (o.assoc === '__other') o.assoc = o.assocOther; delete o.assocOther;
+      if (o.city === '__other') o.city = o.cityOther; delete o.cityOther;
       o.teachers = cands().filter(c => c.name).map(c => ({ name: c.name, phone: c.phone ? normPhone(c.phone) : '' }));
       o.phone = normPhone(o.phone);
       qsend.disabled = true; const label = qsend.innerHTML; qsend.textContent = 'جارٍ الإرسال…';
