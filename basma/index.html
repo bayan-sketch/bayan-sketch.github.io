@@ -522,8 +522,8 @@ function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeE
 function draw(){const xo=PC&&!me;$('lock').innerHTML=xo?'خروج':I.finger+'شاشة البصمة';$('lock').onclick=()=>xo?signOut({}):go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
 /* من نسي الانصراف من بداية الشهر الحالي: يُعتمد له وقت نهاية فترته بضغطة، أو يُعدَّل */
-let msA=false;const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>=today()||!R.p.some(x=>x.o==null)||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),i=R.p.findIndex(x=>x.o==null),x=R.p[i],y=R.p[i+1],g=c.q.find((g,j)=>x.i<g.e&&(c.q.length<2||(j===1)===(x.i>=c.q[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
-const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>نسوا الانصراف (${L.length})</h2>${(msA?L:L.slice(0,3)).map(m=>`<div><span><b>${esc(m.e.name)}</b><small>${esc(fmt(m.d,{weekday:'long',day:'numeric',month:'long'}))}، حضر ${t12(m.x.i)}</small></span><span class="acts">${m.o?`<button class="go" data-mo="${esc(m.e.id)}|${m.d}">اعتماد ${t12(m.o)}</button>`:''}<button class="alt" data-me="${esc(m.e.id)}|${m.d}">${I.edit}تعديل</button></span></div>`).join('')}${L.length>3?`<button class="alt" id="msb">${msA?'عرض أقل':`عرض الكل (${L.length})`}</button>`:''}</section>`:''};
+let msA=false;const msN=L=>Math.max(3,L.filter(m=>m.d===today()).length);const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>today()||!R.p.some(x=>x.o==null)||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),i=R.p.findIndex(x=>x.o==null),x=R.p[i],y=R.p[i+1];/* اليوم الحالي: من نسي خروج الصباح ثم عاد، أو لم يعد حتى 3 عصرًا. ونسيان المساء من الغد */if(d===today()&&!(c.work&&!c.free&&c.q.length>1&&x.i<c.q[0].e&&(y||mins()>=900)))continue;const g=c.q.find((g,j)=>x.i<g.e&&(c.q.length<2||(j===1)===(x.i>=c.q[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
+const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>نسوا الانصراف (${L.length})</h2>${(msA?L:L.slice(0,msN(L))).map(m=>`<div><span><b>${esc(m.e.name)}</b><small>${dayN(m.d)}، حضر ${t12(m.x.i)}</small></span><span class="acts">${m.o?`<button class="go" data-mo="${esc(m.e.id)}|${m.d}">اعتماد ${t12(m.o)}</button>`:''}<button class="alt" data-me="${esc(m.e.id)}|${m.d}">${I.edit}تعديل</button></span></div>`).join('')}${L.length>msN(L)?`<button class="alt" id="msb">${msA?'عرض أقل':`عرض الكل (${L.length})`}</button>`:''}</section>`:''};
 const bindMiss=()=>{$('view').querySelectorAll('[data-mo],[data-me]').forEach(b=>b.onclick=()=>{const[id,d]=(b.dataset.mo||b.dataset.me).split('|'),e=staff[id];if(b.dataset.me)return editDay(e,d);const m=missL().find(x=>x.e.id===id&&x.d===d),R=rec(e,d);if(!m?.o)return;putDay(e,d,{p:R.p.map((x,i)=>i===m.i?{...x,o:m.o}:x),leave:R.leave,note:R.note,ot:R.ot},'اعتُمد الانصراف.')});if($('msb'))$('msb').onclick=()=>{msA=!msA;const y=scrollY;vDay();scrollTo(0,y)}};
 /* جهاز البصمة: انقطاعه، وبصمات لم تُسجَّل. الجهاز هو من يتصل بالخادم، فالزر يسأل الخادم هل عاد، والصفحة تسأله وحدها كل نصف دقيقة */
 let zkS='';const zkOld=()=>Date.now()-zkF>15e4,zkAge=()=>Date.now()+skew-zk.at,zkOff=()=>!!zk.at&&!zkOld()&&zkAge()>9e5,zkAsk=async m=>{if(zkS==='go'||!open)return;const was=!!$('zkr');if(m){zkS='go';zkPut()}try{const w=m?new Promise(r=>setTimeout(r,1500)):0,d=today().slice(0,7),r=await api('month',{m:d,rev:revs[d]});await w;if(r.zk)zkIn(r.zk);if(!r.same)need(d,true);zkS=zkOff()&&(m||zkS==='no')?'no':'';if(was&&!zkOff())toast('عاد اتصال جهاز البصمة.')}catch(e){zkS='';if(m)toast(why(e))}zkPut()};
@@ -808,17 +808,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
