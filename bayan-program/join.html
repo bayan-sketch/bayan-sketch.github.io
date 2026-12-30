@@ -167,6 +167,8 @@
         <label class="f"><span>المدينة <em>*</em></span><select name="city" required><option value="">اختر…</option><option>الرياض</option><option>الخرج</option><option>الدرعية</option><option>المزاحمية</option><option>الدلم</option><option>حريملاء</option><option>ضرما</option><option>رماح</option><option>وادي الدواسر</option><option>مكة المكرمة</option><option>المدينة المنورة</option><option>جدة</option><option>الطائف</option><option>الدمام</option><option>الخبر</option><option>الظهران</option><option>الأحساء</option><option>الجبيل</option><option>حفر الباطن</option><option>بريدة</option><option>عنيزة</option><option>حائل</option><option>تبوك</option><option>سكاكا</option><option>عرعر</option><option>ينبع</option><option>الباحة</option><option>أبها</option><option>خميس مشيط</option><option>جازان</option><option>نجران</option><option value="__other">مدينة أخرى</option></select></label>
         <label class="f" data-show="city=__other"><span>اسم المدينة <em>*</em></span><input name="cityOther" required></label>
         <label class="f"><span>الحي <em>*</em></span><input name="hood" required></label>
+        <div class="f full"><span>فترة العمل <em>*</em></span>
+          <div class="seg" role="radiogroup"><label data-show="kind=مدرسة نسائية / دار نسائية"><input type="radio" name="period" value="صباحي" required><b>صباحي</b></label><label><input type="radio" name="period" value="عصر" required><b>عصر</b></label><label><input type="radio" name="period" value="مغرب" required><b>مغرب</b></label></div></div>
         <label class="f"><span>اسم المسؤول <em>*</em></span><input name="name" required autocomplete="name"></label>
         <label class="f"><span>رقم الجوال <em>*</em></span><input name="phone" type="tel" required inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" data-phone autocomplete="tel"></label>
         <div class="f full"><span>المعلمون المرشحون لبرنامج «ركائز» <em>*</em></span>
@@ -226,7 +228,7 @@
         <legend>بيانات الفصل</legend>
         <div class="fgrid">
           <div class="f full"><span>فترة العمل المخصصة لبرنامج بيـان <em>*</em></span>
-            <div class="seg"><label><input type="radio" name="period" value="صباحي" required><b>صباحي</b></label><label><input type="radio" name="period" value="عصر"><b>عصر</b></label><label><input type="radio" name="period" value="مغرب"><b>مغرب</b></label></div></div>
+            <div class="seg" role="radiogroup"><label data-show="kind=مدرسة نسائية / دار نسائية"><input type="radio" name="period" value="صباحي" required><b>صباحي</b></label><label><input type="radio" name="period" value="عصر" required><b>عصر</b></label><label><input type="radio" name="period" value="مغرب" required><b>مغرب</b></label></div></div>
           <div class="f full"><span>عدد أيام الدراسة خلال الأسبوع <em>*</em></span>
             <div class="seg"><label><input type="radio" name="days" value="4 أيام" required><b>4 أيام</b></label><label><input type="radio" name="days" value="5 أيام"><b>5 أيام</b></label></div></div>
         </div>
@@ -310,7 +312,7 @@
     <div id="mBody"></div>
   </div>
 </div>
-<script src="assets/site.js?v=66d8d32b"></script>
+<script src="assets/site.js?v=b37c276a"></script>
 <script>
 /* عدّاد الزيارات — نفس عدّاد موقع ركائز (Apps Script في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية).
    زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. الطلب نفسه يعيد إجمالي الزيارات لعرضه أسفل الصفحة. */

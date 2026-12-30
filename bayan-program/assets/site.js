@@ -316,7 +316,7 @@
         const [k, op, v] = el.dataset.show.match(/^(\w+)(!=|=)(.*)$/).slice(1);
         const f = form.elements[k]; const val = f ? (f.value || '') : '';
         const on = op === '=' ? val === v : (val !== '' && val !== v);
-        el.hidden = !on; $$('input,select,textarea', el).forEach(i => i.disabled = !on);
+        el.hidden = !on; $$('input,select,textarea', el).forEach(i => { i.disabled = !on; if (!on && i.type === 'radio') i.checked = false; });
       });
     };
 
