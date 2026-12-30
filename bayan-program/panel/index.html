@@ -921,8 +921,14 @@ var RQ_ST = ['جديد', 'تم التواصل', 'موافقة مبدئية', 'ب
 var RQ_JF = 'باقة الجفالي', RQ_VF = 'التحقق من الشهادات', RQ_PRE = 'موافقة مبدئية', RQ_NO = 'غير مستوفية الشرط', RQ_STD = ['جديد', 'تم التواصل', 'بانتظار ركائز', 'معتمدة'];
 var RQ_PATH = { 'باقة السبيعي': RQ_STD, 'باقة الجفالي': ['جديد', RQ_VF, RQ_PRE, 'معتمدة'], 'باقة متجر أساسية': RQ_STD, 'باقة متجر جودة': RQ_STD }, RQ_PK = Object.keys(RQ_PATH);
 var RQ_ALL = ['جديد', 'تم التواصل', RQ_VF, RQ_PRE, 'بانتظار ركائز', RQ_NO, 'معتمدة'];
-function rqPath(r) { return RQ_PATH[r.Package] || RQ_ST; }
-function rqStList(n) { return RQ_PATH[RQ.pk] ? RQ_PATH[RQ.pk].concat(RQ.pk === RQ_JF ? [RQ_NO] : []) : RQ_ALL.filter(function (x) { return RQ_ST.indexOf(x) > -1 || n[x] || RQ.st === x; }); }
+/* كل المعلمين مجتازون لركائز: من التواصل إلى الموافقة المبدئية مباشرة دون «بانتظار ركائز» */
+function rqAll(r) { var k = rqRk(r); return !!(k && k.n && k.ok === k.n); }
+function rqPath(r) {
+  var P = RQ_PATH[r.Package] || RQ_ST, W = 'بانتظار ركائز'; if (r.Package === RQ_JF) return P;
+  if (rqAll(r)) return ['جديد', 'تم التواصل'].concat(r.Status === W ? [W] : [], [RQ_PRE, 'معتمدة']);
+  return r.Status === RQ_PRE ? RQ_ST : P;
+}
+function rqStList(n) { return RQ_PATH[RQ.pk] ? (RQ.pk === RQ_JF ? RQ_PATH[RQ.pk].concat(RQ_NO) : RQ_ALL.filter(function (x) { return RQ_PATH[RQ.pk].indexOf(x) > -1 || n[x]; })) : RQ_ALL.filter(function (x) { return RQ_ST.indexOf(x) > -1 || n[x] || RQ.st === x; }); }
 /* الفترة: من النموذج، أو ما تحدده الإدارة إن لم تُكتب فيه. الرجال: عصر أو مغرب */
 function rqWom(r) { return /نسائي/.test(r.Kind || ''); }
 function rqPerF(r) { var x = r.Extra || {}, v = String(x['فترة العمل'] || x['الفترة'] || '').trim(); return /صباح/.test(v) ? 'صباحي' : /عصر/.test(v) ? 'عصر' : /مغرب/.test(v) ? 'مغرب' : v; }
@@ -1169,11 +1175,11 @@ function rqOpen(r) {
     (approved ? '<span class="pill g">معتمدة' + (r.EntityID && E(r.EntityID).Name ? ': ' + esc(E(r.EntityID).Name) : '') + '</span>' :
       closed ? '<button type="button" class="rqb" data-a="reopen">إعادة فتح الطلب</button>' :
       (function () {
-        var to = no ? RQ_VF : cur < RQ_OK - 1 ? PT[cur + 1] : '', B = [];
+        var to = no ? RQ_VF : !JF && rqAll(r) && cur < PT.indexOf(RQ_PRE) ? RQ_PRE : cur < RQ_OK - 1 ? PT[cur + 1] : '', B = [];
         if (JF && r.Status === RQ_VF) B.push('<button type="button" class="rqb" data-a="no">' + SV('M18 6 6 18M6 6l12 12') + RQ_NO + '</button>');
         if (!JF || r.Status === RQ_PRE) B.push('<button type="button" class="rqb' + (to ? '' : ' pri') + '" data-a="ok">' + SV('M20 6 9 17l-5-5') + 'اعتماد الجهة</button>');
         B.push('<button type="button" class="rqb mut" data-a="close">' + SV('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6') + 'إغلاق الطلب</button>');
-        return (to ? '<button type="button" class="rqb pri" data-a="mv" data-to="' + to + '">' + (JF && to === RQ_PRE ? 'منح الموافقة المبدئية' : no ? 'إعادة إلى التحقق من الشهادات' : 'نقل الطلب إلى «' + to + '»') + SV('M19 12H5M11 6l-6 6 6 6') + '</button>' : '') + '<div class="rqrow2' + (to && B.length > 1 ? '' : ' one') + '">' + B.join('') + '</div>';
+        return (to ? '<button type="button" class="rqb pri" data-a="mv" data-to="' + to + '">' + (to === RQ_PRE ? 'منح الموافقة المبدئية' : no ? 'إعادة إلى التحقق من الشهادات' : 'نقل الطلب إلى «' + to + '»') + SV('M19 12H5M11 6l-6 6 6 6') + '</button>' : '') + '<div class="rqrow2' + (to && B.length > 1 ? '' : ' one') + '">' + B.join('') + '</div>';
       })()) +
     '</div><button type="button" class="rqtxt del" data-a="del">' + SV('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6') + 'حذف الطلب</button></div></div>';
   var TLK = { 'واتساب': 'wa', 'حالة': 'st', 'اعتماد': 'ok', 'متابعة': 'nt' };
@@ -1197,7 +1203,8 @@ function rqOpen(r) {
   var nb = $('[data-a=no]', f); if (nb) nb.onclick = function () { go(RQ_NO); };
   $$('.rqstep', f).forEach(function (b) { b.onclick = function () { var i = +b.dataset.s; if (i !== RQ_OK) go(PT[i]); else if (JF && r.Status !== RQ_PRE) toast('الاعتماد في باقة الجفالي يكون بعد الموافقة المبدئية', true); else rqApprove(r); }; });
   var ps = $('.pksel', f); if (ps) ps.onchange = function () { rqSetPack(r, ps, function (m) { rqAfter(r.Ref, m); }); };
-  rqRkLoad(function () { var k = rqRk(r); if (k) $$('[data-rki]', f).forEach(function (x) { x.innerHTML = rqRkHtml(k.m[+x.dataset.rki] || {}); }); });
+  var had = rqAll(r);
+  rqRkLoad(function () { var k = rqRk(r); if (!JF && !approved && !closed && rqAll(r) !== had && document.body.contains(f)) return rqOpen(r.Ref); if (k) $$('[data-rki]', f).forEach(function (x) { x.innerHTML = rqRkHtml(k.m[+x.dataset.rki] || {}); }); });
   var ok = $('[data-a=ok]', f); if (ok) ok.onclick = function () { rqApprove(r); };
 }
 
