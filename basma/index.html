@@ -526,7 +526,7 @@ const signOut=q=>run(async()=>{await api('out',q);hold(null);ss.set('basma.o');l
 function form(t,body,btn,cb,extra=''){const g=$('dlg');/* المتصفح الأقدم يحسب موضع النافذة عند فتحها فقط، فنفتحها من جديد */if(g.open&&g.classList.contains('rec'))g.close();g.classList.remove('rec');g.innerHTML=`<h2>${t}</h2><form>${body}<p class="ferr" role="alert" hidden></p><div class="acts"><button class="go">${btn}</button><button type="button" class="alt" data-x>إلغاء</button>${extra}</div></form>`;
   g.querySelector('[data-x]').onclick=()=>g.close();g.querySelector('form').onsubmit=async e=>{e.preventDefault();g.querySelector(".ferr").hidden=true;if(await cb()!==false)g.close()};if(!g.open)g.showModal()}
 $('dlg').addEventListener('close',()=>soft());
-const dayBox=(sel)=>`<fieldset class="days"><legend>أيام الدوام</legend>${DN.map((n,i)=>`<label><input type="checkbox" name="wd" value="${i}" ${sel.includes(i)?'checked':''}>${n}</label>`).join('')}</fieldset>`;
+const dayBox=(sel)=>`<fieldset class="days"><legend>أيام الدوام</legend>${DN.slice(0,5).map((n,i)=>`<label><input type="checkbox" name="wd" value="${i}" ${sel.includes(i)?'checked':''}>${n}</label>`).join('')}</fieldset>`;
 const base=s=>`<div class="two"><label>يُكتب «متأخر» بعد (دقائق)<input id="s_grace" type="number" min="0" max="120" required value="${s.grace}"></label></div>${dayBox(s.days)}`;
 const readBase=()=>{const days=[...document.querySelectorAll('[name=wd]:checked')].map(x=>+x.value);if(!days.length){toast('اختر يوم دوام واحدًا على الأقل.');return}return{org:NAME,grace:+$('s_grace').value,days}};
 
@@ -731,7 +731,7 @@ function bindBox(f=()=>{}){document.querySelectorAll('.sh').forEach(b=>{const c=
 function readPair(X=''){const v={};for(const k of['am','pm']){v[k]=null;if(!$(X+'c_'+k).checked)continue;if(k==='pm'&&isPr(X)){const n=prP(X);if(!n){toast('الدقائق بعد العصر من 0 إلى 120.');return}v.pm=n;continue}const s=$(X+k+'_s').value,e=$(X+k+'_e').value;if(!okT(k,s,e)){toast(`راجع وقت ${SH[k]}: الانصراف بعد الحضور.`);return}v[k]={s,e}}
   if(!v.am&&!v.pm){toast('فعّل فترة واحدة على الأقل.');return}if(v.am&&v.pm&&toM(v.am.e)>first(v.pm)){toast('المسائي يبدأ بعد نهاية الصباحي.');return}return v}
 function readBox(){const v=readPair();if(!v)return;if($('c_ot'))v.ot=$('c_ot').checked;
-  const W=[...document.querySelectorAll('[name=wd]')];if(W.length){const d=W.filter(x=>x.checked).map(x=>+x.value);if(!d.length){toast('اختر يوم دوام واحدًا على الأقل.');return}v.days=d.join()===[...S.days].sort().join()?null:d;v.sat=null;if(d.includes(6)&&$('zs').checked){const z=readPair('z');if(!z)return;v.sat=z}}return v}
+  const W=[...document.querySelectorAll('[name=wd]')];if(W.length){const d=W.filter(x=>x.checked).map(x=>+x.value);if(!d.length){toast('اختر يوم دوام واحدًا على الأقل.');return}v.days=d.join()===[...S.days].sort().join()?null:d;v.sat=null}return v}
 const slotT=(k,v)=>`<span class="tm">${ico(k==='pm')}${v.pr!=null?`العصر + ${v.pr} د – العشاء${v.po?` ${v.po>0?'+':'−'} ${Math.abs(v.po)} د`:''}`:`${t12(toM(v.s))} – ${t12(toM(v.e))}`}</span>`;
 const PG=['بيان','غرس','غرس وبيان'],pgN=v=>v?v===PG[2]?v:'برنامج '+v:'',pgT=e=>e.prog?`<span class="pg">${esc(pgN(e.prog))}</span>`:'',pgS=v=>`<div class="seg s3" role="radiogroup" aria-label="البرنامج">${PG.map(x=>`<label><input type="radio" name="pg" value="${x}" ${v===x?'checked':''}><span>${x}</span></label>`).join('')}</div>`,pgV=()=>document.querySelector('[name=pg]:checked')?.value||'';
 const setProg=async(ids,prog)=>setStaff((await api('prog',{ids,prog})).staff);
@@ -756,9 +756,9 @@ function vEmp(e){if(!$('dlg').open)$('dlg').innerHTML='';const id=e.id,v=verOn(e
   $('view').innerHTML=`<div class="card"><div class="eh"><button class="alt" id="bk" aria-label="رجوع إلى الموظفين">${I.r}</button><div><h1>${esc(e.name)}</h1><span class="hint">${esc(e.role||'')}${off?' (موقوف)':''}</span></div><button class="alt" id="ed" aria-label="تعديل البيانات">${I.edit}</button></div>
   <div id="lgb"></div><button class="alt" id="lvb" style="margin-top:14px">${I.day}إضافة إجازة</button>
   <h2>البرنامج</h2>${pgS(e.prog)}<button type="button" class="ap" id="pga" ${e.prog?'':'hidden'}>${I.ppl}تطبيق البرنامج على موظفين</button>
-  <h2>أوقات العمل</h2>${box('am',v.am,1)}${box('pm',v.pm,1)}${totB}<div class="dy">${dayBox((v.off?v.bk:v.days)||S.days)}<div id="zb"><label class="kp" style="margin-top:8px"><input type="checkbox" id="zs" ${v.sat||!((v.off?v.bk:v.days)||S.days).includes(6)?'checked':''}>${CB}<span>وقت مختلف للسبت</span></label><div id="zi">${box('am',v.sat?v.sat.am:null,0,'z')}${box('pm',v.sat?v.sat.pm:{pr:PR0},0,'z',nextSat())}</div></div><button type="button" class="ap" data-ap="days">${I.ppl}تطبيق الأيام على موظفين</button></div><div class="sv"><button class="go" id="sv">حفظ</button><button class="alt" id="ab">${I.ppl}تطبيق الفترتين على موظفين</button></div>
+  <h2>أوقات العمل</h2>${box('am',v.am,1)}${box('pm',v.pm,1)}${totB}<div class="dy">${dayBox((v.off?v.bk:v.days)||S.days)}<button type="button" class="ap" data-ap="days">${I.ppl}تطبيق الأيام على موظفين</button></div><div class="sv"><button class="go" id="sv">حفظ</button><button class="alt" id="ab">${I.ppl}تطبيق الفترتين على موظفين</button></div>
   <h2>الجوال والحساب</h2><p>${e.dev?'مفعّل':`بانتظار التفعيل ${cpB(e)}`}</p><div class="acts" style="margin-top:10px">${e.dev?`<button class="alt" id="rs">${I.phone}رمز لجوال جديد</button>`:''}<button class="alt ${off?'':'warn'}" id="tg">${off?'إعادة تفعيل الموظف':'إيقاف الموظف'}</button><button class="alt warn" id="er">حذف نهائي</button></div></div>`;fold();$('er').onclick=()=>eraseEmp(staff[id]);$('lvb').onclick=()=>leaveDlg(staff[id]);
-  const ab=()=>$('ab').hidden=!($('c_am').checked&&$('c_pm').checked);bindBox(()=>{dirty=true;ab()});ab();const zu=()=>{$('zb').hidden=!document.querySelector('[name=wd][value="6"]').checked;$('zi').hidden=!$('zs').checked};zu();[...document.querySelectorAll('[name=wd]'),$('zs')].forEach(x=>x.onchange=()=>{dirty=true;zu()});
+  const ab=()=>$('ab').hidden=!($('c_am').checked&&$('c_pm').checked);bindBox(()=>{dirty=true;ab()});ab();document.querySelectorAll('[name=wd]').forEach(x=>x.onchange=()=>dirty=true);
   $('bk').onclick=()=>{emp=null;dirty=false;draw()};logBox();cpA();
   $('sv').onclick=async()=>{const n=readBox();if(n&&await run(()=>setSh([id],n),'حُفظت أوقات العمل.')){dirty=false;draw()}};
   const ap=ks=>{const n=readBox();if(n&&(/ot|days/.test(ks[0])||ks.every(k=>n[k])))applyTo(e,n,ks);else if(n)toast('فعّل الفترة أولًا.')};$('ab').onclick=()=>ap(['am','pm']);$('view').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>ap([b.dataset.ap]));
@@ -825,17 +825,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
