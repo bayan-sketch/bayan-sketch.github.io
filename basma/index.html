@@ -298,16 +298,18 @@ function calc(e,d,r=rec(e,d)||{}){
   o.open=live&&!!p.length&&p.at(-1).o==null;
   /* صاحب الفترة الواحدة: بصماته في الفترة الأخرى oth، وoi مكان فترته */
   o.q=alt(w);const oi=work&&!free&&!two&&o.q.length>1?o.q.indexOf(w[0]):-1,oth=oi<0?[]:p.filter(x=>eve(o.q,x)===!oi);
+  /* فترة فيها بصمة ناقصة: يُحسب ما اكتمل منها، والناقص وحده ينتظر المدير */
+  const dn=(c,t)=>Math.min(t,c.reduce((a,y)=>a+Math.max(0,(y.o??y.i)-y.i),0));
   if(work)w.forEach((g,j)=>{
     const c=p.filter(x=>!two&&!oth.includes(x)||two&&(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e||noIn(x)&&!eve(w,x))),x={...g,late:0};
     if(c.length){x.st='in';x.noo=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.noi=c.some(noIn);x.nul=x.noo||x.noi;x.first=noIn(c[0])?null:c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;const pe=o.e.find(z=>z.i<=g.s&&z.o>g.s),b=pe?pe.o:g.s;if(!noIn(c[0])&&r.leave!=='perm'&&!free&&a>b+cfgOn(d).grace)x.late=a-b}
     else x.st=dow(d)>4?'off':!free&&!r.leave&&o.e.some(z=>z.i<=g.s+30&&z.o>=g.e-30)?'leave':r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'&&r.leave&&r.leave!=='perm'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
-    o.late+=x.late;o.rv+=+!!x.noo;o.ri+=+!!x.noi;if(!x.nul)o.tg+=x.tg;o.sh.push(x)});
+    o.late+=x.late;o.rv+=+!!x.noo;o.ri+=+!!x.noi;x.dn=dn(c,x.tg);o.tg+=x.nul?x.dn:x.tg;o.sh.push(x)});
   /* الفترة الأخرى: بدل فترته إن غاب عنها، وإلا فزيادة. ومن لم يبصم انصراف فترته يُحسب مطلوبه من الأخرى */
   if(oth.length){const m=o.sh[0],z={...o.q[1-oi],late:0,tg:0,st:'in',first:noIn(oth[0])?null:oth[0].i,out:oth.at(-1).o,noo:oth.some(y=>y.o==null&&!(live&&y===p.at(-1))),noi:oth.some(noIn)},sw=m.st==='abs';z.nul=z.noo||z.noi;
-    if(sw){o.tg-=m.tg;z.tg=m.tg;o.sh=[];o.why=z.k==='pm'?'المساء بدل الصباح':'الصباح بدل المساء'}else if(m.nul&&!z.nul){z.tg=m.tg;m.tg=0}
-    o.rv+=+z.noo;o.ri+=+z.noi;if(!z.nul)o.tg+=z.tg;oi?o.sh.unshift(z):o.sh.push(z)}
+    if(sw){o.tg-=m.tg;z.tg=m.tg;o.sh=[];o.why=z.k==='pm'?'المساء بدل الصباح':'الصباح بدل المساء'}else if(m.nul&&!z.nul){z.tg=m.tg;m.tg=0;o.tg-=m.dn}
+    o.rv+=+z.noo;o.ri+=+z.noi;o.tg+=z.nul?dn(oth,z.tg):z.tg;oi?o.sh.unshift(z):o.sh.push(z)}
   if(free){o.rv=fin?o.miss:0;o.ri=p.filter(noIn).length}
   /* الاستئذان لا يُعفي من الساعات، يعوّضها الموظف. ومن نسي الانصراف تُراجع فترته ولا يُحسب لها نقص ولا إضافي */
   o.pe=o.e.length+ +(r.leave==='perm'&&work&&!free);/* المدة الفعلية: ما غابه من وقت الاستئذان */o.pt=o.e.reduce((a,x)=>a+Math.max(0,peM(w,x.i,live?Math.min(n,x.o):x.o)-p.reduce((b,y)=>b+peM(w,Math.max(x.i,y.i),Math.min(x.o,y.o??(live?n:y.i))),0)),0);
@@ -538,8 +540,8 @@ function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeE
 function draw(){const xo=PC&&!me;$('lock').innerHTML=xo?'خروج':I.finger+'شاشة البصمة';$('lock').onclick=()=>xo?signOut({}):go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
 /* من نسي الانصراف من بداية الشهر الحالي: يُعتمد له وقت نهاية فترته بضغطة، أو يُعدَّل */
-let msA=false;const msN=L=>Math.max(3,L.filter(m=>m.d===today()).length);/* اليوم الحالي: من نسي خروج الصباح ثم عاد، أو لم يعد حتى 3 عصرًا، ومن خرج بلا بصمة حضور. ونسيان خروج المساء من الغد */const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>today()||!R.p.some(x=>x.o==null||noIn(x))||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),tl=R.p.length-1,i=R.p.findIndex((x,j)=>noIn(x)||x.o==null&&(d<today()||c.work&&!c.free&&c.q.length>1&&x.i<c.q[0].e&&(j<tl||mins()>=900))),x=R.p[i],y=R.p[i+1];if(!x)continue;if(noIn(x)){const g=c.q.length>1&&eve(c.q,x)?c.q[1]:c.q[0],z=R.p[i-1],a=g&&(!c.free||c.wk)?Math.max(g.s,z?z.o??z.i+1:0):null;L.push({e,d,i,x,k:1,o:a!=null&&a<x.o?a:null});continue}const g=c.q.find((g,j)=>x.i<g.e&&(c.q.length<2||(j===1)===(x.i>=c.q[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
-const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>${L.some(m=>m.k)?'نسوا الحضور أو الانصراف':'نسوا الانصراف'} (${L.length})</h2>${(msA?L:L.slice(0,msN(L))).map(m=>`<div><span><b>${esc(m.e.name)}</b><small>${dayN(m.d)}، ${m.k?`انصرف ${t12(m.x.o)}، ${NI}`:`حضر ${t12(m.x.i)}`}</small></span><span class="acts">${m.o?`<button class="go" data-mo="${esc(m.e.id)}|${m.d}">اعتماد ${t12(m.o)}</button>`:''}<button class="alt" data-me="${esc(m.e.id)}|${m.d}">${I.edit}تعديل</button></span></div>`).join('')}${L.length>msN(L)?`<button class="alt" id="msb">${msA?'عرض أقل':`عرض الكل (${L.length})`}</button>`:''}</section>`:''};
+let msA=false;const msN=L=>Math.max(3,L.filter(m=>m.d===today()).length);/* اليوم الحالي: من نسي خروج الصباح ثم عاد، أو لم يعد حتى 3 عصرًا، ومن خرج بلا بصمة حضور. ونسيان خروج المساء من الغد */const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>today()||!R.p.some(x=>x.o==null||noIn(x))||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),tl=R.p.length-1,i=R.p.findIndex((x,j)=>noIn(x)||x.o==null&&(d<today()||c.work&&!c.free&&c.q.length>1&&x.i<c.q[0].e&&(j<tl||mins()>=900))),x=R.p[i],y=R.p[i+1];if(!x)continue;if(noIn(x)){const g=c.q.length>1&&eve(c.q,x)?c.q[1]:c.q[0],z=R.p[i-1],a=g&&(!c.free||c.wk)?Math.max(g.s,z?z.o??z.i+1:0):null;L.push({e,d,i,x,k:1,o:a!=null&&a<x.o?a:null});continue}const g=c.q.find((g,j)=>x.i<g.e&&(c.q.length<2||(j===1)===(x.i>=c.q[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;const z=R.p[i-1],bk=z&&z.o!=null&&!noIn(z)&&(c.q.length<2||eve(c.q,z)===eve(c.q,x))?z.o:null;/* رجع في الفترة نفسها بعد انصرافه */L.push({e,d,i,x,bk,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
+const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>${L.some(m=>m.k)?'نسوا الحضور أو الانصراف':'نسوا الانصراف'} (${L.length})</h2>${(msA?L:L.slice(0,msN(L))).map(m=>`<div><span><b>${esc(m.e.name)}</b><small>${dayN(m.d)}، ${m.k?`انصرف ${t12(m.x.o)}، ${NI}`:m.bk!=null?`انصرف ${t12(m.bk)}، ثم رجع ${t12(m.x.i)} ولم ينصرف`:`حضر ${t12(m.x.i)}`}</small></span><span class="acts">${m.o?`<button class="go" data-mo="${esc(m.e.id)}|${m.d}">اعتماد ${t12(m.o)}</button>`:''}<button class="alt" data-me="${esc(m.e.id)}|${m.d}">${I.edit}تعديل</button></span></div>`).join('')}${L.length>msN(L)?`<button class="alt" id="msb">${msA?'عرض أقل':`عرض الكل (${L.length})`}</button>`:''}</section>`:''};
 const bindMiss=()=>{$('view').querySelectorAll('[data-mo],[data-me]').forEach(b=>b.onclick=()=>{const[id,d]=(b.dataset.mo||b.dataset.me).split('|'),e=staff[id];if(b.dataset.me)return editDay(e,d);const m=missL().find(x=>x.e.id===id&&x.d===d),R=rec(e,d);if(!m?.o)return;putDay(e,d,{p:R.p.map((x,i)=>i===m.i?m.k?{...x,i:m.o}:{...x,o:m.o}:x),leave:R.leave,note:R.note,ot:R.ot},m.k?'اعتُمد الحضور.':'اعتُمد الانصراف.')});if($('msb'))$('msb').onclick=()=>{msA=!msA;const y=scrollY;vDay();scrollTo(0,y)}};
 /* جهاز البصمة: انقطاعه، وبصمات لم تُسجَّل. الجهاز هو من يتصل بالخادم، فالزر يسأل الخادم هل عاد، والصفحة تسأله وحدها كل نصف دقيقة */
 let zkS='';const zkOld=()=>Date.now()-zkF>15e4,zkAge=()=>Date.now()+skew-zk.at,zkOff=()=>!!zk.at&&!zkOld()&&zkAge()>9e5,zkAsk=async m=>{if(zkS==='go'||!open)return;const was=!!$('zkr');if(m){zkS='go';zkPut()}try{const w=m?new Promise(r=>setTimeout(r,1500)):0,d=today().slice(0,7),r=await api('month',{m:d,rev:revs[d]});await w;if(r.zk)zkIn(r.zk);if(!r.same)need(d,true);zkS=zkOff()&&(m||zkS==='no')?'no':'';if(was&&!zkOff())toast('عاد اتصال جهاز البصمة.')}catch(e){zkS='';if(m)toast(why(e))}zkPut()};
@@ -825,17 +827,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
