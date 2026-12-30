@@ -308,7 +308,7 @@ html[data-theme="dark"] .rq-ctx .lc b,html[data-theme="dark"] .rq-ctx .k svg,htm
 .rqgr{border:1px solid var(--line);border-radius:16px;padding:.75rem .85rem .85rem;display:grid;gap:.5rem;align-content:start}.rqgr h5{margin:0 0 .1rem;font-size:.82rem;font-weight:700;color:var(--teal)}html[data-theme="dark"] .rqgr h5{color:var(--d-teal)}.rqgr .pill{justify-self:start;white-space:normal}
 .rqrow2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.rqrow2.one{grid-template-columns:1fr}
 .cpb{font:inherit;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:9px;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .2s,color .2s}.cpb:hover{background:var(--teal-soft);color:var(--teal)}.cpb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cpb .c2,.cpb.ok .c1{display:none}.cpb.ok .c2{display:inline}.cpb.ok{color:#2FA36B}
-.cpb.all{width:auto;margin-inline-start:auto;padding:0 .6rem;gap:.35rem;font-size:.8rem;font-weight:700;height:30px;margin-block:-.4rem}.rq-f:has(>.cpb){display:grid;grid-template-columns:minmax(0,auto) 32px;column-gap:.25rem;justify-content:start;align-items:center}.rq-f:has(>.cpb)>span{grid-column:1/-1}.rq-t li .cpb{margin-inline-start:-.2rem}.rq-t li{flex-wrap:wrap}.rq-t li>b{flex:1 1 auto}.rkl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.rkl [data-rki]:empty{display:none}.rq-doc.tcl{font-size:.8rem}.tcm{font-style:normal;font-size:.8rem;color:var(--brick)}
+.cpb.all{width:auto;margin-inline-start:auto;padding:0 .6rem;gap:.35rem;font-size:.8rem;font-weight:700;height:30px;margin-block:-.4rem}.rq-f:has(>.cpb){display:grid;grid-template-columns:minmax(0,auto) 32px;column-gap:.25rem;justify-content:start;align-items:center}.rq-f:has(>.cpb)>span{grid-column:1/-1}.rq-t li .cpb{margin-inline-start:-.2rem}.rq-t li{flex-wrap:wrap}.rq-t li>b{flex:1 1 auto}.rkl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.rkl [data-rki]:empty{display:none}.rkl [data-rki]{display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center;flex:1 1 auto}.rkd{display:flex;flex-wrap:wrap;gap:.1rem .7rem;font-size:.84rem;color:var(--ink)}.rkd span+span{font-variant-numeric:tabular-nums}.rkn{flex-basis:100%;font-size:.78rem;color:var(--muted)}.rq-doc.tcl{font-size:.8rem}.tcm{font-style:normal;font-size:.8rem;color:var(--brick)}
 .rqb{font:inherit;font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;background:none;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}.rqb:hover{background:var(--teal-soft);border-color:var(--teal)}.rqb:disabled{opacity:.55;cursor:progress}
 .rqb svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rqb.wa svg{color:#2FA36B}.rqb.mut{color:var(--muted)}.rqb.pri{background:var(--terra);border-color:var(--terra);color:#fff}.rqb.pri:hover{background:color-mix(in srgb,var(--terra) 88%,#000)}
 .rqbar>.rqtxt.del{grid-column:1/-1;justify-self:end;padding-block:.1rem}
@@ -931,9 +931,17 @@ function rqPerCell(r) { var v = rqPerF(r); return v ? '<span class="pill ' + (v 
 function rqPkSel(r) { return '<select class="pksel' + (r.Package ? '' : ' none') + '" aria-label="باقة ' + esc(r.Entity) + '">' + opts(RQ_PK, r.Package, null, function (x) { return x.replace('باقة ', ''); }, 'غير مصنّفة') + '</select>'; }
 function rqSetPack(r, el, done) { var v = el.value; el.disabled = true; return api('reqPack', { ref: r.Ref, pack: v }).then(function (j) { r.Package = v; if (j.status) r.Status = j.status; done(v ? 'صُنّفت في «' + v + '»' : 'أُلغي التصنيف'); }).catch(function (e) { toast(e.message, true); el.value = r.Package || ''; el.disabled = false; }); }
 /* نتيجة سجلات ركائز لمعلمي الطلب، تُجلب بعد ظهور الجدول */
-var RQ_RKL = { a: ['g', 'معتمد في ركائز'], x: ['a', 'انتهى اعتماد ركائز'], p: ['g', 'مجتاز لركائز'], u: ['g', 'مجتاز، ولم يثبت سداده'], '': ['', 'لا يوجد في سجل ركائز'] };
-function rqRk(r) { var m = RQ.rk && RQ.rk[r.Ref]; return m ? { n: m.length, ok: m.filter(Boolean).length, m: m } : null; }
-function rqRkLoad(cb) { if (RQ.rk && Date.now() - RQ.rkAt < 6e5) { cb(); return; } if (!RQ.rkP) RQ.rkP = api('reqRk').then(function (j) { RQ.rk = j.map || {}; RQ.rkAt = Date.now(); RQ.rkP = null; }, function (e) { RQ.rkP = null; throw e; }); RQ.rkP.then(cb, function () {}); }
+var RQ_RKL = { a: ['g', 'معتمد في ركائز'], x: ['a', 'انتهى اعتماد ركائز'], p: ['g', 'مجتاز لركائز'], u: ['g', 'مجتاز، ولم يثبت سداده'], m: ['a', 'أكثر من اسم مشابه في السجل'], '': ['', 'لا يوجد في سجل ركائز'] };
+function rqRkOk(x) { return !!x && x.by !== 'w' && !!x.s && 'axpu'.indexOf(x.s) > -1; }
+/* تفصيل المعلم: عدد البرامج المجتازة، وآخرها ونسبته، وطريقة المطابقة */
+function rqRkHtml(x) {
+  var c = x.s === 'r' ? ['a', 'مسجّل في ركائز ' + (x.c || '') + (x.rs ? ' — ' + x.rs : '')] : RQ_RKL[x.s] || RQ_RKL[''], n = x.n;
+  return '<span class="pill ' + (x.by === 'w' ? 'a' : c[0]) + '">' + (x.by === 'w' ? 'للتحقق: ' : '') + esc(c[1]) + '</span>' +
+    (n ? '<span class="rkd"><strong>' + (n === 1 ? 'اجتاز برنامجاً واحداً' : n === 2 ? 'اجتاز برنامجين' : 'اجتاز ' + n + ' برامج') + '</strong><span>آخرها: ركائز ' + esc(x.c) + '</span><span>النسبة: ' + esc(x.t) + '%' + (x.g ? ' (' + esc(x.g) + ')' : '') + '</span></span>' : '') +
+    (x.nm ? '<span class="rkn">' + (x.by === 'w' ? 'أقرب اسم في السجل: ' : 'مطابقة بالاسم: ') + esc(x.nm) + (x.p4 ? '، جواله ينتهي بـ <bdi dir="ltr">' + esc(x.p4) + '</bdi>' : '') + '</span>' : '');
+}
+function rqRk(r) { var m = RQ.rk && RQ.rk[r.Ref]; return m ? { n: m.length, ok: m.filter(rqRkOk).length, m: m } : null; }
+function rqRkLoad(cb) { if (RQ.rk && Date.now() - RQ.rkAt < 6e5) { cb(); return; } if (!RQ.rkP) RQ.rkP = api('reqRk2').then(function (j) { RQ.rk = j.map || {}; RQ.rkAt = Date.now(); RQ.rkP = null; }, function (e) { RQ.rkP = null; throw e; }); RQ.rkP.then(cb, function () {}); }
 function rqRkPill(r) { var k = rqRk(r); return !k ? '<span class="muted">…</span>' : !k.n ? '<span class="muted">—</span>' : '<span class="pill ' + (k.ok === k.n ? 'g' : k.ok ? 'a' : 'b') + '">' + k.ok + ' من ' + k.n + '</span>'; }
 function rqGo(r, st, ref) { return api('reqStatus', { ref: r.Ref, status: st }).then(function () { return rqAfter(ref, 'تم تغيير الحالة إلى «' + st + '»'); }); }
 /* الموافقة المبدئية في الجفالي: تأكيد إذا لم يكن كل المعلمين مجتازين */
@@ -1083,7 +1091,7 @@ VIEWS.reqs = function (v) {
           tr: function () { return r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>'; },
           date: function () { return '<span class="muted">' + esc(String(r.Time).slice(0, 10)) + '</span>'; },
           who: function () { return esc(r.Contact) + '<span class="sub" dir="ltr" style="text-align:end">' + esc(r.Phone) + '</span>'; },
-          tc: function () { return esc(rqTCnt(r)); },
+          tc: function () { var k = rqRk(r); return esc(rqTCnt(r)) + (k && k.ok ? '<span class="sub">المجتازون: ' + k.ok + '</span>' : ''); },
           rk: function () { return rqRkPill(r); },
           stu: function () { return esc((r.Extra || {})['عدد الطلاب المتوقع'] || '—'); },
           st: function () { return rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && dk == null ? ' <span class="pill b">حان وقت المتابعة</span>' : ''); },
@@ -1189,7 +1197,7 @@ function rqOpen(r) {
   var nb = $('[data-a=no]', f); if (nb) nb.onclick = function () { go(RQ_NO); };
   $$('.rqstep', f).forEach(function (b) { b.onclick = function () { var i = +b.dataset.s; if (i !== RQ_OK) go(PT[i]); else if (JF && r.Status !== RQ_PRE) toast('الاعتماد في باقة الجفالي يكون بعد الموافقة المبدئية', true); else rqApprove(r); }; });
   var ps = $('.pksel', f); if (ps) ps.onchange = function () { rqSetPack(r, ps, function (m) { rqAfter(r.Ref, m); }); };
-  rqRkLoad(function () { var k = rqRk(r); if (k) $$('[data-rki]', f).forEach(function (x) { var c = RQ_RKL[k.m[+x.dataset.rki] || '']; x.className = 'pill ' + c[0]; x.textContent = c[1]; }); });
+  rqRkLoad(function () { var k = rqRk(r); if (k) $$('[data-rki]', f).forEach(function (x) { x.innerHTML = rqRkHtml(k.m[+x.dataset.rki] || {}); }); });
   var ok = $('[data-a=ok]', f); if (ok) ok.onclick = function () { rqApprove(r); };
 }
 
