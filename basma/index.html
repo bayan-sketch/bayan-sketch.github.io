@@ -316,11 +316,11 @@ const act=()=>Object.values(staff).filter(e=>e.active!==false).sort((a,b)=>a.nam
 
 const LVN=c=>LV[c.r.leave]||'';
 function stat(c){const ab=c.sh.filter(x=>x.st==='abs'),gone=ab.length?ab.length===c.sh.length?'غائب':'غاب '+SH[ab[0].k]:'';
-  if(c.k==='in'){const a=[c.miss?'لم يسجّل انصرافه':'',c.late?`متأخر ${dur(c.late)}`:'',gone].filter(Boolean);return a.length?[a.join('، '),'warn']:[c.open?'حاضر الآن':dur(c.tw),'']}
+  if(c.k==='in'){const a=[c.miss?'لم يبصم الانصراف':'',c.late?`متأخر ${dur(c.late)}`:'',gone].filter(Boolean);return a.length?[a.join('، '),'warn']:[c.open?'حاضر الآن':dur(c.tw),'']}
   return{off:[c.r.leave==='skip'?LV.skip:'لا دوام',''],next:['لم يبدأ دوامه',''],wait:['لم يحضر بعد',''],leave:[LVN(c),'lv'],abs:[gone,'warn']}[c.k]}
 const isPm=(c,x)=>c.w.length>1?eve(c.w,x):c.w[0].k==='pm',ico=pm=>pm?I.moon:I.sun;
 const times=c=>c.p.map(x=>`<span class="tm">${ico(isPm(c,x))}${t12(x.i)}${x.o!=null?' – '+t12(x.o):''}</span>`).join('');
-const lines=c=>c.k==='leave'&&c.sh.every(x=>x.st==='leave')?`<span class="ln">${LVN(c)}</span>`:c.sh.length?c.sh.map(x=>`<span class="ln">${ico(x.k==='pm')}${x.st==='in'?`${t12(x.first)} – ${x.out!=null?t12(x.out):c.open&&x===c.sh.findLast(y=>y.st==='in')?'الآن':'<em>بلا انصراف</em>'}${x.late?` <em>متأخر ${dur(x.late)}</em>`:''}`:x.st==='abs'?'<em>غائب</em>':x.st==='leave'?LVN(c):x.st==='wait'?'لم يحضر بعد':'لم يبدأ'}</span>`).join(''):times(c);
+const lines=c=>c.k==='leave'&&c.sh.every(x=>x.st==='leave')?`<span class="ln">${LVN(c)}</span>`:c.sh.length?c.sh.map(x=>`<span class="ln">${ico(x.k==='pm')}${x.st==='in'?`${t12(x.first)} – ${x.out!=null?t12(x.out):c.open&&x===c.sh.findLast(y=>y.st==='in')?'الآن':'<em>لم يبصم الانصراف</em>'}${x.late?` <em>متأخر ${dur(x.late)}</em>`:''}`:x.st==='abs'?'<em>غائب</em>':x.st==='leave'?LVN(c):x.st==='wait'?'لم يحضر بعد':'لم يبدأ'}</span>`).join(''):times(c);
 /* اليوم في كل الشاشات: الصباح، المساء، الإجمالي. النقص والزيادة لا يظهران إلا إن وُجدا */
 /* مصدر كل بصمة، للمدير فقط: التطبيق أو جهاز البصمة. الوقت المُدخل يدويًا بلا أيقونة */
 const SRC={a:'من التطبيق',z:'من جهاز البصمة'},srI=k=>`<i class="sr ${k}" role="img" aria-label="${SRC[k]}" title="${SRC[k]}">${k==='z'?I.finger:I.phone}</i>`,srO=(z,d)=>z?srI('z'):d!=null?srI('a'):'<i class="sr n"></i>',srK=`<p class="srk">${srI('a')}${SRC.a}${srI('z')}${SRC.z}</p>`;
@@ -329,7 +329,7 @@ function dayT(c,lt){const all=k=>c.sh.length&&c.sh.every(x=>x.st===k),one=(t,k='
   if(!c.p.length&&!c.x.length){if(c.k==='leave'&&all('leave'))return one(LVN(c),'lv');if(all('abs'))return one('غائب','warn');if(all('wait'))return one('لم يحضر بعد');if(all('next'))return one('لم يبدأ دوامه');if(!c.work||all('off'))return one(c.r.leave==='skip'?LV.skip:'لا دوام')}
   const shut_=c.p.reduce((a,x)=>a+(x.o!=null?Math.max(0,x.o-x.i):0),0),L=[],ln=(k,v,h,w)=>L.push(`<span class="dl"><span class="dk">${k?ico(k==='pm')+SP[k]:''}</span><span class="dv ${w||''}">${v}</span><b>${h||''}</b></span>`);
   for(const k of['am','pm']){const P=c.p.filter(x=>isPm(c,x)===(k==='pm')),g=c.sh.find(x=>x.k===k),late=lt&&g&&g.late?` <em>تأخر ${dur(g.late)}</em>`:'';
-    if(P.length)P.forEach((x,i)=>{const on=c.open&&x===c.p.at(-1),m=x.o==null&&!on;ln(i?'':k,hrM(x,on?'<span class="now">حاضر الآن</span>':m?'لم يسجّل انصرافه':'')+(i?'':late),m?'':dur(x.o!=null?Math.max(0,x.o-x.i):Math.max(0,c.tw-c.xw-shut_)),m?'warn':'')});
+    if(P.length)P.forEach((x,i)=>{const on=c.open&&x===c.p.at(-1),m=x.o==null&&!on;ln(i?'':k,hrM(x,on?'<span class="now">حاضر الآن</span>':m?'لم يبصم الانصراف':'')+(i?'':late),m?'':dur(x.o!=null?Math.max(0,x.o-x.i):Math.max(0,c.tw-c.xw-shut_)),m?'warn':'')});
     else if(g&&g.st!=='in'&&g.st!=='off')ln(k,g.st==='abs'?'غائب':g.st==='leave'?LVN(c):g.st==='wait'?'لم يحضر بعد':'لم يبدأ',''  ,g.st==='abs'?'warn':'')}
   c.x.forEach((x,i)=>L.push(`<span class="dl"><span class="dk">${i?'':I.bag+'خارج الدوام'}</span><span class="dv">${t12(x.i)} – ${t12(x.o)}<small class="xw">${esc(x.w)}</small></span><b>${dur(x.o-x.i)}</b></span>`));
   const df=c.ot?`<span class="df p">زيادة ${dur(c.ot)}</span>`:c.no&&c.dk!=='abs'?`<span class="df m">نقص ${dur(c.no)}</span>`:'';
@@ -342,7 +342,7 @@ const res3=o=>o.now?o.Z?['المتبقي',dur(o.Z),'']:o.F>o.B?['إضافي',dur
 const sum3=o=>{const [n,v,c]=res3(o);return`<div class="mini s3x"><div><span>مطلوب الشهر</span><b>${o.M?dur(o.M):0}</b></div><div><span>داوم</span><b>${o.F?dur(o.F):0}</b></div><div class="${c}"><span>${n}</span><b>${v}</b></div></div>`};
 /* أثناء الشهر: وضعه حتى أمس */
 const toY=o=>o.now&&(o.req||o.Y)?`<small class="toy">حتى أمس: <span class="df ${o.R>0?'p':o.R<0?'m':''}">${netT(o)}</span></small>`:'';
-const nums=(o,x='')=>`${sum3(o)}<p class="hint" style="margin-top:8px">${cnS(o)}</p>${toY(o)}${o.pd?`<p class="hint" style="margin:4px 0 0">${preT(o,'حسابه')}</p>`:''}${o.rv?`<p class="warn" style="margin:4px 0 0;font-size:15px">بلا انصراف ${o.rv}، يحتاج مراجعة</p>`:''}${x}`;
+const nums=(o,x='')=>`${sum3(o)}<p class="hint" style="margin-top:8px">${cnS(o)}</p>${toY(o)}${o.pd?`<p class="hint" style="margin:4px 0 0">${preT(o,'حسابه')}</p>`:''}${o.rv?`<p class="warn" style="margin:4px 0 0;font-size:15px">لم يبصم الانصراف ${o.rv===1?'مرة':o.rv===2?'مرتين':o.rv<11?o.rv+' مرات':o.rv+' مرة'}</p>`:''}${x}`;
 /* ما يخالف الأيام العامة فقط */
 const dayNote=e=>{const v=verOn(e,today()).days;if(!v)return'';const L=(a,b)=>a.filter(x=>!b.includes(x)).map(x=>DN[x]).join(' و'),p=L(v,S.days),m=L(S.days,v);const p2=verOn(e,today()).sat&&v.includes(6)?'':p;return[p2&&`يداوم ${p2} أيضًا`,m&&`لا يداوم ${m}`].filter(Boolean).join('، ')};
 const nextSat=()=>{let d=today();while(dow(d)!==6)d=addD(d,1);return d};
@@ -458,7 +458,7 @@ function side(){$('pin').hidden=!me||MINI||(NA?!NA.canPin():!IOS||HOME||!!ls.get
 let mm=per(today());
 let mAll=false;
 /* يوم في «سجلي»: التاريخ والنتيجة، ثم الصباح والمساء والإجمالي */
-function mDay(d,c){const T=d===today(),rv=c.p.some((x,i)=>x.o==null&&!(c.open&&i===c.p.length-1)),lf=T&&!c.p.length&&c.sh.length>1&&c.sh.some(x=>x.st==='next'||x.st==='wait'),[g,k]=lf?[c.sh.some(x=>x.st==='wait')?'لم يحضر بعد':c.sh[0].st==='abs'?'غاب الصباح':'لم يبدأ',c.sh[0].st==='abs'?'m':'']:c.open?['حاضر الآن','p']:rv?['بلا انصراف','m']:!c.p.length&&c.x.length&&c.k==='off'?[`إضافي ${dur(c.ot)}`,'p']:!c.p.length?c.k==='abs'?['غائب','m']:c.k==='leave'?[LVN(c),'p']:[c.k==='wait'?'لم يحضر بعد':c.k==='next'?'لم يبدأ':c.r.leave==='skip'?LV.skip:'لا دوام','']:c.ot?[`إضافي ${dur(c.ot)}`,'p']:c.no?[`نقص ${dur(c.no)}`,'m']:c.fin?['مكتمل','']:['انصرف',''];
+function mDay(d,c){const T=d===today(),rv=c.p.some((x,i)=>x.o==null&&!(c.open&&i===c.p.length-1)),lf=T&&!c.p.length&&c.sh.length>1&&c.sh.some(x=>x.st==='next'||x.st==='wait'),[g,k]=lf?[c.sh.some(x=>x.st==='wait')?'لم يحضر بعد':c.sh[0].st==='abs'?'غاب الصباح':'لم يبدأ',c.sh[0].st==='abs'?'m':'']:c.open?['حاضر الآن','p']:rv?['لم يبصم الانصراف','m']:!c.p.length&&c.x.length&&c.k==='off'?[`إضافي ${dur(c.ot)}`,'p']:!c.p.length?c.k==='abs'?['غائب','m']:c.k==='leave'?[LVN(c),'p']:[c.k==='wait'?'لم يحضر بعد':c.k==='next'?'لم يبدأ':c.r.leave==='skip'?LV.skip:'لا دوام','']:c.ot?[`إضافي ${dur(c.ot)}`,'p']:c.no?[`نقص ${dur(c.no)}`,'m']:c.fin?['مكتمل','']:['انصرف',''];
   const row=(k,v,h='',w='')=>`<div class="rc-r"><span class="k">${k?ico(k==='pm')+SP[k]:''}</span><span class="v ${w}">${v}</span><b>${h}</b></div>`,shut_=c.p.reduce((a,x)=>a+(x.o!=null?Math.max(0,x.o-x.i):0),0);let R='';
   if(c.p.length||lf)for(const k of['am','pm']){const P=c.p.filter(x=>isPm(c,x)===(k==='pm')),z=c.sh.find(x=>x.k===k);
     if(P.length)P.forEach((x,i)=>{const on=c.open&&x===c.p[c.p.length-1];R+=row(i?'':k,`${t12(x.i)} – ${x.o!=null?t12(x.o):on?'الآن':'لم يُسجَّل'}${!i&&z&&z.late?`<em>تأخر ${dur(z.late)}</em>`:''}`,x.o!=null?dur(Math.max(0,x.o-x.i)):on?dur(Math.max(0,c.tw-c.xw-shut_)):'',x.o==null&&!on?'warn':'')});
@@ -680,7 +680,7 @@ function approve(){const m=month,on=!lkM(m),R=Object.values(staff).filter(e=>e.a
 function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const repR=()=>Object.values(staff).filter(e=>e.active!==false||months[month+'_'+e.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(e=>sum(e,month)),R=repR();
   $('view').innerHTML=`<div class="bar"><div><h1>التقرير</h1>${stp('pv','nx',month)}</div><div class="acts"><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="pdf">${I.down}<span>تنزيل PDF</span></button><button class="go" id="xls">${I.down}<span>تنزيل Excel</span></button>`:''}</div></div>${month<per(today())&&got[month]?`<div class="apv">${lkM(month)?`<b class="ot">${I.lock}الشهر معتمد</b><button class="alt" id="apx">فتح الشهر</button>`:`<b>الشهر مفتوح للتعديل</b><button class="go" id="apx">اعتماد الشهر</button>`}</div>`:''}
-  <div class="rpt">${R.map(o=>`<section data-n="${esc(o.e.name)}"><div class="rn1"><button data-e="${esc(o.e.id)}">${esc(o.e.name)}${I.l}</button>${pgT(o.e)}<small>${cnS(o)}</small>${toY(o)}${o.pd?`<small>${preT(o,'حسابه')}</small>`:''}${o.rv?`<small class="warn">بلا انصراف ${o.rv}، يحتاج مراجعة</small>`:''}</div>${sum3(o)}${nReq(o.e)?`<button class="alt rqb" data-rq="${esc(o.e.id)}">الطلبات (${nReq(o.e)})</button>`:''}</section>`).join('')}</div><p class="hint" style="margin-top:14px">${month===per(today())?'«داوم» يشمل ساعات اليوم حتى الآن. ':''}الدوام يوم السبت وفي العطل يُحسب إضافيًا.</p>`;
+  <div class="rpt">${R.map(o=>`<section data-n="${esc(o.e.name)}"><div class="rn1"><button data-e="${esc(o.e.id)}">${esc(o.e.name)}${I.l}</button>${pgT(o.e)}<small>${cnS(o)}</small>${toY(o)}${o.pd?`<small>${preT(o,'حسابه')}</small>`:''}${o.rv?`<small class="warn">لم يبصم الانصراف ${o.rv===1?'مرة':o.rv===2?'مرتين':o.rv<11?o.rv+' مرات':o.rv+' مرة'}</small>`:''}</div>${sum3(o)}${nReq(o.e)?`<button class="alt rqb" data-rq="${esc(o.e.id)}">الطلبات (${nReq(o.e)})</button>`:''}</section>`).join('')}</div><p class="hint" style="margin-top:14px">${month===per(today())?'«داوم» يشمل ساعات اليوم حتى الآن. ':''}الدوام يوم السبت وفي العطل يُحسب إضافيًا.</p>`;
   const flt=()=>$('view').querySelectorAll('.rpt section').forEach(t=>t.hidden=!nrm(t.dataset.n).includes(nrm(q)));flt();$('q').oninput=e=>{q=e.target.value.trim();flt()};
   const sh=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=iso(d).slice(0,7);vRep()};$('pv').onclick=()=>sh(-1);$('nx').onclick=()=>sh(1);
   $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>manage(b.dataset.e));bindRq($('view'));if($('apx'))$('apx').onclick=approve;
@@ -800,17 +800,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
