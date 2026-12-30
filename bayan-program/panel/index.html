@@ -230,6 +230,7 @@ html.mod-open,html.mod-open body{overflow:hidden}.mbox{overscroll-behavior:conta
 .rqol i{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;display:grid;place-items:center}.rqol i.ro{border-radius:50%}.rqol [aria-pressed="true"] i{background:var(--terra);border-color:var(--terra)}.rqol [aria-pressed="true"] i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .rqclr{font:inherit;font-size:.88rem;font-weight:700;width:100%;margin-top:.6rem;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;position:sticky;bottom:0}.rqclr:hover{border-color:var(--teal)}
 .rqfx{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem}.rqfx button{font:inherit;font-size:.84rem;font-weight:700;display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--terra);background:var(--terra-soft);color:var(--ink);border-radius:10px;padding:.35rem .7rem;cursor:pointer}.rqfx svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.rqfx .all{border-color:transparent;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.errl{display:inline-block;margin-inline-start:.4rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}.rkb{margin-inline-start:.4rem;white-space:nowrap}
 .rqchip.warn b{color:var(--brick)}.rqchip.warn.on b{color:#fff}
 .rqrow{cursor:pointer}
 .tbl tr.rqrow.isdup td{background:color-mix(in srgb,var(--dc) 9%,transparent)}.tbl tr.rqrow.isdup:hover td{background:color-mix(in srgb,var(--dc) 15%,transparent)}
@@ -818,7 +819,7 @@ function modal(title, html, onSave, saveLabel, extra) {
     var miss = $$('[required]', f).find(function (i) { return !String(i.value).trim(); });
     if (miss) { err.textContent = 'أكمل الحقول المطلوبة'; err.hidden = false; miss.focus(); return; }
     var btn = $('[type=submit]', f), rs = btnBusy(btn, busyLbl(title, saveLabel)); LB.b = null;
-    Promise.resolve(onSave(f)).then(function () { close(); }).catch(function (x) { err.textContent = x.message; err.hidden = false; }).then(function () { rs(); btn.disabled = false; });
+    Promise.resolve(onSave(f)).then(function () { close(); }).catch(function (x) { err.textContent = x.message; if (x.link) { var al = document.createElement('a'); al.href = x.link[0]; al.textContent = x.link[1]; al.target = '_blank'; al.rel = 'noopener'; al.className = 'errl'; err.appendChild(al); } err.hidden = false; }).then(function () { rs(); btn.disabled = false; });
   });
   var first = $('input,select,textarea', f); if (first) first.focus();
   function close() { m.innerHTML = ''; }
@@ -1213,7 +1214,7 @@ function rqNote(r) {
 
 function rqApprove(r) {
   var kind = KINDS.indexOf(r.Kind) > -1 ? r.Kind : '';
-  var f = modal('اعتماد «' + r.Entity + '»', '<p class="muted" style="margin:-.4rem 0 .9rem">تُنشأ الجهة في اللوحة، ويُضاف حساب مشرفها، فيدخل ببريده ويضيف معلميه وحلقاته وطلابه.</p><h4 style="margin:0 0 .5rem;color:var(--navy)">الجهة</h4><div class="fgrid">' +
+  var f = modal('اعتماد «' + r.Entity + '»', '<p class="muted" style="margin:-.4rem 0 .9rem">تُنشأ الجهة في اللوحة، ويُضاف حساب مشرفها، فيدخل ببريده ويضيف معلميه المجتازين لركائز وحلقاته وطلابه.</p><h4 style="margin:0 0 .5rem;color:var(--navy)">الجهة</h4><div class="fgrid">' +
     field('eName', 'اسم الجهة', 'text', r.Entity, { req: 1, full: 1 }) + field('eKind', 'النوع', 'select', '', { options: opts(KINDS, kind, null, null, 'اختر…') }) + field('eAssoc', 'الجمعية', 'text', r.Assoc) + field('eCity', 'المدينة', 'text', r.City || 'الرياض') + field('eHood', 'الحي', 'text', r.Hood) +
     '</div><h4 style="margin:.4rem 0 .5rem;color:var(--navy)">مشرف الجهة</h4><div class="fgrid">' + field('sName', 'الاسم', 'text', r.Contact, { req: 1, full: 1 }) + field('sEmail', 'البريد (للدخول)', 'email', r.Email, { req: 1, dir: 'ltr' }) + field('sPhone', 'الجوال', 'tel', r.Phone, { dir: 'ltr' }) +
     '</div><label class="chk" style="justify-content:flex-start"><input type="checkbox" name="welcome" checked> إرسال رسالة ترحيب بالبريد للمشرف فيها رابط الدخول</label>',
@@ -1250,10 +1251,14 @@ VIEWS.hals = function (v) {
 
 /* ---- الإدارة: المستخدمون ---- */
 var US = { ef: '', sk: '', sd: 1 };
+/* حالة المعلمين في ركائز: a معتمد، x انتهى اعتماده، p مجتاز */
+var RK = { map: {}, at: 0 };
+function rkBadge(u) { var s = u.Role === 'معلم' && RK.map[u.UserID]; return s ? ' <span class="pill rkb ' + (s === 'x' ? 'a' : 'g') + '">' + (s === 'a' ? 'معتمد في ركائز' : s === 'x' ? 'انتهى اعتماد ركائز' : 'مجتاز لركائز') + '</span>' : ''; }
+function rkLoad(draw) { if (Date.now() - RK.at < 6e5) return; RK.at = Date.now(); api('rkMap').then(function (j) { RK.map = j.map || {}; draw(); }).catch(function () { RK.at = 0; }); }
 VIEWS.users = function (v) {
   var SUP = S.me.role === 'sup';
   v.innerHTML = '<div class="h"><h2>' + (SUP ? 'المعلمون والمشرفون — ' + esc(S.me.EntityName || '') : 'المستخدمون') + '</h2><div class="filters"><select id="rf"><option value="">كل الأدوار</option>' + (SUP ? '' : '<option value="إداري">إداري</option><option value="مشرف تعليمي">مشرف بيان</option>') + '<option value="مشرف">مشرف حلقة/فصل</option><option value="معلم">معلم حلقة/فصل</option></select>' + (SUP ? '' : '<select id="ef"><option value="">كل الجهات</option>' + S.d.entities.slice().sort(function (a, b) { return String(a.Name).localeCompare(String(b.Name), 'ar'); }).map(function (e) { return '<option value="' + esc(e.EntityID) + '"' + (US.ef === e.EntityID ? ' selected' : '') + '>' + esc(e.Name) + '</option>'; }).join('') + '</select>') + '<select id="sf"><option value="">كل الحالات</option><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select><input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span><button class="btn terra" id="add">+ ' + (SUP ? 'إضافة معلم أو مشرف' : 'مستخدم جديد') + '</button></div><div class="usum" id="usum" hidden></div><div class="card" id="list"></div>' +
-    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'كل من تضيفه يُربط بجهتك تلقائياً، ويدخل ببريده ورمز يصله على البريد. أسند المعلم إلى حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «الصلاحيات» تفعّل له استمارات ونوافذ رفع محددة. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
+    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'يُضاف المعلمون المجتازون لركائز فقط. كل من تضيفه يُربط بجهتك تلقائياً، ويدخل ببريده ورمز يصله على البريد. أسند المعلم إلى حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «الصلاحيات» تفعّل له استمارات ونوافذ رفع محددة. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
   function draw() {
     var q = $('#q').value.trim(), rf = $('#rf').value, ef = $('#ef') ? $('#ef').value : '', sf = $('#sf').value; US.ef = ef;
     var L = S.d.users.filter(function (u) { return u.Role !== 'مدير' && !/^bayan@gheras\.sa$/i.test(u.Email || '') && (!rf || u.Role === rf) && (!ef || u.EntityID === ef) && (!sf || (u.Status === 'موقوف' ? 'موقوف' : 'نشط') === sf) && (!q || (u.Name + (u.Email || '') + (u.Phone || '')).indexOf(q) > -1); });
@@ -1268,7 +1273,7 @@ VIEWS.users = function (v) {
     $('#list').innerHTML = '<div class="scroll"><table class="tbl utbl"><thead><tr>' + th('name', 'الاسم') + th('role', 'الدور') + (SUP ? '' : th('ent', 'الجهة')) + '<th>البريد</th><th>الجوال</th>' + th('st', 'الحالة') + '</tr></thead><tbody>' +
       L.map(function (u) {
         var self = u.UserID === S.me.UserID, mine = true;
-        return '<tr class="urow" data-e="' + esc(u.UserID) + '" tabindex="0"><td><b>' + esc(u.Name) + '</b></td><td><span class="pill ' + (u.Role === 'مدير' || u.Role === 'إداري' ? 'n' : u.Role === 'مشرف' ? 'r' : u.Role === 'مشرف تعليمي' ? 'a' : '') + '">' + esc(roleL(u.Role)) + '</span></td>' + (SUP ? '' : '<td>' + esc(E(u.EntityID).Name || (u.Role === 'مدير' ? '' : '—')) + '</td>') + '<td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td></tr>';
+        return '<tr class="urow" data-e="' + esc(u.UserID) + '" tabindex="0"><td><b>' + esc(u.Name) + '</b>' + rkBadge(u) + '</td><td><span class="pill ' + (u.Role === 'مدير' || u.Role === 'إداري' ? 'n' : u.Role === 'مشرف' ? 'r' : u.Role === 'مشرف تعليمي' ? 'a' : '') + '">' + esc(roleL(u.Role)) + '</span></td>' + (SUP ? '' : '<td>' + esc(E(u.EntityID).Name || (u.Role === 'مدير' ? '' : '—')) + '</td>') + '<td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(U(b.dataset.e)); }; b.onkeydown = function (e) { if (e.key === 'Enter') form(U(b.dataset.e)); }; });
     $$('[data-k]', v).forEach(function (b) { b.onclick = function () { if (US.sk === b.dataset.k) US.sd = -US.sd; else { US.sk = b.dataset.k; US.sd = 1; } draw(); }; });
@@ -1296,11 +1301,11 @@ VIEWS.users = function (v) {
     var mf = modal(u.UserID ? 'تعديل مستخدم' : 'مستخدم جديد', '<div class="fgrid">' + field('Name', 'الاسم', 'text', u.Name, { req: 1, full: 1 }) + field('Email', 'البريد الإلكتروني', 'email', u.Email, { req: 1, dir: 'ltr' }) + field('Phone', 'الجوال', 'tel', u.Phone, { dir: 'ltr' }) +
       (u.Role === 'مدير' || /^bayan@gheras\.sa$/i.test(u.Email || '') ? '<input type="hidden" name="Role" value="مدير">' : field('Role', 'الدور', 'select', '', { req: 1, options: opts(SUP ? ['مشرف', 'معلم'] : ['إداري', 'مشرف تعليمي', 'مشرف', 'معلم'], u.Role || 'معلم', null, roleL) })) +
       (SUP || u.Role === 'مدير' ? '' : field('EntityID', 'اسم الجهة', 'select', '', { full: 1, options: opts(S.d.entities, u.EntityID, 'EntityID', function (e) { return e.Name; }, '— اختر الجهة —') + '<option value="__new">+ جهة جديدة…</option>' }) + field('NewEntity', 'اسم الجهة الجديدة', 'text', '', { full: 1 })) + '</div>',
-      function (f) { var o = formObj(f); if (o.EntityID === '__new') o.EntityID = ''; else o.NewEntity = ''; if (!SUP && !noEntRole(o.Role) && !o.EntityID && !o.NewEntity) return Promise.reject(new Error('اسم الجهة مطلوب للمشرف والمعلم')); return save('saveUser', Object.assign({ UserID: u.UserID || '' }, o)); });
+      function (f) { var o = formObj(f); if (o.EntityID === '__new') o.EntityID = ''; else o.NewEntity = ''; if (!SUP && !noEntRole(o.Role) && !o.EntityID && !o.NewEntity) return Promise.reject(new Error('اسم الجهة مطلوب للمشرف والمعلم')); return api('saveUser', { row: Object.assign({ UserID: u.UserID || '' }, o) }).then(function (j) { RK.at = 0; toast(j.rk === 'x' ? 'تم الحفظ. انتهت مدة اعتماد المعلم في ركائز' : 'تم الحفظ', j.rk === 'x'); load(true); }, function (e) { if (/لا يوجد اجتياز لبرنامج ركائز/.test(e.message)) e.link = ['https://bayan-sketch.github.io/rakaez/#reg', 'التسجيل في ركائز']; throw e; }); });
     acts(u, mf);
     if (!SUP && $('#modal [name=EntityID]')) { var es = $('#modal [name=EntityID]'), nf = $('#modal [name=NewEntity]').closest('.fld'), rs = $('#modal [name=Role]'); var sync = function () { nf.hidden = es.value !== '__new'; var noEnt = noEntRole(rs.value); es.closest('.fld').hidden = noEnt; if (noEnt) nf.hidden = true; }; es.onchange = sync; rs.onchange = sync; sync(); }
   }
-  $('#q').oninput = draw; if ($('#rf')) $('#rf').onchange = draw; if ($('#ef')) $('#ef').onchange = draw; $('#sf').onchange = draw; $('#add').onclick = function () { form(); }; draw();
+  $('#q').oninput = draw; if ($('#rf')) $('#rf').onchange = draw; if ($('#ef')) $('#ef').onchange = draw; $('#sf').onchange = draw; $('#add').onclick = function () { form(); }; draw(); rkLoad(function () { if (S.tab === 'users' && document.body.contains(v) && $('#sf')) draw(); });
 };
 
 /* ---- الطلاب (الإدارة والمعلم) ---- */
