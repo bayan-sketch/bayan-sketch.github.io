@@ -273,8 +273,10 @@ const span=(v,d)=>{if(v.pr==null){const s=toM(v.s),e=toM(v.e);return{s,e:e<=s?e+
 /* الجمعة والسبت بلا فترات: بصمة حضور ثم بصمة انصراف وهكذا، في أي وقت */
 const opW=(e,d)=>dow(d)>4?[]:shifts(e,d);
 const cutOf=w=>Math.max((w[0].e+w[1].s)/2,w[1].s-60),eve=(w,x)=>x.i>=w[0].e&&!(x.o!=null&&x.o<=cutOf(w));
+/* لصاحب الفترة الواحدة: الفترة الأخرى الافتراضية، ليُعرف من وقت البصمة أي فترة داوم (مطابق للخادم) */
+const alt=w=>w.length!==1?w:w[0].e<=810?[w[0],{k:'pm',s:960,e:1200}]:w[0].s>=840?[{k:'am',s:420,e:690},w[0]]:w;
 /* من نسي انصراف الصباحي ثم عاد وقت المسائي يُسجَّل له حضور جديد لا انصراف (مطابق للخادم) */
-const isOpen=(w,p,t)=>{const l=p?.at(-1);return!!l&&l.o==null&&!(w.length>1&&l.i<w[0].e&&t>=cutOf(w)&&t<(w[1].s+w[1].e)/2)};
+const isOpen=(w,p,t)=>{w=alt(w);const l=p?.at(-1);return!!l&&l.o==null&&!(w.length>1&&l.i<w[0].e&&t>=cutOf(w)&&t<(w[1].s+w[1].e)/2)};
 /* يضع طلبات النسيان المعلّقة في أماكنها من اليوم كأنها صحيحة (مطابق للخادم) */
 const lay=(w,p,x)=>{const n=p.filter(y=>y.i<=x.t).length,l=p[n-1];if(x.inn&&p.some(y=>y.w&&y.i===x.t))return true;if(!x.inn){if(!l||l.o!=null||l.i>=x.t)return false;l.o=x.t;return true}
   if(l&&(l.i===x.t||(l.o!=null?x.t<=l.o:isOpen(w,p.slice(0,n),x.t))))return false;if(p[n]&&p[n].i===p[n].o)p[n].i=x.t;else p.splice(n,0,{i:x.t,o:null});return true};
@@ -291,12 +293,18 @@ function calc(e,d,r=rec(e,d)||{}){
   o.why=!free?'':hol?`عطلة: ${hol.n}`:dow(d)===6?'يوم السبت':dow(d)===5?'يوم الجمعة':'ليس من أيام دوامه';
   p.forEach((x,i)=>{const on=x.o==null&&live&&i===p.length-1;if(x.o==null&&!on)o.miss++;o.tw+=Math.max(0,(x.o??(on?n:x.i))-x.i)});
   o.open=live&&!!p.length&&p.at(-1).o==null;
+  /* صاحب الفترة الواحدة: بصماته في الفترة الأخرى oth، وoi مكان فترته */
+  o.q=alt(w);const oi=work&&!free&&!two&&o.q.length>1?o.q.indexOf(w[0]):-1,oth=oi<0?[]:p.filter(x=>eve(o.q,x)===!oi);
   if(work)w.forEach((g,j)=>{
-    const c=p.filter(x=>!two||(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e)),x={...g,late:0};
+    const c=p.filter(x=>!two&&!oth.includes(x)||two&&(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e)),x={...g,late:0};
     if(c.length){x.st='in';x.nul=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.first=c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;if(r.leave!=='perm'&&!free&&a>g.s+cfgOn(d).grace)x.late=a-g.s}
     else x.st=dow(d)>4?'off':r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
     o.late+=x.late;if(x.nul)o.rv++;else o.tg+=x.tg;o.sh.push(x)});
+  /* الفترة الأخرى: بدل فترته إن غاب عنها، وإلا فزيادة. ومن لم يبصم انصراف فترته يُحسب مطلوبه من الأخرى */
+  if(oth.length){const m=o.sh[0],z={...o.q[1-oi],late:0,tg:0,st:'in',first:oth[0].i,out:oth.at(-1).o,nul:oth.some(y=>y.o==null&&!(live&&y===p.at(-1)))},sw=m.st==='abs';
+    if(sw){o.tg-=m.tg;z.tg=m.tg;o.sh=[];o.why=z.k==='pm'?'المساء بدل الصباح':'الصباح بدل المساء'}else if(m.nul&&!z.nul){z.tg=m.tg;m.tg=0}
+    if(z.nul)o.rv++;else o.tg+=z.tg;oi?o.sh.unshift(z):o.sh.push(z)}
   if(free)o.rv=fin?o.miss:0;
   /* الاستئذان لا يُحسب نقصًا، ومن نسي الانصراف تُراجع فترته ولا يُحسب لها نقص ولا إضافي */
   if(r.leave==='perm')o.tg=Math.min(o.tg,o.tw);
@@ -318,7 +326,7 @@ const LVN=c=>LV[c.r.leave]||'';
 function stat(c){const ab=c.sh.filter(x=>x.st==='abs'),gone=ab.length?ab.length===c.sh.length?'غائب':'غاب '+SH[ab[0].k]:'';
   if(c.k==='in'){const a=[c.miss?'لم يبصم الانصراف':'',c.late?`متأخر ${dur(c.late)}`:'',gone].filter(Boolean);return a.length?[a.join('، '),'warn']:[c.open?'حاضر الآن':dur(c.tw),'']}
   return{off:[c.r.leave==='skip'?LV.skip:'لا دوام',''],next:['لم يبدأ دوامه',''],wait:['لم يحضر بعد',''],leave:[LVN(c),'lv'],abs:[gone,'warn']}[c.k]}
-const isPm=(c,x)=>c.w.length>1?eve(c.w,x):c.w[0].k==='pm',ico=pm=>pm?I.moon:I.sun;
+const isPm=(c,x)=>c.q.length>1?eve(c.q,x):c.w[0].k==='pm',ico=pm=>pm?I.moon:I.sun;
 const times=c=>c.p.map(x=>`<span class="tm">${ico(isPm(c,x))}${t12(x.i)}${x.o!=null?' – '+t12(x.o):''}</span>`).join('');
 const lines=c=>c.k==='leave'&&c.sh.every(x=>x.st==='leave')?`<span class="ln">${LVN(c)}</span>`:c.sh.length?c.sh.map(x=>`<span class="ln">${ico(x.k==='pm')}${x.st==='in'?`${t12(x.first)} – ${x.out!=null?t12(x.out):c.open&&x===c.sh.findLast(y=>y.st==='in')?'الآن':'<em>لم يبصم الانصراف</em>'}${x.late?` <em>متأخر ${dur(x.late)}</em>`:''}`:x.st==='abs'?'<em>غائب</em>':x.st==='leave'?LVN(c):x.st==='wait'?'لم يحضر بعد':'لم يبدأ'}</span>`).join(''):times(c);
 /* اليوم في كل الشاشات: الصباح، المساء، الإجمالي. النقص والزيادة لا يظهران إلا إن وُجدا */
@@ -388,7 +396,7 @@ function face(s){st=s;clearTimeout(back);if(s!=='done')dir=isIn()?'in':'out';$('
 const reqT=(f=()=>1)=>pnd().filter(f).sort((a,b)=>a.t-b.t).map(x=>`طلب ${x.inn?'حضور':'انصراف'} ${t12(x.t)} بانتظار المدير`).join('<br>');
 function idle(){if(!me){say('حضورك ببصمتك',PC?'التسجيل من الجوال، والمتابعة من هنا.':'أدخل رمز التفعيل مرة واحدة، ثم سجّل من جوالك كل يوم.');return}
   if(needKey()){say('اضغط لربط بصمة جوالك',`${BIO}، مرة واحدة فقط`);return}
-  const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),fr=dow(today())>4,two=!fr&&w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,same=!fr&&l&&(!two||(eve(w,l)?1:0)===j);
+  const p=rec0()?.p||[],l=p.at(-1),w=shifts(me,today()),fr=dow(today())>4,two=!fr&&w.length>1,j=two&&(mins()>=cutOf(w)||mins()>=w[0].e&&!p.length)?1:0,aw=alt(w),same=!fr&&l&&(aw.length<2||(eve(aw,l)?1:0)===(two?j:mins()>=cutOf(aw)?1:0));
   say(!isIn()?'اضغط لتسجيل الانصراف':same?'اضغط لتسجيل العودة':'اضغط لتسجيل الحضور'+(two?' '+SH[w[j].k]:''),[inNt()?`حضورك أمس ${t12(rec(me,yd()).p.at(-1).i)}`:rec0()?.sh?`دوامك اليوم ${tms(w)}`:'',(t=>rec(me,t)?.sh?`دوامك غدًا ${tms(shifts(me,t))}`:'')(addD(today(),1))].concat(reqT(x=>!p.length||!two||(x.t>=cutOf(w)?1:0)===j)).filter(Boolean).join('<br>')||esc(me.name));fgH()}
 /* ما داومه اليوم حتى الآن. والدائرة تمتلئ مع المطلوب */
 function wk(){const B=$('wk');if(!B)return;const c=me&&!inNt()?calc(me,today()):null,on=c&&c.p.length&&st==='idle',T=document.querySelectorAll('#ticks path');
@@ -514,7 +522,7 @@ function soft(){if(!S||!open||$('dlg').open||$('view').contains(document.activeE
 function draw(){const xo=PC&&!me;$('lock').innerHTML=xo?'خروج':I.finger+'شاشة البصمة';$('lock').onclick=()=>xo?signOut({}):go(false);
   $('nav').innerHTML=Object.entries(TABS).map(([k,[n,i]])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${i}${n}${k==='day'&&pendR().length?`<em>${pendR().length}</em>`:''}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;emp=null;dirty=false;draw();if(tab==='rep')needP(month,true);else if(tab!=='set')need(day.slice(0,7),true)});({day:vDay,rep:vRep,ppl:vPpl,set:vSet})[tab]()}
 /* من نسي الانصراف من بداية الشهر الحالي: يُعتمد له وقت نهاية فترته بضغطة، أو يُعدَّل */
-let msA=false;const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>=today()||!R.p.some(x=>x.o==null)||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),i=R.p.findIndex(x=>x.o==null),x=R.p[i],y=R.p[i+1],g=c.w.find((g,j)=>x.i<g.e&&(c.w.length<2||(j===1)===(x.i>=c.w[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
+let msA=false;const missL=()=>{const a=pA(per(today())),L=[];for(const k in months){const id=k.slice(8),e=staff[id];if(!e||e.active===false)continue;for(const dd in months[k].days){const d=k.slice(0,7)+'-'+dd,R=months[k].days[dd];if(d<a||d<e.since||d>=today()||!R.p.some(x=>x.o==null)||nightOf(d,R.p)||lkd(d))continue;const c=calc(e,d),i=R.p.findIndex(x=>x.o==null),x=R.p[i],y=R.p[i+1],g=c.q.find((g,j)=>x.i<g.e&&(c.q.length<2||(j===1)===(x.i>=c.q[0].e))),o=g&&(!c.free||c.wk)?Math.min(g.e,y?y.i:1739):null;L.push({e,d,i,x,o:o>x.i?o:null})}}return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
 const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>نسوا الانصراف (${L.length})</h2>${(msA?L:L.slice(0,3)).map(m=>`<div><span><b>${esc(m.e.name)}</b><small>${esc(fmt(m.d,{weekday:'long',day:'numeric',month:'long'}))}، حضر ${t12(m.x.i)}</small></span><span class="acts">${m.o?`<button class="go" data-mo="${esc(m.e.id)}|${m.d}">اعتماد ${t12(m.o)}</button>`:''}<button class="alt" data-me="${esc(m.e.id)}|${m.d}">${I.edit}تعديل</button></span></div>`).join('')}${L.length>3?`<button class="alt" id="msb">${msA?'عرض أقل':`عرض الكل (${L.length})`}</button>`:''}</section>`:''};
 const bindMiss=()=>{$('view').querySelectorAll('[data-mo],[data-me]').forEach(b=>b.onclick=()=>{const[id,d]=(b.dataset.mo||b.dataset.me).split('|'),e=staff[id];if(b.dataset.me)return editDay(e,d);const m=missL().find(x=>x.e.id===id&&x.d===d),R=rec(e,d);if(!m?.o)return;putDay(e,d,{p:R.p.map((x,i)=>i===m.i?{...x,o:m.o}:x),leave:R.leave,note:R.note,ot:R.ot},'اعتُمد الانصراف.')});if($('msb'))$('msb').onclick=()=>{msA=!msA;const y=scrollY;vDay();scrollTo(0,y)}};
 /* جهاز البصمة: انقطاعه، وبصمات لم تُسجَّل. الجهاز هو من يتصل بالخادم، فالزر يسأل الخادم هل عاد، والصفحة تسأله وحدها كل نصف دقيقة */
@@ -644,7 +652,7 @@ function repXls(R){
   const dn=d=>Date.parse(d)/864e5+25569,hm=m=>`${m/60|0}:${p2(m%60)}`,B=[],Z=[];let k=0;
   for(const o of R){const L=daysOf(month).filter(d=>d<=today()&&d>=o.e.since).map(d=>[d,calc(o.e,d)]).filter(([,c])=>c.k!=='off'&&c.k!=='next'||c.p.length||c.x.length);if(!L.length)continue;const f=k++%2?'FFF3F6FB':'';
     L.forEach(([d,c],i)=>{const l=i===L.length-1?'medium':'thin',z=x=>({f,l,...x}),has=!c.free&&c.sh.some(x=>x.st==='in'),W=[];
-      const two=pm=>{const s=has?c.sh.filter(x=>x.st==='in'&&(x.k==='pm')===pm).map(x=>[x.first,x.out]):c.p.filter(x=>(x.i>=720)===pm).map(x=>[x.i,x.o]),no=['—',z({c:G})];if(!s.length)return[no,no];if(!has&&s.length>1||has&&c.p.filter(x=>pm===(x.i>=(c.w[1]?(c.w[0].e+c.w[1].s)/2:1e4))).length>1)two.n=1;const a=s[0][0],b=s.at(-1)[1],t=v=>[v%1440/1440,z({n:2})];if(b==null&&!(c.open&&c.p.at(-1).o==null&&c.p.at(-1).i>=a))W.push(`لم يبصم انصراف ${pm?'المساء':'الصباح'}`);return[t(a),b!=null?t(b):W.length&&W.at(-1).endsWith(pm?'المساء':'الصباح')?['لم يبصم',z({c:D,b:1})]:['الآن',z({c:T,b:1})]]};
+      const two=pm=>{const s=has?c.sh.filter(x=>x.st==='in'&&(x.k==='pm')===pm).map(x=>[x.first,x.out]):c.p.filter(x=>(x.i>=720)===pm).map(x=>[x.i,x.o]),no=['—',z({c:G})];if(!s.length)return[no,no];if(!has&&s.length>1||has&&c.p.filter(x=>pm===(x.i>=(c.q[1]?(c.q[0].e+c.q[1].s)/2:1e4))).length>1)two.n=1;const a=s[0][0],b=s.at(-1)[1],t=v=>[v%1440/1440,z({n:2})];if(b==null&&!(c.open&&c.p.at(-1).o==null&&c.p.at(-1).i>=a))W.push(`لم يبصم انصراف ${pm?'المساء':'الصباح'}`);return[t(a),b!=null?t(b):W.length&&W.at(-1).endsWith(pm?'المساء':'الصباح')?['لم يبصم',z({c:D,b:1})]:['الآن',z({c:T,b:1})]]};
       const cs=[...two(false),...two(true)],S=[...W];let q=W.length?D:T;
       if(c.r.leave&&c.r.leave!=='skip')S.push(LVN[c.r.leave]||'إجازة');else if(c.r.leave==='skip')S.push('غير محسوب');
       if(c.k==='abs'){S.push('غائب');q=D}else if(!c.free&&c.fin||c.p.length)c.sh.filter(x=>x.st==='abs').forEach(x=>{S.push(`غاب ${x.k==='pm'?'المساء':'الصباح'}`);q=D});
@@ -800,17 +808,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
