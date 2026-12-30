@@ -519,13 +519,16 @@ const missBox=()=>{const L=missL();return L.length?`<section id="ms"><h2>نسو�
 const bindMiss=()=>{$('view').querySelectorAll('[data-mo],[data-me]').forEach(b=>b.onclick=()=>{const[id,d]=(b.dataset.mo||b.dataset.me).split('|'),e=staff[id];if(b.dataset.me)return editDay(e,d);const m=missL().find(x=>x.e.id===id&&x.d===d),R=rec(e,d);if(!m?.o)return;putDay(e,d,{p:R.p.map((x,i)=>i===m.i?{...x,o:m.o}:x),leave:R.leave,note:R.note,ot:R.ot},'اعتُمد الانصراف.')});if($('msb'))$('msb').onclick=()=>{msA=!msA;const y=scrollY;vDay();scrollTo(0,y)}};
 /* جهاز البصمة: انقطاعه، وبصمات لم تُسجَّل. الجهاز هو من يتصل بالخادم، فالزر يسأل الخادم هل عاد، والصفحة تسأله وحدها كل نصف دقيقة */
 let zkS='';const zkOld=()=>Date.now()-zkF>15e4,zkAge=()=>Date.now()+skew-zk.at,zkOff=()=>!!zk.at&&!zkOld()&&zkAge()>9e5,zkAsk=async m=>{if(zkS==='go'||!open)return;const was=!!$('zkr');if(m){zkS='go';zkPut()}try{const w=m?new Promise(r=>setTimeout(r,1500)):0,d=today().slice(0,7),r=await api('month',{m:d,rev:revs[d]});await w;if(r.zk)zkIn(r.zk);if(!r.same)need(d,true);zkS=zkOff()&&(m||zkS==='no')?'no':'';if(was&&!zkOff())toast('عاد اتصال جهاز البصمة.')}catch(e){zkS='';if(m)toast(why(e))}zkPut()};
-const ZW={who:'لا يوجد موظف فعّال بهذا الرقم',locked:'الشهر معتمد',fit:'لا تتوافق مع يومه'},zkBox=()=>{const U=[...zk.u].reverse();return U.length?`<section id="zk">${U.length?`<h2>بصمات من الجهاز لم تُسجَّل (${U.length})</h2>${U.slice(0,5).map(([n,d,y])=>`<div><span><b>${esc(staff[zk.m[n]]?.name||'الرقم '+n)}</b><small>${esc(fmt(d.slice(0,10),{weekday:'long',day:'numeric',month:'long'}))}، ${t12(toM(d.slice(11,16)))}، ${ZW[y]||''}</small></span></div>`).join('')}<button class="alt" id="zkc">إخفاء القائمة</button>`:''}</section>`:''};
+/* بصمات الجهاز التي تحتاج مراجعة. تختفي وحدها إذا أُضيف وقتها إلى اليوم */
+const ZW={who:'لا يوجد موظف فعّال بهذا الرقم',locked:'الشهر معتمد',fit:'لا تتوافق مع يومه',out:'«خروج» بلا حضور',in:'«وصول» وهو حاضر، آخر الدوام',long:'سُجّل خروجه، ولم يبصم حضور المساء'};
+const zkL=()=>[...zk.u].reverse().filter(([n,s,y])=>{const e=staff[zk.m[n]],R=e&&rec(e,s.slice(0,10)),t=toM(s.slice(11,16));if(!R)return true;const P=R.p||[],nr=v=>v!=null&&Math.abs(v-t)<5;return y==='long'?P.some(x=>nr(x.o)&&x.o-x.i>540):!P.some(x=>nr(x.i)||nr(x.o))});
+const zkBox=()=>{const U=zkL();return U.length?`<section id="zk"><h2>بصمات تحتاج مراجعة (${U.length})</h2>${U.map(([n,d,y])=>{const e=staff[zk.m[n]];return`<div><span><b>${esc(e?.name||'الرقم '+n)}</b><small>${esc(fmt(d.slice(0,10),{weekday:'long',day:'numeric',month:'long'}))}، ${t12(toM(d.slice(11,16)))}<br>${ZW[y]||''}</small></span>${e&&y!=='locked'?`<span class="acts"><button class="alt" data-ze="${esc(e.id)}|${d.slice(0,10)}">${I.edit}تعديل</button></span>`:''}</div>`}).join('')}<button class="alt" id="zkc">إخفاء القائمة</button></section>`:''};
 /* حالة الجهاز في مكان واحد: متصل، جارٍ الاتصال (تأخر 4 دقائق أو يُتحقق منه)، غير متصل (15 دقيقة) */
 const zkPill=()=>{if(!zk.at)return'';const k=zkS==='go'||zkOld()?'go':zkOff()?'no':zkAge()<24e4?'ok':'go',T={ok:'متصل الآن',go:zkS==='go'||zkOld()?'جارٍ التحقق…':'جارٍ الاتصال…',no:'غير متصل'};
   return`<div class="zc z${k}"><i aria-hidden="true">${I.finger}</i><span role="status"><b>جهاز البصمة</b><small><u></u>${T[k]}</small></span>${k==='no'?'<button class="alt" id="zkr">تحقق الآن</button>':''}</div>${k==='no'?`<p class="zl">${zkS==='no'?'ما زال منقطعًا. تأكد من الكهرباء والإنترنت.':`آخر اتصال ${esc(fmt(iso(new Date(zk.at+108e5)),{weekday:'long'}))} ${t12(Math.floor(zk.at/6e4+180)%1440)}، وبصماته محفوظة فيه.`}</p>`:''}`};
 const zkPut=()=>{const b=$('zkp');if(!b)return;const h=zkPill();if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}if($('zkr'))$('zkr').onclick=()=>zkAsk(true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open&&tab==='day'&&zkOld())zkAsk()});setInterval(()=>{if(open&&!document.hidden&&$('zkp')&&!$('zkp').querySelector('.zok'))zkAsk()},3e4);
-const bindZk=()=>{zkPut();if($('zkc'))$('zkc').onclick=()=>run(async()=>{zk=(await api('zk',{clear:true})).zk;vDay()},'أُخفيت القائمة.')};
+const bindZk=()=>{zkPut();$('view').querySelectorAll('[data-ze]').forEach(b=>b.onclick=()=>{const[id,d]=b.dataset.ze.split('|');editDay(staff[id],d)});if($('zkc'))$('zkc').onclick=()=>run(async()=>{zk=(await api('zk',{clear:true})).zk;vDay()},'أُخفيت القائمة.')};
 const none=()=>{$('view').innerHTML=`<div class="empty"><h1>أضف موظفيك أولًا</h1><p>اكتب الأسماء دفعة واحدة، والنظام يولّد لكل موظف رمز تفعيل لجواله.</p><button class="go" id="addE">${I.add}إضافة موظفين</button></div>`;$('addE').onclick=bulk};
 let pick=null;
 function vDay(){need(day.slice(0,7));const A=act();if(!A.length)return none();
@@ -755,17 +758,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
