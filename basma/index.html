@@ -317,6 +317,8 @@ function calc(e,d,r=rec(e,d)||{}){
   const df=o.tw-o.tg;if(df>0&&o.on&&(free||!o.rv&&!o.ri))o.ot=df;if(df<0&&fin)o.no=-df;o.cr=Math.min(o.tw,o.tg);
   /* عمل خارج الدوام المعتمد: يغطي نقص اليوم أولًا، والباقي إضافي، ولو كان إضافي الموظف غير محسوب */
   o.x=(r.x||[]).filter(x=>!x.e);o.xw=o.x.reduce((a,x)=>a+x.o-x.i,0);if(o.xw){const k=Math.min(o.xw,Math.max(0,o.tg-o.tw));o.cr+=k;o.no=Math.max(0,o.no-k);o.ot+=o.xw-k;o.tw+=o.xw}
+  /* من عوّض تأخره وأكمل ساعات يومه المطلوبة لا يُحسب عليه تأخر */
+  if(o.late&&o.tw>=o.sh.reduce((a,x)=>a+x.tg,0)){o.late=0;o.sh.forEach(x=>x.late=0)}
   const has=k=>o.sh.some(x=>x.st===k),wait=has('wait')||has('next');
   o.k=p.length?'in':!work?'off':['abs','wait','leave','next'].find(has)||'off';
   /* حال اليوم في العدّ: مرة واحدة لليوم */
@@ -823,17 +825,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
