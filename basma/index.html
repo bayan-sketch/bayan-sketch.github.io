@@ -120,6 +120,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 </main>
 
 <style>
+/* أزرار التنزيل الثلاثة في صف واحد على الجوال */@media(max-width:480px){#pdf svg,#xls svg,#csv svg{display:none}#pdf,#xls,#csv{flex:1 1 0;justify-content:center;padding-inline:4px;font-size:15px;white-space:nowrap}}
 /* شريط الإدارة ثابت عند النزول، إلا في الشاشات القصيرة جدًا كالجوال بالعرض */@media(min-height:480px){#admin>header{position:sticky;top:0;z-index:5}html:has(#admin:not([hidden])){scroll-padding-top:140px}}
 #admin>header{background:#283370;color:#fff;padding:14px max(4vw,16px) 0;border-bottom:5px solid;border-image:linear-gradient(90deg,#0AA4AD,#283370) 1}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top button{color:#fff;border:1.5px solid #ffffff55}
@@ -666,7 +667,7 @@ function mkPdf(J,w,h){const E=new TextEncoder(),out=[],off=[];let len=0;const pu
   J.forEach((b,i)=>{const o=3+i*3,c='q 595.28 0 0 841.89 0 0 cm /I Do Q';obj(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${o+1} 0 R>>>>/Contents ${o+2} 0 R>>`);obj(o+1,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/BitsPerComponent 8${b.z?`/ColorSpace[/Indexed/DeviceRGB ${b.n}<${b.p}>]/Filter/FlateDecode/DecodeParms<</Predictor 15/Colors 1/BitsPerComponent 8/Columns ${w}>>/Length ${b.z.length}`:`/ColorSpace/DeviceRGB/Filter/DCTDecode/Length ${b.j.length}`}>>`,b.z||b.j);obj(o+2,`<</Length ${c.length}>>`,E.encode(c))});
   const x=len,N=3+J.length*3;put(`xref\n0 ${N}\n0000000000 65535 f \n`+Array.from({length:N-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'})}
 /* ملف إكسل: صفحة البصمات (سطر لكل يوم) وصفحة الملخص. يُكتب في الجهاز نفسه بلا مكتبة، والأرقام من calc وsum كما في التقرير */
-function repXls(R){
+function repXls(R,csv){
   const X=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),SS=new Map(),reg=()=>{const m=new Map();return{add:x=>(m.has(x)||m.set(x,m.size),m.get(x)),all:()=>[...m.keys()]}};
   const Fo=reg(),Fi=reg(),Bo=reg(),Xf=reg(),NF=['','yyyy/mm/dd','[$-1000401]h:mm AM/PM','[h]:mm;;"—"'],N='FF283370',K='FF26304F',T='FF07808A',D='FFC42F38',O='FF9A5B00',G='FFA9B3CC';
   /* نمط: لون، عريض، حجم، تعبئة، حد أسفل، صيغة، محاذاة */
@@ -688,7 +689,9 @@ function repXls(R){
       const row=[[o.e.name,z({c:N,b:1,a:'right'})],[fmt(d,{weekday:'long'}),z({})],[dn(d),z({n:1})],...cs,c.xw?[c.xw/1440,z({n:3})]:['—',z({c:G})],c.tw?[c.tw/1440,z({n:3,c:N,b:1})]:['—',z({c:N,b:1})],[t,z({c:q,b:q===T?0:1,a:'right'})]];row.h=24+18*Math.floor(t.length/38);B.push(row)})}
   const now=month===per(today()),pd=R.some(o=>o.P),H2=[['الموظف',24],['البرنامج',16],['أيام الحضور',14],['التأخر',11],['الغياب',11],['الإجازة',11],['مطلوب الشهر',15],...(pd?[['قبل بدء الحساب',17]]:[]),['داوم',13],...(now?[['المتبقي',13]]:[]),['النتيجة',26]];
   R.forEach((o,i)=>{const z=x=>({f:i%2?'FFF3F6FB':'',l:'thin',...x}),h=(v,x)=>v?[v/1440,z({n:3,...x})]:['—',z({c:G})],row=[[o.e.name,z({c:N,b:1,a:'right'})],[o.e.prog||'—',z({})],[o.pres,z({})],[o.lateN,z(o.lateN?{c:O,b:1}:{})],[o.abs,z(o.abs?{c:D,b:1}:{})],[o.leave,z({})],h(o.M),...(pd?[h(o.P)]:[]),h(o.F,{c:T,b:1}),...(now?[h(o.Z,{b:1})]:[]),[tx_(rsT(o)).replace('–','—'),z({c:rsR(o)<0?D:T,b:rsR(o)>0})]];row.h=28;Z.push(row)});
-  const H1=[['الموظف',24],['اليوم',11],['التاريخ',14],['حضور الصباح',15],['انصراف الصباح',16],['حضور المساء',15],['انصراف المساء',16],['خارج الدوام',14],['الإجمالي',13],['الحالة',42]],ti=lkM(month)?'، معتمد':'',s1=sheet('بصمات الموظفين'+ti,H1,B,1),s2=sheet('ملخص الحضور والانصراف'+ti,H2,Z);
+  /* CSV: صفحة البصمات نفسها نصًا، بتاريخ 2026-12-31 ووقت 24 ساعة ليقرأه أي برنامج، والخانة بلا قيمة فارغة */
+  const H1=[['الموظف',24],['اليوم',11],['التاريخ',14],['حضور الصباح',15],['انصراف الصباح',16],['حضور المساء',15],['انصراف المساء',16],['خارج الدوام',14],['الإجمالي',13],['الحالة',42]];if(csv){const q=v=>{v=String(v).replace(/\s+/g,' ').trim();if(v==='—')v='';if(/^[=+\-@]/.test(v))v="'"+v;return/[",]/.test(v)?`"${v.replace(/"/g,'""')}"`:v},f=([v,k])=>k.n===1?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):k.n?(m=>k.n===2?`${p2(m/60|0)}:${p2(m%60)}`:hm(m))(Math.round(v*1440)):q(v);return new Blob(['\ufeff'+[H1.map(x=>x[0]),...B.map(x=>x.map(f))].map(x=>x.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})}
+  const ti=lkM(month)?'، معتمد':'',s1=sheet('بصمات الموظفين'+ti,H1,B,1),s2=sheet('ملخص الحضور والانصراف'+ti,H2,Z);
   const hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/',M=ns+'spreadsheetml/2006/main',rl=ns+'officeDocument/2006/relationships',nm=(i,n,h,c)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${n}'!$A$4:$${col(h.length-1)}$${4+c.length}</definedName>`,pt=(i,n)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${n}'!$4:$4</definedName>`;
   return zip_({'[Content_Types].xml':`${hd}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${[1,2].map(i=>`<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>`,
     '_rels/.rels':`${hd}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rl}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
@@ -712,7 +715,7 @@ function approve(){const m=month,on=!lkM(m),R=Object.values(staff).filter(e=>e.a
   form(on?'اعتماد الشهر':'فتح الشهر',`<p>${esc(perN(m))}</p>${on?`<p>تثبت أرقام التقرير، ولا يتغير فيه شيء حتى تفتحه.</p>${v||w?`<p class="warn">${[v&&`لم يُسجَّل انصراف: ${v}`,w&&`طلبات نسيان معلّقة: ${w}`].filter(Boolean).join('، ')}. الأفضل مراجعتها أولًا.</p>`:''}`:'<p>يعود الشهر قابلًا للتعديل.</p>'}`,on?'اعتماد':'فتح',async()=>{const ok=!!await run(async()=>{S=(await api('lock',{m,on})).cfg},on?'اعتُمد الشهر.':'فُتح الشهر.');return ok})}
 function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const repR=()=>Object.values(staff).filter(e=>e.active!==false||months[month+'_'+e.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(e=>sum(e,month)),R=repR();
-  $('view').innerHTML=`<div class="bar"><div><h1>التقرير</h1>${stp('pv','nx',month)}</div><div class="acts"><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="pdf">${I.down}<span>تنزيل PDF</span></button><button class="go" id="xls">${I.down}<span>تنزيل Excel</span></button>`:''}</div></div>${month<per(today())&&got[month]?`<div class="apv">${lkM(month)?`<b class="ot">${I.lock}الشهر معتمد</b><button class="alt" id="apx">فتح الشهر</button>`:`<b>الشهر مفتوح للتعديل</b><button class="go" id="apx">اعتماد الشهر</button>`}</div>`:''}
+  $('view').innerHTML=`<div class="bar"><div><h1>التقرير</h1>${stp('pv','nx',month)}</div><div class="acts"><input id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث" value="${esc(q)}">${dl?`<button class="go" id="pdf">${I.down}<span>تنزيل PDF</span></button><button class="go" id="xls">${I.down}<span>تنزيل Excel</span></button><button class="go" id="csv">${I.down}<span>تنزيل CSV</span></button>`:''}</div></div>${month<per(today())&&got[month]?`<div class="apv">${lkM(month)?`<b class="ot">${I.lock}الشهر معتمد</b><button class="alt" id="apx">فتح الشهر</button>`:`<b>الشهر مفتوح للتعديل</b><button class="go" id="apx">اعتماد الشهر</button>`}</div>`:''}
   <div class="rpt">${R.map(o=>`<section data-n="${esc(o.e.name)}"><div class="rn1"><button data-e="${esc(o.e.id)}">${esc(o.e.name)}${I.l}</button>${pgT(o.e)}<small>${cnS(o)}</small>${toY(o)}${o.pd?`<small>${preT(o,'حسابه')}</small>`:''}${rvT(o)?`<small class="warn">${rvT(o)}</small>`:''}</div>${sum3(o)}${nReq(o.e)?`<button class="alt rqb" data-rq="${esc(o.e.id)}">الطلبات (${nReq(o.e)})</button>`:''}</section>`).join('')}</div><p class="hint" style="margin-top:14px">${month===per(today())?'«داوم» يشمل ساعات اليوم حتى الآن. ':''}الدوام يوم السبت وفي العطل يُحسب إضافيًا.</p>`;
   const flt=()=>$('view').querySelectorAll('.rpt section').forEach(t=>t.hidden=!nrm(t.dataset.n).includes(nrm(q)));flt();$('q').oninput=e=>{q=e.target.value.trim();flt()};
   const sh=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=iso(d).slice(0,7);vRep()};$('pv').onclick=()=>sh(-1);$('nx').onclick=()=>sh(1);
@@ -721,8 +724,8 @@ function vRep(){needP(month);if(!Object.keys(staff).length)return none();
   const dlB=(id,f)=>{if($(id))$(id).onclick=async()=>{const b=$(id),m0=month,l=b.querySelector('span'),t=l.textContent;b.disabled=true;l.textContent='يجهّز الملف';await new Promise(r=>setTimeout(r,30));
     try{for(let i=0;!got[month]&&i<100;i++)await new Promise(r=>setTimeout(r,100));if(m0===month){if(!got[month])throw 0;await f(`${pA(month)} إلى ${pZ(month)}`)}}catch{toast('لم يكتمل التنزيل.')}b.disabled=false;l.textContent=t}};
   dlB('pdf',async t=>savePdf(await repPdf(repR()),`تقرير الحضور ${t}.pdf`));
-  /* إكسل يتبع البحث: من ظهر في القائمة فقط */
-  dlB('xls',async t=>{const L=repR().filter(o=>nrm(o.e.name).includes(nrm(q)));if(!L.length)return toast('لا يوجد موظف بهذا الاسم.');await savePdf(repXls(L),`${L.length===1?'بصمات '+L[0].e.name.replace(/[^\p{L}\p{N} ]/gu,''):'بصمات الموظفين'} ${t}.xlsx`)})}
+  /* إكسل وCSV يتبعان البحث: من ظهر في القائمة فقط */
+  ['xls','csv'].forEach(k=>dlB(k,async t=>{const L=repR().filter(o=>nrm(o.e.name).includes(nrm(q)));if(!L.length)return toast('لا يوجد موظف بهذا الاسم.');await savePdf(repXls(L,k==='csv'),`${L.length===1?'بصمات '+L[0].e.name.replace(/[^\p{L}\p{N} ]/gu,''):'بصمات الموظفين'} ${t}.${k==='xls'?'xlsx':'csv'}`)}))}
 const CB='<span class="cb"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>';
 const stq=(l,id,n)=>`<div class="fl"><b class="lb">${l}</b><div class="stq"><button type="button" class="alt" data-po="-5" aria-label="تقديم ${l} 5 دقائق">−</button><output id="${id}o"></output><button type="button" class="alt" data-po="5" aria-label="تأخير ${l} 5 دقائق">+</button><input type="hidden" id="${id}" value="${n}"></div></div>`;
 const box=(k,v,ap,px='',pd='',lb='اليوم')=>{const pr=v?.pr!=null,t=pr?DEF[k]:v||DEF[k];return`<div class="sh ${v?'on':''}" data-k="${k}" data-px="${px}" data-pd="${pd}"><label class="h"><input type="checkbox" id="${px}c_${k}" ${v?'checked':''}>${CB}${k==='am'?'صباحي':'مسائي'}${ico(k==='pm')}</label>${k==='pm'?`<div class="seg" role="radiogroup" aria-label="طريقة تحديد المسائي"><label><input type="radio" name="${px}pm_m" value="" ${pr?'':'checked'}><span>وقت ثابت</span></label><label><input type="radio" name="${px}pm_m" id="${px}pm_pr" value="1" ${pr?'checked':''}><span>حسب الصلاة</span></label></div>`:''}<div class="t" data-m="fix"><label>الحضور<input type="time" id="${px}${k}_s" value="${t.s}"></label><label>الانصراف<input type="time" id="${px}${k}_e" value="${t.e}"></label></div>${k==='pm'?`<div class="t" data-m="pr">${stq("الحضور",px+"pm_p",v?.pr??PR0)}${stq("الانصراف",px+"pm_q",v?.po||0)}</div><p class="td" data-m="${px==='z'?'no':'pr'}"><span>${lb}</span><b id="${px}pm_t"></b></p>`:''}${ap?`<button type="button" class="ap" data-ap="${k}">${I.ppl}تطبيق ${SH[k]} على موظفين</button>`:''}</div>`};
@@ -825,17 +828,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
