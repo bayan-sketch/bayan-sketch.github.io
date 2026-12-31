@@ -303,20 +303,19 @@ function calc(e,d,r=rec(e,d)||{}){
   o.open=live&&!!p.length&&p.at(-1).o==null;
   /* صاحب الفترة الواحدة: بصماته في الفترة الأخرى oth، وoi مكان فترته */
   o.q=alt(w);const oi=work&&!free&&!two&&o.q.length>1?o.q.indexOf(w[0]):-1,oth=oi<0?[]:p.filter(x=>eve(o.q,x)===!oi);
-  /* فترة فيها بصمة ناقصة: يُحسب ما اكتمل منها، والناقص وحده ينتظر المدير */
-  const dn=(c,t)=>Math.min(t,c.reduce((a,y)=>a+Math.max(0,(y.o??y.i)-y.i),0));
+  /* فترة فيها بصمة ناقصة: يُحسب ما اكتمل منها، ومطلوبها كامل، فيبقى الباقي نقصًا حتى يعتمده المدير */
   if(work)w.forEach((g,j)=>{
     const c=p.filter(x=>!two&&!oth.includes(x)||two&&(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e||noIn(x)&&!eve(w,x))),x={...g,late:0};
     if(c.length){x.st='in';x.noo=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.noi=c.some(noIn);x.nul=x.noo||x.noi;x.first=noIn(c[0])?null:c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;const pe=o.e.find(z=>z.i<=g.s&&z.o>g.s),b=pe?pe.o:g.s;if(!noIn(c[0])&&r.leave!=='perm'&&!free&&a>b+cfgOn(d).grace)x.late=a-b}
     else x.st=dow(d)>4?'off':!free&&!r.leave&&o.e.some(z=>z.i<=g.s+30&&z.o>=g.e-30)?'leave':r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'&&r.leave&&r.leave!=='perm'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
-    o.late+=x.late;o.rv+=+!!x.noo;o.ri+=+!!x.noi;x.dn=dn(c,x.tg);o.tg+=x.nul?x.dn:x.tg;o.sh.push(x)});
+    o.late+=x.late;o.rv+=+!!x.noo;o.ri+=+!!x.noi;o.tg+=x.tg;o.sh.push(x)});
   /* الفترة الأخرى: بدل فترته إن غاب عنها، وإلا فزيادة. ومن لم يبصم انصراف فترته يُحسب مطلوبه من الأخرى */
   if(oth.length){const m=o.sh[0],z={...o.q[1-oi],late:0,tg:0,st:'in',first:noIn(oth[0])?null:oth[0].i,out:oth.at(-1).o,noo:oth.some(y=>y.o==null&&!(live&&y===p.at(-1))),noi:oth.some(noIn)},sw=m.st==='abs';z.nul=z.noo||z.noi;
-    if(sw){o.tg-=m.tg;z.tg=m.tg;o.sh=[];o.why=z.k==='pm'?'المساء بدل الصباح':'الصباح بدل المساء'}else if(m.nul&&!z.nul){z.tg=m.tg;m.tg=0;o.tg-=m.dn}
-    o.rv+=+z.noo;o.ri+=+z.noi;o.tg+=z.nul?dn(oth,z.tg):z.tg;oi?o.sh.unshift(z):o.sh.push(z)}
+    if(sw){o.tg-=m.tg;z.tg=m.tg;o.sh=[];o.why=z.k==='pm'?'المساء بدل الصباح':'الصباح بدل المساء'}else if(m.nul&&!z.nul){z.tg=m.tg;o.tg-=m.tg;m.tg=0}
+    o.rv+=+z.noo;o.ri+=+z.noi;o.tg+=z.tg;oi?o.sh.unshift(z):o.sh.push(z)}
   if(free){o.rv=fin?o.miss:0;o.ri=p.filter(noIn).length}
-  /* الاستئذان لا يُعفي من الساعات، يعوّضها الموظف. ومن نسي الانصراف تُراجع فترته ولا يُحسب لها نقص ولا إضافي */
+  /* الاستئذان لا يُعفي من الساعات، يعوّضها الموظف. ومن نسي بصمة يبقى مطلوبه كاملًا، ولا إضافي له في يومها حتى تُعتمد */
   o.pe=o.e.length+ +(r.leave==='perm'&&work&&!free);/* المدة الفعلية: ما غابه من وقت الاستئذان */o.pt=o.e.reduce((a,x)=>a+Math.max(0,peM(w,x.i,live?Math.min(n,x.o):x.o)-p.reduce((b,y)=>b+peM(w,Math.max(x.i,y.i),Math.min(x.o,y.o??(live?n:y.i))),0)),0);
   const df=o.tw-o.tg;if(df>0&&o.on&&(free||!o.rv&&!o.ri))o.ot=df;if(df<0&&fin)o.no=-df;o.cr=Math.min(o.tw,o.tg);
   /* عمل خارج الدوام المعتمد: يغطي نقص اليوم أولًا، والباقي إضافي، ولو كان إضافي الموظف غير محسوب */
@@ -364,7 +363,7 @@ const res3=o=>o.now?o.Z?['المتبقي',dur(o.Z),'']:o.F>o.B?['إضافي',dur
 const sum3=o=>{const [n,v,c]=res3(o);return`<div class="mini s3x"><div><span>مطلوب الشهر</span><b>${o.M?dur(o.M):0}</b></div><div><span>داوم</span><b>${o.F?dur(o.F):0}</b></div><div class="${c}"><span>${n}</span><b>${v}</b></div></div>`};
 /* أثناء الشهر: وضعه حتى أمس. «إضافي» لا يُكتب إلا لما زاد على مطلوب الشهر، وهو ظاهر في sum3 */
 const toY=o=>o.now&&(o.req||o.Y)?`<small class="toy">حتى أمس: <span class="df ${o.R<0?'m':''}">${o.R>0?'مكتمل':netT(o)}</span></small>`:'';
-const tmN=n=>n===1?'مرة':n===2?'مرتين':n<11?n+' مرات':n+' مرة',rvT=o=>[o.rv&&`لم يبصم الانصراف ${tmN(o.rv)}`,o.ri&&`${NI} ${tmN(o.ri)}`].filter(Boolean).join('، ');
+const tmN=n=>n===1?'مرة':n===2?'مرتين':n<11?n+' مرات':n+' مرة',/* سبب المراجعة تحت النتيجة في PDF */rvP=o=>(o.rv||o.ri?'نسي ':'')+[o.ri&&`الحضور ${tmN(o.ri)}`,o.rv&&`الانصراف ${tmN(o.rv)}`].filter(Boolean).join(' و')+(o.rv||o.ri?'، ولم تُحسب ساعاتها':''),rvT=o=>[o.rv&&`لم يبصم الانصراف ${tmN(o.rv)}`,o.ri&&`${NI} ${tmN(o.ri)}`].filter(Boolean).join('، ');
 const nums=(o,x='')=>`${sum3(o)}<p class="hint" style="margin-top:8px">${cnS(o)}</p>${toY(o)}${o.pd?`<p class="hint" style="margin:4px 0 0">${preT(o,'حسابه')}</p>`:''}${rvT(o)?`<p class="warn" style="margin:4px 0 0;font-size:15px">${rvT(o)}</p>`:''}${x}`;
 /* ما يخالف الأيام العامة فقط */
 const dayNote=e=>{const v=verOn(e,today()).days;if(!v)return'';const L=(a,b)=>a.filter(x=>!b.includes(x)).map(x=>DN[x]).join(' و'),p=L(v,S.days),m=L(S.days,v);const p2=verOn(e,today()).sat&&v.includes(6)?'':p;return[p2&&`يداوم ${p2} أيضًا`,m&&`لا يداوم ${m}`].filter(Boolean).join('، ')};
@@ -642,23 +641,23 @@ async function repPdf(R){
   const table=(C,V,hr0,ks)=>{head(C);for(const [p,L] of G){if(gp){const h=hr0+4;if(y+h+hr0>PH-90){page();head(C)}B(MX,y,W,h,0,'#E3EAEE');row(C,[(x,w,m)=>{dia(x-24,m-1,8,p?p===PG[0]?BC.o:p===PG[1]?BC.t:BC.n:'#A9B1C0');T(`${pgN(p)||'بلا برنامج'} (${L.length})`,x-42,m,20,BC.n,'right',w-46)},...V(add(L,ks),1)],h,0)}
     L.forEach((o,i)=>{if(y+hr0>PH-90){page();head(C)}row(C,[o.e.name,...V(o)],hr0,i%2)})}};
   const now=month===per(today()),C1=now?[['الموظف',270,1],['المطلوب في الشهر',215],['إجمالي الساعات',205],['المتبقي',190],['النتيجة',W-880]]:[['الموظف',302,1],['المطلوب في الشهر',230],['إجمالي الساعات',230],['النتيجة',W-762]];
-  const V1=(o,g1)=>[nz(o.M,dur(o.M)),nz(o.F,dur(o.F)),...(now?[o.Z?dur(o.Z):o.M?'مكتمل':'–']:[]),(x,w,m)=>{const t=g1?'':rsT(o).replace(' حتى أمس',''),q=rsR(o);if(t==='–'&&!o.rv)return T(t,x-w/2,m,20,'#A9B1C0','center');if(!g1){const bw=Math.min(240,w-24);B(x-w/2-bw/2,m-17,bw,o.rv?21:33,8,q>0?'#DCEAED':q<0?'#F7E3E0':'#EEF1F5')}T(t,x-w/2,!g1&&o.rv?m-6:m,o.rv&&!g1?17:20,q>0?'#2C5F6C':q<0?'#A03E31':BC.n,'center',w-20);if(o.rv&&!g1)T('يحتاج مراجعة',x-w/2,m+14,13,BC.r,'center')}];
-  table(C1,V1,46,['req','M','Z','W','N','X','F','R','rv']);
-  y+=30;const nt=['المطلوب في الشهر: ساعات كل أيام الدوام من 21 إلى 20، عدا العطل والإجازات.',now?'إضافي: ما زاد على المطلوب في الشهر كاملًا. نقص: ما نقص عن المطلوب حتى أمس.':'إضافي: إجمالي ساعاته أعلى من المطلوب. نقص: إجمالي ساعاته أقل من المطلوب.','أيام الدوام من الأحد إلى الخميس. الدوام يوم السبت وفي العطل يُحسب إضافيًا، ولا يدخل في المطلوب.'];if(tot('pd'))nt.push(`من بدأ حسابه أثناء الشهر لا تُحسب عليه الأيام السابقة: ${(L=>L.length>4?L.length+' موظفين':L.map(o=>`${o.e.name} ${dN(o.pd)} (${dur(o.P)})`).join('، '))(R.filter(o=>o.pd))}.`);if(month===per(today()))nt.push('إجمالي الساعات يشمل ساعات اليوم حتى وقت إصدار التقرير.');if(tot('rv'))nt.push('يحتاج مراجعة: فترات بلا بصمة انصراف، ولم تُحسب عليه نقصًا.');if(y+nt.length*28>PH-80)page();nt.forEach(t=>{T(t,X,y,17,BC.g,'right',W);y+=28});
-  const hf=tot('half')>0,C3=[['الموظف',hf?250:354,1],['أيام الدوام',118],['حضر',86],['غاب',86],...(hf?[['غاب فترة',104]]:[]),['إجازة',90],['تأخر',86],['أيام إضافية',122],['نسي الانصراف',154]],h3=38;if(y+110+h3*Math.min(R.length+2,12)>PH-90)page();else y+=26;dia(X-9,y+14,9,BC.o);T('الحضور والغياب بالأيام',X-32,y+15,26);y+=44;
-  table(C3,o=>[nz(o.md),nz(o.pres),nz(o.abs,o.abs,BC.r),...(hf?[nz(o.half,o.half,BC.r)]:[]),nz(o.leave),nz(o.lateN),nz(o.ex,o.ex,BC.t),nz(o.miss)],h3,['md','pres','abs','half','leave','lateN','ex','miss']);
+  const V1=(o,g1)=>[nz(o.M,dur(o.M)),nz(o.F,dur(o.F)),...(now?[o.Z?dur(o.Z):o.M?'مكتمل':'–']:[]),(x,w,m)=>{const t=g1?'':rsT(o).replace(' حتى أمس',''),q=rsR(o);const rw=rvP(o);if(t==='–'&&!rw)return T(t,x-w/2,m,20,'#A9B1C0','center');if(!g1){const bw=Math.min(240,w-24);B(x-w/2-bw/2,rw?m-23:m-17,bw,rw?26:33,8,q>0?'#DCEAED':q<0?'#F7E3E0':'#EEF1F5')}T(t,x-w/2,!g1&&rw?m-10:m,rw&&!g1?18:20,q>0?'#2C5F6C':q<0?'#A03E31':BC.n,'center',w-20);if(rw&&!g1)T(rw,x-w/2,m+15,15,BC.r,'center',w-8)}];
+  table(C1,V1,tot('rv')||tot('ri')?60:46,['req','M','Z','W','N','X','F','R','rv']);
+  y+=30;const nt=['المطلوب في الشهر: ساعات كل أيام الدوام من 21 إلى 20، عدا العطل والإجازات.',now?'إضافي: ما زاد على المطلوب في الشهر كاملًا. نقص: ما نقص عن المطلوب حتى أمس.':'إضافي: إجمالي ساعاته أعلى من المطلوب. نقص: إجمالي ساعاته أقل من المطلوب.','أيام الدوام من الأحد إلى الخميس. الدوام يوم السبت وفي العطل يُحسب إضافيًا، ولا يدخل في المطلوب.'];if(tot('pd'))nt.push(`من بدأ حسابه أثناء الشهر لا تُحسب عليه الأيام السابقة: ${(L=>L.length>4?L.length+' موظفين':L.map(o=>`${o.e.name} ${dN(o.pd)} (${dur(o.P)})`).join('، '))(R.filter(o=>o.pd))}.`);if(month===per(today()))nt.push('إجمالي الساعات يشمل ساعات اليوم حتى وقت إصدار التقرير.');if(tot('rv')||tot('ri'))nt.push('نسي الحضور أو الانصراف: فترة ناقصة البصمة، لا تُحسب ساعاتها حتى يعتمدها المدير.');if(y+nt.length*28>PH-80)page();nt.forEach(t=>{T(t,X,y,17,BC.g,'right',W);y+=28});
+  const hf=tot('half')>0,hi=tot('ri')>0,C3=hi?[['الموظف',hf?236:334,1],['أيام الدوام',104],['حضر',76],['غاب',76],...(hf?[['غاب فترة',98]]:[]),['إجازة',76],['تأخر',76],['أيام إضافية',108],['نسي الحضور',118],['نسي الانصراف',128]]:[['الموظف',hf?250:354,1],['أيام الدوام',118],['حضر',86],['غاب',86],...(hf?[['غاب فترة',104]]:[]),['إجازة',90],['تأخر',86],['أيام إضافية',122],['نسي الانصراف',154]],h3=38;if(y+110+h3*Math.min(R.length+2,12)>PH-90)page();else y+=26;dia(X-9,y+14,9,BC.o);T('الحضور والغياب بالأيام',X-32,y+15,26);y+=44;
+  table(C3,o=>[nz(o.md),nz(o.pres),nz(o.abs,o.abs,BC.r),...(hf?[nz(o.half,o.half,BC.r)]:[]),nz(o.leave),nz(o.lateN),nz(o.ex,o.ex,BC.t),...(hi?[nz(o.ri)]:[]),nz(o.miss)],h3,['md','pres','abs','half','leave','lateN','ex','ri','miss']);
   R=G.flatMap(x=>x[1]);
   /* تفصيل كل موظف */
   const C2=[['اليوم',216,1],['الصباحي',206],['المسائي',206],['الحالة',178,1],['المطلوب',84],['داوم',78],['النتيجة',128]],hr=m=>m?`${m/60|0}:${p2(m%60)}`:'–';
   let one=true;
-  for(const o of R){const L=[];for(const d of daysOf(month)){if(d>today())break;const c=calc(o.e,d);if(c.k!=='off'&&c.k!=='next'||c.x.length)L.push([d,c])}if(!L.length)continue;const nt_=c=>[c.r.note&&'ملاحظة: '+c.r.note,...c.e.map(x=>`استئذان ${peT(x,c.w,tx,c)}، ${x.w}`),...c.x.map(x=>`خارج الدوام: ${tx(x.i)} – ${tx(x.o)} (${tx_(dur(x.o-x.i))})، ${x.w}`)].filter(Boolean).join('، ');
+  for(const o of R){const L=[];for(const d of daysOf(month)){if(d>today())break;const c=calc(o.e,d);if(c.k!=='off'&&c.k!=='next'||c.x.length)L.push([d,c])}if(!L.length)continue;const nt_=c=>[c.r.note&&'ملاحظة: '+c.r.note,...(c.open?[]:c.p.filter((x,i)=>x.o==null&&i&&c.p[i-1].o!=null&&!noIn(c.p[i-1])&&(c.p[i-1].i>=720)===(x.i>=720)).map(x=>`خرج ثم رجع ${tx(x.i)} ونسي الانصراف`)),...c.e.map(x=>`استئذان ${peT(x,c.w,tx,c)}، ${x.w}`),...c.x.map(x=>`خارج الدوام: ${tx(x.i)} – ${tx(x.o)} (${tx_(dur(x.o-x.i))})، ${x.w}`)].filter(Boolean).join('، ');
     const H=214+44*(L.length+1)+34*L.filter(l=>nt_(l[1])).length;if(one||y+Math.min(H,PH-240)>PH-90)page();else y+=44;one=false;
     const nm=more=>{dia(X-9,y+20,9,BC.o);const w=T(o.e.name+(more?'، تابع':''),X-32,y+21,28);const z=[o.e.role,pgN(o.e.prog)].filter(Boolean).join('، ');if(z)T(z,X-32-w-20,y+22,20,BC.g);y+=52;head(C2)};nm();
     L.forEach(([d,c],i)=>{if(y+44>PH-90){page();nm(1)}
       const has=!c.free&&c.sh.some(x=>x.st==='in'),cell=pm=>(x,w,m)=>{const s=has?c.sh.filter(z=>z.st==='in'&&(z.k==='pm')===pm).map(z=>[z.first,z.out]):c.p.filter(z=>(z.i>=720)===pm).map(z=>[noIn(z)?null:z.i,z.o]);
-        if(!s.length)return T('–',x-w/2,m,20,'#A9B1C0','center');const a=s[0][0],b=s.at(-1)[1];g.drawImage(ic[pm?6:5],x-34,m-12,22,22);T((a==null?'؟':tx(a))+' – '+(b!=null?tx(b):c.open?'الآن':'؟'),x-w/2-12,m,19,BC.n,'center')};
-      const t=stat(c),col=c.k==='abs'||t[1]==='warn'?BC.r:c.k==='leave'?BC.o:BC.t,s=c.x.length&&!c.p.length&&c.k==='off'?'خارج الدوام':c.why&&c.p.length&&!c.miss?c.why:c.k==='in'&&!t[1]&&!c.open?'حضر':c.k==='in'&&t[1]?(L=>L.find(x=>x.startsWith('لم'))||L.find(x=>x.startsWith('غا'))||L[0])(t[0].split('، ')):t[0];
-      row(C2,[fmt(d,{weekday:'long',day:'numeric',month:'long'}),cell(false),cell(true),(x,w,m)=>{dia(x-22,m-1,6,col);T(s,x-38,m,s.length>16?16:19,BC.n,'right',w-44)},hr(c.tg),hr(c.tw),c.rv||c.ri?['مراجعة',BC.r]:c.ot?['إضافي '+hr(c.ot),BC.t]:c.no?['نقص '+hr(c.no),BC.r]:c.fin&&c.tg?'مكتمل':'–'],44,i%2);
+        if(!s.length)return T('–',x-w/2,m,20,'#A9B1C0','center');const a=s[0][0],b=s.at(-1)[1]??(c.open?null:c.p.findLast(z=>z.o!=null&&!noIn(z)&&(z.i>=720)===pm)?.o);g.drawImage(ic[pm?6:5],x-34,m-12,22,22);T((a==null?'؟':tx(a))+' – '+(b!=null?tx(b):c.open?'الآن':'؟'),x-w/2-12,m,19,BC.n,'center')};
+      const t=stat(c),col=c.k==='abs'||t[1]==='warn'?BC.r:c.k==='leave'?BC.o:BC.t,s=c.x.length&&!c.p.length&&c.k==='off'?'خارج الدوام':c.why&&c.p.length&&!c.miss?c.why:c.k==='in'&&!t[1]&&!c.open?'حضر':c.k==='in'&&t[1]?(L=>(c.miss&&c.ri?'نسي الحضور والانصراف':c.miss?'نسي الانصراف'+(c.miss>1?' مرتين':''):c.ri?'نسي الحضور'+(c.ri>1?' مرتين':''):'')||L.find(x=>x.startsWith('غا'))||L[0])(t[0].split('، ')):t[0];
+      row(C2,[fmt(d,{weekday:'long',day:'numeric',month:'long'}),cell(false),cell(true),(x,w,m)=>{dia(x-22,m-1,6,col);T(s,x-38,m,s.length>16?16:19,BC.n,'right',w-44)},hr(c.tg),hr(c.tw),(c.rv||c.ri)&&!c.no?['بصمة ناقصة',BC.r]:c.ot?['إضافي '+hr(c.ot),BC.t]:c.no?['نقص '+hr(c.no),BC.r]:c.fin&&c.tg?'مكتمل':'–'],44,i%2);
       if(nt_(c)){T(nt_(c),X-18,y+15,17,BC.g,'right',W-36);y+=34;g.fillStyle=BC.l;g.fillRect(MX,y-1,W,1)}});
     if(y+48>PH-80){page();nm(1)}g.fillStyle=BC.n;g.fillRect(MX,y-1,W,2);row(C2,[L.some(l=>l[0]===today())?'المجموع إلى أمس':'المجموع','','','',hr(o.req),hr(o.Y),rsR(o)>0?['إضافي '+hr(now?o.F-o.B:o.R),BC.t]:o.R<0?['نقص '+hr(-o.R),BC.r]:o.req?'مكتمل':'–'],46,0);
     }
@@ -835,17 +834,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
