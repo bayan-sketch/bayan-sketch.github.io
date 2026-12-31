@@ -472,6 +472,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 <div id="rep" class="rep" aria-hidden="true"></div>
 
 <script src="../ishraf/last.js?v=6"></script>
+<script src="../ishraf/embed.js?v=1" data-key="bayan-teacher-eval-draft-v2"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzkNBN8fc9XdRSi3W3qk2upiZK5Ocg07kqS0O1d8MYqMYp1vzyQldRtVWxrNRvD_6X/exec";
 
@@ -547,11 +548,11 @@ const INFO = [
   ["students","عدد الطلاب","number"],["present","عدد الحاضرين","number"],
 ];
 
-const KEY = "bayan-teacher-eval-draft-v2";
+const KEY = "bayan-teacher-eval-draft-v2"+(window.EMB?"-p":"");
 let S = blank();
 const REQ_INFO=INFO.map(f=>f[0]);
 function markReq(){document.querySelectorAll(".item-t").forEach(t=>{if(t.querySelector(".req"))return;const r=document.createElement("span");r.className="req";r.setAttribute("aria-hidden","true");r.textContent="*";const sm=t.querySelector(":scope > small");sm?t.insertBefore(r,sm):t.appendChild(r);});}
-function blank(){return {info:{date:hijriToday()},track:"",sel:{},ev:{},sample:[{},{},{},{},{}],positives:"",recommendations:""};}
+function blank(){return {info:Object.assign({date:hijriToday()},window.EMB&&EMB.info),track:"",sel:{},ev:{},sample:[{},{},{},{},{}],positives:"",recommendations:""};}
 function hijriToday(){
   try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}

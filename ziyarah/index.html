@@ -512,6 +512,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 <div id="rep" class="rep" aria-hidden="true"></div>
 
 <script src="../ishraf/last.js?v=6"></script>
+<script src="../ishraf/embed.js?v=1" data-key="bayan-field-visit-draft-v1"></script>
 <script>
 /* عنوان خادم الحفظ (Apps Script) الخاص بنموذج الزيارة */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfqUlYlxM1ukU0WaDCPruy3NG3c6mtCOgjQfOfFJTA_yQ7j83irjrbUYCmi7TrTVT2/exec";
@@ -535,7 +536,7 @@ const INFO=[
   ["students","عدد الطلاب/الطالبات","number"],["date","تاريخ الزيارة (هـ)","text"],
   ["level","المرحلة / المستوى","select",["المستوى الأول: الحروف","المستوى الثاني: الحركات والمدود","المستوى الثالث: التنوينات والسكون والشدّات","المستوى الرابع: خاتمة التلاوة"]],
 ];
-const KEY="bayan-field-visit-draft-v1";
+const KEY="bayan-field-visit-draft-v1"+(window.EMB?"-p":"");
 let S=blank();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -544,7 +545,7 @@ const latin=v=>String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexO
 const latinD=v=>latin(v).replace(/\D/g,"");
 const mobileOk=v=>/^(05\d{8}|9665\d{8}|009665\d{8})$/.test(latinD(v));
 const dateOk=v=>{const m=latin(v).trim().match(/^(14\d\d)[\/\-](\d{1,2})[\/\-](\d{1,2})$/); return !!m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=30;};
-function blank(){return {info:{date:hijriToday()},sel:{},ev:{},need:{},result:"",recommendations:""};}
+function blank(){return {info:Object.assign({date:hijriToday()},window.EMB&&EMB.info),sel:{},ev:{},need:{},result:"",recommendations:""};}
 function hijriToday(){
   try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}

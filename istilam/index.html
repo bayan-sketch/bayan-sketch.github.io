@@ -531,6 +531,7 @@ body.sup-e .sig[data-sig="sig2"]{display:none}
 <div id="rep" class="rep" aria-hidden="true"></div>
 
 <script src="../ishraf/last.js?v=6"></script>
+<script src="../ishraf/embed.js?v=1" data-key="bayan-tools-receipt-draft-v1"></script>
 <script>
 /* عنوان خادم الحفظ (Apps Script) الخاص بنموذج الاستلام */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHC60sih82KX9G3HhoJk7hWQHKNifMU6_CAlHzzTGRljSSY_s0ZH3GWM343nFQNdIb/exec";
@@ -558,7 +559,7 @@ const SANAD=[
   ["كتب الخوارزمي الصغير",[["bk009","كتاب الخوارزمي الصغير - المستوى الأول"],["bk010","كتاب الخوارزمي الصغير - المستوى الثاني"],["bk011","كتاب الخوارزمي الصغير - المستوى الثالث"],["bk012","كتاب الخوارزمي الصغير - المستوى الرابع"]]],
   ["الوسائل التعليمية",[["BR001","وسيلة تعليمية - لوحة الحروف"],["BR002","وسيلة تعليمية - لوحة الحركات والمدود"],["BR003","وسيلة تعليمية - لوحة التنوينات والسكون والشدّات"]]],
 ];
-const KEY="bayan-tools-receipt-draft-v1";
+const KEY="bayan-tools-receipt-draft-v1"+(window.EMB?"-p":"");
 let S=blank();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -568,7 +569,7 @@ const latinD=v=>latin(v).replace(/\D/g,"");
 const gregToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const orderNo=v=>latin(v).replace(/[#\s]/g,"");
 const dateOk=v=>{ if(isC()) return /^20\d\d-\d\d-\d\d$/.test(v||""); const m=latin(v).trim().match(/^(14\d\d)[\/\-](\d{1,2})[\/\-](\d{1,2})$/); return !!m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=30;};
-function blank(){return {info:{date:hijriToday()},it:{},recommendations:""};}
+function blank(){return {info:Object.assign({date:hijriToday()},window.EMB&&EMB.info),it:{},recommendations:""};}
 function hijriToday(){
   try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}

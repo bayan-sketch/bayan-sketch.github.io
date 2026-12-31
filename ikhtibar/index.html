@@ -527,6 +527,7 @@ body.cap #rep{text-align:right;display:block!important;position:absolute;left:-1
 <div id="rep" class="rep" aria-hidden="true"></div>
 
 <script src="../ishraf/last.js?v=6"></script>
+<script src="../ishraf/embed.js?v=1" data-key="bayan-final-test-1448-draft-v2"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaH0LbwNuHJB0v5G4vbP-2I-llRfgIHMmUlxIW0r8WY3IkZF9KoGRulKr5VLXasRANOw/exec";
 
@@ -582,7 +583,7 @@ const LABELS = {
   "دار نسائية":{halaqa:"اسم الدار", teacher:"اسم المعلمة (الثلاثي)"},
 };
 const REQ_INFO = INFO.map(f=>f[0]);
-const KEY = "bayan-final-test-1448-draft-v2";
+const KEY = "bayan-final-test-1448-draft-v2"+(window.EMB?"-p":"");
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -592,7 +593,7 @@ function hijriToday(){
     const g=t=>p.find(x=>x.type===t).value; return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}
 }
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
-function blank(){return {info:{date:hijriToday(),program:"بيان"},students:Array.from({length:DEF_STU},newStu),notes:""};}
+function blank(){return {info:Object.assign({date:hijriToday(),program:"بيان"},window.EMB&&EMB.info),students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); const mn=(s.info&&s.info.supType==="مشرف/ـة الحلقة/الفصل")?1:MIN_STU; while(keep.length<mn) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
