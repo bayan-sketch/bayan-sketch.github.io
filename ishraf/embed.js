@@ -8,18 +8,18 @@
   /* مسودة البوابة منفصلة عن مسودة الصفحة (‎-p). مسودة الحلقة نفسها تبقى، وإلا تبدأ الاستمارة من جديد مع بقاء كود المقيّم */
   try{
     if(localStorage.getItem(KEY+"_h")!==d.h){
-      var o=(JSON.parse(localStorage.getItem(KEY)||"null")||{}).info||{};
-      if(o.supType===info.supType&&o.code) info.code=o.code;
+      var q=JSON.parse(localStorage.getItem(KEY)||"null")||{}, o=q.info||{};
+      if(o.supType===info.supType&&o.code) info.code=o.code; if(q.code) d.code=q.code;
       localStorage.removeItem(KEY); localStorage.setItem(KEY+"_h",d.h);
     }
   }catch(e){}
-  window.EMB={info:info};
-  var css=document.createElement("style"); css.textContent=".f-sup .seg{display:none!important}"; document.head.appendChild(css);
+  window.EMB={info:info,code:d.code||"",t:d.t||null,role:d.role||""};
+  var css=document.createElement("style"); css.textContent=".f-sup .seg,.codef .seg{display:none!important}"; document.head.appendChild(css);
   var F=window.fetch.bind(window), last=null;
   window.fetch=function(u,o){
     var p=F(u,o), b=null;
     if(o&&o.method==="POST"&&typeof o.body==="string"){ try{ b=JSON.parse(o.body); }catch(e){} }
-    if(!b||!b.info&&b.action!=="report") return p;
+    if(!b||!b.info&&!b.cols&&b.action!=="report") return p;
     return p.then(function(r){
       r.clone().json().then(function(j){
         if(!j||!j.ok) return;

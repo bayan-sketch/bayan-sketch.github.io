@@ -11,7 +11,8 @@
 </head>
 <body>
 <script src="../ishraf/last.js?v=6"></script>
-<script src="../ishraf/engine.js?v=7"></script>
+<script src="../ishraf/embed.js?v=2" data-key="bayan-mudawala-draft-v1"></script>
+<script src="../ishraf/engine.js?v=8"></script>
 <script>
 const DL=["يفتتح بثناء صادق محدد","يتيح للمعلم النقد الذاتي بأسئلة مفتوحة","يواجه بالشاهد المكتوب بالدقيقة لا بالانطباع","يتفق مع المعلم على خطوة محددة وموعد","يتعامل مع المقاومة بهدوء دون تهديد","يلتزم حدود صلاحيته ويحترم حضور مشرف بيان","يستخدم لغة مهنية بالفصحى","ينهي في 15 دقيقة"];
 const mins=v=>{ if(!v.t1||!v.t2) return null; const m=x=>{const [h,k]=x.split(":"); return +h*60+ +k;}; let d=m(v.t2)-m(v.t1); return d<0?null:d; };

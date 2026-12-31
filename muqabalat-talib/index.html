@@ -13,7 +13,8 @@
 </head>
 <body>
 <script src="../ishraf/last.js?v=6"></script>
-<script src="../ishraf/engine.js?v=7"></script>
+<script src="../ishraf/embed.js?v=2" data-key="bayan-muqabalat-talib-draft-v1"></script>
+<script src="../ishraf/engine.js?v=8"></script>
 <script>
 /* النموذج المعتمد: «نموذج التقييم الموحد لمراحل برنامج بيان». المراحل والتعليمات والأمثلة من بنك الأسئلة ومصفوفة المهارات في الملف المعتمد كما هي. */
 const BANK=[
@@ -34,9 +35,11 @@ const REF={q:["مصحف المدينة النبوية","فتح المصحف","ht
 const ref=k=>{const [t,a,u,i]=REF[k]; return `<a class="ref" href="${u}" target="_blank" rel="noopener"><span class="ref-i">${ic(i)}</span><span class="ref-t"><b>${t}</b><small>${a}</small></span></a>`;};
 const card=(q,s,k)=>`<div class="ask"><b>${k===3?"للمعلم":"التعليمة"}:</b> ${mu(q.ask.replace(/^\(للمعلم\)\s*/,""))}</div>${q.ex?`<div class="exs">${q.ex.map(x=>`<span class="mu ${x.replace(/[^\u0621-\u064A\u0671 ]|\u0640/g,"").length>7||x.split("ـ").length>5?"w":""}">${esc(x)}</span>`).join("")}</div>`:`<div class="exn">${esc(q.note)}</div>`}${s===6&&k!==3?`<div class="refs">${k===0?ref("t"):""}${ref("q")}</div>`:""}`;
 const f=(s,k)=>`c${s}${k}`;
-start({key:"muqabalat-talib",title:"استمارة مقابلة طالب/ـة",sub:"نموذج التقييم الموحد لمراحل برنامج بيان · أداة التحقق من المهارات الحتمية للانتقال بين المراحل",who:"name",byField:"sup",land:true,infoT:"بيانات الطالب/ـة",
+/* المعلم يقابل الطالب من بوابة بيان: يوقّع وحده، ولا يلزم اسم مشرف */
+const TCHR=!!window.EMB&&EMB.role==="teacher";
+start({key:"muqabalat-talib",title:"استمارة مقابلة طالب/ـة",sub:"نموذج التقييم الموحد لمراحل برنامج بيان · أداة التحقق من المهارات الحتمية للانتقال بين المراحل",who:"name",byField:TCHR?"tch":"sup",land:true,infoT:"بيانات الطالب/ـة",
  guide:"«متحقق» = 4 أمثلة صحيحة من 5 على الأقل. <b>شرط الانتقال:</b> 80% فأكثر، مع تحقق المقياسين المعلّمين ★ إلزامياً: سلامة الأداء، والاستقلالية والطلاقة.",
- info:[{id:"name",label:"اسم الطالب/ـة",type:"text"},{id:"age",label:"الشريحة العمرية",type:"opts",opts:AGE},{id:"tch",label:"اسم المعلم/ـة",type:"text"},{id:"grp",label:"الحلقة / المجموعة",type:"text"},{id:"sup",label:"اسم المشرف/ـة",type:"text"},{id:"date",label:"تاريخ التقييم",type:"date"}],
+ info:[{id:"name",label:"اسم الطالب/ـة",type:"text"},{id:"age",label:"الشريحة العمرية",type:"opts",opts:AGE},{id:"tch",label:"اسم المعلم/ـة",type:"text"},{id:"grp",label:"الحلقة / المجموعة",type:"text"},{id:"sup",label:"اسم المشرف/ـة",type:"text",when:()=>!TCHR},{id:"date",label:"تاريخ التقييم",type:"date"}],
  secs:[{k:"a",c:"b",i:"a",title:"المرحلة والاختبار",subt:"تظهر أمثلة المرحلة فور اختيارها",
    items:[{t:"المرحلة",fields:[{id:"stage",type:"opts",lg:1,opts:ST}],auto:v=>v.age?`شريحة ${v.age}: ${TIP[v.age]}`:""},
     ...BANK.flatMap((b,s)=>b.q.map((q,k)=>({n:k+1,t:SC[k]+(MUST.includes(k)?' <span class="star" title="إلزامي للانتقال">★</span>':""),d:q.skill.map(x=>esc(x).replace(/\.$/,"")).join(" · ").replace(": · ",": "),x:card(q,s,k),when:v=>si(v)===s,
@@ -50,7 +53,7 @@ start({key:"muqabalat-talib",title:"استمارة مقابلة طالب/ـة",s
   <div class="rep-crit">«متحقق» = 4 أمثلة صحيحة من 5 على الأقل. شرط الانتقال: 80% فأكثر مع تحقق المقياسين ★.${v.age?` شريحة ${v.age}: ${TIP[v.age]}`:""}</div>`; },
  subject:v=>[v.name,v.stage,v.date].filter(has).join(" - "),
  cols:(v,R)=>[["اسم الطالب/ـة",v.name],["الشريحة العمرية",v.age],["المرحلة",v.stage],["المعلم/ـة",v.tch],["الحلقة / المجموعة",v.grp],["المشرف/ـة",v.sup],["تاريخ التقييم",v.date],...SC.map((x,k)=>[`${k+1}. ${x} (5)`,R.g[k]]),["نسبة الإتقان %",R.pct],["قرار الانتقال",R.dec],["يحتاج تدريباً في",R.need],["ملاحظات",R.s<0?"":SC.map((x,k)=>has(v[f(R.s,k)+"n"])?`${x}: ${v[f(R.s,k)+"n"]}`:"").filter(Boolean).join("\n")]],
- sigs:[{k:"s",t:"المشرف/ـة",req:1,from:"sup"},{k:"t",t:"المعلم/ـة",from:"tch"}]});
+ sigs:TCHR?[{k:"t",t:"المعلم/ـة",req:1,from:"tch"}]:[{k:"s",t:"المشرف/ـة",req:1,from:"sup"},{k:"t",t:"المعلم/ـة",from:"tch"}]});
 </script>
 <script>
 /* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).

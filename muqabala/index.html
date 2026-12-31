@@ -500,6 +500,7 @@ textarea.miss,.cm.miss input.nm{border-color:var(--red)!important;background:#FD
   <p class="fin-say" id="finSay" aria-live="polite"></p><ol class="steps" id="finSteps"></ol><div class="pbar"><b id="finBar"></b></div><small id="finMsg"></small><div class="mdlg-act" id="finAct"></div></div></div>
 <div id="rep" class="rep" aria-hidden="true"></div>
 <script src="../ishraf/last.js?v=6"></script>
+<script src="../ishraf/embed.js?v=2" data-key="bayan-interview-draft-v1"></script>
 <script>
 /* رابط الخادم (Apps Script) لجدول المقابلات. ما دام فارغاً تعمل الصفحة نسخة معاينة: تُجهّز التقرير ولا ترسل شيئاً. */
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycby5RJNO7yrbkqE_n_8ybu299xjwyD9d7-qfWoJ-LBL9wci4Sy_WRS_90oCba9QS5HOC/exec";
@@ -534,11 +535,12 @@ const ITEMS=SECS.flatMap(s=>s.items);
 const STAGES=["الحروف","الحركات","المدود","التنوينات","السكون","الشدات","أحكام التلاوة"];
 const INFO=[["name","الاسم رباعياً","text","name"],["phone","الجوال","tel","tel"],["nat","الجنسية","text","off"]];
 const TABS=[{k:"info",t:"بيانات المعلم/ـة",c:"#5E6E8F"},{k:"a",t:"الشروط الأساسية",c:"#5E6E8F"},{k:"b",t:"التطبيق والمؤهلات",c:"var(--navy)"},{k:"c",t:"القرآن والتهجي",c:"var(--teal)"},{k:"d",t:"الخبرة والتطوير",c:"#B06A4C"},{k:"e",t:"التجويد والتحفة",c:"var(--red)"},{k:"dec",t:"توجيهات اللجنة",c:"var(--teal)"},{k:"rev",t:"المراجعة والتوقيع",c:"var(--navy)"}];
-const KEY="bayan-interview-draft-v1";
+const KEY="bayan-interview-draft-v1"+(window.EMB?"-p":"");
 let codeOk=!SCRIPT_URL, codeName="", codeT, codeSeq=0;
 let CUR="info", SHOW=new Set();
 function hijri(){try{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;return `${g("year").replace(/\D/g,"")}/${g("month")}/${g("day")}`;}catch(e){return "";}}
-const blank=()=>({sup:"",supName:"",auto:"",code:"",info:{},v:{},copy:{},dec:"",stages:[],reason:"",notes:"",cm:[{date:hijri()},{date:hijri()}]});
+const EN=window.EMB&&EMB.info.sup||"";
+const blank=()=>({sup:EN?"e":"",supName:EN,auto:EN,code:"",info:{},v:{},copy:{},dec:"",stages:[],reason:"",notes:"",cm:[EN?{name:EN,date:hijri()}:{date:hijri()},{date:hijri()}]});
 let S=blank();
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null"); if(x&&x.cm&&x.cm.length===2) { S=Object.assign(blank(),x); if(!S.sup&&S.code) S.sup="b"; }}catch(e){}

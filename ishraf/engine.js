@@ -19,7 +19,9 @@ const ICONS=`<svg width="0" height="0" style="position:absolute" aria-hidden="tr
 let F, KEY, SECS, TABS, S, R, CUR="info", SHOW=new Set(), codeOk=!SCRIPT_URL, codeName="", codeT, codeSeq=0, lastPdf=null, BUSY=false;
 const FD=new Map();                                  /* المسار ← {f,row} */
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(15))].map(b=>(b%36).toString(36)).join("");
-const blank=()=>{const s={id:newId(),code:"",v:{},t:{},sig:{}}; F.sigs.forEach(g=>s.sig[g.k]={date:hijri()}); F.secs.forEach(c=>c.items.forEach(i=>{if(i.rep) s.t[i.rep]=Array.from({length:i.min||1},()=>({}));})); return s;};
+const blank=()=>{const s={id:newId(),code:"",v:{},t:{},sig:{}}; F.sigs.forEach(g=>s.sig[g.k]={date:hijri()}); F.secs.forEach(c=>c.items.forEach(i=>{if(i.rep) s.t[i.rep]=Array.from({length:i.min||1},()=>({}));}));
+  /* البيانات القادمة من بوابة بيان */
+  if(window.EMB){ F.info.forEach(f=>{if(has(EMB.info[f.id])) s.v[f.id]=EMB.info[f.id];}); Object.entries(EMB.t||{}).forEach(([k,L])=>{if(s.t[k]&&L.length) s.t[k]=L.map(r=>({...r}));}); s.code=EMB.code; } return s;};
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const get=p=>{const a=p.split("."); return a[0]==="v"?S.v[a[1]]:(S.t[a[1]][+a[2]]||{})[a[3]];};
 const put=(p,v)=>{const a=p.split("."), o=a[0]==="v"?S.v:S.t[a[1]][+a[2]], k=a[0]==="v"?a[1]:a[3]; if(!has(v)) delete o[k]; else o[k]=v;};
@@ -211,7 +213,7 @@ function wire(){
 function draw(){ FD.clear(); $("#infoGrid").innerHTML=F.info.map(f=>fieldHTML(f,"v."+f.id)).join(""); F.secs.forEach(renderSec); renderSigs(); $("#i_code").value=S.code||""; paintCode(); refresh(); }
 async function resume(){ const m=/[#&]id=([a-z0-9]{10,40})/.exec(location.hash); if(!m||!F.resume||!SCRIPT_URL||S.id===m[1]) return; toast("جارٍ فتح النموذج المحفوظ…",9000);
   try{ const j=await (await fetch(`${SCRIPT_URL}?action=load&form=${F.key}&id=${m[1]}`)).json(); if(!j||!j.ok) return toast("لم يُعثر على النموذج المحفوظ"); const d=JSON.parse(j.data), c=S.code; S=blank(); Object.assign(S,{id:m[1],code:c,v:d.v||{},t:Object.assign(S.t,d.t||{})}); draw(); toast("فُتح النموذج المحفوظ"); }catch(e){ toast("تعذّر فتح النموذج المحفوظ"); } }
-function start(form){ F=form; KEY="bayan-"+F.key+"-draft-v1"; document.title=F.title;
+function start(form){ F=form; KEY="bayan-"+F.key+"-draft-v1"+(window.EMB?"-p":""); document.title=F.title;
   TABS=[{k:"info",t:F.infoT||"البيانات الأساسية",i:"info",c:COL.e},...F.secs.map(s=>({k:s.k,t:s.tab||s.title,i:s.i,c:COL[s.c]})),{k:"rev",t:"المراجعة والتوقيع",i:"rev",c:COL.a}];
   F.secs.forEach(s=>s.items.forEach(i=>{ if(i.rep) SEC_OF["t."+i.rep]=s.k; (i.fields||[]).forEach(f=>SEC_OF["v."+f.id]=i.rep?SEC_OF["v."+f.id]:s.k); }));
   S=blank(); try{const x=JSON.parse(localStorage.getItem(KEY)||"null"); if(x&&x.v&&x.t&&x.sig) S=Object.assign(blank(),x,{t:Object.assign(blank().t,x.t),sig:Object.assign(blank().sig,x.sig)});}catch(e){}
