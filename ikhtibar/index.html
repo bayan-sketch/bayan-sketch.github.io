@@ -257,7 +257,7 @@ table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .fin-b .btn[hidden]{display:none}
 .sig-note{margin:0 0 12px;color:var(--muted);font-size:13px}
 .sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-body.sup-e .sig[data-sig="sig2"]{display:none}
+body.sup-e .sig[data-sig="sig2"],body.sup-t .sig[data-sig="sig3"]{display:none}
 @media (max-width:1100px){.sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1101px){body.sup-e .sigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.sigs{grid-template-columns:minmax(0,1fr)}}
@@ -595,7 +595,7 @@ function hijriToday(){
 const newStu = () => ({name:"",absent:false,sel:{},x:{}});
 function blank(){return {info:Object.assign({date:hijriToday(),program:"بيان"},window.EMB&&EMB.info),students:Array.from({length:DEF_STU},newStu),notes:""};}
 let S = blank();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); const mn=(s.info&&s.info.supType==="مشرف/ـة الحلقة/الفصل")?1:MIN_STU; while(keep.length<mn) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Array.isArray(s.students)&&s.students.length){ const keep=s.students.filter(x=>x.absent||x.name.trim()||Object.keys(x.sel||{}).length); const mn=(s.info&&["مشرف/ـة الحلقة/الفصل","معلم/ـة الحلقة/الفصل"].includes(s.info.supType))?1:MIN_STU; while(keep.length<mn) keep.push(newStu()); s.students=keep; if(s.info){ if(s.info.kind==="طلاب"||s.info.kind==="بنين") s.info.kind="حلقة قرآنية"; { const SM={"حروف":"الحروف","حركات ومدود":"الحركات والمدود","تنوينات وسكون وشدّات":"التنوينات والسكون والشدّات"}; if(SM[s.info.stage]) s.info.stage=SM[s.info.stage]; } s.info.date=hijriToday(); if(s.info.kind==="طالبات"||s.info.kind==="بنات") s.info.kind="دار نسائية"; if(s.info.supType==="مشرف الحلقة/الفصل") s.info.supType="مشرف/ـة الحلقة/الفصل"; if(s.info.supType==="مشرف/ـة بيان") s.info.sup=""; } s.codeOk=false; (s.students||[]).forEach(x=>{ x.absent=false; }); S=Object.assign(blank(),s);}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stage = () => STAGES[S.info.stage] || null;
 const lab = k => (LABELS[S.info.kind]||LABELS["حلقة قرآنية"])[k] || INFO.find(f=>f[0]===k)[1];
@@ -618,7 +618,9 @@ const active = () => S.students.map((s,i)=>({s,i})).filter(o=>!o.s.absent && (o.
 function result(){ let p=0,m=0; active().forEach(o=>{const r=calc(o.s); p+=r.pts; m+=r.max;}); return m? r1(p/m*100) : null; }
 
 /* ---------- render ---------- */
-const SUP_T={b:"مشرف/ـة بيان",e:"مشرف/ـة الحلقة/الفصل"};
+/* المعلم يفتح الاختبار من بوابة بيان فقط: يختبر جميع طلابه، ويوقّع مرة واحدة */
+const TCH="معلم/ـة الحلقة/الفصل", isT=()=>!!window.EMB&&EMB.info.supType===TCH;
+const SUP_T={b:"مشرف/ـة بيان",e:isT()?TCH:"مشرف/ـة الحلقة/الفصل"};
 const infoOpen=()=>S.info.supType===SUP_T.e||(S.info.supType===SUP_T.b&&S.codeOk);
 const latinD = v => String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
 function supHTML(){
@@ -651,7 +653,7 @@ async function checkCode(){
   gateInfo(); update();
 }
 function gateInfo(){
-  document.body.classList.toggle("sup-e",S.info.supType===SUP_T.e);
+  document.body.classList.toggle("sup-e",S.info.supType===SUP_T.e); document.body.classList.toggle("sup-t",isT());
   const g=$("#infoGrid"); if(g) g.classList.toggle("gated",!infoOpen());
   const lockK=S.info.supType===SUP_T.b && S.codeOk && !!S.supCat, ks=$("#i_kind");
   if(lockK && S.info.kind!==S.supCat){ S.info.kind=S.supCat; if(window.relabel) setTimeout(relabel,0); }
@@ -770,7 +772,7 @@ function markMiss(){
       if(!S.students[i].name.trim()) el.querySelector(".sname").classList.add("miss"); }); }
   if(window._sg) sigMissing().forEach(k=>{ const el=k==="sup2"?$("#supName2"):document.querySelector(`.sig[data-sig="${k}"] .sig-box`); if(el) el.classList.add("miss"); });
 }
-function sigMissing(){ const e=S.info.supType===SUP_T.e, m=[]; if(!S.sig) m.push("sig"); if(!e){ if(!(S.sup2||"").trim()) m.push("sup2"); if(!S.sig2) m.push("sig2"); } if(!S.sig3) m.push("sig3"); return m; }
+function sigMissing(){ const e=S.info.supType===SUP_T.e, m=[]; if(!S.sig) m.push("sig"); if(!e){ if(!(S.sup2||"").trim()) m.push("sup2"); if(!S.sig2) m.push("sig2"); } if(!S.sig3&&!isT()) m.push("sig3"); return m; }
 function infoGate(){
   const m=missingInfo(); if(!m.length) return true;
   window._mi=true; markMiss();
@@ -893,7 +895,7 @@ function payload(){
   });
   const info=Object.assign({},S.info); delete info.code;
   return {id:"T"+Date.now().toString(36).toUpperCase(),info,code:S.info.supType===SUP_T.b?latinD(S.info.code):"",result:result(),students,notes:S.notes,
-    sup2:S.info.supType===SUP_T.e?"":(S.sup2||"").trim(),sigs:{sup:S.sig||"",sup2:S.info.supType===SUP_T.e?"":(S.sig2||""),teacher:S.sig3||""},submittedAt:new Date().toISOString()};
+    sup2:S.info.supType===SUP_T.e?"":(S.sup2||"").trim(),sigs:{sup:S.sig||"",sup2:S.info.supType===SUP_T.e?"":(S.sig2||""),teacher:(isT()?S.sig:S.sig3)||""},submittedAt:new Date().toISOString()};
 }
 $("#bSave").onclick=async()=>{
   const st=status();
@@ -1049,7 +1051,7 @@ function buildReport(){
   <div class="rep-sign">
     <div><div class="ln">${S.sig?`<img src="${S.sig}" alt="التوقيع">`:""}</div>توقيع مؤدي الاختبار<br><b style="color:var(--ink)">${esc(S.info.sup||"")}</b></div>
     ${S.info.supType===SUP_T.e?"":`<div><div class="ln">${S.sig2?`<img src="${S.sig2}" alt="التوقيع">`:""}</div>توقيع ${ROLE().s2}<br><b style="color:var(--ink)">${ROLE().s2}${S.sup2&&S.sup2.trim()?`: ${esc(S.sup2.trim())}`:""}</b></div>`}
-    <div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${ROLE().t}<br><b style="color:var(--ink)">${ROLE().t}${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>
+    ${isT()?"":`<div><div class="ln">${S.sig3?`<img src="${S.sig3}" alt="التوقيع">`:""}</div>توقيع ${ROLE().t}<br><b style="color:var(--ink)">${ROLE().t}${S.info.teacher?`: ${esc(S.info.teacher)}`:""}</b></div>`}
   </div>
   <div class="rep-foot">برنامج بيان لتعليم القراءة · جمعية غراس لتنمية الطفل</div>`;
 }
