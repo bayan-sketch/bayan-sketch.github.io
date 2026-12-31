@@ -1344,13 +1344,13 @@ $$(".qa button").forEach(b=>b.onclick=()=>{const q=b.parentElement,o=q.classList
     if(!valid(2))return;
     for(const n of [0,1]){if(!valid(n)){go(n);return}}
     const btn=$("#rSend");btn.classList.add("busy");btn.disabled=true;$("#rerr").style.display="none";
-    const fd=new URLSearchParams();fd.append(CONSENT,"نعم");
-    all.forEach(q=>{const v=val(q)||q.blank||"";if(!v)return;if(typeof v==="object"){fd.append("entry."+q.id,"__other_option__");fd.append("entry."+q.id+".other_option_response",v.other)}else fd.append("entry."+q.id,v)});
-    if(PROG_ENTRY)fd.append("entry."+PROG_ENTRY,COHORT);
-    else{const k="entry.729993446",old=fd.get(k);fd.set(k,`رقم البرنامج: ${COHORT}`+(old?` — ${old}`:""))}
-    fd.append("fvv","1");fd.append("pageHistory","0,1,2");
+    // يُحفظ التسجيل في شيت «التسجيل في ركائز» مباشرة عبر السكربت (رقم البرنامج في عموده)
+    const gv=id=>{const q=byId[id];let v=val(q)||q.blank||"";return typeof v==="object"?v.other:v};
+    const data={name:gv("1195533031"),phone:gv("1269426607"),email:gv("1014171028"),nationality:gv("2087013886"),gender:gv("1223525125"),birth:gv("394116917"),city:gv("663902187"),entity:gv("188302055"),place:gv("517829165"),students:gv("1776718571"),supName:gv("193727486"),supPhone:gv("1420964261"),ijaza:gv("276815078"),bayan:gv("1411684015"),notes:gv("729993446"),program:COHORT};
     try{
-      await fetch(ACTION,{method:"POST",mode:"no-cors",body:fd});
+      // محاولة واحدة فقط حتى لا يتكرر التسجيل؛ عند الفشل تظهر رسالة الخطأ ويعيد الزائر الإرسال
+      const j=await fetch(CERT_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"register",data})}).then(r=>r.json());
+      if(!j||!j.ok)throw new Error("reg");
       try{localStorage.removeItem(KEY)}catch(e){}
       const nm=val(byId["1195533031"]),ph=val(byId["1269426607"]);
       const txt=`السلام عليكم، سجّلت في برنامج ركائز ${COHORT}.\nالاسم: ${nm}\nالجوال: ${ph}`;
