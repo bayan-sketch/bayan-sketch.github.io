@@ -120,7 +120,7 @@ form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-f
 </main>
 
 <style>
-.rmd{display:grid;gap:10px;background:var(--pad);border-radius:14px;padding:14px 16px;margin-top:4px}.rmd b{font-weight:500;color:var(--soft);font-size:15px}.rmd span{display:flex;align-items:center;gap:10px;font-size:18px}.rmd svg{color:var(--z6);flex:none}.rmd .bk svg{transform:scaleX(-1)}
+.rmd{display:grid;gap:10px;background:var(--pad);border-radius:14px;padding:14px 16px;margin-top:4px}#say p b{color:#fff;font-weight:500}.rmd span{display:flex;align-items:center;gap:10px;font-size:18px}.rmd svg{color:var(--z6);flex:none}.rmd .bk svg{transform:scaleX(-1)}
 /* أزرار التنزيل الثلاثة في صف واحد على الجوال */@media(max-width:480px){#pdf svg,#xls svg,#csv svg{display:none}#pdf,#xls,#csv{flex:1 1 0;justify-content:center;padding-inline:4px;font-size:15px;white-space:nowrap}}
 /* شريط الإدارة ثابت عند النزول، إلا في الشاشات القصيرة جدًا كالجوال بالعرض */@media(min-height:480px){#admin>header{position:sticky;top:0;z-index:5}html:has(#admin:not([hidden])){scroll-padding-top:140px}}
 #admin>header{background:#283370;color:#fff;padding:14px max(4vw,16px) 0;border-bottom:5px solid;border-image:linear-gradient(90deg,#0AA4AD,#283370) 1}
@@ -413,7 +413,7 @@ const peG=(n=mins())=>{if(inNt())return null;const c=calc(me,today());return c.o
 /* بصمة واحدة ترسل الاستئذان وتسجّل الخروج معًا. وإن لم تُقبل فلا يحدث شيء منهما، ويبقى السبب مكتوبًا للمحاولة التالية */
 let pwL='';
 function permDlg(){clearTimeout(back);
-  form('استئذان',`<label>السبب<input id="p_w" required minlength="3" maxlength="120" autocomplete="off" value="${esc(pwL)}"></label><div class="rmd"><b>لا تنسَ</b><span>${I.pe}أرسله عند خروجك</span><span class="bk">${I.pe}ابصم إذا رجعت</span></div>`,'إرسال وتسجيل الخروج',async()=>{const w=$('p_w').value.trim();if(!peG()){toast(why({err:'permout'}));return true}pwL=w;$('dlg').close();punch(true,w);return true})}
+  form('استئذان',`<label>السبب<input id="p_w" required minlength="3" maxlength="120" autocomplete="off" value="${esc(pwL)}"></label><div class="rmd"><span class="bk">${I.pe}لا تنسَ، ابصم إذا رجعت</span></div>`,'إرسال وتسجيل الخروج',async()=>{const w=$('p_w').value.trim();if(!peG()){toast(why({err:'permout'}));return true}pwL=w;$('dlg').close();punch(true,w);return true})}
 /* الاستئذان المقبول الآن: out لم يخرج بعد، in خرج وننتظر رجوعه */
 function peNow(n=mins()){if(!me||inNt())return null;const c=calc(me,today()),l=c.p.at(-1);if(!l||c.free)return null;for(const x of c.e.concat(rqs.filter(x=>x.k==='e'&&x.st==='معلّق'&&x.d===today()).map(x=>({i:x.t,o:x.o})))){const g=c.w.find(z=>x.i<z.e);if(!g)continue;if(c.open){if(l.i<x.i&&l.i<g.e&&n>=x.i-30&&n<x.o)return{x,k:'out'}}else if(l.o!=null&&!noIn(l)&&l.i<x.i&&l.o>=x.i-30&&l.o<g.e&&n<g.e)return{x,k:'in',o:l.o}}return null}
 const peL=()=>rqs.filter(x=>x.k==='e'&&x.d===today()&&x.st!=='مقبول'&&mins()<x.o).slice(-1).map(x=>x.st==='معلّق'?'استئذانك بانتظار المدير':'لم يُقبل استئذانك').join('');
@@ -456,7 +456,7 @@ let lost=null,ckT,ckN=0;try{lost=JSON.parse(ls.get('basma.l')||'null');if(!(lost
 function lose(o){if(o){lost=o;ls.set('basma.l',JSON.stringify(o));ckN=0}face('bad');clearTimeout(back);say('انقطع الاتصال','نتأكد من بصمتك عند رجوعه.');clearTimeout(ckT);ckT=setTimeout(settle,Math.min(3e3+ckN++*1500,15e3))}
 let ckB=false;async function settle(){if(!lost||!tok||ckB)return;clearTimeout(ckT);ckB=true;let r;try{r=await api('me')}catch(e){ckB=false;if(e.err==='net'){if(st!=='scan')lose();return}lost=null;ls.set('basma.l');return refresh()}ckB=false;
   const o=lost;lost=null;ls.set('basma.l');enter(r);if(o.d<addD(today(),-1))return;const p=rec(me,o.d)?.p||[],l=p.at(-1);
-  if(l&&JSON.stringify(p)!==o.p&&(l.o==null)===o.inn){face('done');if(o.pw){pwL='';say('سُجّل خروجك',`الساعة ${t12(l.o)}<br>أُرسل استئذانك إلى المدير<br>ابصم إذا رجعت`)}else say(o.inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(o.inn?l.i:l.o)}`)}else{face('bad');say('لم تصل بصمتك','اضغط البصمة مرة أخرى.')}}
+  if(l&&JSON.stringify(p)!==o.p&&(l.o==null)===o.inn){face('done');if(o.pw){pwL='';say('سُجّل خروجك',`الساعة ${t12(l.o)}، داومت اليوم <b>${dur(calc(me,o.d).tw)}</b><br>أُرسل استئذانك إلى المدير<br>ابصم إذا رجعت`)}else say(o.inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(o.inn?l.i:l.o)}`)}else{face('bad');say('لم تصل بصمتك','اضغط البصمة مرة أخرى.')}}
 addEventListener('online',()=>settle());
 /* ينصرف وعليه نقص: نذكّره بالمطلوب وما داومه، ويختار أن يكمل أو يؤكد */
 function askOut(k){const g=$('dlg');if(MINI)NA.dial?.(0);g.innerHTML=`<h2>${k.am?'لم تكمل دوام الصباح':'لم تكمل دوامك اليوم'}</h2><div class="lk"><p><span>المطلوب</span><b>${dur(k.tg)}</b></p><p><span>داومت</span><b>${dur(k.tw)}</b></p><p class="m"><span>باقي عليك</span><b>${dur(k.no)}</b></p></div><div class="acts" style="margin-top:18px"><button class="go" id="lk_n">أكمل دوامي</button><button class="alt warn" id="lk_y">تأكيد الانصراف</button></div>`;
@@ -468,7 +468,7 @@ async function punch(sure,pw=''){if(st==='scan')return;if(lost)return settle();f
   try{let L=null;if(!ls.get('basma.g')||NA?.can&&!NA.can()){quiet(true);say(wt('نتحقق من موقعك'),'اختر «السماح» إذا ظهر الطلب');g=await locate(20,4e3)}
     if(S.bio){say('أكّد هويتك',BIO);quiet(true);/* نقيس الموقع أثناء البصمة حتى تظهر النتيجة أسرع */if(!g&&NA?.can)L=locate(20,6e3).catch(e=>e);bio=await verify();quiet(false);if(L){const r=await L;if(!r.err)g=r;else if(/mock|off|denied/.test(r.err))throw r}}if(!g){say(wt('نتحقق من موقعك'),'ثوانٍ قليلة');g=await locate(20,4e3)}ls.set('basma.g','1');
     say(wt(inn?'نسجّل حضورك':pw?'نرسل استئذانك ونسجّل خروجك':'نسجّل انصرافك'),'لحظات');sent=true;let r;try{r=await api('punch',{...g,inn,bio,...(pw?{why:pw}:{})})}catch(e){if(!/far|weak/.test(e.err)||(e.err==='far'&&e.dist>300))throw e;say(wt('نتحقق من موقعك بدقة أعلى'),'ثوانٍ قليلة');g=await locate(6,8e3);r=await api('punch',{...g,inn,bio,...(pw?{why:pw}:{})})}const was=inn?0:1;putMonth(today().slice(0,7),r.recs);if(r.recs0)putMonth(addM(today().slice(0,7),-1),r.recs0);S=r.cfg;me=r.emp;rqs=r.reqs||(r.req?[r.req]:[]);ls.set('basma.c',JSON.stringify({emp:me,cfg:S,recs:r.recs,recs0:r.recs0,reqs:rqs,d:today()}));
-    face('done');try{navigator.vibrate?.(60)}catch{}const c=calc(me,r.d||pd);if(pw){pwL='';$('perm').hidden=true;say('سُجّل خروجك',`الساعة ${t12(r.at)}<br>أُرسل استئذانك إلى المدير<br>ابصم إذا رجعت`)}else if(pe0)say(inn?'سُجّل رجوعك':'سُجّل خروجك',inn?`استأذنت من ${t12(pe0.o)} إلى ${t12(r.at)}<br>المدة ${dur(r.at-pe0.o)}`:`الساعة ${t12(r.at)}. ابصم إذا رجعت.`);else say(inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(r.at)}${MINI||r.dist>S.site.radius+100?'':`، على بُعد ${r.dist} م من الموقع`}${(l=>inn&&l?`، متأخر ${dur(l)}`:'')(c.sh.find(x=>x.first===r.at)?.late)}${was&&c.ot?`، إضافي اليوم ${dur(c.ot)}`:''}`);side();naS();if(MINI){/* يبدأ العدّ بعد ظهور النتيجة فعلًا، ولو كان الجوال بطيئًا */const x=()=>NA.close();setTimeout(x,7e3);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(x,2600)))}
+    face('done');try{navigator.vibrate?.(60)}catch{}const c=calc(me,r.d||pd);if(pw){pwL='';$('perm').hidden=true;say('سُجّل خروجك',`الساعة ${t12(r.at)}، داومت اليوم <b>${dur(c.tw)}</b><br>أُرسل استئذانك إلى المدير<br>ابصم إذا رجعت`)}else if(pe0)say(inn?'سُجّل رجوعك':'سُجّل خروجك',inn?`استأذنت من ${t12(pe0.o)} إلى ${t12(r.at)}<br>المدة ${dur(r.at-pe0.o)}`:`الساعة ${t12(r.at)}. ابصم إذا رجعت.`);else say(inn?'سُجّل حضورك':'سُجّل انصرافك',`الساعة ${t12(r.at)}${MINI||r.dist>S.site.radius+100?'':`، على بُعد ${r.dist} م من الموقع`}${(l=>inn&&l?`، متأخر ${dur(l)}`:'')(c.sh.find(x=>x.first===r.at)?.late)}${was&&c.ot?`، إضافي اليوم ${dur(c.ot)}`:''}`);side();naS();if(MINI){/* يبدأ العدّ بعد ظهور النتيجة فعلًا، ولو كان الجوال بطيئًا */const x=()=>NA.close();setTimeout(x,7e3);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(x,2600)))}
   }catch(e){if(sent&&e.err==='net')return lose({inn,p:was0,d:pd,pw});face('bad');if(e.err==='far')say('أنت خارج نطاق العمل',`تبعد ${e.dist} مترًا، والمسموح ${S.site.radius} مترًا. اقترب ثم أعد المحاولة.`),clearTimeout(back),back=setTimeout(()=>{if(MINI&&!$('dlg').open)return NA.close();face('idle');idle()},4e4),fgS();else if(e.err==='denied'){ls.set('basma.g');say('لم يُسجَّل','الموقع محجوب عن هذه الصفحة.');geoHelp()}else{say(pw?'لم يُرسل الاستئذان':'لم يُسجَّل',pw?why(e)+'<br>ولم يُسجَّل خروجك':why(e));if(e.err==='login'){tok=null;ls.set('basma.t');ls.set('basma.c');me=null;side()}else if(/state|chal|nokey/.test(e.err))refresh()}}}
 $('fp').onclick=()=>punch();$('work').innerHTML=I.bag+'عمل خارج الدوام';
 /* عند البصمة من بعيد: «نسيت الانصراف» لمن حضر ولم ينصرف، و«نسيت بصمة سابقة» لمن فاتته فترة انتهت خلال 7 أيام، و«عمل خارج الدوام» في غير وقت الدوام */
@@ -831,17 +831,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
