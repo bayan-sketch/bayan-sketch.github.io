@@ -241,7 +241,7 @@ const p2=n=>String(n).padStart(2,'0'),hm=m=>p2((m/60|0)%24)+':'+p2(m%60),toM=t=>
 const t12=m=>`<span class="num" dir="rtl">${(m/60|0)%12||12}:${p2(m%60)} ${m%1440<720?'ص':'م'}</span>`;
 const dur=m=>m<60?`${m}\u00a0د`:`${m/60|0}\u00a0س${m%60?`\u00a0${m%60}\u00a0د`:''}`;
 /* كروم يعرض «سنة/شهر/يوم» مقلوبة، فيُعرض التاريخ نصًا فوق الخانة ويبقى المنتقي الأصلي */
-const dtT=v=>v?fmt(v,{day:'numeric',month:'long',year:'numeric'}):'اختر التاريخ',dtS=x=>{const t=x.nextElementSibling;if(t?.classList.contains('dtv'))t.textContent=dtT(x.value)};
+const dtT=v=>v?fmt(v,{day:'numeric',month:'long',year:'numeric'}):'اختر التاريخ',dtS=x=>{const t=x.nextElementSibling;if(t?.classList.contains('dtv'))t.textContent=x.value?dtT(x.value):t.dataset.e||dtT('')};
 for(const k of['input','change'])document.addEventListener(k,e=>e.target.type==='date'&&dtS(e.target),true);
 document.addEventListener('click',e=>{if(e.target.type==='date'&&!IOS)try{e.target.showPicker()}catch{}});
 const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],LV={annual:'إجازة سنوية',sick:'إجازة مرضية',perm:'استئذان',task:'مهمة عمل',skip:'يوم غير محسوب'};
@@ -274,6 +274,8 @@ const holiday=d=>(S.holidays||[]).find(h=>h.d<=d&&d<=(h.to||h.d));
 /* لكل موظف نسخ من أوقاته بتاريخ بدايتها، فلا يغيّر التعديل حساب الأيام السابقة */
 const vers=e=>e.sh?.length?e.sh:[{from:e.since,am:{s:e.start||S.start,e:e.end||S.end},pm:null}];
 /* الأيام والسماح كما كانت في ذلك التاريخ */
+/* التأخر المسموح لليوم: آخر مهلة أُضيفت تشمله، وبلا مهلة صفر */
+const graceOn=d=>(S.late||[]).findLast(x=>x.a<=d&&(!x.b||d<=x.b))?.m||0,mnT=n=>n===1?'دقيقة واحدة':n===2?'دقيقتان':n<11?`${n} دقائق`:`${n} دقيقة`;
 const cfgOn=d=>(S.hist||[]).find(h=>d<=h.to)||S;
 const daysFor=(e,d)=>verOn(e,d).days||cfgOn(d).days;
 const verOn=(e,d)=>{const v=vers(e);return v.filter(x=>x.from<=d).at(-1)||v[0]};
@@ -311,7 +313,7 @@ function calc(e,d,r=rec(e,d)||{}){
   /* فترة فيها بصمة ناقصة: يُحسب ما اكتمل منها، ومطلوبها كامل، فيبقى الباقي نقصًا حتى يعتمده المدير */
   if(work)w.forEach((g,j)=>{
     const c=p.filter(x=>!two&&!oth.includes(x)||two&&(j?eve(w,x)||(x.o!=null?x.o>g.s:live&&x===p.at(-1)&&n>g.s&&(free||isOpen(w,p,n))):x.i<w[0].e||noIn(x)&&!eve(w,x))),x={...g,late:0};
-    if(c.length){x.st='in';x.noo=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.noi=c.some(noIn);x.nul=x.noo||x.noi;x.first=noIn(c[0])?null:c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;const pe=o.e.find(z=>z.i<=g.s&&z.o>g.s),b=pe?pe.o:g.s;if(!noIn(c[0])&&r.leave!=='perm'&&!free&&a>b)x.late=a-b}
+    if(c.length){x.st='in';x.noo=c.some(y=>y.o==null&&!(live&&y===p.at(-1)));x.noi=c.some(noIn);x.nul=x.noo||x.noi;x.first=noIn(c[0])?null:c[0].i;x.out=c.at(-1).o;const a=two&&j&&c[0].i<w[0].e?g.s:c[0].i;const pe=o.e.find(z=>z.i<=g.s&&z.o>g.s),b=pe?pe.o:g.s;if(!noIn(c[0])&&r.leave!=='perm'&&!free&&a>b+graceOn(d))x.late=a-b}
     else x.st=dow(d)>4?'off':!free&&!r.leave&&o.e.some(z=>z.i<=g.s+30&&z.o>=g.e-30)?'leave':r.leave&&(r.leave!=='perm'||!live||n>=g.s)?'leave':d>today()||(live&&n<g.s)?'next':live&&n<g.e?'wait':free?'off':'abs';
     x.tg=free||x.st==='leave'&&r.leave&&r.leave!=='perm'?0:r.sh?g.e-g.s:g.k==='am'?AM:two?DAY-AM:g.e-g.s;
     o.late+=x.late;o.rv+=+!!x.noo;o.ri+=+!!x.noi;o.tg+=x.tg;o.sh.push(x)});
@@ -835,6 +837,7 @@ function bulk(){form('إضافة موظف',`<label>الاسم<textarea id="nm" r
 function editEmp(e){form('بيانات الموظف',`<label>الاسم<input id="e_n" required maxlength="100" value="${esc(e.name)}"></label><label>المسمى<input id="e_r" maxlength="60" value="${esc(e.role)}"></label><label>يبدأ حسابه من<span class="dtw"><input id="e_f" type="date" required value="${esc(e.since)}"><span class="dtv" aria-hidden="true">${dtT(esc(e.since))}</span></span></label><label>رقمه في جهاز البصمة<input id="e_z" inputmode="numeric" maxlength="9" pattern="[1-9][0-9]{0,8}" autocomplete="off" placeholder="بلا رقم" value="${esc(zkN(e))}"></label>`,'حفظ',async()=>!!await run(async()=>{const z=$('e_z').value.trim();if(z!==zkN(e))zk=(await api('zk',{id:e.id,n:z})).zk;await save('staff/'+e.id,{...e,name:$('e_n').value.trim(),role:$('e_r').value.trim(),since:$('e_f').value})},'حُفظت البيانات.'))}
 function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style="font-size:32px;margin-bottom:18px">الإعدادات</h1>
   <div id="map"><h2 style="margin:0">موقع الدوام</h2><p>${s?`الموقع معتمد، بدقة قياس ${s.acc} م.`:'لم يُحدَّد بعد. قف في وسط مكان العمل واعتمد الموقع من جوالك.'}</p><form id="gf"><div class="two"><label>النطاق بالأمتار<input id="g_r" type="number" min="10" max="1000" required value="${s?.radius??20}"></label><label>سماح لخطأ الجوال بالأمتار<input id="g_m" type="number" min="0" max="100" required value="${s?.margin??15}"></label></div><p class="hint">قراءة الجوال نفسها تخطئ عدة أمتار، وأكثر داخل المباني. السماح يمنع رفض من هو في مكانه فعلًا.</p><div class="acts"><button type="button" class="go" id="g_here">${I.pin}${s?'تحديث إلى موقعي الحالي':'اعتماد موقعي الحالي'}</button>${s?'<button class="alt">حفظ النطاق</button>':''}</div></form></div>
+  <h2>التأخر المسموح</h2><form id="ltf"><label>الدقائق المسموحة<input id="l_m" type="number" inputmode="numeric" min="0" max="120" placeholder="بلا سماح"></label><div class="two"><label>من يوم<span class="dtw"><input id="l_a" type="date" required value="${today()}"><span class="dtv" aria-hidden="true">${dtT(today())}</span></span></label><label>إلى يوم<span class="dtw"><input id="l_b" type="date"><span class="dtv" data-e="مستمر" aria-hidden="true">مستمر</span></span></label></div><p class="hint" id="l_h"></p><div><button class="go">حفظ</button></div></form>${(S.late||[]).map((x,i)=>`<div class="hl"><span><b>${x.m?mnT(x.m):'بلا سماح'}</b><small>${x.b===x.a?'يوم':'من'} ${fmt(x.a,{day:'numeric',month:'long',year:'numeric'})}${x.b?x.b===x.a?' فقط':` إلى ${fmt(x.b,{day:'numeric',month:'long',year:'numeric'})}`:'، مستمر'}</small></span><button class="alt warn" data-lt="${i}" aria-label="حذف ${x.m?mnT(x.m):'بلا سماح'}">${I.bin}حذف</button></div>`).reverse().join('')}
   <h2>العطل الرسمية</h2><p class="hint" style="margin-bottom:10px">لا يُحسب فيها غياب على أحد.</p><form id="hf"><label>المناسبة<input id="h_n" required maxlength="40"></label><div class="two"><label>من<span class="dtw"><input id="h_d" type="date" required><span class="dtv" aria-hidden="true">${dtT('')}</span></span></label><label>إلى<span class="dtw"><input id="h_t" type="date" required><span class="dtv" aria-hidden="true">${dtT('')}</span></span></label></div><div><button class="alt">${I.add}إضافة عطلة</button></div></form>${(S.holidays||[]).map((h,i)=>{const n=h.to?(Date.parse(h.to)-Date.parse(h.d))/864e5+1:1,o={day:'numeric',month:'long',year:'numeric'};return`<div class="hl"><span><b>${esc(h.n)}</b><small>${esc(h.to?fmt(h.d,{day:'numeric',month:'long'})+' – '+fmt(h.to,o):fmt(h.d,o))}، ${n===1?'يوم واحد':n===2?'يومان':n<11?n+' أيام':n+' يومًا'}</small></span><button class="alt warn" data-h="${i}" aria-label="حذف ${esc(h.n)}">${I.bin}حذف</button></div>`}).join('')}
   <h2>رمز الإدارة</h2><form id="pf" class="two" style="align-items:end"><label>رمز جديد<input id="n_pin" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="6 أرقام فأكثر" autocomplete="new-password" required></label><button class="alt">تغيير الرمز</button></form>
   <h2>دخول الإدارة</h2><p>يبقى دخولك حتى تغلق الصفحة.</p><div class="acts" style="margin-top:10px"><button class="alt" id="o1">خروج</button><button class="alt warn" id="o2">خروج من كل الأجهزة</button></div>
@@ -849,6 +852,9 @@ function vSet(){const s=S.site;$('view').innerHTML=`<div class="card"><h1 style=
   $('o1').onclick=()=>signOut({});$('o2').onclick=()=>signOut({all:true});
   $('lg').onclick=()=>run(async()=>{const L=(await api('audit')).log,g=$('dlg');g.innerHTML=`${dhx('آخر التعديلات')}${L.map(x=>`<div class="au"><b>${esc(x[1])}${x[2]?'، '+esc(x[2]):''}</b><small>${esc(fmt(x[0].slice(0,10),{day:'numeric',month:'long'}))}، ${t12(toM(x[0].slice(11)))}${x[3]?`، ليوم ${esc(fmt(x[3],{day:'numeric',month:'long'}))}`:''}</small>${x[4]?`<small>كان: ${esc(x[4])}</small>`:''}<small>${x[4]?'أصبح: ':x[1]==='إضافة موظف'?'الدوام: ':''}${esc(x[5])}</small></div>`).join('')||'<p class="hint">لا توجد تعديلات بعد.</p>'}<div class="acts" style="margin-top:18px"><button class="go" id="lx">إغلاق</button></div>`;$('lx').onclick=$('dx').onclick=()=>g.close();g.showModal();g.scrollTop=0},'','جارٍ التحميل');
   $('h_d').onchange=()=>{const a=$('h_d').value;$('h_t').min=a;if(a&&(!$('h_t').value||$('h_t').value<a)){$('h_t').value=a;dtS($('h_t'))}};
+  const lh=()=>{const m=+$('l_m').value;$('l_h').innerHTML=m>0?`مثال لدوام 7:00: من بصم حتى ${t12(420+m)} لا يُكتب له تأخر، ومن بصم ${t12(421+m)} يُكتب له «تأخر ${dur(m+1)}».`:'الخانة فارغة: يُحسب التأخر من أول دقيقة.'};$('l_m').oninput=lh;lh();
+  $('ltf').onsubmit=e=>{e.preventDefault();const m=+$('l_m').value,a=$('l_a').value,b=$('l_b').value,L=S.late||[];if(b&&b<a)return toast('تاريخ النهاية قبل البداية.');if(!m&&!L.some(x=>x.m&&(!b||x.a<=b)&&(!x.b||x.b>=a)))return toast('اكتب عدد الدقائق.');put({late:[...L,{m,a,...(b?{b}:{})}]},'حُفظ التأخر المسموح.')};
+  $('view').querySelectorAll('[data-lt]').forEach(x=>x.onclick=()=>put({late:S.late.filter((_,i)=>i!==+x.dataset.lt)},'حُذفت المهلة.'));
   $('hf').onsubmit=e=>{e.preventDefault();const d=$('h_d').value,to=$('h_t').value;if(to<d)return toast('تاريخ النهاية قبل البداية.');if((Date.parse(to)-Date.parse(d))/864e5>=60)return toast('العطلة الواحدة 60 يومًا كحد أقصى.');put({holidays:[...(S.holidays||[]).filter(h=>h.d!==d),{d,...(to>d?{to}:{}),n:$('h_n').value.trim()}].sort((a,b)=>a.d<b.d?-1:1)},'أُضيفت العطلة.')};
   $('view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>put({holidays:S.holidays.filter((_,i)=>i!=b.dataset.h)},'حُذفت العطلة.'));
   $('pf').onsubmit=async e=>{e.preventDefault();if(await run(async()=>{hold((await api('pin',{pin:$('n_pin').value})).at)},'تغيّر رمز الإدارة، وخرجت الأجهزة الأخرى.'))draw()}}
@@ -861,17 +867,6 @@ if(tok&&old?.emp&&old.d?.slice(0,7)===today().slice(0,7)){enter(old,1);ready=ref
 if(MINI){if(!tok)NA.open();else(async()=>{if(!me)await ready;for(let i=0;!me&&i<60;i++)await new Promise(r=>setTimeout(r,250));if(me)punch()})()}
 if(!NA&&back0){say(wt('نفتح لوحة الإدارة'),'');enterAdmin().catch(e=>{if(!me){side();idle()}if(e.err!=='auth')toast(why(e))})}
 }
-</script>
-<script>
-/* عدّاد زيارات بسيط — أُضيف تلقائيًا. داخلي في حساب Google لبرنامج بيان، بلا جهة خارجية ولا بيانات شخصية (يُستخدم لمعرفة المتبقي من حد GitHub الشهري).
-   زيارة واحدة لكل جلسة، و«زائر» مرة واحدة يوميًا لكل جهاز. */
-(function(){try{
-  var S="basma",U="https://script.google.com/macros/s/AKfycbyCt9wk_YR_YCJHGgwiOMhMdCdQTm_dE-wHOJN5EIgcj8gKOH4I92svdqyVxVJhZYLq/exec",K="vc_"+S;
-  try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){}
-  var q="?s="+S+"&c=1&u="+encodeURIComponent(location.origin+location.pathname),d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
-  try{if(localStorage.getItem(K)!==d){q+="&n=1";localStorage.setItem(K,d)}}catch(e){}
-  fetch(U+q).catch(function(){});
-}catch(e){}})();
 </script>
 </body>
 </html>
